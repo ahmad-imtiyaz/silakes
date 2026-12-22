@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Simulation\Registration\RegisterVisit;
+use App\Actions\Simulation\Registration\StartService;
 use App\Enums\ScenarioMode;
 use App\Enums\ScenarioStatus;
 use App\Enums\SimRole;
@@ -10,6 +12,11 @@ use App\Models\PracticumGroup;
 use App\Models\PracticumSession;
 use App\Models\Scenario;
 use App\Models\SimDataset;
+use App\Models\Simulation\SimPatient;
+use App\Models\Simulation\SimPayer;
+use App\Models\Simulation\SimServiceType;
+use App\Models\Simulation\SimServiceUnit;
+use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
 use App\Models\User;
 use App\Simulation\CurrentWorkspace;
@@ -167,4 +174,52 @@ function createPracticumSession(
         'starts_at' => now(),
         'ends_at' => now()->addHours(2),
     ]);
+}
+
+/**
+ * Menjalankan kode di workspace sebagai peran simulasi tertentu ("Bertugas sebagai").
+ *
+ * @template T
+ *
+ * @param  Closure(): T  $callback
+ * @return T
+ */
+function asSimRole(SimWorkspace $workspace, SimRole $role, Closure $callback): mixed
+{
+    return app(CurrentWorkspace::class)->run($workspace, $callback, $role);
+}
+
+/*
+ * Pencari data induk simulasi berdasarkan kode (dipakai di dalam workspace aktif).
+ */
+function simUnit(string $code): SimServiceUnit
+{
+    return SimServiceUnit::query()->where('code', $code)->firstOrFail();
+}
+
+function simPayer(string $code): SimPayer
+{
+    return SimPayer::query()->where('code', $code)->firstOrFail();
+}
+
+function simPatient(string $rm): SimPatient
+{
+    return SimPatient::query()->where('rm_number', $rm)->firstOrFail();
+}
+
+function simServiceType(string $code): SimServiceType
+{
+    return SimServiceType::query()->where('code', $code)->firstOrFail();
+}
+
+/**
+ * Petugas loket mendaftarkan pasien lalu pasien mulai dilayani.
+ */
+function registerAndStart(SimWorkspace $workspace, string $rm, string $unit = 'POLI-UMUM', string $payer = 'UMUM'): SimVisit
+{
+    return asSimRole($workspace, SimRole::FrontDesk, function () use ($rm, $unit, $payer) {
+        $visit = app(RegisterVisit::class)->handle(simPatient($rm), simUnit($unit), simPayer($payer));
+
+        return app(StartService::class)->handle($visit);
+    });
 }

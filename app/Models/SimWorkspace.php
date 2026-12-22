@@ -123,6 +123,16 @@ class SimWorkspace extends Model
     }
 
     /**
+     * Isi paket data skenario (mis. teks hasil penunjang fiktif, catatan kasus).
+     *
+     * @return array<string, mixed>
+     */
+    public function datasetPayload(): array
+    {
+        return $this->session->scenario->dataset->payload ?? [];
+    }
+
+    /**
      * Dosen pengampu kelas pada sesi workspace ini.
      */
     public function isSupervisedBy(User $user): bool

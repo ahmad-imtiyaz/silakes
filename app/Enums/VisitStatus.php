@@ -41,4 +41,19 @@ enum VisitStatus: string
             self::Cancelled => 'danger',
         };
     }
+
+    /**
+     * Kunjungan yang masih berjalan (belum selesai dan tidak batal).
+     *
+     * @return list<string>
+     */
+    public static function activeValues(): array
+    {
+        return [self::Registered->value, self::Waiting->value, self::InService->value];
+    }
+
+    public function isActive(): bool
+    {
+        return in_array($this->value, self::activeValues(), true);
+    }
 }
