@@ -5,12 +5,22 @@
 
 ## 0. Status proyek
 
-- **Tahap saat ini: DESAIN & PERSETUJUAN DOSEN.** Jangan mulai build (jangan `laravel new`, jangan generate kode) sampai user menyatakan rancangan disetujui dan meminta build dimulai.
-- Rancangan visual dan penjelasan fitur untuk dosen: `docs/Rancangan-Desain-SILAKES.pdf` (sumber HTML: `docs/deck/rancangan.html`). File HTML ini adalah **acuan visual utama**: warna, tipografi, layout, dan isi tiap halaman harus mengikutinya.
-- Dokumen acuan isi: `Panduan Standar Minimal Laboratorium Administrasi Kesehatan Universitas Ivet.pdf` (Prodi S1 Administrasi Kesehatan, FIKES Universitas Ivet, 2024). Rujukan bab/lampiran di bawah mengacu ke dokumen ini.
-- Referensi gaya: https://simrscendana.id/ (SIMRS komersial dengan nuansa biru-putih).
-- "SILAKES" masih **nama kerja**. Simpan nama aplikasi di `config('app.name')` agar mudah diganti.
-- Setelah masukan dosen masuk, perbarui bagian **§13 Keputusan terbuka** sebelum build.
+- **Tahap saat ini: RANCANGAN DISETUJUI, MASUK RANCANGAN TEKNIS (ERD & alur).** Kode aplikasi baru ditulis setelah ERD disepakati user. Kerjakan step by step: rancangan → backend → frontend (lihat §10).
+- **Sumber acuan dan cakupannya:**
+  | Dokumen | Dipakai untuk | Di repo? |
+  |---|---|---|
+  | `Rancangan_SIMRS_Laboratorium_Administrasi_Kesehatan.docx` (dari dosen, Bu Arum, 22 Des 2026) | **Acuan utama pilar A (simulasi)**: modul, menu, data, keluaran, peran simulasi, alur antarmodul, uji penerimaan | Tidak (hanya lokal) |
+  | `docs/deck/rancangan.html` (+ `docs/Rancangan-Desain-SILAKES.pdf`) | Acuan visual (layout, komponen, mockup) dan pilar B (praktikum) & C (pengelolaan lab) | Ya |
+  | `Panduan Standar Minimal Laboratorium Administrasi Kesehatan Universitas Ivet.pdf` (Prodi S1 Adminkes FIKES, 2024) | Dasar aturan lab; rujukan "Bab/Lampiran" di file ini mengacu ke sini | Tidak (hanya lokal) |
+- Bila dokumen Bu Arum dan deck berbeda soal simulasi, **ikuti dokumen Bu Arum**. Bila soal warna, **ikuti §8 file ini** (deck sudah diperbarui ke ungu).
+- **Masukan dosen 22 Des 2026:** (1) warna dasar **ungu** sesuai warna fakultas; (2) **manajemen mutu ditunda**: simulasi U-04 dan fitur mutu lab (indikator, audit, RTL, survei, dokumen terkendali) belum dikerjakan sampai dikonfirmasi ke mitra; (3) tampilan **tidak kaku**: pakai ilustrasi/gambar (sementara buatan sendiri, nanti diganti sesuai keinginan dosen).
+- Referensi gaya: https://simrscendana.id/ (nuansa aplikasi rumah sakit modern; hanya acuan gaya umum).
+- "SILAKES" masih **nama kerja**. Simpan di `config('app.name')` agar mudah diganti.
+
+### Aturan Git
+- Commit message dan deskripsi PR **tidak boleh memuat atribusi AI** (tanpa `Co-Authored-By: Claude`, tanpa "Generated with Claude Code"). Commit hanya atas nama identitas Git user.
+- Jangan commit file yang ada di `.gitignore` (PDF panduan kampus, logo universitas, dokumen dosen, `.env`).
+- Repo: `github.com/ahmad-imtiyaz/silakes` (publik). Branch utama `main`.
 
 ## 1. Ringkasan produk
 
@@ -18,20 +28,36 @@ Web pembelajaran dan pengelolaan **laboratorium simulasi** Prodi Administrasi Ke
 
 | Pilar | Isi | Acuan |
 |---|---|---|
-| A. Simulasi Praktik | Mini-aplikasi untuk 6 unit praktik (U-01 s.d. U-06) dengan data fiktif | Bab II 2.3, Bab IV |
-| B. Pembelajaran Praktikum | Kelas, skenario, bank data simulasi, sesi, presensi, pengumpulan, rubrik, nilai | Bab VI |
-| C. Pengelolaan Lab | Jadwal/booking, inventaris, peminjaman, pemeliharaan, kerusakan, logbook, checklist, indikator, audit, RTL | Bab VII 7.3, Bab IX, Lampiran 1–4 |
+| A. Simulasi Praktik | Satu aplikasi praktik (mini-SIMRS + mini-SIMPUS) dengan **dua fasilitas fiktif: rumah sakit dan Puskesmas**. Data antarmodul saling tersambung | Dokumen Bu Arum, Bab II 2.3, Bab IV |
+| B. Pembelajaran Praktikum | Kelas, skenario, paket data, sesi, presensi, peran simulasi, pengumpulan, rubrik, nilai | Deck, Bab VI |
+| C. Pengelolaan Lab | Jadwal/booking, inventaris, peminjaman, pemeliharaan, kerusakan, logbook, checklist | Deck, Bab VII 7.3, Lampiran 2–3 |
 
-### Enam unit praktik
+### Enam unit praktik → delapan modul + satu komponen bersama
 
-| Kode | Unit | Fitur simulasi |
+| Kode | Unit | Modul / fitur inti (dokumen Bu Arum) | Status |
+|---|---|---|---|
+| — | Komponen bersama | Masuk & pilih sesi, hak akses per peran simulasi, data induk bersama, data & lampiran, jejak aktivitas, paket data praktik + reset, cadangan & pemulihan | Tahap 1 (cadangan: Tahap 2) |
+| U-01 | Administrasi Pelayanan Kesehatan / Mini Klinik | Registrasi pasien (cek duplikasi), pendaftaran & antrean, administrasi rawat jalan (status, alih poli, rujukan), pelayanan penunjang (order lab/radiologi/farmasi), admisi & tempat tidur, pindah & pulang rawat inap, serah terima ke RME dan kasir | Tahap 1 |
+| U-02 | Rekam Medis & Informasi Kesehatan | Indeks & pencarian, penyimpanan berkas fisik + tracer, formulir RME latihan, klasifikasi & kode, assembling/kelengkapan, finalisasi + adendum, kerahasiaan & pelepasan data (log akses) | Tahap 1 |
+| U-03 | Sistem Informasi Manajemen Kesehatan | Mode demonstrasi (RS & Puskesmas), impor & kamus data, validasi & koreksi, pengolahan & rekap, dasbor operasional, pelaporan & ekspor, demo pertukaran data (respons tiruan) | Rekap/dasbor/laporan: Tahap 1 · impor & pertukaran data: Tahap 2 |
+| U-04 | Manajemen Mutu & Keselamatan Pasien | Profil indikator, dasbor mutu, audit internal, register risiko, insiden, RCA, FMEA, tindak lanjut | **DITUNDA** (menunggu konfirmasi mitra) |
+| U-05A | Manajemen SDM | Data pegawai & organisasi, analisis jabatan, analisis beban kerja, jadwal & shift, kehadiran/cuti/lembur, dokumen & kompetensi (STR/SIP), dasbor ketenagaan | Tahap 2 |
+| U-05B | Manajemen Keuangan | Akun/pusat biaya/tarif, rencana anggaran, tagihan layanan, kasir & penerimaan, belanja & utang pemasok, biaya layanan & unit cost, rekonsiliasi & laporan | Tarif + tagihan + kasir: Tahap 1 · sisanya: Tahap 2 |
+| U-05C | Manajemen Logistik | Data barang & pemasok, perencanaan & pengadaan, penerimaan barang (bets, kedaluwarsa), penyimpanan & stok (FEFO/FIFO), permintaan & distribusi, stok opname, retur & penarikan, dasbor persediaan | Tahap 2 |
+| U-06 | Manajemen Puskesmas & Program Kesehatan | Profil fasilitas & wilayah, pendaftaran & pelayanan dasar, profil program & indikator, RUK/RPK, pencatatan kegiatan & sasaran, pelaporan & profil Puskesmas, evaluasi & tindak lanjut | Tahap 2 |
+
+### Alur data antarmodul (wajib dijaga konsistensinya)
+
+Data dicatat **di sumbernya** dan dipakai ulang oleh modul lain. Dua pengenal kunci: **nomor RM** (melekat pada pasien, tidak pernah berubah) dan **nomor kunjungan** (baru setiap kunjungan).
+
+| Aliran | Data yang dipakai ulang | Pengenal penghubung |
 |---|---|---|
-| U-01 | Administrasi Pelayanan Kesehatan / Mini Klinik | Pendaftaran pasien baru/lama, rawat jalan/inap, verifikasi kepesertaan JKN (tiruan), antrean poli + papan panggil, admission & info kamar, cetak bukti |
-| U-02 | Rekam Medis & Informasi Kesehatan | RME sederhana (formulir), penomoran RM, indeks pasien, tracer/peminjaman berkas, kode diagnosis latihan, hak akses/kerahasiaan |
-| U-03 | Sistem Informasi Manajemen Kesehatan | Dashboard kunjungan, BOR/LOS/BTO/TOI, 10 besar penyakit, olah data & ekspor, laporan rutin latihan (RL/SIMPUS) |
-| U-04 | Manajemen Mutu & Keselamatan Pasien | Laporan insiden (KTD/KNC/KTC/KPC/sentinel), grading matriks risiko, RCA (fishbone + 5 Why), FMEA (RPN = S×O×D), indikator mutu, RTL |
-| U-05 | Manajemen SDM, Keuangan & Logistik | WISN/beban kerja, jadwal dinas, anggaran & unit cost, kartu stok, pengadaan, stok opname, telaah klaim BPJS (tiruan) |
-| U-06 | Manajemen Puskesmas & Program Kesehatan | Register program (KIA, imunisasi, dll.), RUK/RPK latihan, profil wilayah, evaluasi & pelaporan program |
+| U-01 → U-02 | Identitas pasien, unit, jenis layanan, waktu, status kunjungan membuka RME yang sesuai | No. RM, no. kunjungan |
+| U-01 → U-05B | Layanan berstatus selesai menjadi rincian tagihan sesuai tarif berlaku | No. kunjungan, kode layanan |
+| U-01 & U-02 → U-03 (dan U-04 nanti) | Waktu alur layanan, jumlah kunjungan, kelengkapan RME untuk rekap/indikator | No. kunjungan, kode unit, periode |
+| U-05A → U-05B | Rekap lembur/biaya tenaga yang disetujui untuk biaya & pembebanan unit | ID pegawai, kode unit, periode |
+| U-05C → U-05B | Pesanan, penerimaan, tagihan pemasok untuk pencocokan belanja; pemakaian untuk biaya unit | No. pesanan, no. penerimaan, kode barang |
+| U-06 → U-03 | Rekap kegiatan & cakupan program dengan penanda fasilitas Puskesmas | Kode fasilitas, program, wilayah, periode |
 
 ### Pemetaan mata kuliah ke unit (Bab 6.3), untuk data seed
 
@@ -39,13 +65,15 @@ Manajemen Rumah Sakit → U-01, U-04, U-05 · Administrasi Pelayanan Kesehatan �
 
 ## 2. Aturan wajib (non-negotiable)
 
-1. **Hanya data fiktif.** Seluruh data simulasi dibuat oleh seeder/generator (Faker `id_ID`) atau impor yang sudah divalidasi. NIK, no. kartu JKN, dan no. RM fiktif harus memakai pola yang jelas tidak valid (mis. NIK berawalan `9999` atau segmen `0000`; no. RM berawalan `SIM-`). Saat impor, tolak/peringatkan nilai yang tampak seperti NIK asli (16 digit dengan kode wilayah valid).
-2. **Label simulasi.** Setiap layar di layout simulasi, setiap dokumen cetak/PDF, dan setiap ekspor Excel dari data simulasi wajib memuat teks persis: `DATA SIMULASI – BUKAN DATA PASIEN NYATA` (Bab 8.3 butir 3). Implementasikan sebagai komponen `<x-sim.banner />` di layout, bukan per halaman.
-3. **Tidak ada fitur klinis.** Jangan membuat fitur diagnosis, resep, atau tindakan medis. Kode diagnosis di U-02 hanya untuk latihan pengodean administratif.
-4. **Tidak ada integrasi produksi.** "Bridging" BPJS/SATUSEHAT/INA-CBG hanya tiruan lokal (respons palsu deterministik). Jangan memanggil API eksternal sungguhan.
-5. **Akses berbasis peran.** Setiap route dilindungi middleware peran dan setiap model domain punya Policy. Mahasiswa hanya bisa mengakses sesi, kelompok, dan workspace miliknya.
-6. **Bahasa.** Teks UI dalam Bahasa Indonesia yang baku dan sopan. Kode (nama kelas, tabel, kolom, variabel) dalam bahasa Inggris. Format tanggal `d M Y`, zona waktu `Asia/Jakarta`, locale `id`.
-7. **Tanpa React.** Frontend memakai Blade + Livewire + Alpine.js + Tailwind CSS.
+1. **Hanya data fiktif.** Pasien, pegawai, pemasok, dan wilayah dibuat oleh seeder/generator (Faker `id_ID`) atau impor tervalidasi. NIK, no. kartu JKN, dan no. RM fiktif memakai pola yang jelas tidak valid (NIK berawalan `9999`; no. RM berawalan `SIM-`; no. kunjungan `KJ-`). Saat impor, tolak/peringatkan nilai yang tampak seperti NIK asli (16 digit dengan kode wilayah valid).
+2. **Label simulasi.** Setiap layar di layout simulasi, setiap dokumen cetak/PDF, dan setiap ekspor dari data simulasi wajib memuat teks persis: `DATA SIMULASI – BUKAN DATA PASIEN NYATA` (Bab 8.3 butir 3). Implementasikan sebagai komponen `<x-sim.banner />` di layout, bukan per halaman.
+3. **Tidak ada pengambilan keputusan klinis.** Isi klinis di RME, hasil penunjang, dan kode diagnosis/tindakan hanyalah **teks fiktif yang disiapkan dosen** di paket data (latihan administrasi & pengodean). Aplikasi tidak boleh memberi diagnosis, saran terapi, interaksi obat, atau perhitungan dosis.
+4. **Tidak ada integrasi produksi.** "Bridging" BPJS/SATUSEHAT/INA-CBG hanya tiruan lokal (respons palsu deterministik). Sandbox SATUSEHAT resmi hanya boleh ditambahkan nanti atas permintaan eksplisit user, dan tetap dengan data fiktif.
+5. **Dua lapis akses.** (a) Peran aplikasi (§4.1) lewat middleware + Policy di setiap route/model. (b) Peran simulasi (§4.2) membatasi menu dan tindakan di dalam workspace. Mahasiswa hanya mengakses sesi, kelompok, dan workspace miliknya. Contoh wajib lolos: petugas loket **tidak bisa** membuka isi klinis RME.
+6. **Jejak aktivitas.** Perubahan penting di simulasi (akses RME, finalisasi, pembatalan, persetujuan, koreksi saldo/stok/tagihan) wajib tercatat: pengguna, peran simulasi, waktu, tindakan, alasan. Data final tidak diubah langsung; koreksi lewat adendum atau transaksi koreksi.
+7. **Bahasa.** Teks UI dalam Bahasa Indonesia baku dan sopan. Kode (kelas, tabel, kolom, variabel) dalam bahasa Inggris. Format tanggal `d M Y`, zona waktu `Asia/Jakarta`, locale `id`, mata uang `Rp1.234.567`.
+8. **Tanpa React.** Frontend memakai Blade + Livewire + Alpine.js + Tailwind CSS.
+9. **Fitur yang ditunda tidak dibangun** (U-04 dan mutu lab, §10). Boleh menyisakan tempat di skema/menu, tapi jangan membuat halaman setengah jadi yang tampil ke pengguna.
 
 ## 3. Stack teknis
 
@@ -54,206 +82,302 @@ Manajemen Rumah Sakit → U-01, U-04, U-05 · Administrasi Pelayanan Kesehatan �
 | Framework | Laravel 13 (PHP ≥ 8.3; mesin dev: PHP 8.5, Composer 2.9) |
 | UI reaktif | Livewire (versi stabil terbaru yang kompatibel Laravel 13) + Alpine.js |
 | Styling | Tailwind CSS (v4, via Vite) |
-| Database | MySQL/MariaDB (dev: MariaDB 10.4 via XAMPP); test: SQLite in-memory |
-| Auth | Starter kit Livewire bawaan Laravel (login, reset password). **Registrasi publik dimatikan**: akun dibuat admin atau diimpor |
-| Role/permission | `spatie/laravel-permission` |
-| Audit trail | `spatie/laravel-activitylog` (nilai, inventaris, RTL) |
+| Database | MySQL/MariaDB (dev: MariaDB via XAMPP); test: SQLite in-memory |
+| Auth | Starter kit Livewire bawaan Laravel. **Registrasi publik dimatikan**: akun dibuat admin atau diimpor |
+| Role/permission aplikasi | `spatie/laravel-permission` |
+| Audit trail | `spatie/laravel-activitylog` (log `sim` untuk simulasi, log `app` untuk nilai & inventaris) |
 | PDF | `barryvdh/laravel-dompdf` |
-| Excel | `maatwebsite/excel` (atau `openspout/openspout` bila lebih ringan) |
-| Grafik | Chart.js via Alpine (dashboard), SVG langsung untuk fishbone/matriks risiko |
+| Excel/CSV | `maatwebsite/excel` (atau `openspout/openspout` bila lebih ringan) |
+| Grafik | Chart.js via Alpine |
+| Backup | `spatie/laravel-backup` (Tahap 2) |
 | Test | Pest |
 | Node | v24 (dev) |
 
-Jika starter kit Livewire memasang Flux UI, komponen gratisnya boleh dipakai selama tampilannya disesuaikan dengan token desain di §8. Bila bentrok, utamakan komponen Blade sendiri.
+Jika starter kit Livewire memasang Flux UI, komponen gratisnya boleh dipakai selama tampilannya disesuaikan dengan token desain §8. Bila bentrok, utamakan komponen Blade sendiri.
 
 ### Setup awal (saat build dimulai)
 
-Folder root sudah berisi `AGENT.md`, `docs/`, dan PDF panduan. Buat proyek di folder sementara lalu pindahkan isinya ke root tanpa menimpa file yang sudah ada. Salin juga `AGENT.md` ke `CLAUDE.md` (atau tambahkan `CLAUDE.md` berisi `@AGENT.md`) agar Claude Code memuatnya otomatis.
+Folder root sudah berisi `AGENT.md`, `docs/`, `.gitignore`, dan dokumen lokal. Buat proyek di folder sementara lalu pindahkan isinya ke root **tanpa menimpa** file yang sudah ada (gabungkan `.gitignore`). Tambahkan `CLAUDE.md` berisi `@AGENT.md` agar Claude Code memuatnya otomatis.
 
 ## 4. Peran & hak akses
 
-Peran (slug): `kepala_lab` (termasuk admin sistem), `dosen`, `mahasiswa`, `laboran`. Satu user boleh memegang lebih dari satu peran. Bila punya beberapa peran, tampilkan pemilih "Masuk sebagai" di topbar.
+### 4.1 Peran aplikasi
+
+Slug: `kepala_lab` (termasuk admin sistem), `dosen`, `mahasiswa`, `laboran`. Satu user boleh memegang lebih dari satu peran; tampilkan pemilih "Masuk sebagai" di topbar.
 
 | Fitur | kepala_lab | dosen | mahasiswa | laboran |
 |---|---|---|---|---|
-| Pengguna & data induk (unit, MK, CPMK, semester, ruang) | kelola | lihat | – | lihat |
-| Kelas, skenario, bank data simulasi | lihat | kelola (miliknya) | kerjakan | – |
-| Sesi praktikum & pantau sesi | lihat | kelola | ikut | lihat (kesiapan) |
+| Pengguna & data induk akademik (unit, MK, CPMK, semester, ruang) | kelola | lihat | – | lihat |
+| Kelas, skenario, paket data simulasi | lihat | kelola (miliknya) | kerjakan | – |
+| Sesi praktikum, peran simulasi, reset, pantau | lihat | kelola | ikut | lihat (kesiapan) |
 | Penilaian & rekap | rekap | kelola | nilai sendiri | – |
 | Jadwal & booking | lihat/setujui | ajukan | – | kelola/setujui |
 | Inventaris, pemeliharaan, kerusakan | lihat | lapor kerusakan | lapor kerusakan, ajukan pinjam | kelola |
 | Peminjaman alat | lihat | ajukan | ajukan | kelola |
 | Logbook & checklist | lihat | lihat | – | kelola |
-| Indikator, audit, RTL, survei | kelola | isi survei | isi survei | isi bukti RTL |
+| Pengaturan tampilan (gambar, §8.4) | kelola | – | – | – |
 
-Login memakai **NIM** (mahasiswa), **NIDN** (dosen), atau email (semua peran) + kata sandi. Terapkan rate limit pada login.
+Login memakai **NIM** (mahasiswa), **NIDN** (dosen), atau email + kata sandi. Terapkan rate limit pada login.
+
+### 4.2 Peran simulasi (di dalam workspace)
+
+Mahasiswa **memerankan** petugas fasilitas. Dosen menetapkan peran per anggota saat menyiapkan sesi (tabel `sim_role_assignments`). Pada mode individu, mahasiswa boleh memegang beberapa peran dan berganti lewat pemilih "Bertugas sebagai", dan setiap tindakan dicatat dengan peran aktifnya.
+
+| Modul | Peran simulasi (slug) |
+|---|---|
+| U-01 | `front_desk` (petugas loket), `admission` (admisi/bangsal), `ancillary` (petugas penunjang), `cashier` (kasir) |
+| U-02 | `medical_records` (petugas rekam medis), `coder` (petugas pengodean), `care_provider` (petugas pelayanan: mengisi isi klinis fiktif) |
+| U-03 | `data_operator`, `analyst`, `executive` (pimpinan, akses agregat) |
+| U-05A | `hr_officer`, `unit_head`, `employee` |
+| U-05B | `finance_officer`, `procurement`, `approver` (+ `cashier`) |
+| U-05C | `warehouse` (gudang/farmasi), `requesting_unit` (unit pemakai) (+ `procurement`, `approver`) |
+| U-06 | `puskesmas_officer`, `program_pic`, `data_manager`, `puskesmas_head` |
+
+Peta peran → izin disimpan di kode (`app/Simulation/SimPermissions.php` atau enum `SimRole` dengan method `can(SimAbility)`), bukan di spatie, agar bisa diuji. Dosen pada sesi miliknya selalu bisa membaca semua data workspace.
 
 ## 5. Model domain (rancangan tabel)
 
-Nama tabel dalam bahasa Inggris. Semua tabel memakai `id`, `timestamps`; tambahkan `softDeletes` pada data master.
+> Ini kerangka. Rincian kolom, tipe, indeks, dan relasi difinalkan di ERD (Langkah 0, `docs/erd/`). Nama tabel dalam bahasa Inggris. Semua tabel memakai `id` + `timestamps`; `softDeletes` pada data master.
 
-### 5.1 Data induk & akademik
-- `users`: name, email (unique), nim (nullable, unique), nidn (nullable, unique), password, is_active, last_login_at
-- `units`: code (`U-01`…), name, focus, description, color (opsional)
+### 5.1 Data induk akademik & lab
+- `users`: name, email (unique), nim (nullable, unique), nidn (nullable, unique), password, is_active, last_login_at, avatar_path
+- `units`: code (`U-01`…`U-06`), name, focus, description, color, illustration_path
 - `courses`: code, name, credits · pivot `course_unit`
 - `cpmks`: course_id, code, description
-- `academic_terms`: name (mis. "Genap 2026/2027"), starts_on, ends_on, is_active
+- `academic_terms`: name ("Genap 2026/2027"), starts_on, ends_on, is_active
 - `rooms`: name, zone, capacity, area_m2, notes (Bab 3.2: 2,5 m²/mahasiswa; validasi kapasitas booking)
-- `practicum_classes`: course_id, academic_term_id, lecturer_id (users), name (rombel, mis. "4A") · pivot `practicum_class_student`
+- `practicum_classes`: course_id, academic_term_id, lecturer_id, name (rombel) · pivot `practicum_class_student`
 - `groups`: practicum_class_id, name · pivot `group_user`
 
-### 5.2 Skenario & sesi (Bab 6.2)
-- `scenarios`: owner_id, course_id, unit_id, title, objective, briefing (rich text), mode (`individual`|`group`), duration_minutes, type (`practicum`|`exam`), status (`draft`|`published`), rubric_id, sim_dataset_id
-- pivot `cpmk_scenario`; `scenario_steps` (scenario_id, position, instruction, auto_check_key nullable); `scenario_attachments` (file); pivot `inventory_item_scenario` (alat yang dibutuhkan, untuk indikator 2)
+### 5.2 Skenario, sesi, workspace (Bab 6.2 + komponen bersama)
+- `scenarios`: owner_id, course_id, title, objective, briefing (rich text), mode (`individual`|`group`), duration_minutes, type (`practicum`|`exam`), status (`draft`|`published`), rubric_id, sim_dataset_id, facility_type (`hospital`|`puskesmas`|`both`)
+- pivot `scenario_unit` (skenario bisa lintas unit), pivot `cpmk_scenario`, `scenario_steps` (position, instruction, required_sim_role, auto_check_key), `scenario_attachments`, pivot `inventory_item_scenario`, `scenario_role_templates` (peran simulasi yang dibutuhkan)
 - `practicum_sessions`: scenario_id, practicum_class_id, room_id, starts_at, ends_at, status (`planned`|`ready`|`running`|`closed`|`evaluated`), attendance_code
 - `attendances`: practicum_session_id, user_id, checked_in_at, method (`code`|`qr`|`manual`)
-- `sim_workspaces`: practicum_session_id, owner_type (`user`|`group`), owner_id, seeded_at, reset_count. **Inilah sandbox**: semua tabel simulasi menunjuk ke workspace.
+- `sim_workspaces`: practicum_session_id, owner_type (`user`|`group`), owner_id, seeded_at, reset_count. **Sandbox**: semua tabel `sim_*` menunjuk ke workspace.
+- `sim_role_assignments`: sim_workspace_id, user_id, role (enum `SimRole`)
+- `sim_workspace_archives`: sim_workspace_id, snapshot (JSON/berkas), archived_by, reason. **Reset wajib membuat arsip dulu** (dokumen Bu Arum: "setelah salinan hasil praktik disimpan").
 - `submissions`: sim_workspace_id, status (`in_progress`|`submitted`|`graded`), submitted_at, reflection, final_score, feedback, graded_by, graded_at
 - `step_progress`: sim_workspace_id, scenario_step_id, done_at, done_by
 
 ### 5.3 Rubrik & nilai (Bab 6.4)
-- `rubrics`: owner_id, name, is_template · `rubric_criteria`: rubric_id, name, weight (persen; total harus 100) · `rubric_levels`: rubric_criterion_id, score (1–4), descriptor
+- `rubrics`: owner_id, name, is_template · `rubric_criteria`: rubric_id, name, weight (persen; total 100) · `rubric_levels`: rubric_criterion_id, score (1–4), descriptor
 - `assessment_scores`: submission_id, rubric_criterion_id, score
 - `member_score_adjustments`: submission_id, user_id, adjusted_score, reason
-- Nilai akhir = Σ (score / max_score × weight). Contoh di deck: 3/4×30 + 2/4×30 + 4/4×20 + 4/4×20 = **77,5**. Tulis test untuk rumus ini.
+- Nilai akhir = Σ (score / max_score × weight). Contoh: 3/4×30 + 2/4×30 + 4/4×20 + 4/4×20 = **77,5**. Wajib ada test.
 
-### 5.4 Bank data simulasi
-- `sim_datasets`: unit_id, owner_id, name, source (`package`|`generated`|`imported`), payload (JSON: daftar entitas awal), traps (JSON: kesalahan sengaja untuk umpan balik otomatis)
-- Saat sesi dimulai atau di-reset, `SimWorkspaceSeeder` menyalin payload dataset ke tabel simulasi milik workspace.
+### 5.4 Paket data simulasi
+- `sim_datasets`: owner_id, name, facility_type, source (`package`|`generated`|`imported`), payload (JSON: data induk simulasi + entitas awal + isi klinis/hasil penunjang fiktif), traps (JSON: kesalahan sengaja), expected_results (JSON: hasil yang diharapkan untuk umpan balik/penilaian)
+- `SimWorkspaceSeeder` menyalin payload ke tabel `sim_*` milik workspace saat sesi dimulai atau di-reset.
+- `reference_codes` (global, read-only, bukan per workspace): system (`diagnosis_practice`|`procedure_practice`), code, description. Hanya daftar kode yang dipakai paket praktik.
 
-### 5.5 Tabel simulasi per unit (semua punya `sim_workspace_id` + global scope `WorkspaceScope`)
-- **U-01**: `sim_patients` (rm_number, name, nik, birth_date, sex, address, payer, jkn_number), `sim_registrations` (patient, visit_type `outpatient|inpatient`, clinic, doctor_name, payer, status), `sim_queue_tickets` (clinic, number, status `waiting|called|served|skipped`, called_at), `sim_admissions` (registration, ward, bed)
-- **U-02**: `sim_medical_records` (patient, form JSON), `sim_record_loans` (tracer: borrower_unit, out_at, back_at), `sim_diagnosis_codes` (latihan)
-- **U-03**: tanpa tabel inti. Dashboard dihitung dari data U-01/U-02 workspace, ditambah `sim_reports` (jenis laporan, isi JSON)
-- **U-04**: `sim_incidents` (type, description, impact 1–5, probability 1–5, grade terhitung), `sim_rca` (incident, fishbone JSON, five_whys JSON, recommendation), `sim_fmea_rows` (process_step, failure_mode, effect, severity, occurrence, detection; rpn terhitung)
-- **U-05**: `sim_stock_items`, `sim_stock_movements` (kartu stok: in/out/saldo), `sim_purchase_orders`, `sim_budgets`, `sim_workload_calcs` (WISN), `sim_claims`
-- **U-06**: `sim_program_registers`, `sim_program_plans` (RUK/RPK), `sim_region_profiles`
+### 5.5 Tabel simulasi
+
+Semua tabel `sim_*` punya `sim_workspace_id` + trait `BelongsToWorkspace` + global scope `WorkspaceScope`. Transaksi juga menyimpan `sim_facility_id`.
+
+**Data induk simulasi (disalin dari paket data):**
+`sim_facilities` (type `hospital`|`puskesmas`, code, name fiktif, logo_path), `sim_service_units` (poli, IGD, penunjang, bangsal, gudang, unit kerja; type), `sim_wards` (class) · `sim_beds` (status `available`|`occupied`|`cleaning`|`blocked`), `sim_employees` (no. pegawai, profesi, jabatan, unit, jenis hubungan kerja, status), `sim_payers` (umum/JKN tiruan/asuransi), `sim_service_types` (kode layanan), `sim_tariffs` (service_type, payer, valid_from, valid_to, amount), `sim_cost_centers`, `sim_accounts`, `sim_items`, `sim_suppliers`, `sim_stock_locations`
+
+**U-01 (Tahap 1):**
+- `sim_patients`: rm_number (unik per workspace), name, nik, birth_date, sex, address, phone, default_payer_id, jkn_number. Cek calon duplikasi (nama + tgl lahir + NIK) sebelum membuat pasien baru.
+- `sim_visits`: visit_number (unik), patient, facility, service_unit, doctor (employee), visit_type (`outpatient`|`emergency`|`inpatient_direct`), payer, status (`registered`|`waiting`|`in_service`|`done`|`cancelled`), registered_at, called_at, started_at, finished_at, cancel_reason
+- `sim_queue_tickets` (visit, service_unit, number, status `waiting|called|served|skipped`) · `sim_visit_transfers` (alih poli) · `sim_referrals` (rujukan keluar)
+- `sim_ancillary_orders`: visit, type (`lab`|`radiology`|`pharmacy`), status (`requested`|`processing`|`done`), result_text (dari paket data)
+- `sim_visit_services`: visit, service_type, qty, unit_price (**dibekukan dari tarif saat transaksi**), status → sumber tagihan U-05B
+- `sim_admissions`: visit, ward, class, admitted_at, discharged_at, discharge_status · `sim_bed_occupancies` (admission, bed, from_at, to_at). **Satu tempat tidur tidak boleh dipakai dua episode aktif** (validasi + test).
+
+**U-02 (Tahap 1):**
+- `sim_record_files` (patient, shelf, status `active|inactive`) · `sim_record_loans` (tracer: borrower_unit, out_at, due_at, back_at)
+- `sim_medical_records`: visit, form (JSON), status (`draft`|`verified`|`final`), verified_by/at, finalized_by/at
+- `sim_record_addenda`: medical_record, previous_version (JSON), author, reason. Koreksi record final **hanya** lewat adendum.
+- `sim_record_codes`: medical_record, reference_code, kind (`diagnosis`|`procedure`), coder, verification_status
+- `sim_completeness_checks`: medical_record, checklist (JSON), is_complete, returned_to, notes
+- `sim_record_access_logs` (setiap buka isi klinis) · `sim_release_requests` (permintaan salinan + persetujuan)
+
+**U-03:** dasbor & rekap **dihitung dari data workspace** (tanpa tabel duplikat). Tabel: `sim_reports` (type, filters JSON, status `draft|final`, generated_at, source_note) · Tahap 2: `sim_imports` (template, period, status) · `sim_import_rows` (row_number, data JSON, errors JSON, status `accepted|rejected|corrected`) · `sim_data_dictionary` · `sim_exchange_logs` (demo pertukaran data, respons tiruan)
+
+**U-04: DITUNDA.** Jangan buat migrasi sampai dikonfirmasi. Rencana kasar dari dokumen Bu Arum: profil indikator, pengukuran, audit + temuan, register risiko (awal & residual), insiden, RCA, FMEA (RPN = S×O×D), tindak lanjut + verifikasi.
+
+**U-05A (Tahap 2):** `sim_job_descriptions`, `sim_workload_analyses` + `sim_workload_activities` (volume, norma waktu, waktu kerja efektif), `sim_shifts` (employee, unit, date, shift, required_competency), `sim_employee_attendances`, `sim_leave_requests` (type `leave|overtime`, status, approved_by), `sim_employee_documents` (type, number, expires_on)
+
+**U-05B:** Tahap 1: `sim_bills` (visit, total, paid, balance, status) · `sim_bill_items` (dari `sim_visit_services`) · `sim_payments` (method, amount, receipt_number; koreksi berotorisasi). Tahap 2: `sim_budgets` + `sim_budget_lines`, `sim_supplier_invoices`, `sim_cost_entries` (direct|shared, allocation_base, period). Unit cost = (biaya langsung + alokasi biaya bersama) / volume. Contoh test: (8.000.000 + 2.000.000) / 100 = **Rp100.000**.
+
+**U-05C (Tahap 2):** `sim_purchase_requests`, `sim_purchase_orders` + lines, `sim_goods_receipts` + lines (accepted_qty, batch, expires_on), `sim_stock_batches` (item, location, batch, expires_on, qty), `sim_stock_movements` (ledger: `receipt|transfer_out|transfer_in|usage|adjustment|return`, qty, balance_after), `sim_stock_transfers` (status `requested|approved|in_transit|received`), `sim_stock_opnames` + lines, `sim_stock_holds`. Pengeluaran FEFO, lalu FIFO. Contoh test: gudang 20 + terima 100 − kirim 30 = **90**; IGD 5 + 30 = **35**.
+
+**U-06 (Tahap 2):** `sim_region_profiles` (desa/kelurahan, posyandu, penduduk, kelompok sasaran, sumber & periode data), `sim_programs` (masalah prioritas, klaster, indikator, pembilang, penyebut, target, PIC), `sim_activity_plans` (RUK/RPK), `sim_program_activities`, `sim_program_targets` (sasaran per orang, dengan pengenal), `sim_activity_participants`, `sim_program_evaluations`. Kunjungan Puskesmas memakai `sim_visits` dengan fasilitas bertipe `puskesmas`. Contoh test: Desa A 45/50 = **90%**, Desa B 33/50 = **66%**, gabungan 78/100 = **78%** (target 85%).
 
 ### 5.6 Pengelolaan lab (Bab VII, Lampiran 2–3)
-- `bookings`: room_id, requester_id, purpose (`practicum`|`research`|`community_service`|`training`), starts_at, ends_at, attendees, status (`pending`|`approved`|`rejected`), approved_by, practicum_session_id nullable. Tolak jadwal yang bentrok di ruang yang sama dan peserta yang melebihi kapasitas.
-- `inventory_items` (Lampiran 2): code (format `U03-001`), name, specification, brand, unit_id, room_id, quantity, condition (`good`|`minor_damage`|`major_damage`|`in_service`), pic_id, acquired_on, funding_source, qr_label
-- `loans`: inventory_item_id, borrower_id, quantity, borrowed_at, due_at, returned_at, return_condition, status
-- `maintenance_plans` (item/kategori, frequency, next_due_on) · `maintenance_logs` (plan, done_on, done_by, result, notes, skipped_reason)
-- `damage_reports`: inventory_item_id, reporter_id, description, photo, status
-- `checklist_templates` (type `readiness`|`closing`|`k3`, items JSON) · `checklist_runs` (template, practicum_session_id/booking_id, run_by, results JSON, all_ok)
-- `logbook_entries` (Lampiran 3): date, time, activity, pic_id, student_count, room_id, equipment_used, condition_start, condition_end, signed_by. Dibuat otomatis saat sesi `closed`, dan bisa juga diisi manual.
+- `bookings`: room_id, requester_id, purpose (`practicum`|`research`|`community_service`|`training`), starts_at, ends_at, attendees, status (`pending`|`approved`|`rejected`), approved_by, practicum_session_id nullable. Tolak bentrok ruang dan peserta melebihi kapasitas.
+- `inventory_items` (Lampiran 2): code (`U03-001`), name, specification, brand, unit_id, room_id, quantity, condition (`good`|`minor_damage`|`major_damage`|`in_service`), pic_id, acquired_on, funding_source, qr_label, photo_path
+- `loans`, `maintenance_plans`, `maintenance_logs`, `damage_reports` (dengan foto)
+- `checklist_templates` (type `readiness`|`closing`|`k3`, items JSON) · `checklist_runs` (results JSON, all_ok)
+- `logbook_entries` (Lampiran 3): dibuat otomatis saat sesi `closed`, bisa juga diisi manual.
 
-### 5.7 Mutu (Bab IX, Lampiran 1 & 4)
-- `controlled_documents`: title, type (pedoman/SOP/formulir), number, effective_on, file, is_required
-- `indicators`: seed 7 indikator Bab 9.1 (code, name, target, unit, calculator_key) · `indicator_snapshots`: indicator_id, academic_term_id, value, status
-- `audits`: academic_term_id, auditor_id, audited_on · `audit_items`: aspect (`A`…`G`, lihat Lampiran 1), checkpoint, status (`compliant`|`not_yet`|`na`), evidence_note, evidence_file
-- `action_plans` (RTL, Lampiran 4): source (audit_item/indikator/manual), finding, risk, corrective_action, pic_id, due_on, evidence, status. Setiap audit_item berstatus `not_yet` otomatis membuat action_plan.
-- `surveys`, `survey_questions`, `survey_responses`: kepuasan pengguna, minimal 1× per semester
+### 5.7 Mutu lab (Bab IX, Lampiran 1 & 4): **DITUNDA**
+`controlled_documents`, `indicators` + `indicator_snapshots` (7 indikator Bab 9.1), `audits` + `audit_items`, `action_plans` (RTL), `surveys`. Jangan dibangun sampai dikonfirmasi.
 
-### 5.8 Rumus indikator (Bab 9.1), diimplementasikan sebagai kelas `IndicatorCalculator`
-1. Dokumen wajib tersedia = dokumen `is_required` yang punya file berlaku / total dokumen wajib (target 100%)
-2. Kesesuaian alat = skenario terbit yang semua alat dibutuhkannya berkondisi `good` / total skenario terbit (≥80%)
-3. Kesiapan alat = checklist `readiness` dengan `all_ok` / sesi terjadwal (≥95%)
-4. Praktikum sesuai jadwal = sesi `closed|evaluated` pada slot yang direncanakan / sesi direncanakan (≥90%)
-5. Pemeliharaan terencana = log selesai atau punya alasan / rencana jatuh tempo (100%)
-6. Evaluasi kepuasan = jumlah survei tertutup dalam semester (≥1)
-7. Tindak lanjut temuan = RTL yang punya PIC dan due_on / total RTL (100%)
+### 5.8 Tampilan
+- `site_images`: slot (lihat §8.4), path, alt_text, updated_by. Bila kosong, pakai gambar bawaan di `public/images/`.
 
 ## 6. Struktur route & halaman
 
 ```
 Publik      /  ·  /unit/{code}  ·  /jadwal  ·  /tata-tertib  ·  /login
 Mahasiswa   /mahasiswa  ·  /mahasiswa/praktikum  ·  /mahasiswa/praktikum/{session}  ·  /mahasiswa/logbook  ·  /mahasiswa/nilai  ·  /mahasiswa/pinjam
-Dosen       /dosen  ·  /dosen/kelas  ·  /dosen/skenario  ·  /dosen/skenario/buat (wizard 6 langkah)  ·  /dosen/data-simulasi  ·  /dosen/sesi/{session}/pantau  ·  /dosen/penilaian  ·  /dosen/booking
+Dosen       /dosen  ·  /dosen/kelas  ·  /dosen/skenario  ·  /dosen/skenario/buat (wizard)  ·  /dosen/data-simulasi  ·  /dosen/sesi/{session}  (peran, reset, arsip)  ·  /dosen/sesi/{session}/pantau  ·  /dosen/penilaian  ·  /dosen/booking
 Laboran     /lab  ·  /lab/jadwal  ·  /lab/inventaris  ·  /lab/peminjaman  ·  /lab/pemeliharaan  ·  /lab/kerusakan  ·  /lab/logbook  ·  /lab/checklist
-Kepala Lab  /admin  ·  /admin/pengguna  ·  /admin/data-induk/*  ·  /admin/indikator  ·  /admin/audit  ·  /admin/rtl  ·  /admin/survei  ·  /admin/laporan
-Simulasi    /simulasi/{unit}/ws/{workspace}/...   (layout simulasi, otorisasi via SimWorkspacePolicy)
+Kepala Lab  /admin  ·  /admin/pengguna  ·  /admin/data-induk/*  ·  /admin/tampilan  ·  /admin/laporan
+Simulasi    /simulasi/ws/{workspace}                     (beranda fasilitas + pilih peran)
+            /simulasi/ws/{workspace}/{modul}/...          modul: pelayanan (U-01), rekam-medis (U-02), sim-data (U-03), sdm, keuangan, logistik, puskesmas
 ```
 
-Halaman utama Livewire mengikuti mockup deck: beranda publik + login (hal. 7), beranda dosen (hal. 8), wizard skenario (hal. 9), praktikum mahasiswa (hal. 10), simulasi U-01 (hal. 11), simulasi U-04 RCA (hal. 13), penilaian rubrik (hal. 14), jadwal & inventaris laboran (hal. 15), indikator & audit kepala lab (hal. 16).
+Otorisasi simulasi: `SimWorkspacePolicy` (pemilik workspace / dosen sesi) + cek peran simulasi aktif per tindakan. Halaman utama mengikuti mockup deck (hal. 7–15).
 
 ## 7. Arsitektur kode
 
-- Halaman = Livewire full-page component di `app/Livewire/{Area}/...` (Area: `Public`, `Student`, `Lecturer`, `Lab`, `Admin`, `Simulation/U01`…`U06`).
-- Logika bisnis di Action class (`app/Actions/...`), mis. `StartPracticumSession`, `ResetSimWorkspace`, `GradeSubmission`, `CalculateIndicators`. Komponen Livewire tetap tipis.
-- Validasi lewat Livewire Form Objects atau `rules()`; otorisasi lewat Policy (`$this->authorize()`).
-- Enum PHP untuk status (`SessionStatus`, `ItemCondition`, dst.) dengan method `label()` berbahasa Indonesia dan `color()` untuk chip.
-- `WorkspaceScope` + trait `BelongsToWorkspace` untuk semua model `Sim*`. Workspace aktif diambil dari route dan disimpan di container (`CurrentWorkspace`).
-- Umpan balik otomatis simulasi: kelas `TrapChecker` per unit membaca `sim_datasets.traps` dan mengembalikan pesan untuk panel "Umpan balik otomatis".
-- Pantau sesi (dosen): polling Livewire `wire:poll.10s` dulu. Websocket (Reverb) baru dipertimbangkan di Tahap 2 bila perlu.
-- Cegah N+1: eager loading di tabel daftar, dan pagination di semua daftar panjang.
+- Halaman = Livewire full-page component di `app/Livewire/{Area}/...` (Area: `Public`, `Student`, `Lecturer`, `Lab`, `Admin`, `Simulation/{Module}`).
+- Logika bisnis di Action class (`app/Actions/...`): mis. `RegisterVisit`, `AdmitPatient`, `TransferBed`, `FinalizeMedicalRecord`, `AddRecordAddendum`, `GenerateBill`, `RecordPayment`, `StartPracticumSession`, `ArchiveAndResetWorkspace`, `GradeSubmission`. Komponen Livewire tetap tipis.
+- Penomoran (RM, kunjungan, antrean, kuitansi) lewat service `SimNumberGenerator` per workspace, aman dari balapan (lock/transaksi DB).
+- Validasi lewat Livewire Form Objects atau `rules()`; otorisasi lewat Policy + `SimRole`.
+- Enum PHP untuk status dengan method `label()` (Bahasa Indonesia) dan `color()` untuk chip.
+- `WorkspaceScope` + trait `BelongsToWorkspace` untuk semua model `Sim*`. Workspace aktif dari route, disimpan di container (`CurrentWorkspace`), begitu juga peran simulasi aktif (`CurrentSimRole`).
+- Umpan balik otomatis: `TrapChecker` per modul membaca `sim_datasets.traps` / `expected_results`.
+- Pantau sesi: polling Livewire `wire:poll.10s`. Websocket (Reverb) baru dipertimbangkan nanti.
+- Cegah N+1 (eager loading), pagination di semua daftar panjang.
 
-## 8. Sistem desain (wajib sesuai deck)
+## 8. Sistem desain (wajib)
 
-Sumber kebenaran: `docs/deck/rancangan.html` (blok `:root` dan kelas `.app/.side/.main/.box/.chip/...`). Daftarkan token berikut di Tailwind `@theme`:
+Sumber visual: `docs/deck/rancangan.html` (sudah memakai palet ungu di bawah). Daftarkan token di Tailwind `@theme`. Semua warna hanya dari token ini, jangan hardcode, agar mudah disesuaikan bila fakultas memberi kode warna resmi.
 
-| Token | Nilai | Pakai untuk |
-|---|---|---|
-| `primary` | `#0058E6` | tombol utama, link, menu aktif, angka penting |
-| `primary-700` | `#0046B8` | hover |
-| `primary-900` / navy | `#0B2A66` | sidebar layout simulasi, hero gradient |
-| `primary-100` | `#CCE0FF` | border aksen |
-| `primary-50` | `#E6F0FF` | latar menu aktif, chip info |
-| `ink` | `#181D23` | teks utama |
-| `ink-2` | `#3A424D` | teks sekunder |
-| `muted` | `#6B7480` | label, keterangan |
-| `line` | `#E3E8EF` | border |
-| `surface` | `#F5F8FD` | latar area konten |
-| `success` | `#12B76A` / bg `#E3F8EE` | status baik/tercapai |
-| `warning` | `#F5A524` / bg `#FFF4DE` | menunggu, banner simulasi |
-| `danger` | `#D92D20` / bg `#FDECEA` | rusak, gagal, umpan balik salah |
-| aksen unit | teal `#0E9F9A`, violet `#6D4AFF` | pembeda pilar/peran |
+### 8.1 Warna (ungu fakultas, sudah dicek kontras WCAG AA)
 
-- **Font**: judul `Raleway` (700/800), isi `Heebo` (400/500/600/700). Self-host lewat `@fontsource` atau Bunny Fonts.
-- **Layout aplikasi**: sidebar putih 240px (brand + label peran + menu, item aktif berlatar `primary-50` dengan teks `primary`), topbar berisi judul halaman + semester aktif + avatar, konten berlatar `surface`, kartu putih `rounded-xl border-line`.
-- **Layout simulasi**: sidebar navy `#0B2A66` dengan nama mini-aplikasi (mis. "Mini-SIMRS", "Mutu & KP") dan nama faskes fiktif, `<x-sim.banner />` kuning di atas konten, plus tombol kembali ke halaman praktikum.
-- **Layout publik**: navbar putih, hero gradient `#0B2A66 → #0058E6`, kartu 6 unit, footer sederhana.
-- **Komponen Blade** (`resources/views/components/ui/`): `button` (primary/outline/danger), `card`, `stat`, `chip` (info/success/warning/danger/gray), `table`, `input`, `select`, `textarea`, `modal`, `page-header`, `empty-state`, `progress`, plus `sim/banner`.
-- Setiap daftar dan tabel wajib punya state kosong, loading (`wire:loading`), dan error. Gunakan kontras teks minimal AA dan target klik ≥ 36px.
-- Responsif: utamakan komputer lab (≥1280px), tapi tetap nyaman di laptop 1366px dan dapat dibuka di tablet.
+| Token | Nilai | Pakai untuk | Kontras |
+|---|---|---|---|
+| `primary-50` | `#F5F1FE` | latar menu aktif, chip info, latar lembut | — |
+| `primary-100` | `#EBE3FD` | latar kartu sorotan | — |
+| `primary-200` | `#D7C8FB` | border aksen, garis fokus | — |
+| `primary-300` | `#B9A0F5` | ilustrasi, grafik sekunder | — |
+| `primary-500` | `#8B5CF0` | ikon, elemen dekoratif, grafik | — |
+| `primary` (600) | `#6D3FD8` | tombol utama, link, menu aktif, angka penting | putih di atasnya 6,3:1 |
+| `primary-700` | `#5A2FBA` | hover, teks di atas `primary-50` | 8,2:1 |
+| `primary-800` | `#462494` | teks judul berwarna | 10,8:1 |
+| `primary-900` | `#2B1760` | sidebar layout simulasi, hero gradient | 15:1 |
+| `ink` | `#1B1726` | teks utama | 17,5:1 |
+| `ink-2` | `#3E3850` | teks sekunder | 11,1:1 |
+| `muted` | `#6B6580` | label, keterangan | 5,5:1 |
+| `line` | `#E6E2EE` | border | — |
+| `surface` | `#F8F6FC` | latar area konten | — |
+| `success` | `#0F9F5F` / bg `#E3F8EE` / teks `#067647` | status baik | teks 5,1:1 |
+| `warning` | `#F5A524` / bg `#FFF4DE` / teks `#92400E` | menunggu, banner simulasi | teks 6,5:1 |
+| `danger` | `#D92D20` / bg `#FDECEA` / teks `#B42318` | rusak, gagal | teks 5,8:1 |
+| aksen `teal` | `#0E8F8A` (teks `#0B7A75`) | pilar B, fasilitas Puskesmas | — |
+| aksen `sky` | `#0B7BC4` | pilar C, info sekunder | 4,5:1 |
+
+Gradient hero: `#2B1760 → #6D3FD8`. Bayangan kartu lembut bernuansa ungu: `0 8px 24px rgba(43,23,96,.08)`.
+
+### 8.2 Tipografi & layout
+- **Font**: judul `Raleway` (700/800), isi `Heebo` (400–700). Self-host via `@fontsource` atau Bunny Fonts.
+- **Layout aplikasi**: sidebar putih 240px (brand + label peran + menu berikon; item aktif `primary-50` + teks `primary-700`), topbar (judul halaman + semester aktif + avatar), konten `surface`, kartu putih `rounded-2xl border-line`.
+- **Layout simulasi**: sidebar `primary-900` dengan logo & nama fasilitas fiktif (mis. "RSU Sehat Bersama" / "Puskesmas Sukamaju"), pemilih "Bertugas sebagai", `<x-sim.banner />` kuning di atas konten, tombol kembali ke halaman praktikum.
+- **Layout publik**: navbar putih, hero gradient dengan ilustrasi, kartu 6 unit bergambar, footer.
+
+### 8.3 Tidak kaku: hidup tapi tetap rapi
+- Setiap halaman utama punya **unsur visual**: ilustrasi hero, ilustrasi unit pada kartu, ikon pada menu & statistik, foto alat di inventaris, avatar pengguna.
+- **State kosong bergambar** (ilustrasi + kalimat ramah + tombol aksi), bukan teks polos.
+- Dekorasi halus: bentuk/gradient lembut di hero, kartu dengan hover terangkat, transisi `150–250ms`, skeleton loading. Hormati `prefers-reduced-motion`.
+- Banner sambutan di beranda tiap peran (ilustrasi + nama + ringkasan hari ini).
+- Jangan berlebihan: maksimal satu ilustrasi besar per layar kerja; tabel transaksi tetap bersih dan padat.
+
+### 8.4 Gambar & ilustrasi (sementara buatan sendiri, nanti diganti dosen)
+- Semua gambar bawaan **dibuat sendiri** sebagai **SVG orisinal** bergaya flat memakai palet §8.1, disimpan di `public/images/` dengan nama slot tetap. Contoh: `hero-beranda.svg`, `login.svg`, `unit-u01.svg`…`unit-u06.svg`, `fasilitas-rs.svg`, `fasilitas-puskesmas.svg`, `logo-rs-simulasi.svg`, `logo-puskesmas-simulasi.svg`, `sambutan-{peran}.svg`, `kosong-*.svg`, `error-403.svg`/`404`/`500`, `avatar-default.svg`.
+- Panggil gambar lewat helper `site_image('slot')` / komponen `<x-ui.image slot="..."/>` yang membaca `site_images` dulu, lalu jatuh ke bawaan. Dengan begitu, mengganti gambar cukup lewat **/admin/tampilan** (upload) atau menimpa file dengan nama yang sama, tanpa mengubah kode.
+- Daftar slot + ukuran rekomendasi dicatat di `docs/gambar.md` agar dosen tahu gambar apa yang bisa diganti.
+- Semua `<img>` wajib punya `alt` Bahasa Indonesia, `loading="lazy"` (kecuali hero), dan ukuran tetap agar tidak bergeser. Foto unggahan dikonversi/dikompres (maks. lebar 1600px).
+- **Dilarang**: gambar dari internet tanpa lisensi jelas, foto pasien/orang nyata tanpa izin, logo BPJS/Kemenkes/SATUSEHAT, dan logo universitas sebelum disetujui Prodi.
+
+### 8.5 Komponen Blade
+`resources/views/components/ui/`: `button` (primary/outline/ghost/danger), `card`, `stat` (dengan ikon), `chip` (info/success/warning/danger/gray), `table`, `input`, `select`, `textarea`, `modal`, `page-header`, `empty-state` (dengan ilustrasi), `progress`, `image`, `avatar`, `welcome-banner`, plus `sim/banner`, `sim/role-switcher`, `sim/facility-badge`.
+
+Setiap daftar dan tabel wajib punya state kosong, loading (`wire:loading`/skeleton), dan error. Kontras teks minimal AA, target klik ≥ 36px. Responsif: utamakan komputer lab (≥1280px), nyaman di laptop 1366px, bisa dibuka di tablet.
 
 ## 9. Seeder & data contoh
 
-- `RoleSeeder`, `UnitSeeder` (6 unit), `CourseSeeder` (12 MK + pemetaan unit §1 + contoh CPMK), `IndicatorSeeder` (7 indikator), `ChecklistTemplateSeeder` (kesiapan, penutupan, K3 dari Bab 7.2 & 8.2), `AuditChecklistSeeder` (aspek A–G Lampiran 1), `InventorySeeder` (daftar alat Bab IV per unit beserta jumlah usulan), `RoomSeeder` (Ruang Praktik Terpadu 50 m²/20 orang, Area Komputer).
-- `DemoSeeder` (hanya untuk lingkungan lokal/demo): 1 kepala lab, 3 dosen, 1 laboran, 40 mahasiswa fiktif, 2 kelas, 2 skenario contoh (U-01 "Registrasi pasien rawat jalan peserta JKN", U-04 "Salah identifikasi pasien saat pengambilan sampel"), dataset "Poli Umum – 20 pasien" lengkap dengan 1–2 jebakan.
-- Jangan memakai nama dosen atau pejabat asli dari PDF panduan di data contoh.
+- `RoleSeeder`, `UnitSeeder` (6 unit), `CourseSeeder` (12 MK + pemetaan §1 + contoh CPMK), `ChecklistTemplateSeeder` (kesiapan, penutupan, K3 dari Bab 7.2 & 8.2), `InventorySeeder` (alat Bab IV per unit), `RoomSeeder` (Ruang Praktik Terpadu 50 m²/20 orang, Area Komputer), `ReferenceCodeSeeder` (daftar kode latihan).
+- `SimDatasetSeeder`: paket "RSU Sehat Bersama – Poli Umum & Rawat Inap" (fasilitas RS fiktif: poli, IGD, 2 bangsal + tempat tidur, pegawai, penjamin, tarif, 20 pasien, isi klinis & hasil penunjang fiktif, 1–2 jebakan) dan paket "Puskesmas Sukamaju" (Tahap 2: wilayah Desa A/B, posyandu, sasaran balita).
+- `DemoSeeder` (lokal/demo saja): 1 kepala lab, 3 dosen, 1 laboran, 40 mahasiswa fiktif, 2 kelas, skenario contoh mengikuti **bukti praktik dokumen Bu Arum**:
+  - U-01: "Pasien lama → rawat inap → pindah tempat tidur → pulang" (tanpa membuat no. RM baru)
+  - U-02: "Telusuri berkas, lengkapi RME, finalisasi, lalu adendum"
+  - Alur lintas unit: "Satu pasien dari pendaftaran sampai tagihan lunas dan masuk laporan"
+- Jangan memakai nama dosen atau pejabat asli dari PDF panduan/dokumen dosen di data contoh.
 
-## 10. Tahapan build (mengikuti Bab 9.3 dan slide 18 deck)
+## 10. Tahapan build
 
-**Tahap 1 – Pemenuhan dasar (MVP)**
-1. Scaffold, auth (tanpa registrasi publik), 4 peran, layout publik/aplikasi/simulasi, komponen UI, token desain
-2. Data induk: pengguna (termasuk impor Excel), unit, MK, CPMK, semester, ruang
-3. Kelas praktikum, kelompok, wizard skenario (6 langkah), rubrik + template
-4. Sesi praktikum: penjadwalan → booking ruang, presensi kode, workspace/sandbox, reset
-5. Simulasi **U-01** (pendaftaran, antrean, admission, cetak) dan **U-02** (RME, indeks, tracer)
-6. Pengumpulan, penilaian rubrik, rekap + ekspor Excel/PDF
-7. Lab: jadwal/booking (cek bentrok & kapasitas), inventaris (+ label QR), checklist kesiapan/penutupan, logbook otomatis
-8. Halaman beranda tiap peran sesuai mockup
+Cara kerja tiap langkah: **rancangan → backend (migrasi → model/enum/policy → action → test) → frontend (komponen Livewire + view) → cek tampilan di browser terhadap mockup.**
 
-**Tahap 2 – Integrasi digital**: simulasi U-03, U-04, U-05; skenario lintas unit (data U-01 → U-02 → U-03); pantau sesi langsung; peminjaman, pemeliharaan, kerusakan; indikator otomatis.
+**Langkah 0 – Rancangan teknis (sekarang):** ERD Tahap 1 di `docs/erd/`, alur utama (sesi praktikum, alur satu pasien), kamus tabel dengan penjelasan sederhana. Disepakati user sebelum coding.
 
-**Tahap 3 – Pengembangan unggulan**: simulasi U-06; audit kelayakan + RTL lengkap; survei kepuasan; analitik nilai per CPMK; laporan semester untuk Prodi/Fakultas/LPM; simulasi kebijakan.
+**Tahap 1 – MVP: "satu pasien dari loket sampai laporan"**
+1. Fondasi: scaffold, auth (tanpa registrasi publik), 4 peran aplikasi, token desain ungu, layout publik/aplikasi/simulasi, komponen UI, gambar bawaan + `site_image()`
+2. Data induk akademik & lab: pengguna (+ impor Excel), unit, MK, CPMK, semester, ruang
+3. Kelas, kelompok, wizard skenario, rubrik + template
+4. Sesi praktikum: booking ruang, presensi kode, workspace/sandbox, peran simulasi, paket data, **arsip lalu reset**, jejak aktivitas
+5. Data induk simulasi (fasilitas, unit layanan, bangsal, tempat tidur, pegawai, penjamin, layanan, tarif)
+6. **U-01** lengkap (registrasi → antrean → rawat jalan → penunjang → admisi → pindah → pulang)
+7. **U-02** lengkap (indeks, berkas & tracer, RME, kode, kelengkapan, finalisasi + adendum, log akses)
+8. **U-05B bagian tagihan & kasir** (layanan selesai → tagihan → pembayaran → kuitansi → rekap kas)
+9. **U-03 bagian rekap, dasbor, laporan & ekspor** dari data U-01/U-02/U-05B
+10. Pengumpulan, penilaian rubrik, rekap nilai + ekspor Excel/PDF
+11. Lab: jadwal/booking (bentrok & kapasitas), inventaris (+ QR & foto), checklist, logbook otomatis
+12. Beranda tiap peran + halaman publik + /admin/tampilan
 
-Kerjakan satu langkah dalam satu siklus: migrasi → model/enum/policy → action → komponen Livewire + view → test → cek tampilan di browser terhadap mockup.
+**Tahap 2 – Modul lanjutan:** U-03 impor/validasi/kamus data + demo pertukaran data; U-05A SDM; U-05B lengkap (anggaran, belanja & utang, unit cost, rekonsiliasi); U-05C logistik; U-06 SIMPUS; pantau sesi langsung; peminjaman, pemeliharaan, kerusakan; cadangan & uji pemulihan.
+
+**Tahap 3 – Pengembangan:** analitik nilai per CPMK, laporan semester untuk Prodi/Fakultas, fitur "Pengembangan" di dokumen Bu Arum (rekrutmen/kinerja, jurnal & buku besar, kode batang, dsb.), sandbox SATUSEHAT opsional.
+
+**DITUNDA (menunggu konfirmasi mitra/dosen):** simulasi U-04 Mutu & Keselamatan Pasien; mutu lab (dokumen terkendali, 7 indikator Bab 9.1, audit kelayakan, RTL, survei kepuasan).
 
 ## 11. Definition of Done per fitur
 
-- Migrasi, factory, dan seeder tersedia; `php artisan migrate:fresh --seed` berhasil.
-- Policy dan route middleware terpasang, dengan test akses untuk peran yang diizinkan dan yang ditolak.
-- Test Pest untuk alur utama dan rumus (nilai rubrik, RPN, grading risiko, indikator, bentrok booking).
-- Tampilan sesuai token dan mockup, teks UI berbahasa Indonesia, state kosong/loading/error ada.
-- Fitur simulasi menampilkan banner simulasi, dan ekspor/cetaknya memuat label simulasi.
+- Migrasi, factory, seeder tersedia; `php artisan migrate:fresh --seed` berhasil.
+- Policy, middleware, dan izin peran simulasi terpasang, dengan test untuk peran yang diizinkan dan ditolak.
+- Test Pest untuk alur utama dan rumus (nilai rubrik, bentrok booking, tagihan = layanan × tarif saat transaksi, unit cost, saldo stok, cakupan program).
+- **Uji penerimaan dokumen Bu Arum** untuk modul terkait lolos sebagai feature test:
+  - U-01: pasien lama memakai no. RM lama, kunjungan dapat nomor baru, tempat tidur tidak bisa dipakai dua episode aktif.
+  - U-02: RME bisa difinalisasi, koreksi menghasilkan adendum, pengguna tanpa hak tidak bisa melihat isi klinis.
+  - U-03: baris impor salah bisa ditelusuri; rekap dasbor dan ekspor dengan filter yang sama menghasilkan angka yang sama.
+  - U-05: kebutuhan tenaga bisa dihitung ulang; tagihan cocok dengan transaksi; pengiriman & penerimaan menghasilkan saldo tepat.
+  - U-06: satu kegiatan bisa ditelusuri dari rencana sampai laporan; cakupan bisa dihitung ulang per sasaran, wilayah, periode.
+  - Lintas unit: reset memulihkan data awal sesi; hasil kelas lain tetap bisa diakses sesuai peran; (Tahap 2) cadangan bisa dipulihkan di ruang uji.
+- Tampilan sesuai token & mockup, ada unsur visual (§8.3), teks UI Bahasa Indonesia, state kosong/loading/error ada.
+- Layar simulasi menampilkan banner; cetak/ekspor memuat label simulasi.
 - `vendor/bin/pint` bersih.
 
 ## 12. Hal yang tidak boleh dilakukan
 
 - Mengisi atau menyarankan data pasien nyata, termasuk untuk "contoh realistis".
 - Memanggil API BPJS/SATUSEHAT/Kemenkes sungguhan.
+- Membangun fitur yang ditunda (U-04, mutu lab) tanpa konfirmasi user.
 - Menambah React/Inertia-React atau framework CSS lain selain Tailwind.
-- Menyalin aset, logo, atau teks dari simrscendana.id. Situs itu hanya acuan gaya umum (biru-putih, kartu modul, tampilan dashboard).
-- Menampilkan logo/nama universitas dengan cara yang menyiratkan dokumen resmi sebelum disetujui pihak Prodi.
+- Menyalin aset, logo, atau teks dari simrscendana.id atau situs lain; memakai gambar tanpa lisensi.
+- Menampilkan logo/nama universitas dengan cara yang menyiratkan dokumen resmi sebelum disetujui Prodi.
+- Menambahkan atribusi AI di commit/PR (lihat §0 Aturan Git).
 
-## 13. Keputusan terbuka (perbarui setelah masukan dosen)
+## 13. Keputusan
 
+**Sudah diputuskan**
+- [x] Rancangan disetujui dosen (Des 2026)
+- [x] Dokumen Bu Arum = acuan detail simulasi; deck = acuan visual + pilar B & C (22 Des 2026)
+- [x] Warna dasar ungu sesuai warna fakultas, palet §8.1 (22 Des 2026; ganti bila fakultas memberi kode resmi)
+- [x] U-04 dan mutu lab ditunda (22 Des 2026)
+- [x] Tahap 1 = alur satu pasien U-01 → U-02 → tagihan U-05B → laporan U-03
+- [x] Tampilan memakai ilustrasi; gambar sementara buatan sendiri, bisa diganti lewat /admin/tampilan
+
+**Masih terbuka**
 - [ ] Nama final aplikasi (sementara: SILAKES)
-- [ ] Unit prioritas Tahap 1 (usulan: U-01 & U-02)
-- [ ] Skenario/kasus/SOP awal dari dosen pengampu
+- [ ] Kode warna resmi fakultas (bila ada)
+- [ ] Konfirmasi mitra soal manajemen mutu (U-04 & mutu lab)
+- [ ] Paket kasus/SOP/isi klinis fiktif dari dosen pengampu
 - [ ] Format rubrik & bobot standar prodi; format ekspor nilai (SIAKAD?)
 - [ ] Login: akun lokal vs SSO kampus
-- [ ] Server/hosting & domain (contoh di mockup: `silakes.unisvet.ac.id`, belum pasti)
+- [ ] Server: lokal di lab atau hosting privat (dokumen Bu Arum: keduanya mungkin); domain
 - [ ] Kebijakan retensi data sesi (arsip/hapus di akhir semester)
