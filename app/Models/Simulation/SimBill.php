@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Models\Simulation;
+
+use App\Enums\BillStatus;
+use App\Models\Concerns\BelongsToWorkspace;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Tagihan per kunjungan.
+ */
+#[Fillable(['sim_workspace_id', 'sim_visit_id', 'bill_number', 'sim_payer_id', 'total_amount', 'paid_amount', 'status', 'finalized_at'])]
+class SimBill extends Model
+{
+    use BelongsToWorkspace;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'total_amount' => 'decimal:2',
+            'paid_amount' => 'decimal:2',
+            'status' => BillStatus::class,
+            'finalized_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<SimVisit, $this>
+     */
+    public function visit(): BelongsTo
+    {
+        return $this->belongsTo(SimVisit::class, 'sim_visit_id');
+    }
+
+    /**
+     * @return BelongsTo<SimPayer, $this>
+     */
+    public function payer(): BelongsTo
+    {
+        return $this->belongsTo(SimPayer::class, 'sim_payer_id');
+    }
+
+    /**
+     * @return HasMany<SimBillItem, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(SimBillItem::class);
+    }
+
+    /**
+     * @return HasMany<SimPayment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(SimPayment::class);
+    }
+}

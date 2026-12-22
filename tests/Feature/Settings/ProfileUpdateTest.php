@@ -106,7 +106,8 @@ class ProfileUpdateTest extends TestCase
             ->assertHasNoErrors()
             ->assertRedirect('/');
 
-        $this->assertNull($user->fresh());
+        // Pengguna memakai soft delete: akun tidak hilang permanen, bisa dipulihkan admin.
+        $this->assertSoftDeleted($user);
         $this->assertFalse(auth()->check());
     }
 

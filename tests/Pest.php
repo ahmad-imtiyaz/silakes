@@ -1,5 +1,14 @@
 <?php
 
+use App\Models\AcademicTerm;
+use App\Models\Course;
+use App\Models\PracticumClass;
+use App\Models\PracticumGroup;
+use App\Models\PracticumSession;
+use App\Models\Scenario;
+use App\Models\SimWorkspace;
+use App\Models\User;
+use App\Simulation\CurrentWorkspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +53,42 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Membuat satu workspace simulasi minimal beserta rantai datanya
+ * (dosen, mata kuliah, semester, kelas, skenario, sesi) untuk keperluan test.
+ */
+function createWorkspace(string $label = 'A'): SimWorkspace
 {
-    // ..
+    $lecturer = User::factory()->create();
+    $course = Course::query()->firstOrCreate(['code' => 'TST-001'], ['name' => 'Mata Kuliah Uji', 'credits' => 2]);
+    $term = AcademicTerm::query()->firstOrCreate(['name' => 'Semester Uji'], ['starts_on' => '2027-02-01', 'ends_on' => '2027-07-31', 'is_active' => true]);
+    $class = PracticumClass::query()->create(['course_id' => $course->id, 'academic_term_id' => $term->id, 'lecturer_id' => $lecturer->id, 'name' => 'Kelas '.$label]);
+    $scenario = Scenario::query()->create(['owner_id' => $lecturer->id, 'course_id' => $course->id, 'title' => 'Skenario '.$label]);
+    $session = PracticumSession::query()->create([
+        'scenario_id' => $scenario->id,
+        'practicum_class_id' => $class->id,
+        'starts_at' => now(),
+        'ends_at' => now()->addHours(2),
+    ]);
+    $group = PracticumGroup::query()->create(['practicum_class_id' => $class->id, 'name' => 'Kelompok '.$label]);
+
+    return SimWorkspace::query()->create([
+        'practicum_session_id' => $session->id,
+        'owner_type' => 'group',
+        'owner_id' => $group->id,
+        'seeded_at' => now(),
+    ]);
+}
+
+/**
+ * Menjalankan kode di dalam workspace tertentu (WorkspaceScope aktif).
+ *
+ * @template T
+ *
+ * @param  Closure(): T  $callback
+ * @return T
+ */
+function inWorkspace(SimWorkspace $workspace, Closure $callback): mixed
+{
+    return app(CurrentWorkspace::class)->run($workspace, $callback);
 }

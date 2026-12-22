@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\SubmissionStatus;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Pengumpulan hasil kerja satu workspace.
+ */
+#[Fillable(['sim_workspace_id', 'status', 'submitted_at', 'reflection', 'final_score', 'feedback', 'graded_by', 'graded_at'])]
+class Submission extends Model
+{
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => SubmissionStatus::class,
+            'submitted_at' => 'datetime',
+            'final_score' => 'decimal:2',
+            'graded_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<SimWorkspace, $this>
+     */
+    public function workspace(): BelongsTo
+    {
+        return $this->belongsTo(SimWorkspace::class, 'sim_workspace_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function gradedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'graded_by');
+    }
+
+    /**
+     * @return HasMany<AssessmentScore, $this>
+     */
+    public function scores(): HasMany
+    {
+        return $this->hasMany(AssessmentScore::class);
+    }
+
+    /**
+     * @return HasMany<MemberScoreAdjustment, $this>
+     */
+    public function memberAdjustments(): HasMany
+    {
+        return $this->hasMany(MemberScoreAdjustment::class);
+    }
+}

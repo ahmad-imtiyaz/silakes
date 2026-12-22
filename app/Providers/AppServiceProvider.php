@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Booking;
+use App\Models\PracticumGroup;
+use App\Models\PracticumSession;
+use App\Models\User;
+use App\Simulation\CurrentWorkspace;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -15,7 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Satu instance per request (aman juga untuk Octane/queue).
+        $this->app->scoped(CurrentWorkspace::class);
     }
 
     /**
@@ -24,6 +31,20 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureMorphMap();
+    }
+
+    /**
+     * Nama pendek untuk kolom *_type polimorfik (mis. sim_workspaces.owner_type = 'group').
+     */
+    protected function configureMorphMap(): void
+    {
+        Relation::morphMap([
+            'user' => User::class,
+            'group' => PracticumGroup::class,
+            'practicum_session' => PracticumSession::class,
+            'booking' => Booking::class,
+        ]);
     }
 
     /**

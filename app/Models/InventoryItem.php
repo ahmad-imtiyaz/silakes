@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ItemCondition;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * Alat lab (Lampiran 2).
+ */
+#[Fillable(['code', 'name', 'specification', 'brand', 'unit_id', 'room_id', 'quantity', 'condition', 'pic_id', 'acquired_on', 'funding_source', 'qr_label', 'photo_path'])]
+class InventoryItem extends Model
+{
+    use SoftDeletes;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'quantity' => 'integer',
+            'condition' => ItemCondition::class,
+            'acquired_on' => 'date',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Unit, $this>
+     */
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class, 'unit_id');
+    }
+
+    /**
+     * @return BelongsTo<Room, $this>
+     */
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class, 'room_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function pic(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'pic_id');
+    }
+
+    /**
+     * @return BelongsToMany<Scenario, $this>
+     */
+    public function scenarios(): BelongsToMany
+    {
+        return $this->belongsToMany(Scenario::class)->withPivot('quantity_needed');
+    }
+}

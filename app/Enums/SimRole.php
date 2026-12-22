@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Enums;
+
+use App\Enums\Concerns\HasOptions;
+
+/**
+ * Peran yang DIPERANKAN mahasiswa di dalam simulasi (AGENT.md §4.2).
+ * Berbeda dengan peran aplikasi (AppRole). Peran Tahap 2 (SDM, logistik, Puskesmas)
+ * ditambahkan saat modulnya dibangun.
+ */
+enum SimRole: string
+{
+    use HasOptions;
+
+    // U-01 Administrasi Pelayanan
+    case FrontDesk = 'front_desk';
+    case Admission = 'admission';
+    case Ancillary = 'ancillary';
+    case Cashier = 'cashier';
+
+    // U-02 Rekam Medis
+    case MedicalRecords = 'medical_records';
+    case Coder = 'coder';
+    case CareProvider = 'care_provider';
+
+    // U-03 Sistem Informasi
+    case DataOperator = 'data_operator';
+    case Analyst = 'analyst';
+    case Executive = 'executive';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::FrontDesk => 'Petugas Loket',
+            self::Admission => 'Petugas Admisi/Bangsal',
+            self::Ancillary => 'Petugas Penunjang',
+            self::Cashier => 'Kasir',
+            self::MedicalRecords => 'Petugas Rekam Medis',
+            self::Coder => 'Petugas Pengodean',
+            self::CareProvider => 'Petugas Pelayanan',
+            self::DataOperator => 'Operator Data',
+            self::Analyst => 'Analis',
+            self::Executive => 'Pimpinan',
+        };
+    }
+
+    /**
+     * Kode unit praktik tempat peran ini terutama bekerja.
+     */
+    public function unitCode(): string
+    {
+        return match ($this) {
+            self::FrontDesk, self::Admission, self::Ancillary => 'U-01',
+            self::Cashier => 'U-05',
+            self::MedicalRecords, self::Coder, self::CareProvider => 'U-02',
+            self::DataOperator, self::Analyst, self::Executive => 'U-03',
+        };
+    }
+
+    /**
+     * Apakah peran ini boleh melihat isi klinis RME (uji penerimaan U-02).
+     */
+    public function canViewClinicalContent(): bool
+    {
+        return in_array($this, [self::CareProvider, self::MedicalRecords, self::Coder], true);
+    }
+}
