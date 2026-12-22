@@ -28,6 +28,10 @@
 | `FK` | Foreign Key | kolom yang **menunjuk** ke tabel lain, misalnya `sim_patient_id` menunjuk ke pasien |
 | `UK` | Unique Key | nilainya tidak boleh kembar, misalnya email |
 
+### Catatan teknis
+
+- Kolom bertipe `enum` di diagram **disimpan sebagai teks pendek (string)** di database, dan pilihan nilainya dijaga oleh *enum* PHP. Dengan begitu, menambah pilihan baru tidak perlu mengubah struktur tabel.
+
 ### Kolom standar yang tidak digambar (supaya diagram tidak penuh)
 
 - Semua tabel punya `id`, `created_at`, `updated_at`.

@@ -137,7 +137,7 @@ Peta peran → izin disimpan di kode (`app/Simulation/SimPermissions.php` atau e
 
 ## 5. Model domain (rancangan tabel)
 
-> Ini kerangka. Rincian kolom, tipe, indeks, dan relasi difinalkan di ERD (Langkah 0, `docs/erd/`). Nama tabel dalam bahasa Inggris. Semua tabel memakai `id` + `timestamps`; `softDeletes` pada data master.
+> Rincian kolom, tipe, indeks, dan relasi ada di ERD (`docs/erd/`) dan migrasi (`database/migrations/2026_12_23_*`). Kolom status/jenis disimpan sebagai string + enum PHP, bukan enum database. Nama tabel dalam bahasa Inggris. Semua tabel memakai `id` + `timestamps`; `softDeletes` pada data master.
 
 ### 5.1 Data induk akademik & lab
 - `users`: name, email (unique), nim (nullable, unique), nidn (nullable, unique), password, is_active, last_login_at, avatar_path
@@ -147,7 +147,7 @@ Peta peran → izin disimpan di kode (`app/Simulation/SimPermissions.php` atau e
 - `academic_terms`: name ("Genap 2026/2027"), starts_on, ends_on, is_active
 - `rooms`: name, zone, capacity, area_m2, notes (Bab 3.2: 2,5 m²/mahasiswa; validasi kapasitas booking)
 - `practicum_classes`: course_id, academic_term_id, lecturer_id, name (rombel) · pivot `practicum_class_student`
-- `groups`: practicum_class_id, name · pivot `group_user`
+- `practicum_groups`: practicum_class_id, name · pivot `practicum_group_user` (bukan `groups`: kata khusus MySQL 8)
 
 ### 5.2 Skenario, sesi, workspace (Bab 6.2 + komponen bersama)
 - `scenarios`: owner_id, course_id, title, objective, briefing (rich text), mode (`individual`|`group`), duration_minutes, type (`practicum`|`exam`), status (`draft`|`published`), rubric_id, sim_dataset_id, facility_type (`hospital`|`puskesmas`|`both`)

@@ -74,13 +74,13 @@ erDiagram
         bigint practicum_class_id FK
         bigint user_id FK
     }
-    groups {
+    practicum_groups {
         bigint id PK
         bigint practicum_class_id FK
         string name
     }
-    group_user {
-        bigint group_id FK
+    practicum_group_user {
+        bigint practicum_group_id FK
         bigint user_id FK
     }
 
@@ -94,9 +94,9 @@ erDiagram
     users ||--o{ practicum_classes : "diampu dosen"
     practicum_classes ||--o{ practicum_class_student : "berisi"
     users ||--o{ practicum_class_student : "ikut kelas"
-    practicum_classes ||--o{ groups : "dibagi jadi"
-    groups ||--o{ group_user : "beranggota"
-    users ||--o{ group_user : "masuk kelompok"
+    practicum_classes ||--o{ practicum_groups : "dibagi jadi"
+    practicum_groups ||--o{ practicum_group_user : "beranggota"
+    users ||--o{ practicum_group_user : "masuk kelompok"
 ```
 
 ## Penjelasan tiap tabel
@@ -111,4 +111,4 @@ erDiagram
 | `academic_terms` | Semester | Hanya satu yang `is_active`, dan tampil di topbar |
 | `rooms` | Ruang lab | `capacity` dipakai untuk menolak booking yang kelebihan peserta (2,5 m²/mahasiswa) |
 | `practicum_classes` + `practicum_class_student` | Kelas praktikum (rombel) per semester | Satu kelas = satu mata kuliah + satu semester + satu dosen |
-| `groups` + `group_user` | Kelompok di dalam kelas | Satu mahasiswa hanya boleh di satu kelompok per kelas (dicek di aplikasi) |
+| `practicum_groups` + `practicum_group_user` | Kelompok di dalam kelas. Tidak memakai nama `groups` karena itu kata khusus di MySQL 8 | Satu mahasiswa hanya boleh di satu kelompok per kelas (dicek di aplikasi) |
