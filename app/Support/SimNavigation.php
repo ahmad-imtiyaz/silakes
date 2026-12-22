@@ -23,6 +23,11 @@ final class SimNavigation
                 ['label' => 'Penunjang', 'route' => 'sim.ancillary', 'icon' => 'beaker', 'abilities' => [SimAbility::ProcessAncillary, SimAbility::OrderAncillary]],
                 ['label' => 'Rawat Inap', 'route' => 'sim.inpatient', 'icon' => 'home-modern', 'abilities' => [SimAbility::ManageAdmission, SimAbility::ViewClinicalContent]],
             ],
+            'Rekam Medis (U-02)' => [
+                ['label' => 'Indeks & Berkas', 'route' => 'sim.records.index', 'icon' => 'folder-open', 'abilities' => [SimAbility::ManageRecordFiles, SimAbility::ViewClinicalContent]],
+                ['label' => 'Daftar RME', 'route' => 'sim.records', 'icon' => 'document-text', 'abilities' => [SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::CodeRecord]],
+                ['label' => 'Kerahasiaan', 'route' => 'sim.records.privacy', 'icon' => 'shield-check', 'abilities' => [SimAbility::ApproveRelease]],
+            ],
         ];
 
         $menu = [];

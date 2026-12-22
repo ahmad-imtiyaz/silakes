@@ -57,6 +57,16 @@ Kata sandi semua akun: `password`. Login bisa memakai **email, NIM, atau NIDN**.
 
 Versi terminal tanpa tampilan: `php artisan sim:walkthrough` (`--reset` untuk mengulang).
 
+## Mencoba alur rekam medis (U-02)
+
+Paket data membawa 4 kunjungan riwayat, jadi U-02 bisa dilatih tanpa mengerjakan U-01 dulu. Beri mahasiswa peran **Petugas Rekam Medis**, **Petugas Pengodean**, dan **Petugas Pelayanan** lewat ikon pensil di halaman sesi.
+
+- *Daftar RME* → buka RME `SIM-000013` sebagai Petugas Pelayanan → lengkapi formulir → **Simpan draf**
+- Petugas Rekam Medis: **Cek kelengkapan** → centang butir yang ada → **Verifikasi**. Coba juga `SIM-000003`: belum disahkan, jadi harus dikembalikan dengan catatan
+- Petugas Pengodean: tambah kode diagnosis/tindakan latihan; Petugas Rekam Medis menerima kodenya lalu **Finalisasi**
+- RME final (`SIM-000004`): koreksi lewat **Tambah adendum** (alasan wajib, versi lama tersimpan)
+- *Indeks & Berkas*: pinjamkan berkas ke poli (tracer) lalu catat kembali; *Kerahasiaan*: log akses (Petugas Loket yang membuka RME tercatat *Ditolak*) dan permintaan salinan
+
 ## Pemeriksaan kode
 
 ```bash

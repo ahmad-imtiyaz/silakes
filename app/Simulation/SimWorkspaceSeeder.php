@@ -212,13 +212,17 @@ class SimWorkspaceSeeder
         $status = MedicalRecordStatus::from($record['status']);
         $closedAt = $finishedAt->copy()->addDay();
 
-        $medicalRecord = SimMedicalRecord::query()->create([
+        $medicalRecord = new SimMedicalRecord([
             'sim_visit_id' => $visit->id,
             'form' => $record['form'],
             'status' => $status,
             'verified_at' => $status === MedicalRecordStatus::Draft ? null : $closedAt,
             'finalized_at' => $status === MedicalRecordStatus::Final ? $closedAt : null,
         ]);
+        // RME riwayat ditulis saat kunjungan berlangsung, bukan saat workspace diisi.
+        $medicalRecord->created_at = $visit->started_at;
+        $medicalRecord->updated_at = $status === MedicalRecordStatus::Draft ? $finishedAt : $closedAt;
+        $medicalRecord->save();
 
         foreach ($record['codes'] ?? [] as $code) {
             $reference = ReferenceCode::query()->where('code', $code['code'])->first();

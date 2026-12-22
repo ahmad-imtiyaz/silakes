@@ -2,6 +2,9 @@
     <x-ui.page-header :title="'Kunjungan '.$visit->visit_number" :back="route('sim.queue', [$workspace, 'unit' => $visit->sim_service_unit_id])" back-label="Antrean & poli">
         <x-slot:actions>
             <x-ui.chip :tone="$visit->status->color()" dot>{{ $visit->status->label() }}</x-ui.chip>
+            @if ($can['record'])
+                <flux:button variant="outline" icon="document-text" :href="route('sim.records.show', [$workspace, $visit->id])" wire:navigate>{{ $visit->medicalRecord ? 'Buka RME' : 'Isi RME' }}</flux:button>
+            @endif
             @if ($can['admit'])
                 <flux:button variant="outline" icon="home-modern" :href="route('sim.inpatient', [$workspace, 'kunjungan' => $visit->id])" wire:navigate>Rawat inap</flux:button>
             @endif
