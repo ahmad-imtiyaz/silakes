@@ -19,6 +19,9 @@ enum SimRole: string
     case Ancillary = 'ancillary';
     case Cashier = 'cashier';
 
+    // U-05B Keuangan
+    case FinanceOfficer = 'finance_officer';
+
     // U-02 Rekam Medis
     case MedicalRecords = 'medical_records';
     case Coder = 'coder';
@@ -36,6 +39,7 @@ enum SimRole: string
             self::Admission => 'Petugas Admisi/Bangsal',
             self::Ancillary => 'Petugas Penunjang',
             self::Cashier => 'Kasir',
+            self::FinanceOfficer => 'Bagian Keuangan',
             self::MedicalRecords => 'Petugas Rekam Medis',
             self::Coder => 'Petugas Pengodean',
             self::CareProvider => 'Petugas Pelayanan',
@@ -52,7 +56,7 @@ enum SimRole: string
     {
         return match ($this) {
             self::FrontDesk, self::Admission, self::Ancillary => 'U-01',
-            self::Cashier => 'U-05',
+            self::Cashier, self::FinanceOfficer => 'U-05',
             self::MedicalRecords, self::Coder, self::CareProvider => 'U-02',
             self::DataOperator, self::Analyst, self::Executive => 'U-03',
         };
@@ -70,6 +74,7 @@ enum SimRole: string
             self::Admission => [SimAbility::RegisterPatient, SimAbility::RegisterVisit, SimAbility::ManageAdmission],
             self::Ancillary => [SimAbility::ProcessAncillary],
             self::Cashier => [SimAbility::ManageBilling, SimAbility::RecordPayment],
+            self::FinanceOfficer => [SimAbility::ManageTariffs],
             self::MedicalRecords => [SimAbility::ViewClinicalContent, SimAbility::VerifyRecord, SimAbility::AddAddendum, SimAbility::ManageRecordFiles, SimAbility::ApproveRelease],
             self::Coder => [SimAbility::ViewClinicalContent, SimAbility::CodeRecord],
             self::CareProvider => [SimAbility::ServeVisit, SimAbility::OrderAncillary, SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::AddAddendum],

@@ -32,6 +32,7 @@ enum SimAbility: string
     case ManageBilling = 'manage_billing';
     case RecordPayment = 'record_payment';
     case ApprovePaymentCorrection = 'approve_payment_correction';
+    case ManageTariffs = 'manage_tariffs';
 
     // U-03 Laporan
     case ViewReports = 'view_reports';
@@ -57,6 +58,7 @@ enum SimAbility: string
             self::ManageBilling => 'mengelola tagihan',
             self::RecordPayment => 'mencatat pembayaran',
             self::ApprovePaymentCorrection => 'menyetujui koreksi pembayaran',
+            self::ManageTariffs => 'mengubah tarif layanan',
             self::ViewReports => 'melihat laporan',
             self::ManageReports => 'menyusun dan memfinalisasi laporan',
             self::ViewSourceData => 'menelusuri angka laporan ke data sumber',

@@ -38,13 +38,17 @@ final class SimNavigation
                 ['label' => 'Tagihan & Kasir', 'route' => 'sim.billing', 'icon' => 'banknotes', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection]],
                 ['label' => 'Rekap Kas', 'route' => 'sim.billing.cash', 'icon' => 'calculator', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReports]],
             ],
+            // Data induk bersama: semua peran boleh membaca (abilities kosong = selalu tampil).
+            'Bersama' => [
+                ['label' => 'Data Induk & Tarif', 'route' => 'sim.master', 'icon' => 'circle-stack', 'abilities' => []],
+            ],
         ];
 
         $menu = [];
 
         foreach ($groups as $heading => $items) {
             // Dosen pengampu (mode pantau) melihat semua menu dalam mode baca.
-            $visible = array_values(array_filter($items, fn (array $item) => $supervisor || collect($item['abilities'])->contains(fn (SimAbility $a) => $gate->canView($a))));
+            $visible = array_values(array_filter($items, fn (array $item) => $supervisor || $item['abilities'] === [] || collect($item['abilities'])->contains(fn (SimAbility $a) => $gate->canView($a))));
 
             if ($visible !== []) {
                 $menu[] = [
