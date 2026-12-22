@@ -1,9 +1,38 @@
 # Bab 15 · Riwayat pembaruan
 
-[← Bab 14](14-faq.md) · [Daftar isi](README.md)
+[← Bab 14](14-faq.md) · [Daftar isi](README.md) · [Bab 16 →](16-kesesuaian-dokumen.md)
 
 Catatan fitur yang ditambahkan di setiap langkah pembangunan, dari yang terbaru. Manual ikut
 diperbarui setiap kali ada fitur baru.
+
+## 23 Des 2026: Langkah 2h (Melengkapi sesuai dokumen rancangan dosen)
+
+Langkah ini memeriksa ulang seluruh isi dokumen rancangan Bu Arum dan Panduan Standar Minimal Lab,
+lalu menambahkan bagian Tahap 1 yang belum ada. Daftar periksa lengkapnya ada di
+[Bab 16](16-kesesuaian-dokumen.md).
+
+**Baru:**
+- Menu **Data Induk & Tarif** di ruang simulasi untuk semua peran: fasilitas & unit, bangsal & tempat
+  tidur, pegawai, penjamin, layanan & tarif, kode latihan ([Bab 8.7](08-ruang-simulasi.md#87-data-induk--tarif)).
+- Peran simulasi baru **Bagian Keuangan**, satu-satunya yang bisa **mengubah tarif**. Tarif punya
+  **periode berlaku**; tarif lama otomatis ditutup, alasan wajib, tagihan lama tidak berubah
+  ([Bab 11.8](11-u05b-tagihan-kasir.md#118-tarif-per-periode-bagian-keuangan)).
+- Menu **Peran & Hak Akses**: pemegang peran di ruang simulasi + **matriks hak akses** peran × tindakan
+  ([Bab 8.8](08-ruang-simulasi.md#88-peran--hak-akses)).
+- **Cetak tiket antrean** dan **kartu pasien** (kartu identitas berobat) dari layar pendaftaran
+  ([Bab 9.1 d](09-u01-pelayanan.md#d-mencetak-tiket-antrean--kartu-pasien)).
+- **Indeks Kasus** U-02: indeks diagnosis, tindakan, dan dokter per periode, unit, penjamin
+  ([Bab 10.12](10-u02-rekam-medis.md#1012-indeks-kasus-diagnosis-tindakan-dokter)).
+- Di halaman RME: kartu **Hasil penunjang** dan **Lampiran simulasi** (PDF/JPG/PNG, akses terbatas,
+  setiap pembukaan tercatat di log akses) ([Bab 10.11](10-u02-rekam-medis.md#1011-hasil-penunjang--lampiran-simulasi-di-rme)).
+- Manual: **Latihan H**, tanya jawab baru, dan **Bab 16 · Kesesuaian dengan dokumen acuan**.
+
+**Perubahan kecil:**
+- Tombol pendaftaran berganti nama dari *Daftar & cetak antrean* menjadi **Daftarkan kunjungan**;
+  tiket dicetak dari ringkasan yang muncul sesudahnya.
+- Halaman **Pendaftaran** kini menolak peran yang bukan petugas pendaftaran (contoh Kasir).
+- Rencana Tahap 1 bagian lab kini juga mencakup **peminjaman, pemeliharaan, dan laporan kerusakan
+  alat**, karena Panduan Bab 7.3 mewajibkan sistem informasi lab mencatatnya.
 
 ## 23 Des 2026: Langkah 2g (Wizard skenario & penjadwalan sesi)
 
@@ -139,9 +168,9 @@ Urutan bisa berubah sesuai kebutuhan dosen.
 |---|---|---|
 | Berikutnya | Kelas & kelompok (dosen/Kepala Lab), halaman kelola templat rubrik | Bab 4, Bab 5 |
 | | Data induk akademik (unit, mata kuliah, CPMK, semester, ruang) | Bab 4 |
-| | **Lab**: jadwal & booking ruang, inventaris (QR & foto), checklist, logbook | Bab 7 |
+| | **Lab** (Panduan Bab VII & Lampiran 2–3): jadwal & booking ruang (bentrok & kapasitas 2,5 m²/orang), inventaris (QR & foto), **peminjaman & pengembalian**, **pemeliharaan**, **laporan kerusakan**, checklist kesiapan/penutupan/K3, logbook otomatis, laporan kegiatan | Bab 7 |
 | | Halaman publik + **/admin/tampilan** (ganti gambar) | Bab 3, Bab 4 |
-| Tahap 2 | U-05A SDM, U-05B lanjutan, U-05C Logistik, U-06 Puskesmas, impor data U-03, peminjaman & pemeliharaan alat, cadangan data | Bab baru per modul |
+| Tahap 2 | U-03 impor, validasi & kamus data + demo pertukaran data, U-05A SDM, U-05B lanjutan (anggaran, belanja & utang, unit cost, rekonsiliasi), U-05C Logistik, U-06 Puskesmas + mode demonstrasi Puskesmas, pantau sesi langsung, cadangan & pemulihan data | Bab baru per modul |
 | Ditunda | U-04 Mutu & Keselamatan Pasien, mutu lab | – |
 
-[← Bab 14](14-faq.md) · [Daftar isi](README.md)
+[← Bab 14](14-faq.md) · [Daftar isi](README.md) · [Bab 16 →](16-kesesuaian-dokumen.md)

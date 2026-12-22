@@ -180,4 +180,43 @@ Buka **Rekap Kas**.
 
 - **Cetak rekap** membuka versi cetak (dengan label simulasi). Angkanya selalu sama dengan layar.
 
+## 11.8 Tarif per periode (Bagian Keuangan)
+
+Setiap tarif punya **periode berlaku**. Tarif bisa dibedakan per penjamin dan per kelas rawat (contoh
+kamar kelas 3 Rp150.000, VIP Rp750.000). Peran yang bisa mengubahnya hanya **Bagian Keuangan**. Peran
+lain hanya bisa melihat.
+
+1. Buka **Data Induk & Tarif** → tab **Layanan & Tarif**. Cari layanannya, contoh `KONS-UMUM`.
+2. Klik **Ubah tarif** di baris tarif yang ingin diganti (atau **Tetapkan tarif** bila belum ada).
+3. Isi jendela **Tarif baru**:
+
+   | Kolom | Aturan |
+   |---|---|
+   | **Penjamin**, **Kelas rawat** | Otomatis mengikuti baris yang diklik. *Semua penjamin · Semua kelas* berarti berlaku umum |
+   | **Tarif baru (Rp)** | Rupiah tanpa koma, contoh `90000` atau `90.000` |
+   | **Berlaku mulai** | **Paling cepat hari ini.** Tarif untuk tanggal yang sudah lewat tidak boleh diubah |
+   | **Alasan perubahan** | Wajib, minimal 5 karakter. Tercatat di jejak aktivitas |
+
+4. Klik **Simpan tarif**.
+
+![Ubah tarif: tanggal lampau ditolak](img/118-ubah-tarif-galat.jpg)
+
+Hasilnya:
+
+![Tarif baru terjadwal](img/119-ubah-tarif-berhasil.jpg)
+
+- Tarif lama **otomatis berakhir sehari sebelum** tarif baru berlaku (contoh *Sejak 01 Jan 2026 s.d. 31 Des 2026*).
+- Tarif baru tampil sebagai chip **Mulai 01 Jan 2027: Rp90.000** sampai tanggal itu tiba.
+- Klik **Riwayat** di bawah baris untuk melihat tarif-tarif sebelumnya.
+
+| Situasi | Yang terjadi |
+|---|---|
+| Tarif baru mulai **hari ini** | Layanan yang dicatat **mulai sekarang** memakai harga baru. Layanan yang sudah tercatat tetap memakai harga lama (harga dibekukan) |
+| Salah ketik tarif yang **berlaku mulai tanggal yang sama** | Simpan lagi dengan tanggal yang sama: angkanya diperbaiki, tidak membuat periode baru |
+| Tarif baru **sama** dengan tarif berlaku | Ditolak: *"Tarif baru sama dengan tarif yang sedang berlaku."* |
+| Sudah ada tarif yang dijadwalkan lebih lambat | Ditolak: tarif baru harus mulai **sesudah** tanggal tarif terjadwal itu |
+
+> 💡 Inilah sebabnya tagihan lama tidak berubah walau tarif naik: harga layanan **dibekukan** saat
+> layanan dicatat ([Bab 8.7](08-ruang-simulasi.md#87-data-induk--tarif)).
+
 [← Bab 10](10-u02-rekam-medis.md) · [Daftar isi](README.md) · [Bab 12 →](12-u03-sistem-informasi.md)

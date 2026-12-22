@@ -51,7 +51,7 @@ Pasien: **Siti Rahmawati** (`SIM-000007`), pasien **lama**, datang ke **Poli Umu
 | 2 | **Pendaftaran** → ketik `Siti` di **Cari pasien** | Muncul *Siti Rahmawati · SIM-000007* |
 | 3 | Klik pasien itu | Identitasnya tampil di kanan |
 | 4 | **Tujuan** *Poli Umum*, **Dokter** *dr. Ratna Kusuma (fiktif)*, **Penjamin** *Umum (bayar sendiri)* | |
-| 5 | Klik **Daftar & cetak antrean** | Pesan *Kunjungan KJ-… terdaftar. Nomor antrean Poli Umum: 1.* No. RM **tetap** `SIM-000007` |
+| 5 | Klik **Daftarkan kunjungan** | Pesan *Kunjungan KJ-… terdaftar. Nomor antrean Poli Umum: 1.* No. RM **tetap** `SIM-000007`. Ringkasan hijau berisi tombol **Cetak tiket antrean** dan **Kartu pasien** |
 
 > 🧪 **Uji jebakan:** klik **Pasien baru**, isi nama `Siti Rahmawati` dan tanggal lahir `21/04/1988`,
 > NIK `9999123456780001`, lalu **Simpan pasien**. Sistem memperingatkan calon pasien yang sama.
@@ -127,7 +127,7 @@ Pasien: **Siti Rahmawati** (`SIM-000007`) datang ke **IGD**, penjamin **JKN (tir
 
 | # | Peran | Lakukan | Hasil yang benar |
 |---|---|---|---|
-| 1 | Petugas Loket | **Pendaftaran** → cari `SIM-000007` → Tujuan **Instalasi Gawat Darurat**, Penjamin **JKN (tiruan)** → **Daftar & cetak antrean** | Kunjungan baru, No. RM tetap |
+| 1 | Petugas Loket | **Pendaftaran** → cari `SIM-000007` → Tujuan **Instalasi Gawat Darurat**, Penjamin **JKN (tiruan)** → **Daftarkan kunjungan** | Kunjungan baru, No. RM tetap |
 | 2 | Petugas Loket | **Antrean & Poli** → tab IGD → **Layani** | Kunjungan **Dilayani** |
 | 3 | Petugas Pelayanan | **Tambah layanan** → *Pelayanan IGD* → **Catat** | +Rp125.000 |
 | 4 | Petugas Admisi/Bangsal | Klik **Rawat inap** di halaman kunjungan → pilih tempat tidur kelas 3, contoh `MLT-01` → **Admisi** | Pasien di **Pasien sedang dirawat**, `MLT-01` **Terisi**, +Rp50.000 administrasi |
@@ -315,5 +315,67 @@ Gunakan hanya data simulasi.
 
 > 💡 Mau mengulang dari nol? Hapus skenario latihan: batalkan dulu sesinya (G3), lalu **Skenario** →
 > **⋯** → **Hapus**.
+
+## Latihan H: tiket & kartu pasien, hak akses, tarif, indeks kasus, dan lampiran RME
+
+Latihan ini mencoba fitur yang menyesuaikan dokumen rancangan dosen (Langkah 2h). Dikerjakan di
+**Kelompok 2** sesi *15 Feb 2027* (kelas 4A), yang sudah berisi 5 kunjungan riwayat beserta RME-nya.
+
+**Bagian 0 · Dosen menambah peran** (masuk sebagai **dosen1**)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 1 | **Sesi Praktikum** → **Kelola** sesi 15 Feb → kartu **Kelompok 2** → ✎ di baris **Laksana Tamba** | Jendela peran terbuka; *Petugas Loket* sudah tercentang |
+| 2 | Centang juga **Bagian Keuangan** (U-05) dan **Petugas Rekam Medis** (U-02) → **Simpan peran** | Chip peran Laksana bertambah menjadi tiga |
+
+**Bagian 1 · Tiket antrean & kartu pasien** (masuk sebagai Laksana Tamba, NIM `9926010009`, lalu masuk ruang simulasi)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 3 | **Bertugas sebagai** → **Petugas Loket** → **Pendaftaran** → cari `SIM-000003` → klik *Citra Lestari* | Identitas tampil di kotak **2**, ada tombol **Kartu pasien** di kanan nama |
+| 4 | **Tujuan** *Poli Umum* → **Daftarkan kunjungan** | Ringkasan hijau *Kunjungan KJ-… terdaftar* dengan **Nomor antrean** |
+| 5 | Klik **Cetak tiket antrean** | Tab baru: tiket bernomor antrean besar, nama pasien, No. RM `SIM-000003`, no. kunjungan, label simulasi |
+| 6 | Kembali ke tab ruang simulasi → klik **Kartu pasien** | Tab baru: kartu seukuran KTP berisi **SIM-000003** dan *Citra Lestari* |
+
+**Bagian 2 · Membaca matriks hak akses**
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 7 | Menu **Peran & Hak Akses** | Kiri: anggota Kelompok 2 dan perannya. Laksana punya tiga chip; *Petugas Loket* berwarna ungu (aktif) |
+| 8 | Di matriks, cari baris **Mengubah tarif layanan** | ✓ hanya di kolom **Bagian Keuangan** |
+| 9 | Cari baris **Melihat isi klinis rekam medis** | Kolom **Petugas Loket** kosong (·). Inilah sebabnya loket tidak bisa membuka RME |
+
+**Bagian 3 · Mengubah tarif** (Bagian Keuangan)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 10 | **Bertugas sebagai** → **Bagian Keuangan** → **Data Induk & Tarif** → tab **Layanan & Tarif** → cari `KONS-UMUM` | Satu baris: *Konsultasi dokter umum*, **Rp75.000**, *Sejak 01 Jan 2026* |
+| 11 | **Ubah tarif** → **Tarif baru** `90.000`, **Berlaku mulai** tanggal **kemarin**, kosongkan alasan → **Simpan tarif** | Dua pesan merah: *Tarif baru berlaku paling cepat hari ini…* dan *Tulis alasan perubahan tarif.* |
+| 12 | Ganti **Berlaku mulai** ke **besok**, **Alasan** `Penyesuaian tarif latihan` → **Simpan tarif** | Notifikasi *Tarif Rp90.000 berlaku mulai …*. Periode lama berakhir **hari ini**, muncul chip **Mulai (besok): Rp90.000** |
+| 13 | **Ubah tarif** lagi → `90.000`, tanggal **besok** lagi, alasan apa saja → **Simpan tarif**. Lalu ulangi dengan `95.000` | Yang pertama ditolak: *Tarif baru sama dengan tarif yang sedang berlaku.* Yang kedua **memperbaiki** tarif besok menjadi Rp95.000 (tanggal sama = koreksi salah ketik, bukan periode baru) |
+
+**Bagian 4 · Indeks kasus & lampiran RME** (Petugas Rekam Medis)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 14 | **Bertugas sebagai** → **Petugas Rekam Medis** → **Indeks Kasus** (periode *30 hari terakhir*) | Indeks diagnosis berisi **I10** dan **J06.9**, masing-masing 1 kasus |
+| 15 | Klik baris **I10** | Terbuka daftar kasus: *Dewi Anggraeni* (`SIM-000004`), Poli Penyakit Dalam, chip **Utama**, **Terverifikasi** |
+| 16 | Tab **Indeks tindakan** | Berisi **89.7** |
+| 17 | Tab **Indeks dokter** → klik dokter teratas | Daftar kunjungannya beserta diagnosis utama (atau *belum dikode*) |
+| 18 | **Daftar RME** → buka RME *Mega Utami* (`SIM-000013`, draf) → gulir ke **Lampiran simulasi** | Kartu **Hasil penunjang** menulis *Tidak ada permintaan penunjang*. Kartu lampiran berisi formulir unggah |
+| 19 | **Judul lampiran** `Hasil lab tiruan`, pilih berkas PDF apa saja yang **tidak berisi data pribadi**, tunggu *Mengunggah…* hilang → **Lampirkan** | Notifikasi *Lampiran ditambahkan.* Lampiran tampil dengan nama berkas, ukuran, dan namamu |
+| 20 | Klik judul lampiran | Berkas terbuka di tab baru. Di kartu **Log akses RME ini** (kanan) bertambah baris *Petugas Rekam Medis · Lihat · Diizinkan* |
+
+**Tantangan tambahan (opsional):**
+
+| # | Lakukan | Yang diharapkan |
+|---|---|---|
+| H1 | Salin alamat tab lampiran (langkah 20). **Bertugas sebagai** → **Petugas Loket**, lalu tempel alamat itu di tab baru | Halaman *403* (tidak berhak). Menu **Indeks Kasus** juga tidak tampil untuk Petugas Loket |
+| H2 | Kembali sebagai **Petugas Rekam Medis** → **Kerahasiaan** → nyalakan **Hanya yang ditolak** | Ada baris *Petugas Loket · Lihat · Ditolak* untuk RME `SIM-000013` |
+| H3 | Buka RME *Dewi Anggraeni* (`SIM-000004`, **final**) | Kartu lampiran tidak punya formulir unggah: *RME sudah final, jadi lampiran tidak bisa ditambah atau dihapus.* |
+| H4 | Daftarkan pasien IGD sebagai Petugas Loket (Tujuan *Instalasi Gawat Darurat*) | Ringkasan hijau hanya punya tombol **Kartu pasien** (IGD tanpa nomor antrean) |
+
+> 💡 Selesai berlatih? Dosen bisa mengembalikan data Kelompok 2 lewat **Reset** di halaman sesi
+> ([Bab 5.11](05-dosen.md#511-arsipkan-lalu-reset-ruang-simulasi)). Hasil latihan disimpan ke arsip lebih dulu.
 
 [← Bab 12](12-u03-sistem-informasi.md) · [Daftar isi](README.md) · [Bab 14 →](14-faq.md)

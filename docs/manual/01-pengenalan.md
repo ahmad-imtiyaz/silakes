@@ -26,14 +26,17 @@ semua datanya buatan.
 
 | Kode | Unit | Status |
 |---|---|---|
-| U-01 | Administrasi Pelayanan Kesehatan (pendaftaran, antrean, rawat jalan, penunjang, rawat inap) | ✅ Sudah ada, lihat [Bab 9](09-u01-pelayanan.md) |
-| U-02 | Rekam Medis & Informasi Kesehatan (indeks, berkas, RME, kode, finalisasi, adendum, kerahasiaan) | ✅ Sudah ada, lihat [Bab 10](10-u02-rekam-medis.md) |
+| U-01 | Administrasi Pelayanan Kesehatan (pendaftaran, kartu pasien, tiket antrean, rawat jalan, penunjang, rawat inap) | ✅ Sudah ada, lihat [Bab 9](09-u01-pelayanan.md) |
+| U-02 | Rekam Medis & Informasi Kesehatan (indeks pasien & kasus, berkas, RME + lampiran, kode, finalisasi, adendum, kerahasiaan) | ✅ Sudah ada, lihat [Bab 10](10-u02-rekam-medis.md) |
 | U-03 | Sistem Informasi Manajemen Kesehatan: **dasbor, rekap, laporan & ekspor** | ✅ Sudah ada, lihat [Bab 12](12-u03-sistem-informasi.md). Impor & pertukaran data: Tahap 2 |
 | U-04 | Manajemen Mutu & Keselamatan Pasien | ⏸️ Ditunda (menunggu konfirmasi mitra) |
 | U-05A | Manajemen SDM | ⏳ Tahap 2 |
-| U-05B | Manajemen Keuangan: **tagihan & kasir** | ✅ Sudah ada, lihat [Bab 11](11-u05b-tagihan-kasir.md). Anggaran, belanja, dll. menyusul |
+| U-05B | Manajemen Keuangan: **tarif per periode, tagihan & kasir** | ✅ Sudah ada, lihat [Bab 11](11-u05b-tagihan-kasir.md). Anggaran, belanja, dll. menyusul |
 | U-05C | Manajemen Logistik | ⏳ Tahap 2 |
 | U-06 | Manajemen Puskesmas & Program Kesehatan | ⏳ Tahap 2 |
+
+Daftar periksa lengkap setiap menu dokumen rancangan dosen (sudah ada / sebagian / menyusul) ada di
+[Bab 16](16-kesesuaian-dokumen.md).
 
 ## 1.4 Dua macam "peran" (penting!)
 
@@ -67,6 +70,7 @@ Hanya berlaku **di dalam ruang simulasi**. Ditetapkan oleh dosen untuk tiap maha
 | Petugas Rekam Medis | Berkas fisik, cek kelengkapan, verifikasi, finalisasi, adendum, pelepasan informasi |
 | Petugas Pengodean | Memberi kode diagnosis/tindakan latihan |
 | Kasir | Membuat tagihan, menerima pembayaran, kuitansi |
+| Bagian Keuangan | Mengubah tarif layanan mulai tanggal tertentu |
 | Pimpinan | Menyetujui koreksi pembayaran, melihat dasbor & laporan (angka agregat) |
 | Operator Data, Analis | Menyusun rekap & laporan, ekspor, menelusuri data sumber (U-03) |
 

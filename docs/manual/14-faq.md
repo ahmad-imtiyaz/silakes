@@ -39,17 +39,22 @@ Klik **Kembali** atau **Ke beranda**. Bila memang seharusnya boleh, periksa pera
 ## Ruang simulasi
 
 **Menu atau tombol yang saya cari tidak ada.**
-Hampir selalu karena **peran simulasi aktif** tidak berhak. Cek tabel [Bab 8.4](08-ruang-simulasi.md#84-peran-simulasi-dan-menu-yang-muncul):
+Hampir selalu karena **peran simulasi aktif** tidak berhak. Cara tercepat: buka menu **Peran & Hak Akses**
+di ruang simulasi ([Bab 8.8](08-ruang-simulasi.md#88-peran--hak-akses)) dan cari baris tindakannya.
+Ringkasannya juga ada di tabel [Bab 8.4](08-ruang-simulasi.md#84-peran-simulasi-dan-menu-yang-muncul):
 
 | Yang dicari | Peran yang dibutuhkan |
 |---|---|
-| Pendaftaran | Petugas Loket / Admisi |
+| Pendaftaran, **Cetak tiket antrean**, **Kartu pasien** | Petugas Loket / Admisi |
 | Tombol **Selesai dilayani**, **Tambah layanan**, **Kirim permintaan** penunjang | Petugas Pelayanan (Selesai dilayani juga Petugas Loket) |
 | Rawat Inap: **Admisi pasien**, **Pindah**, **Pulang** | Petugas Admisi/Bangsal |
 | Penunjang: **Proses**, **Kirim hasil** | Petugas Penunjang |
 | RME: **Simpan draf** | Petugas Pelayanan |
 | RME: **Cek kelengkapan**, **Verifikasi**, **Finalisasi**, **Terima/Tolak** kode | Petugas Rekam Medis |
 | RME: **Tambah kode** | Petugas Pengodean |
+| RME: **Lampirkan** berkas | Petugas Pelayanan, Petugas Rekam Medis (selama RME belum final) |
+| **Indeks Kasus** | Petugas Pelayanan, Rekam Medis, Pengodean |
+| Tombol **Ubah tarif** | Bagian Keuangan |
 | Tagihan & Kasir | Kasir (lihat saja: Pimpinan) |
 | Tombol **Koreksi** pembayaran | Pimpinan |
 | Dasbor, Rekap & Indikator, Laporan | Operator Data, Analis, Pimpinan |
@@ -96,6 +101,24 @@ Minta dosen klik **Reset** ([Bab 5.11](05-dosen.md#511-arsipkan-lalu-reset-ruang
 
 **Apakah pekerjaan kelompok lain bisa mengganggu kelompok saya?**
 Tidak. Setiap kelompok punya ruang simulasi dan data sendiri.
+
+**Tarif sudah saya ubah, tetapi tagihan lama tetap memakai harga lama.**
+Memang begitu aturannya. Harga layanan **dibekukan** saat layanan dicatat. Tarif baru hanya dipakai
+layanan yang dicatat **pada atau sesudah** tanggal berlakunya ([Bab 11.8](11-u05b-tagihan-kasir.md#118-tarif-per-periode-bagian-keuangan)).
+
+**Ubah tarif ditolak: "Tarif baru berlaku paling cepat hari ini".**
+Tarif untuk tanggal yang sudah lewat tidak boleh diubah, karena transaksi di tanggal itu sudah memakai
+tarif lama. Pilih tanggal hari ini atau sesudahnya.
+
+**Lampiran gagal diunggah.**
+Pastikan berkasnya **PDF, JPG, atau PNG** dan ukurannya **paling besar 2 MB**. Tunggu tulisan
+*Mengunggah…* hilang sebelum klik **Lampirkan**. Formulir unggah tidak muncul bila RME sudah final atau
+peran aktif bukan Petugas Pelayanan/Rekam Medis.
+
+**Indeks Kasus kosong.**
+Indeks disusun dari **kode RME**. Bila belum ada kode pada periode yang dipilih, indeks kosong. Perluas
+**Periode** (mis. *90 hari terakhir*) atau minta Petugas Pengodean menambah kode. Kode yang **ditolak**
+tidak dihitung.
 
 ## Dasbor & laporan (U-03)
 

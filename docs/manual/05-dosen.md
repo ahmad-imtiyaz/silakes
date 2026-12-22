@@ -286,7 +286,7 @@ Setiap kartu kelompok menampilkan anggota beserta chip perannya. Untuk mengubah:
    - **U-01**: Petugas Loket, Petugas Admisi/Bangsal, Petugas Penunjang
    - **U-02**: Petugas Rekam Medis, Petugas Pengodean, Petugas Pelayanan
    - **U-03**: Operator Data, Analis, Pimpinan
-   - **U-05**: Kasir
+   - **U-05**: Kasir, Bagian Keuangan (pengubah tarif)
 3. Klik **Simpan peran**.
 
 > 💡 Satu mahasiswa boleh memegang **beberapa peran**. Di ruang simulasi ia berganti peran lewat

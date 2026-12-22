@@ -23,6 +23,7 @@ Tampilannya berbeda dari halaman biasa: **sidebar ungu tua**, menandakan kamu se
 | Logo & **RSU Sehat Bersama** | kiri atas | Nama fasilitas fiktif dan nomor ruang (contoh *Ruang #18*) |
 | **Bertugas sebagai** | di bawah logo | Peran simulasi yang sedang aktif. Bisa diganti bila punya lebih dari satu peran |
 | Menu per modul | kiri | Contoh *PELAYANAN (U-01)*, *REKAM MEDIS (U-02)*, *KEUANGAN (U-05B)*. **Hanya menu yang boleh dibuka peran aktif yang tampil** |
+| Menu **BERSAMA** | kiri, di bawah menu modul | **Data Induk & Tarif** dan **Peran & Hak Akses**. Selalu tampil untuk semua peran ([8.7](#87-data-induk--tarif), [8.8](#88-peran--hak-akses)) |
 | Banner kuning | paling atas | `DATA SIMULASI – BUKAN DATA PASIEN NYATA`, selalu ada |
 | Chip peran | kanan atas | Mengingatkan peran aktif |
 | **Kembali ke halaman praktikum** | kiri bawah | Keluar dari ruang simulasi |
@@ -53,13 +54,18 @@ Bila dosen memberimu lebih dari satu peran:
 | **Petugas Loket** | Pendaftaran, Antrean & Poli | Cari/daftar pasien, daftar kunjungan, panggil antrean, mulai layani, batalkan kunjungan |
 | **Petugas Admisi/Bangsal** | Pendaftaran, Antrean & Poli, Rawat Inap | Daftar pasien/kunjungan, admisi, pindah tempat tidur, pulang, tandai tempat tidur siap |
 | **Petugas Penunjang** | Penunjang | Memproses permintaan lab/radiologi/farmasi dan mengirim hasil |
-| **Petugas Pelayanan** | Antrean & Poli, Penunjang, Rawat Inap (lihat), Indeks & Berkas, Daftar RME | Melayani kunjungan, catat layanan, minta penunjang, alih poli, rujuk, selesai dilayani, isi draf RME, adendum |
-| **Petugas Rekam Medis** | Antrean & Poli, Rawat Inap (lihat), Indeks & Berkas, Daftar RME, Kerahasiaan | Lihat isi klinis, cek kelengkapan, verifikasi, terima/tolak kode, finalisasi, adendum, pinjam/kembali berkas, setujui pelepasan salinan |
-| **Petugas Pengodean** | Antrean & Poli, Rawat Inap (lihat), Indeks & Berkas, Daftar RME | Lihat isi klinis, tambah/hapus kode, pilih diagnosis utama |
+| **Petugas Pelayanan** | Antrean & Poli, Penunjang, Rawat Inap (lihat), Indeks & Berkas, Daftar RME, Indeks Kasus | Melayani kunjungan, catat layanan, minta penunjang, alih poli, rujuk, selesai dilayani, isi draf RME, tambah lampiran RME, adendum |
+| **Petugas Rekam Medis** | Antrean & Poli, Rawat Inap (lihat), Indeks & Berkas, Daftar RME, Indeks Kasus, Kerahasiaan | Lihat isi klinis, cek kelengkapan, verifikasi, terima/tolak kode, finalisasi, adendum, pinjam/kembali berkas, setujui pelepasan salinan |
+| **Petugas Pengodean** | Antrean & Poli, Rawat Inap (lihat), Indeks & Berkas, Daftar RME, Indeks Kasus | Lihat isi klinis, tambah/hapus kode, pilih diagnosis utama |
 | **Kasir** | Tagihan & Kasir, Rekap Kas | Buat & finalisasi tagihan, terima pembayaran, cetak kuitansi |
+| **Bagian Keuangan** | Data Induk & Tarif | **Mengubah tarif layanan** mulai tanggal tertentu ([Bab 11.8](11-u05b-tagihan-kasir.md#118-tarif-per-periode-bagian-keuangan)) |
 | **Pimpinan** | Dasbor, Rekap & Indikator, Laporan, Tagihan & Kasir, Rekap Kas | Menyetujui **koreksi pembayaran**, melihat dasbor & laporan, ekspor/cetak. Tidak bisa membuka Data Sumber |
 | **Operator Data, Analis** | Dasbor, Rekap & Indikator, Laporan, Data Sumber, Rekap Kas | Menyusun rekap, menyimpan & memfinalisasi laporan, ekspor/cetak, menelusuri data sumber ([Bab 12](12-u03-sistem-informasi.md)) |
 | **Dosen pengampu (mode baca)** | Semua menu | Hanya melihat, termasuk isi klinis RME. Tidak bisa mengubah |
+| *Semua peran* | Data Induk & Tarif, Peran & Hak Akses | Melihat data acuan dan aturan hak akses |
+
+> 💡 Daftar lengkap "peran mana boleh melakukan apa" selalu bisa dilihat langsung di aplikasi,
+> di menu **Peran & Hak Akses** ([8.8](#88-peran--hak-akses)).
 
 > ⚠️ **Contoh aturan kerahasiaan:** Petugas Loket **tidak bisa** membuka isi klinis RME. Bila
 > mencoba, halaman menampilkan *"Isi klinis terkunci untuk peran Anda"*, dan percobaan itu
@@ -77,6 +83,8 @@ Paket **RSU Sehat Bersama – Poli Umum & Rawat Inap** berisi:
 | Penjamin | **Umum (bayar sendiri)**, **JKN (tiruan)**, **Asuransi Sehat Sentosa (tiruan)** |
 | Pasien | 20 pasien fiktif, No. RM `SIM-000001` s.d. `SIM-000020` |
 | Kunjungan riwayat | 5 kunjungan lampau berstatus selesai, untuk latihan U-02 dan kasir tanpa harus mengerjakan U-01 dulu |
+
+Semua data ini bisa dilihat kapan saja di menu **Data Induk & Tarif** ([8.7](#87-data-induk--tarif)).
 
 **Tarif layanan** (berlaku sejak 1 Jan 2026):
 
@@ -133,5 +141,44 @@ Di mode baca:
 
 > ℹ️ Dosen yang membuka lewat **Pantau** memakai mode berbeda: **Dosen pengampu (mode baca)**, yang
 > bisa melihat semua menu.
+
+## 8.7 Data induk & tarif
+
+Menu **Data Induk & Tarif** (grup *BERSAMA*) menampilkan data acuan yang dipakai semua transaksi di
+fasilitas ini. Semua peran bisa membukanya, tetapi **hanya Bagian Keuangan yang bisa mengubah tarif**.
+
+![Data induk: fasilitas & unit](img/115-data-induk-unit.jpg)
+
+| Tab | Isinya |
+|---|---|
+| **Fasilitas & Unit** | Nama dan kode fasilitas fiktif, lalu daftar unit layanan (poli, IGD, penunjang, unit kerja) beserta jenis dan statusnya |
+| **Bangsal & Tempat Tidur** | Jumlah tempat tidur per status (kosong, terisi, dibersihkan, diblokir) dan petak tempat tidur per bangsal |
+| **Pegawai** | Nomor pegawai, nama, profesi, jabatan, unit, dan jenis hubungan kerja (semua fiktif). Bisa dicari |
+| **Penjamin** | Umum, JKN (tiruan), dan asuransi (tiruan) |
+| **Layanan & Tarif** | Setiap layanan beserta tarif yang **sedang berlaku**, periodenya, tarif yang **akan berlaku**, dan riwayat tarif lama |
+| **Kode Latihan** | Daftar kode diagnosis dan tindakan latihan yang dipakai paket praktik |
+
+![Data induk: bangsal & tempat tidur](img/116-data-induk-bangsal.jpg)
+
+![Data induk: layanan & tarif](img/117-data-induk-tarif.jpg)
+
+> 💡 **Harga dibekukan.** Saat layanan dicatat, harganya diambil dari tarif yang berlaku **hari itu**
+> lalu disimpan di layanan tersebut. Jadi bila tarif dinaikkan besok, tagihan yang sudah tercatat
+> **tidak ikut berubah**. Cara mengubah tarif ada di [Bab 11.8](11-u05b-tagihan-kasir.md#118-tarif-per-periode-bagian-keuangan).
+
+## 8.8 Peran & hak akses
+
+Menu **Peran & Hak Akses** menampilkan dua hal:
+
+- **Pemegang peran**: siapa saja anggota ruang ini dan peran apa yang dipegang masing-masing. Peran
+  yang sedang aktif ditandai ungu.
+- **Matriks hak akses**: tabel tindakan (baris) × peran (kolom). Tanda ✓ berarti peran itu boleh
+  melakukan tindakan tersebut. Kolom peran yang sedang aktif diberi latar ungu muda.
+
+![Peran & hak akses](img/120-hak-akses.jpg)
+
+Matriks ini diambil **langsung dari aturan di aplikasi**, jadi selalu sama dengan yang benar-benar
+berlaku. Pakai halaman ini untuk menjawab pertanyaan seperti *"kenapa tombol Finalisasi tidak muncul
+untukku?"*: cari baris tindakannya, lalu lihat peran mana yang punya ✓.
 
 [← Bab 7](07-laboran.md) · [Daftar isi](README.md) · [Bab 9 →](09-u01-pelayanan.md)

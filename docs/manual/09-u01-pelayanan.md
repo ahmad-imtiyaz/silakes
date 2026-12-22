@@ -44,13 +44,15 @@ Menu ada di grup **PELAYANAN (U-01)**: **Pendaftaran**, **Antrean & Poli**, **Pe
    - **Tujuan**: poli atau IGD, contoh *Poli Umum*.
    - **Dokter (fiktif)**: daftar dokter mengikuti tujuan yang dipilih.
    - **Penjamin kunjungan ini**: *Umum (bayar sendiri)*, *JKN (tiruan)*, atau *Asuransi Sehat Sentosa (tiruan)*.
-5. Klik **Daftar & cetak antrean**.
+5. Klik **Daftarkan kunjungan**.
 
 Hasilnya:
 
-![Nomor antrean terbit](img/33-antrean-terbit.jpg)
+![Kunjungan terdaftar, siap cetak tiket](img/121-pendaftaran-cetak.jpg)
 
 - Muncul pesan *"Kunjungan KJ-… terdaftar. Nomor antrean Poli Umum: 1."*
+- Di kotak **2** tampil ringkasan hijau **Kunjungan KJ-… terdaftar** dengan dua tombol:
+  **Cetak tiket antrean** dan **Kartu pasien** (lihat [d. Mencetak tiket antrean & kartu pasien](#d-mencetak-tiket-antrean--kartu-pasien)).
 - Pasien mendapat **nomor kunjungan baru** (contoh `KJ-20261222-0001`), tetapi **No. RM tetap** `SIM-000007`.
 - Biaya **Pendaftaran pasien (REG) Rp25.000** otomatis tercatat di kunjungan.
 
@@ -82,6 +84,24 @@ Sebelum membuat No. RM baru, sistem memeriksa **nama, tanggal lahir, dan NIK**. 
 
 > ⚠️ Ini salah satu **jebakan latihan**: *Siti Rahmawati* (lahir 21 Apr 1988) sudah ada sebagai
 > `SIM-000007`. Membuat No. RM baru untuknya adalah kesalahan administrasi.
+
+### d. Mencetak tiket antrean & kartu pasien
+
+Keduanya terbuka di **tab baru** dalam versi cetak, lengkap dengan label `DATA SIMULASI – BUKAN DATA
+PASIEN NYATA`. Klik **Cetak / simpan PDF** di bagian atas untuk mencetak atau menyimpannya sebagai PDF.
+
+| Dokumen | Cara membuka | Isinya |
+|---|---|---|
+| **Tiket antrean** | Tombol **Cetak tiket antrean** di ringkasan hijau setelah kunjungan terdaftar | Nama fasilitas, tanggal & jam, unit tujuan, **nomor antrean besar**, nama pasien, No. RM, no. kunjungan, dokter, penjamin. Lebarnya seukuran kertas struk 80 mm |
+| **Kartu pasien** (kartu identitas berobat) | Tombol **Kartu pasien** di ringkasan hijau, atau di kartu pasien terpilih (kotak **2**) | Kartu seukuran KTP berisi **No. RM**, nama, tanggal lahir, jenis kelamin, dan penjamin. Di bawahnya ada NIK fiktif, telepon, alamat, dan tanggal terdaftar |
+
+![Tiket antrean](img/122-tiket-antrean.jpg)
+
+![Kartu pasien](img/123-kartu-pasien.jpg)
+
+> 💡 Pasien IGD tidak mendapat nomor antrean (langsung ditangani), jadi yang muncul hanya tombol
+> **Kartu pasien**. Kedua dokumen ini hanya bisa dibuka **petugas pendaftaran** (Petugas Loket,
+> Petugas Admisi/Bangsal) dan dosen pengampu.
 
 ---
 

@@ -3,9 +3,9 @@
 [← Bab 9](09-u01-pelayanan.md) · [Daftar isi](README.md) · [Bab 11 →](11-u05b-tagihan-kasir.md)
 
 Modul ini melatih pengelolaan rekam medis: **indeks pasien & berkas fisik**, **RME latihan**,
-**cek kelengkapan**, **pengodean**, **finalisasi**, **adendum**, dan **kerahasiaan**.
+**cek kelengkapan**, **pengodean**, **finalisasi**, **adendum**, **indeks kasus**, dan **kerahasiaan**.
 
-Menu ada di grup **REKAM MEDIS (U-02)**: **Indeks & Berkas**, **Daftar RME**, **Kerahasiaan**.
+Menu ada di grup **REKAM MEDIS (U-02)**: **Indeks & Berkas**, **Daftar RME**, **Indeks Kasus**, **Kerahasiaan**.
 
 > ⚠️ Isi klinis RME hanya **teks fiktif latihan**. Kode diagnosis/tindakan diambil dari daftar kode
 > latihan paket praktik. Web tidak memberi diagnosis atau saran medis apa pun.
@@ -52,6 +52,8 @@ klik **Isi RME** / **Buka RME**.
 | Chip status + **Versi** | Contoh *Draf · Versi 1*. Versi bertambah setiap ada adendum |
 | **Formulir RME latihan** | Isian klinis fiktif |
 | **Kode diagnosis & tindakan (latihan)** | Daftar kode + status pemeriksaannya |
+| **Hasil penunjang** | Permintaan lab/radiologi/farmasi kunjungan ini beserta hasil teks latihannya ([10.11](#1011-hasil-penunjang--lampiran-simulasi-di-rme)) |
+| **Lampiran simulasi** | Berkas PDF/JPG/PNG yang dilampirkan ke RME ([10.11](#1011-hasil-penunjang--lampiran-simulasi-di-rme)) |
 | **Alur RME** (kanan) | 4 langkah + waktu dan petugas tiap langkah |
 | **Cek kelengkapan terakhir** | Hasil centang kelengkapan terbaru |
 | **Log akses RME ini** | Siapa membuka/mengubah, sebagai peran apa, kapan, diizinkan/ditolak |
@@ -208,5 +210,71 @@ Untuk permintaan salinan dari pasien, keluarga, atau penjamin (fiktif):
 3. Bila disetujui, klik **Serahkan salinan** saat salinan diberikan. Penyerahan ini juga masuk log akses.
 
 > ⚠️ Salinan **tidak bisa diserahkan sebelum permintaan disetujui**.
+
+## 10.11 Hasil penunjang & lampiran simulasi di RME
+
+Di bawah kartu kode, halaman RME punya dua kartu tambahan. Keduanya termasuk **isi klinis**, jadi hanya
+tampil untuk peran yang boleh melihat isi klinis.
+
+![Hasil penunjang dan lampiran simulasi](img/126-rme-penunjang-lampiran.jpg)
+
+### Hasil penunjang
+
+Menampilkan semua permintaan **laboratorium, radiologi, atau farmasi** pada kunjungan ini: nama
+pemeriksaan, unit, status (*Diminta*, *Diproses*, *Selesai*), waktu diminta & selesai, dan **hasilnya**.
+Hasil adalah teks latihan dari paket data dosen, dikirim Petugas Penunjang
+([Bab 9.4](09-u01-pelayanan.md#94-penunjang-petugas-penunjang)). Kartu ini hanya untuk dibaca.
+
+### Lampiran simulasi
+
+Contoh lampiran: hasil lab tiruan, surat rujukan latihan, atau formulir persetujuan latihan dari paket
+dosen.
+
+**Menambah lampiran** (Petugas Pelayanan atau Petugas Rekam Medis, selama RME **belum final**):
+
+1. Isi **Judul lampiran**, contoh *Hasil darah lengkap (tiruan)*.
+2. Klik **Choose file / Pilih file**, pilih berkas **PDF, JPG, atau PNG** (maks. **2 MB**). Tunggu sampai
+   tulisan *Mengunggah…* hilang.
+3. Klik **Lampirkan**. Lampiran tampil di daftar dengan nama berkas, ukuran, pengunggah, dan waktunya.
+
+**Membuka lampiran:** klik judulnya; berkas terbuka di tab baru. Setiap pembukaan **tercatat di log
+akses RME**. Peran tanpa hak (contoh Petugas Loket) ditolak dan percobaannya tercatat *Ditolak*.
+
+**Menghapus lampiran** yang salah unggah: klik ikon 🗑 di kanan lampiran (hanya selama RME belum final).
+
+> ⚠️ **Unggah hanya dokumen fiktif.** Jangan pernah mengunggah dokumen pasien nyata, foto KTP, atau
+> berkas dari fasilitas kesehatan sungguhan.
+
+> ℹ️ Setelah RME **final**, lampiran tidak bisa ditambah atau dihapus (koreksi lewat adendum). Bila
+> dosen me-reset ruang simulasi, lampiran ikut tersimpan di arsip.
+
+## 10.12 Indeks kasus (diagnosis, tindakan, dokter)
+
+Buka **Indeks Kasus**. Halaman ini menyusun daftar kasus dari **kode RME** yang sudah diisi, dalam
+periode tertentu. Hanya peran yang boleh melihat isi klinis (Petugas Pelayanan, Rekam Medis, Pengodean)
+dan dosen yang bisa membukanya.
+
+![Indeks diagnosis](img/124-indeks-diagnosis.jpg)
+
+1. Atur saringan di atas: **Periode** (7/30/90 hari terakhir, bulan ini, atau pilih tanggal), **Unit**,
+   dan **Penjamin**. Saringannya sama dengan laporan U-03, jadi angkanya bisa dicocokkan.
+2. Pilih tab:
+
+   | Tab | Isinya |
+   |---|---|
+   | **Indeks diagnosis** | Setiap kode diagnosis: jumlah **kasus**, jumlah **pasien** berbeda, dan jumlah pasien laki-laki / perempuan (**L / P**). Urut dari kasus terbanyak |
+   | **Indeks tindakan** | Sama, untuk kode tindakan |
+   | **Indeks dokter** | Setiap dokter: jumlah **kunjungan**, yang **selesai**, dan yang **RME-nya final** |
+
+3. **Klik satu baris** untuk membuka daftar kasusnya: tanggal, no. kunjungan (klik untuk membuka RME),
+   pasien & No. RM, umur, unit, dokter, pengode, dan status kode. Di indeks dokter, kolomnya berisi
+   **diagnosis utama** tiap kunjungan.
+4. Kotak cari menerima kode atau deskripsi (tab diagnosis/tindakan) atau nama dokter (tab dokter).
+
+![Indeks dokter](img/125-indeks-dokter.jpg)
+
+> 💡 Kode yang **ditolak** Petugas Rekam Medis tidak dihitung. Kode yang masih *Menunggu* tetap
+> tampil dengan chip kuning, supaya terlihat mana yang belum diperiksa. Kunjungan yang **dibatalkan**
+> juga tidak dihitung.
 
 [← Bab 9](09-u01-pelayanan.md) · [Daftar isi](README.md) · [Bab 11 →](11-u05b-tagihan-kasir.md)

@@ -5,7 +5,7 @@
 > Manual ini menjelaskan cara memakai web dari nol sampai fitur terbaru. Bacalah berurutan bila
 > baru pertama kali, atau langsung lompat lewat **Peta cepat** di bawah.
 
-**Versi manual:** 23 Des 2026 · sesuai kode sampai *Langkah 2g (Wizard skenario & penjadwalan sesi)*.
+**Versi manual:** 23 Des 2026 · sesuai kode sampai *Langkah 2h (Melengkapi sesuai dokumen rancangan dosen)*.
 Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-riwayat-pembaruan.md).
 
 ![Halaman masuk SILAKES](img/01-login.jpg)
@@ -23,14 +23,15 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | [5. Dosen](05-dosen.md) | **Wizard skenario** (briefing, paket data, langkah, rubrik), terbitkan & **jadwalkan sesi**, sesi praktikum: siapkan, buka, atur peran, pantau, reset, tutup, penilaian rubrik, rekap nilai | Dosen |
 | [6. Mahasiswa](06-mahasiswa.md) | Presensi, ruang simulasi, checklist langkah, refleksi, kumpulkan hasil, nilai | Mahasiswa |
 | [7. Laboran](07-laboran.md) | Beranda laboran (fitur lab menyusul) | Laboran |
-| [8. Ruang simulasi](08-ruang-simulasi.md) | Cara kerja ruang simulasi, "Bertugas sebagai", peran dan menunya, mode baca | Mahasiswa & dosen |
-| [9. U-01 Pelayanan](09-u01-pelayanan.md) | Pendaftaran, antrean, kunjungan, penunjang, rawat inap | Mahasiswa & dosen |
-| [10. U-02 Rekam Medis](10-u02-rekam-medis.md) | Indeks & berkas, RME, kelengkapan, kode, finalisasi, adendum, kerahasiaan | Mahasiswa & dosen |
-| [11. U-05B Tagihan & Kasir](11-u05b-tagihan-kasir.md) | Tagihan, pembayaran, kuitansi, koreksi, rekap kas | Mahasiswa & dosen |
+| [8. Ruang simulasi](08-ruang-simulasi.md) | Cara kerja ruang simulasi, "Bertugas sebagai", peran dan menunya, mode baca, **data induk & tarif**, **matriks hak akses** | Mahasiswa & dosen |
+| [9. U-01 Pelayanan](09-u01-pelayanan.md) | Pendaftaran, **cetak tiket antrean & kartu pasien**, antrean, kunjungan, penunjang, rawat inap | Mahasiswa & dosen |
+| [10. U-02 Rekam Medis](10-u02-rekam-medis.md) | Indeks & berkas, RME, kelengkapan, kode, finalisasi, adendum, kerahasiaan, **hasil penunjang & lampiran**, **indeks kasus** | Mahasiswa & dosen |
+| [11. U-05B Tagihan & Kasir](11-u05b-tagihan-kasir.md) | Tagihan, pembayaran, kuitansi, koreksi, rekap kas, **tarif per periode** | Mahasiswa & dosen |
 | [12. U-03 Sistem Informasi](12-u03-sistem-informasi.md) | Dasbor, indikator (BOR/ALOS/BTO/TOI dll.), rekap, laporan draf/final, ekspor Excel/CSV/PDF, data sumber | Mahasiswa & dosen |
-| [13. Latihan lengkap](13-latihan-lengkap.md) | Latihan A–G langkah demi langkah: dari loket sampai lunas, masuk laporan, dinilai, sampai menyusun skenario sendiri | Semua (praktik) |
+| [13. Latihan lengkap](13-latihan-lengkap.md) | Latihan A–H langkah demi langkah: dari loket sampai lunas, masuk laporan, dinilai, menyusun skenario sendiri, sampai tarif, indeks kasus & lampiran RME | Semua (praktik) |
 | [14. Tanya jawab & masalah umum](14-faq.md) | "Kok tombolnya tidak ada?", akses ditolak, lupa sandi, dll. | Semua |
 | [15. Riwayat pembaruan](15-riwayat-pembaruan.md) | Fitur apa yang ditambahkan di tiap langkah | Semua |
+| [16. Kesesuaian dengan dokumen acuan](16-kesesuaian-dokumen.md) | Daftar periksa: setiap permintaan dokumen rancangan dosen & Panduan Standar Minimal Lab, sudah ada atau belum | Dosen, Kepala Lab, pengembang |
 
 ---
 
@@ -50,7 +51,13 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | Mengembalikan ruang simulasi ke data awal | [Bab 5 › Reset](05-dosen.md#511-arsipkan-lalu-reset-ruang-simulasi) |
 | Ikut praktikum sebagai mahasiswa | [Bab 6](06-mahasiswa.md) |
 | Mendaftarkan pasien dan melayani di poli | [Bab 9](09-u01-pelayanan.md) |
+| Mencetak tiket antrean atau kartu pasien | [Bab 9.1 d](09-u01-pelayanan.md#d-mencetak-tiket-antrean--kartu-pasien) |
+| Melihat data induk (unit, bangsal, pegawai, tarif) | [Bab 8.7](08-ruang-simulasi.md#87-data-induk--tarif) |
+| Mengubah tarif layanan mulai tanggal tertentu | [Bab 11.8](11-u05b-tagihan-kasir.md#118-tarif-per-periode-bagian-keuangan) |
+| Tahu peran mana boleh melakukan apa | [Bab 8.8](08-ruang-simulasi.md#88-peran--hak-akses) |
 | Mengisi dan memfinalisasi RME | [Bab 10](10-u02-rekam-medis.md) |
+| Melampirkan hasil lab tiruan ke RME | [Bab 10.11](10-u02-rekam-medis.md#1011-hasil-penunjang--lampiran-simulasi-di-rme) |
+| Melihat indeks diagnosis, tindakan, atau dokter | [Bab 10.12](10-u02-rekam-medis.md#1012-indeks-kasus-diagnosis-tindakan-dokter) |
 | Membuat tagihan dan menerima pembayaran | [Bab 11](11-u05b-tagihan-kasir.md) |
 | Membaca dasbor dan indikator rumah sakit | [Bab 12](12-u03-sistem-informasi.md) |
 | Arti BOR, ALOS, BTO, TOI dengan contoh hitungan | [Bab 12.3](12-u03-sistem-informasi.md#123-memahami-indikator-penjelasan-sederhana) |
@@ -62,6 +69,7 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | Mengunduh rekap nilai ke Excel / PDF | [Bab 5.15](05-dosen.md#515-rekap-nilai--unduh) |
 | Mencoba seluruh alur dari awal sampai akhir | [Bab 13](13-latihan-lengkap.md) |
 | Tombol yang saya cari tidak muncul | [Bab 14](14-faq.md) |
+| Mengecek apakah permintaan dokumen dosen sudah dibuat semua | [Bab 16](16-kesesuaian-dokumen.md) |
 
 ---
 

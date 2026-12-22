@@ -193,6 +193,7 @@ Semua tabel `sim_*` punya `sim_workspace_id` + trait `BelongsToWorkspace` + glob
 - `sim_record_codes`: medical_record, reference_code, kind (`diagnosis`|`procedure`), coder, verification_status
 - `sim_completeness_checks`: medical_record, checklist (JSON), is_complete, returned_to, notes
 - `sim_record_access_logs` (setiap buka isi klinis) · `sim_release_requests` (permintaan salinan + persetujuan)
+- `sim_record_attachments`: lampiran simulasi RME (PDF/JPG/PNG maks. 2 MB, disk privat). Dibuka hanya peran yang boleh melihat isi klinis, setiap pembukaan masuk log akses; terkunci setelah RME final; berkas tidak dihapus saat reset agar arsip utuh
 
 **U-03:** dasbor & rekap **dihitung dari data workspace** (tanpa tabel duplikat). Tabel: `sim_reports` (type, filters JSON, status `draft|final`, generated_at, source_note) · Tahap 2: `sim_imports` (template, period, status) · `sim_import_rows` (row_number, data JSON, errors JSON, status `accepted|rejected|corrected`) · `sim_data_dictionary` · `sim_exchange_logs` (demo pertukaran data, respons tiruan)
 
@@ -327,10 +328,10 @@ Cara kerja tiap langkah: **rancangan → backend (migrasi → model/enum/policy 
 8. **U-05B bagian tagihan & kasir** (layanan selesai → tagihan → pembayaran → kuitansi → rekap kas)
 9. **U-03 bagian rekap, dasbor, laporan & ekspor** dari data U-01/U-02/U-05B
 10. Pengumpulan, penilaian rubrik, rekap nilai + ekspor Excel/PDF
-11. Lab: jadwal/booking (bentrok & kapasitas), inventaris (+ QR & foto), checklist, logbook otomatis
+11. Lab (Panduan Bab 7.3 mewajibkan semuanya): jadwal/booking (bentrok & kapasitas), inventaris (+ QR & foto), peminjaman & pengembalian, pemeliharaan, laporan kerusakan, checklist kesiapan/penutupan/K3, logbook otomatis, laporan kegiatan
 12. Beranda tiap peran + halaman publik + /admin/tampilan
 
-**Tahap 2 – Modul lanjutan:** U-03 impor/validasi/kamus data + demo pertukaran data; U-05A SDM; U-05B lengkap (anggaran, belanja & utang, unit cost, rekonsiliasi); U-05C logistik; U-06 SIMPUS; pantau sesi langsung; peminjaman, pemeliharaan, kerusakan; cadangan & uji pemulihan.
+**Tahap 2 – Modul lanjutan:** U-03 impor/validasi/kamus data + demo pertukaran data; U-05A SDM; U-05B lengkap (anggaran, belanja & utang, unit cost, rekonsiliasi); U-05C logistik; U-06 SIMPUS; pantau sesi langsung; cadangan & uji pemulihan.
 
 **Tahap 3 – Pengembangan:** analitik nilai per CPMK, laporan semester untuk Prodi/Fakultas, fitur "Pengembangan" di dokumen Bu Arum (rekrutmen/kinerja, jurnal & buku besar, kode batang, dsb.), sandbox SATUSEHAT opsional.
 
