@@ -1,5 +1,5 @@
 {{-- Tata letak dokumen cetak simulasi. Label simulasi wajib di atas dan bawah (AGENT.md §2.2). --}}
-@props(['title', 'facility' => null])
+@props(['title', 'facility' => null, 'footer' => 'Dokumen latihan, tidak berlaku sebagai bukti pembayaran.', 'wide' => false])
 <!DOCTYPE html>
 <html lang="id">
     <head>
@@ -19,7 +19,7 @@
             <button type="button" onclick="window.close()" class="inline-flex min-h-9 items-center rounded-lg border border-line px-4 text-sm font-semibold text-ink-2 hover:bg-surface">Tutup</button>
         </div>
 
-        <main class="mx-auto my-6 max-w-3xl rounded-2xl border border-line bg-white p-8 print:my-0 print:max-w-none print:rounded-none print:border-0 print:p-0">
+        <main class="mx-auto my-6 {{ $wide ? 'max-w-5xl' : 'max-w-3xl' }} rounded-2xl border border-line bg-white p-8 print:my-0 print:max-w-none print:rounded-none print:border-0 print:p-0">
             <div class="mb-6 rounded-lg border-2 border-warning bg-warning-bg px-4 py-2 text-center text-xs font-extrabold tracking-wide text-warning-text">DATA SIMULASI – BUKAN DATA PASIEN NYATA</div>
 
             <header class="mb-6 flex items-center justify-between gap-4 border-b border-line pb-4">
@@ -35,7 +35,7 @@
 
             {{ $slot }}
 
-            <div class="mt-8 border-t border-line pt-3 text-center text-[11px] font-bold tracking-wide text-warning-text">DATA SIMULASI – BUKAN DATA PASIEN NYATA · Dokumen latihan, tidak berlaku sebagai bukti pembayaran.</div>
+            <div class="mt-8 border-t border-line pt-3 text-center text-[11px] font-bold tracking-wide text-warning-text">DATA SIMULASI – BUKAN DATA PASIEN NYATA · {{ $footer }}</div>
         </main>
     </body>
 </html>

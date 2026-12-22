@@ -88,7 +88,7 @@ Manajemen Rumah Sakit → U-01, U-04, U-05 · Administrasi Pelayanan Kesehatan �
 | Audit trail | `spatie/laravel-activitylog` (log `sim` untuk simulasi, log `app` untuk nilai & inventaris) |
 | PDF | `barryvdh/laravel-dompdf` |
 | Excel/CSV | `maatwebsite/excel` (atau `openspout/openspout` bila lebih ringan) |
-| Grafik | Chart.js via Alpine |
+| Grafik | Komponen Blade HTML/CSS sendiri (`x-chart.bars`, `x-chart.columns`, `x-chart.segmented`): ringan, ikut tercetak, warna dari token. Chart.js hanya bila nanti butuh grafik interaktif yang rumit |
 | Backup | `spatie/laravel-backup` (Tahap 2) |
 | Test | Pest |
 | Node | v24 (dev) |

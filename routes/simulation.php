@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\SimPrintController;
+use App\Http\Controllers\SimReportController;
 use App\Http\Controllers\SimRoleController;
 use App\Livewire\Simulation\Billing\BillIndex;
 use App\Livewire\Simulation\Billing\BillShow;
@@ -10,6 +11,11 @@ use App\Livewire\Simulation\Records\PatientIndex;
 use App\Livewire\Simulation\Records\Privacy;
 use App\Livewire\Simulation\Records\RecordShow;
 use App\Livewire\Simulation\Records\Worklist;
+use App\Livewire\Simulation\Reports\Dashboard;
+use App\Livewire\Simulation\Reports\Recap;
+use App\Livewire\Simulation\Reports\ReportIndex;
+use App\Livewire\Simulation\Reports\ReportShow;
+use App\Livewire\Simulation\Reports\SourceData;
 use App\Livewire\Simulation\Service\Ancillary;
 use App\Livewire\Simulation\Service\Inpatient;
 use App\Livewire\Simulation\Service\Queue;
@@ -44,4 +50,15 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::livewire('keuangan/rekap-kas', CashSummary::class)->name('billing.cash');
     Route::get('keuangan/kuitansi/{payment}', [SimPrintController::class, 'receipt'])->name('billing.receipt')->whereNumber('payment');
     Route::get('keuangan/rekap-kas/cetak', [SimPrintController::class, 'cashSummary'])->name('billing.cash.print');
+
+    // U-03 Sistem Informasi: dasbor, rekap, laporan, data sumber
+    Route::livewire('sim-data/dasbor', Dashboard::class)->name('reports.dashboard');
+    Route::livewire('sim-data/rekap', Recap::class)->name('reports.recap');
+    Route::get('sim-data/rekap/ekspor/{format}', [SimReportController::class, 'recapExport'])->name('reports.recap.export')->whereIn('format', ['xlsx', 'csv']);
+    Route::get('sim-data/rekap/cetak', [SimReportController::class, 'recapPrint'])->name('reports.recap.print');
+    Route::livewire('sim-data/laporan', ReportIndex::class)->name('reports.index');
+    Route::livewire('sim-data/laporan/{report}', ReportShow::class)->name('reports.show')->whereNumber('report');
+    Route::get('sim-data/laporan/{report}/ekspor/{format}', [SimReportController::class, 'reportExport'])->name('reports.export')->whereNumber('report')->whereIn('format', ['xlsx', 'csv']);
+    Route::get('sim-data/laporan/{report}/cetak', [SimReportController::class, 'reportPrint'])->name('reports.print')->whereNumber('report');
+    Route::livewire('sim-data/sumber', SourceData::class)->name('reports.source');
 });

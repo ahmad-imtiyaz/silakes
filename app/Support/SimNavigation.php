@@ -28,6 +28,12 @@ final class SimNavigation
                 ['label' => 'Daftar RME', 'route' => 'sim.records', 'icon' => 'document-text', 'abilities' => [SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::CodeRecord]],
                 ['label' => 'Kerahasiaan', 'route' => 'sim.records.privacy', 'icon' => 'shield-check', 'abilities' => [SimAbility::ApproveRelease]],
             ],
+            'Sistem Informasi (U-03)' => [
+                ['label' => 'Dasbor', 'route' => 'sim.reports.dashboard', 'icon' => 'chart-bar', 'abilities' => [SimAbility::ViewReports]],
+                ['label' => 'Rekap & Indikator', 'route' => 'sim.reports.recap', 'icon' => 'table-cells', 'abilities' => [SimAbility::ViewReports]],
+                ['label' => 'Laporan', 'route' => 'sim.reports.index', 'icon' => 'document-chart-bar', 'abilities' => [SimAbility::ViewReports]],
+                ['label' => 'Data Sumber', 'route' => 'sim.reports.source', 'icon' => 'magnifying-glass-circle', 'abilities' => [SimAbility::ViewSourceData]],
+            ],
             'Keuangan (U-05B)' => [
                 ['label' => 'Tagihan & Kasir', 'route' => 'sim.billing', 'icon' => 'banknotes', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection]],
                 ['label' => 'Rekap Kas', 'route' => 'sim.billing.cash', 'icon' => 'calculator', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReports]],
