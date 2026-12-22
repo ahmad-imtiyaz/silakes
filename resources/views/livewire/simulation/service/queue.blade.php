@@ -36,11 +36,11 @@
                             @if ($canServe)
                                 <div class="flex gap-1.5">
                                     @if ($ticket && $ticket->status !== $queueStatus::Called)
-                                        <flux:button size="sm" variant="outline" icon="megaphone" wire:click="call({{ $ticket->id }})">Panggil</flux:button>
+                                        <flux:button size="sm" variant="outline" icon="megaphone" wire:click="callTicket({{ $ticket->id }})">Panggil</flux:button>
                                     @elseif ($ticket)
-                                        <flux:button size="sm" variant="ghost" wire:click="skip({{ $ticket->id }})">Lewati</flux:button>
+                                        <flux:button size="sm" variant="ghost" wire:click="skipTicket({{ $ticket->id }})">Lewati</flux:button>
                                     @endif
-                                    <flux:button size="sm" variant="primary" icon="play" wire:click="start({{ $visit->id }})">Layani</flux:button>
+                                    <flux:button size="sm" variant="primary" icon="play" wire:click="startService({{ $visit->id }})">Layani</flux:button>
                                 </div>
                             @endif
                         </li>

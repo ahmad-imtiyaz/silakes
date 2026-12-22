@@ -80,19 +80,20 @@ class Queue extends Component
         unset($this->unit, $this->visits);
     }
 
-    public function call(int $ticketId, CallQueueTicket $call): void
+    // Catatan: jangan beri nama call()/set()/toggle(): bentrok dengan fungsi bawaan $wire Livewire.
+    public function callTicket(int $ticketId, CallQueueTicket $call): void
     {
         $ticket = SimQueueTicket::query()->findOrFail($ticketId);
         $this->attempt(fn () => $call->handle($ticket), "Nomor {$ticket->number} dipanggil.");
     }
 
-    public function skip(int $ticketId, SkipQueueTicket $skip): void
+    public function skipTicket(int $ticketId, SkipQueueTicket $skip): void
     {
         $ticket = SimQueueTicket::query()->findOrFail($ticketId);
         $this->attempt(fn () => $skip->handle($ticket), "Nomor {$ticket->number} dilewati. Bisa dipanggil ulang.");
     }
 
-    public function start(int $visitId, StartService $start): void
+    public function startService(int $visitId, StartService $start): void
     {
         $visit = $this->attempt(fn () => $start->handle(SimVisit::query()->findOrFail($visitId)));
 

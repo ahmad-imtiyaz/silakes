@@ -116,10 +116,15 @@ it('petugas loket mendaftarkan pasien lama tanpa nomor RM baru, lalu pasien dila
         ->and($visit->status)->toBe(VisitStatus::Waiting)
         ->and(inWorkspace($workspace, fn () => SimPatient::query()->count()))->toBe($patientCount);
 
+    $ticketId = $visit->queueTickets()->value('id');
+
     Livewire::actingAs($student)->test(Queue::class, ['workspace' => $workspace])
         ->set('unitId', $unitId)
         ->assertSee($patient->name)
-        ->call('start', $visit->id)
+        ->assertSeeHtml('wire:click="callTicket('.$ticketId.')"')
+        ->call('callTicket', $ticketId)
+        ->assertSeeHtml('wire:click="skipTicket('.$ticketId.')"')
+        ->call('startService', $visit->id)
         ->assertRedirect(route('sim.visit', [$workspace, $visit->id]));
 
     expect($visit->refresh()->status)->toBe(VisitStatus::InService);
