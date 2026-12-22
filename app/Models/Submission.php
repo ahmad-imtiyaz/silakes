@@ -15,6 +15,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Submission extends Model
 {
     /**
+     * Nilai awal sama dengan default kolom di database.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'in_progress',
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

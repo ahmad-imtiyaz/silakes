@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SimRole;
 use App\Models\Scopes\WorkspaceScope;
 use App\Models\Simulation\SimFacility;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Collection;
 
 /**
  * Sandbox: salinan data simulasi milik satu kelompok/mahasiswa pada satu sesi.
@@ -17,6 +19,15 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 #[Fillable(['practicum_session_id', 'owner_type', 'owner_id', 'seeded_at', 'reset_count'])]
 class SimWorkspace extends Model
 {
+    /**
+     * Nilai awal sama dengan default kolom di database.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'reset_count' => 0,
+    ];
+
     /**
      * @return array<string, string>
      */
@@ -74,6 +85,49 @@ class SimWorkspace extends Model
     public function stepProgress(): HasMany
     {
         return $this->hasMany(StepProgress::class);
+    }
+
+    /**
+     * Anggota workspace: mahasiswa pemilik (mode individu) atau anggota kelompok (mode kelompok).
+     *
+     * @return Collection<int, User>
+     */
+    public function members(): Collection
+    {
+        $owner = $this->owner;
+
+        return match (true) {
+            $owner instanceof User => collect([$owner]),
+            $owner instanceof PracticumGroup => $owner->members->values(),
+            default => collect(),
+        };
+    }
+
+    public function hasMember(User $user): bool
+    {
+        return $this->members()->contains(fn (User $member) => $member->is($user));
+    }
+
+    /**
+     * Peran simulasi yang dipegang seorang anggota di workspace ini.
+     *
+     * @return list<SimRole>
+     */
+    public function rolesFor(User $user): array
+    {
+        return array_values($this->roleAssignments
+            ->where('user_id', $user->id)
+            ->map(fn (SimRoleAssignment $assignment) => $assignment->sim_role)
+            ->sortBy(fn (SimRole $role) => array_search($role, SimRole::cases(), true))
+            ->all());
+    }
+
+    /**
+     * Dosen pengampu kelas pada sesi workspace ini.
+     */
+    public function isSupervisedBy(User $user): bool
+    {
+        return $this->session->practicumClass->lecturer_id === $user->id;
     }
 
     /**

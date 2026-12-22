@@ -17,6 +17,15 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class PracticumSession extends Model
 {
     /**
+     * Nilai awal sama dengan default kolom di database, agar objek baru langsung tahu statusnya.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'planned',
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

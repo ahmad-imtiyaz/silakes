@@ -59,10 +59,35 @@ enum SimRole: string
     }
 
     /**
+     * Daftar tindakan yang boleh dilakukan peran ini (AGENT.md §4.2, docs/erd/05).
+     *
+     * @return list<SimAbility>
+     */
+    public function abilities(): array
+    {
+        return match ($this) {
+            self::FrontDesk => [SimAbility::RegisterPatient, SimAbility::RegisterVisit, SimAbility::ServeVisit],
+            self::Admission => [SimAbility::RegisterPatient, SimAbility::RegisterVisit, SimAbility::ManageAdmission],
+            self::Ancillary => [SimAbility::ProcessAncillary],
+            self::Cashier => [SimAbility::ManageBilling, SimAbility::RecordPayment],
+            self::MedicalRecords => [SimAbility::ViewClinicalContent, SimAbility::VerifyRecord, SimAbility::AddAddendum, SimAbility::ManageRecordFiles, SimAbility::ApproveRelease],
+            self::Coder => [SimAbility::ViewClinicalContent, SimAbility::CodeRecord],
+            self::CareProvider => [SimAbility::ServeVisit, SimAbility::OrderAncillary, SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::AddAddendum],
+            self::DataOperator, self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports],
+            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection],
+        };
+    }
+
+    public function can(SimAbility $ability): bool
+    {
+        return in_array($ability, $this->abilities(), true);
+    }
+
+    /**
      * Apakah peran ini boleh melihat isi klinis RME (uji penerimaan U-02).
      */
     public function canViewClinicalContent(): bool
     {
-        return in_array($this, [self::CareProvider, self::MedicalRecords, self::Coder], true);
+        return $this->can(SimAbility::ViewClinicalContent);
     }
 }

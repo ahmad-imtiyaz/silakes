@@ -11,3 +11,6 @@ parameters:
         - routes/
 
     level: 7
+
+    # Baca isi method casts() di model, agar kolom enum/tanggal dikenali tipenya.
+    parseModelCastsMethod: true

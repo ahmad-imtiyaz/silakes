@@ -1,14 +1,21 @@
 <?php
 
+use App\Enums\ScenarioMode;
+use App\Enums\ScenarioStatus;
+use App\Enums\SimRole;
 use App\Models\AcademicTerm;
 use App\Models\Course;
 use App\Models\PracticumClass;
 use App\Models\PracticumGroup;
 use App\Models\PracticumSession;
 use App\Models\Scenario;
+use App\Models\SimDataset;
 use App\Models\SimWorkspace;
 use App\Models\User;
 use App\Simulation\CurrentWorkspace;
+use App\Simulation\Datasets\RsuSehatBersamaDataset;
+use App\Simulation\SimWorkspaceSeeder;
+use Database\Seeders\SimDatasetSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -91,4 +98,73 @@ function createWorkspace(string $label = 'A'): SimWorkspace
 function inWorkspace(SimWorkspace $workspace, Closure $callback): mixed
 {
     return app(CurrentWorkspace::class)->run($workspace, $callback);
+}
+
+/**
+ * Paket data RSU Sehat Bersama (dibuat bila belum ada).
+ */
+function rsuDataset(): SimDataset
+{
+    if (! SimDataset::query()->where('name', RsuSehatBersamaDataset::NAME)->exists()) {
+        app(SimDatasetSeeder::class)->run();
+    }
+
+    return SimDataset::query()->where('name', RsuSehatBersamaDataset::NAME)->firstOrFail();
+}
+
+/**
+ * Workspace yang sudah diisi paket data RSU Sehat Bersama.
+ */
+function seededWorkspace(string $label = 'A'): SimWorkspace
+{
+    $workspace = createWorkspace($label);
+    $workspace->session->scenario->update(['sim_dataset_id' => rsuDataset()->id]);
+    app(SimWorkspaceSeeder::class)->seed($workspace, rsuDataset());
+
+    return $workspace->refresh();
+}
+
+/**
+ * Sesi praktikum lengkap: dosen, kelas berisi mahasiswa, kelompok, skenario terbit dengan paket data.
+ *
+ * @param  list<SimRole>  $roles
+ */
+function createPracticumSession(
+    ScenarioMode $mode = ScenarioMode::Group,
+    int $studentCount = 6,
+    int $groupSize = 3,
+    array $roles = [SimRole::FrontDesk, SimRole::MedicalRecords, SimRole::Cashier],
+): PracticumSession {
+    $lecturer = User::factory()->dosen()->create();
+    $course = Course::query()->firstOrCreate(['code' => 'TST-001'], ['name' => 'Mata Kuliah Uji', 'credits' => 2]);
+    $term = AcademicTerm::query()->firstOrCreate(['name' => 'Semester Uji'], ['starts_on' => '2027-02-01', 'ends_on' => '2027-07-31', 'is_active' => true]);
+    $class = PracticumClass::query()->create(['course_id' => $course->id, 'academic_term_id' => $term->id, 'lecturer_id' => $lecturer->id, 'name' => 'Kelas Uji']);
+
+    $students = User::factory()->mahasiswa()->count($studentCount)->create();
+    $class->students()->sync($students->pluck('id'));
+
+    foreach ($students->chunk($groupSize)->values() as $index => $chunk) {
+        PracticumGroup::query()->create(['practicum_class_id' => $class->id, 'name' => 'Kelompok '.($index + 1)])
+            ->members()->sync($chunk->pluck('id'));
+    }
+
+    $scenario = Scenario::query()->create([
+        'owner_id' => $lecturer->id,
+        'course_id' => $course->id,
+        'sim_dataset_id' => rsuDataset()->id,
+        'title' => 'Skenario Uji',
+        'mode' => $mode,
+        'status' => ScenarioStatus::Published,
+    ]);
+
+    foreach ($roles as $role) {
+        $scenario->roleTemplates()->create(['sim_role' => $role]);
+    }
+
+    return PracticumSession::query()->create([
+        'scenario_id' => $scenario->id,
+        'practicum_class_id' => $class->id,
+        'starts_at' => now(),
+        'ends_at' => now()->addHours(2),
+    ]);
 }

@@ -19,16 +19,23 @@ class CurrentWorkspace
 
     private ?SimRole $role = null;
 
-    public function set(SimWorkspace $workspace, ?SimRole $role = null): void
+    /**
+     * Dosen pengampu sesi: boleh membaca semua data workspace, tetapi tidak mengubahnya.
+     */
+    private bool $supervisor = false;
+
+    public function set(SimWorkspace $workspace, ?SimRole $role = null, bool $supervisor = false): void
     {
         $this->workspace = $workspace;
         $this->role = $role;
+        $this->supervisor = $supervisor;
     }
 
     public function clear(): void
     {
         $this->workspace = null;
         $this->role = null;
+        $this->supervisor = false;
     }
 
     public function get(): ?SimWorkspace
@@ -51,6 +58,11 @@ class CurrentWorkspace
         return $this->role;
     }
 
+    public function isSupervisor(): bool
+    {
+        return $this->supervisor;
+    }
+
     /**
      * Jalankan sebuah proses di dalam workspace tertentu, lalu kembalikan keadaan sebelumnya.
      * Dipakai seeder paket data dan test.
@@ -60,18 +72,16 @@ class CurrentWorkspace
      * @param  Closure(): T  $callback
      * @return T
      */
-    public function run(SimWorkspace $workspace, Closure $callback, ?SimRole $role = null): mixed
+    public function run(SimWorkspace $workspace, Closure $callback, ?SimRole $role = null, bool $supervisor = false): mixed
     {
-        $previousWorkspace = $this->workspace;
-        $previousRole = $this->role;
+        $previous = [$this->workspace, $this->role, $this->supervisor];
 
-        $this->set($workspace, $role);
+        $this->set($workspace, $role, $supervisor);
 
         try {
             return $callback();
         } finally {
-            $this->workspace = $previousWorkspace;
-            $this->role = $previousRole;
+            [$this->workspace, $this->role, $this->supervisor] = $previous;
         }
     }
 }

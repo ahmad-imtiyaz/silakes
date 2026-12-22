@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Simulation;
+
+/**
+ * Daftar tabel data simulasi milik workspace, urut dari induk ke turunan
+ * (urutan yang sama dengan migrasi). Dipakai untuk arsip dan reset.
+ *
+ * Tabel baru berawalan sim_ WAJIB ditambahkan di sini (dijaga oleh test).
+ */
+final class SimTables
+{
+    /**
+     * Tabel sim_* yang BUKAN data simulasi milik workspace.
+     */
+    public const EXCLUDED = ['sim_workspaces', 'sim_role_assignments', 'sim_workspace_archives', 'sim_datasets'];
+
+    /**
+     * @return list<string>
+     */
+    public static function inDependencyOrder(): array
+    {
+        return [
+            // Data induk (disalin dari paket data)
+            'sim_facilities',
+            'sim_service_units',
+            'sim_wards',
+            'sim_beds',
+            'sim_employees',
+            'sim_payers',
+            'sim_service_types',
+            'sim_tariffs',
+            // U-01 Pelayanan
+            'sim_patients',
+            'sim_visits',
+            'sim_queue_tickets',
+            'sim_visit_transfers',
+            'sim_referrals',
+            'sim_ancillary_orders',
+            'sim_visit_services',
+            'sim_admissions',
+            'sim_bed_occupancies',
+            // U-02 Rekam Medis
+            'sim_record_files',
+            'sim_record_loans',
+            'sim_medical_records',
+            'sim_record_addenda',
+            'sim_record_codes',
+            'sim_completeness_checks',
+            'sim_record_access_logs',
+            'sim_release_requests',
+            // U-05B Tagihan & U-03 Laporan
+            'sim_bills',
+            'sim_bill_items',
+            'sim_payments',
+            'sim_reports',
+            // Penomoran
+            'sim_number_sequences',
+        ];
+    }
+}

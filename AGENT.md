@@ -176,7 +176,7 @@ Peta peran → izin disimpan di kode (`app/Simulation/SimPermissions.php` atau e
 Semua tabel `sim_*` punya `sim_workspace_id` + trait `BelongsToWorkspace` + global scope `WorkspaceScope`. Transaksi juga menyimpan `sim_facility_id`.
 
 **Data induk simulasi (disalin dari paket data):**
-`sim_facilities` (type `hospital`|`puskesmas`, code, name fiktif, logo_path), `sim_service_units` (poli, IGD, penunjang, bangsal, gudang, unit kerja; type), `sim_wards` (class) · `sim_beds` (status `available`|`occupied`|`cleaning`|`blocked`), `sim_employees` (no. pegawai, profesi, jabatan, unit, jenis hubungan kerja, status), `sim_payers` (umum/JKN tiruan/asuransi), `sim_service_types` (kode layanan), `sim_tariffs` (service_type, payer, valid_from, valid_to, amount), `sim_cost_centers`, `sim_accounts`, `sim_items`, `sim_suppliers`, `sim_stock_locations`
+`sim_facilities` (type `hospital`|`puskesmas`, code, name fiktif, logo_path), `sim_service_units` (poli, IGD, penunjang, bangsal, gudang, unit kerja; type), `sim_wards` (class) · `sim_beds` (status `available`|`occupied`|`cleaning`|`blocked`), `sim_employees` (no. pegawai, profesi, jabatan, unit, jenis hubungan kerja, status), `sim_payers` (umum/JKN tiruan/asuransi), `sim_service_types` (kode layanan), `sim_tariffs` (service_type, payer, valid_from, valid_to, amount), `sim_number_sequences` (penghitung nomor per workspace, dipakai `SimNumberGenerator`), `sim_cost_centers`, `sim_accounts`, `sim_items`, `sim_suppliers`, `sim_stock_locations`
 
 **U-01 (Tahap 1):**
 - `sim_patients`: rm_number (unik per workspace), name, nik, birth_date, sex, address, phone, default_payer_id, jkn_number. Cek calon duplikasi (nama + tgl lahir + NIK) sebelum membuat pasien baru.

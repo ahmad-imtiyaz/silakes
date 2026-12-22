@@ -22,6 +22,19 @@ class Scenario extends Model
     use SoftDeletes;
 
     /**
+     * Nilai awal sama dengan default kolom di database.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'mode' => 'group',
+        'type' => 'practicum',
+        'facility_type' => 'hospital',
+        'duration_minutes' => 100,
+        'status' => 'draft',
+    ];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

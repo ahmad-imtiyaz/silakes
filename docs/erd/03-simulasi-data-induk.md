@@ -110,6 +110,7 @@ erDiagram
 | `sim_payers` | Penjamin: umum, JKN tiruan, asuransi tiruan | Tidak ada sambungan ke BPJS sungguhan |
 | `sim_service_types` | Daftar layanan yang bisa ditagihkan | Kode layanan jadi penghubung U-01 → U-05B |
 | `sim_tariffs` | Harga layanan, bisa beda per penjamin, per kelas, per periode | Mencari tarif: yang paling spesifik (penjamin + kelas) dan **berlaku pada tanggal transaksi** |
+| `sim_number_sequences` | Penghitung nomor per workspace: No. RM, No. kunjungan (per hari), antrean (per unit per hari), tagihan & kuitansi (per bulan) | Baris dikunci saat dipakai, jadi dua petugas yang menyimpan bersamaan tetap dapat nomor berbeda. Nomor tidak pernah dipakai ulang. Setelah paket disalin, No. RM melanjutkan dari pasien bawaan (mis. `SIM-000021`) |
 | `reference_codes` | Daftar kode diagnosis/tindakan **latihan** | **Global** (bukan per workspace) dan hanya bisa dibaca. Hanya berisi kode yang dipakai paket praktik |
 
 Aturan umum: `unique(sim_workspace_id, code)` untuk semua tabel yang punya `code`.

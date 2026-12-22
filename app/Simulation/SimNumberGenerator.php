@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Simulation;
+
+use App\Models\SimWorkspace;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Pembuat nomor per workspace: No. RM, No. kunjungan, antrean, tagihan, kuitansi.
+ *
+ * Aman dari balapan: baris penghitung dikunci (SELECT ... FOR UPDATE) di dalam
+ * transaksi, jadi dua petugas yang menekan "Simpan" bersamaan tetap mendapat nomor berbeda.
+ * Nomor yang sudah terpakai tidak pernah dipakai ulang walau datanya dihapus.
+ */
+class SimNumberGenerator
+{
+    private const TABLE = 'sim_number_sequences';
+
+    /**
+     * No. RM: melekat pada pasien seumur hidup. Contoh: SIM-000021.
+     */
+    public function rmNumber(SimWorkspace $workspace): string
+    {
+        return 'SIM-'.$this->pad($this->next($workspace, 'rm'), 6);
+    }
+
+    /**
+     * No. kunjungan: baru di setiap kunjungan, urut per hari. Contoh: KJ-20270215-0003.
+     */
+    public function visitNumber(SimWorkspace $workspace, CarbonInterface $at): string
+    {
+        $day = $at->format('Ymd');
+
+        return "KJ-{$day}-".$this->pad($this->next($workspace, "visit:{$day}"), 4);
+    }
+
+    /**
+     * Nomor antrean per unit layanan per hari, mulai dari 1.
+     */
+    public function queueNumber(SimWorkspace $workspace, string $serviceUnitCode, CarbonInterface $date): int
+    {
+        return $this->next($workspace, "queue:{$serviceUnitCode}:".$date->format('Ymd'));
+    }
+
+    /**
+     * No. tagihan, urut per bulan. Contoh: TG-202702-0001.
+     */
+    public function billNumber(SimWorkspace $workspace, CarbonInterface $at): string
+    {
+        $month = $at->format('Ym');
+
+        return "TG-{$month}-".$this->pad($this->next($workspace, "bill:{$month}"), 4);
+    }
+
+    /**
+     * No. kuitansi, urut per bulan. Contoh: KW-202702-0001.
+     */
+    public function receiptNumber(SimWorkspace $workspace, CarbonInterface $at): string
+    {
+        $month = $at->format('Ym');
+
+        return "KW-{$month}-".$this->pad($this->next($workspace, "receipt:{$month}"), 4);
+    }
+
+    /**
+     * Ambil nomor berikutnya untuk sebuah penghitung.
+     */
+    public function next(SimWorkspace $workspace, string $key): int
+    {
+        return DB::transaction(function () use ($workspace, $key): int {
+            $this->ensureRow($workspace, $key, 0);
+
+            $row = DB::table(self::TABLE)
+                ->where('sim_workspace_id', $workspace->id)
+                ->where('key', $key)
+                ->lockForUpdate()
+                ->first(['id', 'last_value']);
+
+            $next = (int) $row->last_value + 1;
+
+            DB::table(self::TABLE)->where('id', $row->id)->update(['last_value' => $next, 'updated_at' => now()]);
+
+            return $next;
+        });
+    }
+
+    /**
+     * Pastikan penghitung minimal bernilai $value (dipakai setelah paket data disalin,
+     * mis. 20 pasien bawaan sehingga pasien baru mulai dari SIM-000021).
+     */
+    public function bumpTo(SimWorkspace $workspace, string $key, int $value): void
+    {
+        DB::transaction(function () use ($workspace, $key, $value): void {
+            $this->ensureRow($workspace, $key, $value);
+
+            DB::table(self::TABLE)
+                ->where('sim_workspace_id', $workspace->id)
+                ->where('key', $key)
+                ->where('last_value', '<', $value)
+                ->update(['last_value' => $value, 'updated_at' => now()]);
+        });
+    }
+
+    public function current(SimWorkspace $workspace, string $key): int
+    {
+        return (int) DB::table(self::TABLE)
+            ->where('sim_workspace_id', $workspace->id)
+            ->where('key', $key)
+            ->value('last_value');
+    }
+
+    private function ensureRow(SimWorkspace $workspace, string $key, int $initial): void
+    {
+        DB::table(self::TABLE)->insertOrIgnore([
+            'sim_workspace_id' => $workspace->id,
+            'key' => $key,
+            'last_value' => $initial,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function pad(int $number, int $length): string
+    {
+        return str_pad((string) $number, $length, '0', STR_PAD_LEFT);
+    }
+}

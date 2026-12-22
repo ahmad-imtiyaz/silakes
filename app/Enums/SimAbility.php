@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Enums;
+
+use App\Enums\Concerns\HasOptions;
+
+/**
+ * Tindakan di dalam simulasi yang dibatasi per peran simulasi (lihat SimRole::can()).
+ */
+enum SimAbility: string
+{
+    use HasOptions;
+
+    // U-01 Pelayanan
+    case RegisterPatient = 'register_patient';
+    case RegisterVisit = 'register_visit';
+    case ServeVisit = 'serve_visit';
+    case OrderAncillary = 'order_ancillary';
+    case ProcessAncillary = 'process_ancillary';
+    case ManageAdmission = 'manage_admission';
+
+    // U-02 Rekam Medis
+    case ViewClinicalContent = 'view_clinical_content';
+    case EditRecordDraft = 'edit_record_draft';
+    case VerifyRecord = 'verify_record';
+    case AddAddendum = 'add_addendum';
+    case CodeRecord = 'code_record';
+    case ManageRecordFiles = 'manage_record_files';
+    case ApproveRelease = 'approve_release';
+
+    // U-05B Tagihan & Kasir
+    case ManageBilling = 'manage_billing';
+    case RecordPayment = 'record_payment';
+    case ApprovePaymentCorrection = 'approve_payment_correction';
+
+    // U-03 Laporan
+    case ViewReports = 'view_reports';
+    case ManageReports = 'manage_reports';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::RegisterPatient => 'mendaftarkan pasien',
+            self::RegisterVisit => 'mendaftarkan kunjungan',
+            self::ServeVisit => 'melayani kunjungan dan antrean',
+            self::OrderAncillary => 'meminta pemeriksaan penunjang',
+            self::ProcessAncillary => 'memproses pemeriksaan penunjang',
+            self::ManageAdmission => 'mengelola admisi dan tempat tidur',
+            self::ViewClinicalContent => 'melihat isi klinis rekam medis',
+            self::EditRecordDraft => 'mengisi draf rekam medis',
+            self::VerifyRecord => 'memverifikasi dan memfinalisasi rekam medis',
+            self::AddAddendum => 'menambahkan adendum rekam medis',
+            self::CodeRecord => 'mengode diagnosis dan tindakan',
+            self::ManageRecordFiles => 'mengelola berkas rekam medis',
+            self::ApproveRelease => 'menyetujui pelepasan data rekam medis',
+            self::ManageBilling => 'mengelola tagihan',
+            self::RecordPayment => 'mencatat pembayaran',
+            self::ApprovePaymentCorrection => 'menyetujui koreksi pembayaran',
+            self::ViewReports => 'melihat laporan',
+            self::ManageReports => 'menyusun dan memfinalisasi laporan',
+        };
+    }
+}
