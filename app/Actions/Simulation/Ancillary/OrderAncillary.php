@@ -40,12 +40,16 @@ class OrderAncillary
             throw new BusinessRuleException("{$serviceType->name} bukan layanan penunjang.");
         }
 
-        return SimAncillaryOrder::query()->create([
+        $order = SimAncillaryOrder::query()->create([
             'sim_visit_id' => $visit->id,
             'sim_service_unit_id' => $unit->id,
             'sim_service_type_id' => $serviceType->id,
             'status' => AncillaryOrderStatus::Requested,
             'requested_at' => now(),
         ]);
+
+        $this->sim->activity->log('ancillary_ordered', "Permintaan {$serviceType->name} untuk kunjungan {$visit->visit_number}", $order);
+
+        return $order;
     }
 }

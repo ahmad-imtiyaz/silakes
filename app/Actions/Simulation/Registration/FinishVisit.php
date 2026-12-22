@@ -37,6 +37,8 @@ class FinishVisit
 
         $visit->update(['status' => VisitStatus::Done, 'finished_at' => now()]);
 
+        $this->sim->activity->log('visit_finished', "Pelayanan kunjungan {$visit->visit_number} selesai", $visit);
+
         return $visit;
     }
 }

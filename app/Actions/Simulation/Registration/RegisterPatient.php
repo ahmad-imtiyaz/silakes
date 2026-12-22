@@ -50,6 +50,8 @@ class RegisterPatient
                 'status' => RecordFileStatus::Active,
             ]);
 
+            $this->sim->activity->log('patient_registered', "Pasien baru {$patient->rm_number} didaftarkan", $patient);
+
             if ($candidates->isNotEmpty()) {
                 $this->sim->activity->log('duplicate_override', 'Pasien baru tetap didaftarkan meski ada calon duplikat', $patient, [
                     'candidates' => $candidates->pluck('rm_number')->all(),

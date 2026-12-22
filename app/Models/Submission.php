@@ -67,4 +67,25 @@ class Submission extends Model
     {
         return $this->hasMany(MemberScoreAdjustment::class);
     }
+
+    /** Penyesuaian nilai untuk satu anggota (bila ada). */
+    public function adjustmentFor(User $user): ?MemberScoreAdjustment
+    {
+        return $this->memberAdjustments->firstWhere('user_id', $user->id);
+    }
+
+    /**
+     * Nilai akhir seorang anggota: nilai penyesuaian bila ada, selain itu nilai rubrik kelompok.
+     * Null bila belum dinilai.
+     */
+    public function scoreFor(User $user): ?float
+    {
+        if ($this->status !== SubmissionStatus::Graded || $this->final_score === null) {
+            return null;
+        }
+
+        $adjustment = $this->adjustmentFor($user);
+
+        return (float) ($adjustment !== null ? $adjustment->adjusted_score : $this->final_score);
+    }
 }

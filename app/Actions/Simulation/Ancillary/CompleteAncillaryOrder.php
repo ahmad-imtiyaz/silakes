@@ -36,6 +36,7 @@ class CompleteAncillaryOrder
             $now = now();
             $order->update(['status' => AncillaryOrderStatus::Done, 'completed_at' => $now, 'result_text' => $resultText]);
             $this->services->record($order->visit, $order->serviceType, order: $order, performedAt: $now);
+            $this->sim->activity->log('ancillary_completed', "Hasil {$order->serviceType->name} kunjungan {$order->visit->visit_number} diserahkan", $order);
         });
 
         return $order;

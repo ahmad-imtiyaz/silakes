@@ -77,6 +77,10 @@ class ArchiveAndResetWorkspace
 
                 $this->data->wipe($workspace);
                 $workspace->stepProgress()->delete();
+                // Data kembali ke awal, jadi hasil yang sempat dikumpulkan dikerjakan ulang.
+                if ($workspace->submission?->status === SubmissionStatus::Submitted) {
+                    $workspace->submission->update(['status' => SubmissionStatus::InProgress, 'submitted_at' => null]);
+                }
                 $this->seeder->seed($workspace, $dataset);
                 $workspace->forceFill(['reset_count' => $resetNumber])->save();
 

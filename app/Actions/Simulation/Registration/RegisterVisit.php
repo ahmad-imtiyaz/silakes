@@ -84,6 +84,8 @@ class RegisterVisit
             $this->services->recordByCode($visit, ServiceCodes::REGISTRATION);
             $patient->recordFile?->update(['last_activity_at' => $now]);
 
+            $this->sim->activity->log('visit_registered', "Kunjungan {$visit->visit_number} ({$patient->rm_number}) didaftarkan ke {$unit->name}", $visit);
+
             return $visit;
         });
     }

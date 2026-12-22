@@ -63,6 +63,8 @@ class TransferVisitUnit
 
             $visit->update(['sim_service_unit_id' => $toUnit->id, 'doctor_id' => null, 'status' => VisitStatus::Waiting]);
 
+            $this->sim->activity->log('visit_transferred', "Kunjungan {$visit->visit_number} dialihkan ke {$toUnit->name}", $transfer, reason: $reason);
+
             return $transfer;
         });
     }

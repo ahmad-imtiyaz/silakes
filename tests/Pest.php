@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Practicum\PrepareSession;
+use App\Actions\Practicum\StartSession;
 use App\Actions\Simulation\Registration\RegisterVisit;
 use App\Actions\Simulation\Registration\StartService;
 use App\Enums\ScenarioMode;
@@ -10,6 +12,7 @@ use App\Models\Course;
 use App\Models\PracticumClass;
 use App\Models\PracticumGroup;
 use App\Models\PracticumSession;
+use App\Models\Rubric;
 use App\Models\Scenario;
 use App\Models\SimDataset;
 use App\Models\Simulation\SimPatient;
@@ -246,4 +249,40 @@ function registerAndStart(SimWorkspace $workspace, string $rm, string $unit = 'P
 
         return app(StartService::class)->handle($visit);
     });
+}
+
+/**
+ * Rubrik 4 kriteria (30/30/20/20, skala 1–4) seperti contoh AGENT.md §5.3.
+ */
+function createRubric(User $owner): Rubric
+{
+    $rubric = Rubric::query()->create(['owner_id' => $owner->id, 'name' => 'Rubrik Uji']);
+
+    foreach ([['Ketepatan prosedur', 30], ['Akurasi data', 30], ['Komunikasi', 20], ['Etika', 20]] as $index => [$name, $weight]) {
+        $criterion = $rubric->criteria()->create(['name' => $name, 'weight' => $weight, 'position' => $index + 1]);
+        foreach (range(1, 4) as $score) {
+            $criterion->levels()->create(['score' => $score, 'descriptor' => "Level {$score} {$name}"]);
+        }
+    }
+
+    return $rubric;
+}
+
+/**
+ * Sesi berjalan dengan rubrik dan 3 langkah praktik, siap dikerjakan lalu dinilai.
+ */
+function runningGradableSession(ScenarioMode $mode = ScenarioMode::Group, int $studentCount = 6, int $groupSize = 3): PracticumSession
+{
+    $session = createPracticumSession(mode: $mode, studentCount: $studentCount, groupSize: $groupSize);
+    $lecturer = $session->practicumClass->lecturer;
+
+    $session->scenario->update(['rubric_id' => createRubric($lecturer)->id]);
+    foreach (['Daftarkan pasien', 'Lengkapi RME', 'Buat tagihan'] as $index => $instruction) {
+        $session->scenario->steps()->create(['position' => $index + 1, 'instruction' => $instruction]);
+    }
+
+    app(PrepareSession::class)->handle($session, $lecturer);
+    app(StartSession::class)->handle($session->refresh(), $lecturer);
+
+    return $session->refresh();
 }

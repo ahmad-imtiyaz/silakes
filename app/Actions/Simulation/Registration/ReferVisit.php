@@ -41,6 +41,8 @@ class ReferVisit
 
             $visit->update(['status' => VisitStatus::Done, 'finished_at' => now()]);
 
+            $this->sim->activity->log('visit_referred', "Kunjungan {$visit->visit_number} dirujuk ke {$referral->destination}", $referral, reason: $reason);
+
             return $referral;
         });
     }
