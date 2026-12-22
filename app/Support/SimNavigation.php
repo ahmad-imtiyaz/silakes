@@ -26,6 +26,7 @@ final class SimNavigation
             'Rekam Medis (U-02)' => [
                 ['label' => 'Indeks & Berkas', 'route' => 'sim.records.index', 'icon' => 'folder-open', 'abilities' => [SimAbility::ManageRecordFiles, SimAbility::ViewClinicalContent]],
                 ['label' => 'Daftar RME', 'route' => 'sim.records', 'icon' => 'document-text', 'abilities' => [SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::CodeRecord]],
+                ['label' => 'Indeks Kasus', 'route' => 'sim.records.cases', 'icon' => 'list-bullet', 'abilities' => [SimAbility::ViewClinicalContent]],
                 ['label' => 'Kerahasiaan', 'route' => 'sim.records.privacy', 'icon' => 'shield-check', 'abilities' => [SimAbility::ApproveRelease]],
             ],
             'Sistem Informasi (U-03)' => [

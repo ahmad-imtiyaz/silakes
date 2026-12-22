@@ -5,8 +5,10 @@ namespace App\Livewire\Simulation\Records;
 use App\Actions\Simulation\MedicalRecords\AccessClinicalContent;
 use App\Actions\Simulation\MedicalRecords\AddRecordAddendum;
 use App\Actions\Simulation\MedicalRecords\AssignRecordCode;
+use App\Actions\Simulation\MedicalRecords\AttachRecordFile;
 use App\Actions\Simulation\MedicalRecords\CheckRecordCompleteness;
 use App\Actions\Simulation\MedicalRecords\FinalizeMedicalRecord;
+use App\Actions\Simulation\MedicalRecords\RemoveRecordAttachment;
 use App\Actions\Simulation\MedicalRecords\RemoveRecordCode;
 use App\Actions\Simulation\MedicalRecords\SaveRecordDraft;
 use App\Actions\Simulation\MedicalRecords\SetPrimaryDiagnosis;
@@ -17,8 +19,10 @@ use App\Enums\SimAbility;
 use App\Enums\VisitStatus;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\ReferenceCode;
+use App\Models\Simulation\SimAncillaryOrder;
 use App\Models\Simulation\SimMedicalRecord;
 use App\Models\Simulation\SimRecordAccessLog;
+use App\Models\Simulation\SimRecordAttachment;
 use App\Models\Simulation\SimRecordCode;
 use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
@@ -29,6 +33,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 /**
  * RME satu kunjungan: formulir latihan, kode, cek kelengkapan, verifikasi, finalisasi, adendum.
@@ -40,10 +46,12 @@ use Livewire\Component;
  * @property-read Collection<int, ReferenceCode> $referenceCodes
  * @property-read Collection<int, SimRecordAccessLog> $accessLogs
  * @property-read string|null $caseNote
+ * @property-read Collection<int, SimAncillaryOrder> $ancillaryOrders
  */
 class RecordShow extends Component
 {
     use InteractsWithSimulation;
+    use WithFileUploads;
 
     #[Locked]
     public int $visitId;
@@ -63,6 +71,11 @@ class RecordShow extends Component
     public string $codeId = '';
 
     public string $addendumReason = '';
+
+    public string $attachmentTitle = '';
+
+    /** @var TemporaryUploadedFile|null */
+    public $attachmentFile = null;
 
     public function mount(SimWorkspace $workspace, int $visit, AccessClinicalContent $access): void
     {
@@ -95,6 +108,7 @@ class RecordShow extends Component
                 'codes' => fn ($q) => $q->with('referenceCode')->orderByDesc('is_primary')->orderBy('kind')->orderBy('id'),
                 'completenessChecks' => fn ($q) => $q->with('checker')->latest('id'),
                 'addenda' => fn ($q) => $q->with('author')->orderByDesc('version_number'),
+                'attachments' => fn ($q) => $q->with('uploader')->latest('id'),
                 'verifier', 'finalizer',
             ])
             ->first();
@@ -237,6 +251,47 @@ class RecordShow extends Component
         $this->refreshRecord();
     }
 
+    /**
+     * Hasil penunjang kunjungan ini (teks fiktif dari paket data), ditampilkan di RME.
+     *
+     * @return Collection<int, SimAncillaryOrder>
+     */
+    #[Computed]
+    public function ancillaryOrders(): Collection
+    {
+        return SimAncillaryOrder::query()
+            ->where('sim_visit_id', $this->visitId)
+            ->with(['serviceType', 'serviceUnit'])
+            ->orderBy('requested_at')
+            ->get();
+    }
+
+    public function saveAttachment(AttachRecordFile $attach): void
+    {
+        $this->resetErrorBag();
+        $this->validate(
+            ['attachmentTitle' => AttachRecordFile::rules()['title'], 'attachmentFile' => AttachRecordFile::rules()['file']],
+            collect(AttachRecordFile::messages())->mapWithKeys(fn (string $m, string $k) => [str_replace(['title.', 'file.'], ['attachmentTitle.', 'attachmentFile.'], $k) => $m])->all(),
+        );
+
+        if ($this->record === null || ! $this->attachmentFile instanceof TemporaryUploadedFile) {
+            return;
+        }
+
+        $saved = $this->attempt(fn () => $attach->handle($this->record, $this->attachmentTitle, $this->attachmentFile), 'Lampiran ditambahkan.');
+
+        if ($saved !== null) {
+            $this->reset('attachmentTitle', 'attachmentFile');
+            $this->refreshRecord();
+        }
+    }
+
+    public function removeAttachment(int $attachmentId, RemoveRecordAttachment $remove): void
+    {
+        $this->attempt(fn () => $remove->handle(SimRecordAttachment::query()->findOrFail($attachmentId)), 'Lampiran dihapus.');
+        $this->refreshRecord();
+    }
+
     public function removeCode(int $codeId, RemoveRecordCode $remove): void
     {
         $this->attempt(fn () => $remove->handle(SimRecordCode::query()->findOrFail($codeId)), 'Kode dihapus.');
@@ -297,6 +352,7 @@ class RecordShow extends Component
                 'code' => $record !== null && $status !== MedicalRecordStatus::Final && $this->allows(SimAbility::CodeRecord),
                 'reviewCode' => $record !== null && $status !== MedicalRecordStatus::Final && $this->allows(SimAbility::VerifyRecord),
                 'addendum' => $status === MedicalRecordStatus::Final && $this->allows(SimAbility::AddAddendum),
+                'attach' => $record !== null && $status !== MedicalRecordStatus::Final && ($this->allows(SimAbility::EditRecordDraft) || $this->allows(SimAbility::VerifyRecord)),
             ],
         ]);
     }

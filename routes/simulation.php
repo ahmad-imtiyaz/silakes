@@ -9,6 +9,7 @@ use App\Livewire\Simulation\Billing\BillShow;
 use App\Livewire\Simulation\Billing\CashSummary;
 use App\Livewire\Simulation\Home;
 use App\Livewire\Simulation\MasterData\MasterDataIndex;
+use App\Livewire\Simulation\Records\CaseIndex;
 use App\Livewire\Simulation\Records\PatientIndex;
 use App\Livewire\Simulation\Records\Privacy;
 use App\Livewire\Simulation\Records\RecordShow;
@@ -44,9 +45,11 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
 
     // U-02 Rekam Medis
     Route::livewire('rekam-medis/indeks', PatientIndex::class)->name('records.index');
+    Route::livewire('rekam-medis/indeks-kasus', CaseIndex::class)->name('records.cases');
     Route::livewire('rekam-medis/rme', Worklist::class)->name('records');
     Route::livewire('rekam-medis/rme/{visit}', RecordShow::class)->name('records.show')->whereNumber('visit');
     Route::livewire('rekam-medis/kerahasiaan', Privacy::class)->name('records.privacy');
+    Route::get('rekam-medis/lampiran/{attachment}', [SimPrintController::class, 'recordAttachment'])->whereNumber('attachment')->name('records.attachment');
 
     // Data induk bersama (fasilitas, unit, bangsal, pegawai, penjamin, tarif, kode)
     Route::livewire('data-induk', MasterDataIndex::class)->name('master');

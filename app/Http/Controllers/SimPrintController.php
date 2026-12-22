@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Simulation\MedicalRecords\AccessClinicalContent;
+use App\Actions\Simulation\MedicalRecords\AttachRecordFile;
 use App\Enums\SimRole;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Livewire\Simulation\Billing\BillIndex;
@@ -11,11 +13,14 @@ use App\Models\Simulation\SimFacility;
 use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimPayment;
 use App\Models\Simulation\SimQueueTicket;
+use App\Models\Simulation\SimRecordAttachment;
 use App\Models\SimWorkspace;
 use App\Simulation\Billing\CashReport;
 use App\Simulation\WorkspaceEntry;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Dokumen cetak dari ruang simulasi (kuitansi, rekap kas). Setiap dokumen memuat label
@@ -82,6 +87,22 @@ class SimPrintController
             'facility' => SimFacility::query()->first(),
             'title' => "Tiket antrean {$ticket->serviceUnit->name} nomor {$ticket->number}",
         ]);
+    }
+
+    /**
+     * Membuka lampiran RME. Lampiran termasuk isi klinis: setiap percobaan dicatat di log akses.
+     */
+    public function recordAttachment(Request $request, SimWorkspace $workspace, int $attachment, AccessClinicalContent $access): StreamedResponse
+    {
+        $this->enterWorkspace($request, $workspace);
+
+        $attachment = SimRecordAttachment::query()->with('medicalRecord')->findOrFail($attachment);
+        abort_unless($access->attempt($attachment->medicalRecord), 403, 'Lampiran ini termasuk isi klinis dan hanya bisa dibuka peran yang berwenang.');
+
+        $disk = Storage::disk(AttachRecordFile::DISK);
+        abort_unless($disk->exists($attachment->path), 404);
+
+        return $disk->response($attachment->path, $attachment->original_name, ['X-Content-Type-Options' => 'nosniff']);
     }
 
     private function enter(Request $request, SimWorkspace $workspace): void

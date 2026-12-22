@@ -176,6 +176,77 @@
                         @endif
                     </x-ui.card>
                 @endif
+
+                {{-- Hasil penunjang: teks fiktif dari paket data, dibaca di RME --}}
+                <x-ui.card padding="p-0" class="overflow-hidden">
+                    <div class="px-5 pt-5">
+                        <h2 class="text-lg font-extrabold text-primary-900">Hasil penunjang</h2>
+                        <p class="text-xs text-muted">Permintaan laboratorium, radiologi, atau farmasi pada kunjungan ini. Hasilnya teks latihan dari paket data dosen, bukan hasil pemeriksaan sungguhan.</p>
+                    </div>
+                    @if ($this->ancillaryOrders->isEmpty())
+                        <p class="px-5 py-5 text-sm text-muted">Tidak ada permintaan penunjang pada kunjungan ini.</p>
+                    @else
+                        <ul class="mt-3 divide-y divide-line">
+                            @foreach ($this->ancillaryOrders as $order)
+                                <li class="px-5 py-3" wire:key="anc-{{ $order->id }}">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="text-sm font-semibold text-ink">{{ $order->serviceType->name }} <span class="font-normal text-muted">· {{ $order->serviceUnit->name }}</span></div>
+                                        <x-ui.chip :tone="$order->status->color()" dot>{{ $order->status->label() }}</x-ui.chip>
+                                    </div>
+                                    <div class="mt-0.5 text-xs text-muted">Diminta {{ $order->requested_at->translatedFormat('d M Y H:i') }}@if ($order->completed_at) · selesai {{ $order->completed_at->translatedFormat('d M Y H:i') }}@endif</div>
+                                    @if ($order->result_text)
+                                        <p class="mt-2 rounded-lg bg-surface p-2.5 text-sm text-ink-2">{{ $order->result_text }}</p>
+                                    @else
+                                        <p class="mt-2 text-xs italic text-muted">Hasil belum tersedia.</p>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </x-ui.card>
+
+                {{-- Lampiran simulasi --}}
+                @if ($record)
+                    <x-ui.card padding="p-0" class="overflow-hidden">
+                        <div class="px-5 pt-5">
+                            <h2 class="text-lg font-extrabold text-primary-900">Lampiran simulasi</h2>
+                            <p class="text-xs text-muted">Mis. hasil lab tiruan atau surat rujukan latihan dari paket dosen. Lampiran termasuk isi klinis: setiap kali dibuka tercatat di log akses.</p>
+                        </div>
+                        @if ($record->attachments->isEmpty())
+                            <p class="px-5 py-5 text-sm text-muted">Belum ada lampiran.</p>
+                        @else
+                            <ul class="mt-3 divide-y divide-line">
+                                @foreach ($record->attachments as $file)
+                                    <li class="flex items-center gap-3 px-5 py-3" wire:key="att-{{ $file->id }}">
+                                        <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-700">
+                                            <flux:icon :name="$file->isImage() ? 'photo' : 'document-text'" variant="mini" />
+                                        </span>
+                                        <div class="min-w-0 flex-1">
+                                            <a href="{{ route('sim.records.attachment', [$workspace, $file->id]) }}" target="_blank" class="block truncate text-sm font-semibold text-primary hover:underline">{{ $file->title }}</a>
+                                            <div class="truncate text-xs text-muted">{{ $file->original_name }} · {{ $file->sizeLabel() }} · {{ $file->uploader?->name ?? '–' }}, {{ $file->created_at?->translatedFormat('d M Y H:i') }}</div>
+                                        </div>
+                                        @if ($can['attach'])
+                                            <flux:button size="xs" variant="ghost" icon="trash" wire:click="removeAttachment({{ $file->id }})" wire:confirm="Hapus lampiran ini?" aria-label="Hapus lampiran" />
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        @if ($can['attach'])
+                            <form wire:submit="saveAttachment" class="grid gap-3 border-t border-line bg-surface/60 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
+                                <flux:input wire:model="attachmentTitle" label="Judul lampiran" placeholder="mis. Hasil darah lengkap (tiruan)" />
+                                <div>
+                                    <flux:input type="file" wire:model="attachmentFile" label="Berkas (PDF/JPG/PNG, maks. 2 MB)" accept=".pdf,.jpg,.jpeg,.png" />
+                                    <div wire:loading wire:target="attachmentFile" class="mt-1 text-xs text-muted">Mengunggah…</div>
+                                </div>
+                                <flux:button type="submit" variant="primary" icon="paper-clip" class="sm:mt-6" wire:loading.attr="disabled" wire:target="attachmentFile,saveAttachment">Lampirkan</flux:button>
+                                <p class="text-xs text-warning-text sm:col-span-3">Unggah hanya dokumen fiktif. Jangan pernah mengunggah dokumen pasien nyata.</p>
+                            </form>
+                        @elseif ($record->status === \App\Enums\MedicalRecordStatus::Final)
+                            <p class="border-t border-line px-5 py-3 text-xs text-muted">RME sudah final, jadi lampiran tidak bisa ditambah atau dihapus.</p>
+                        @endif
+                    </x-ui.card>
+                @endif
             @endif
         </div>
 

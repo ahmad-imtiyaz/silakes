@@ -66,6 +66,14 @@ class SimMedicalRecord extends Model
     }
 
     /**
+     * @return HasMany<SimRecordAttachment, $this>
+     */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(SimRecordAttachment::class, 'sim_medical_record_id');
+    }
+
+    /**
      * @return HasMany<SimRecordCode, $this>
      */
     public function codes(): HasMany

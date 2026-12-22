@@ -88,6 +88,17 @@ erDiagram
         bool was_allowed "percobaan yang ditolak juga dicatat"
         datetime accessed_at
     }
+    sim_record_attachments {
+        bigint id PK
+        bigint sim_medical_record_id FK
+        string title
+        string original_name
+        string path "disk privat"
+        string mime "pdf, jpg, png"
+        int size
+        bigint uploaded_by FK
+        string uploader_sim_role
+    }
     sim_release_requests {
         bigint id PK
         bigint sim_medical_record_id FK
@@ -108,6 +119,7 @@ erDiagram
     sim_medical_records ||--o{ sim_completeness_checks : "dicek kelengkapan"
     sim_medical_records ||--o{ sim_record_access_logs : "log akses"
     sim_medical_records ||--o{ sim_release_requests : "permintaan salinan"
+    sim_medical_records ||--o{ sim_record_attachments : "lampiran simulasi"
     users ||--o{ sim_record_access_logs : "membuka"
 ```
 
@@ -123,6 +135,7 @@ erDiagram
 | `sim_completeness_checks` | Assembling dan cek kelengkapan | Berkas tidak lengkap dikembalikan ke peran yang bertanggung jawab |
 | `sim_record_access_logs` | Siapa membuka RME, kapan, sebagai peran apa | **Percobaan yang ditolak juga dicatat**, dan bisa ditunjukkan saat uji kerahasiaan |
 | `sim_release_requests` | Permintaan salinan RME | Harus disetujui dulu sebelum dirilis |
+| `sim_record_attachments` | Lampiran simulasi di RME (hasil lab tiruan, surat rujukan latihan) | Hanya PDF/JPG/PNG maks. 2 MB, disimpan di disk privat. Dibuka hanya oleh peran yang boleh melihat isi klinis, dan setiap pembukaan tercatat di log akses. Tidak bisa ditambah/dihapus setelah RME final. Saat reset, berkas tidak dihapus agar arsip tetap utuh |
 
 ## Siapa boleh apa (peran simulasi)
 

@@ -48,6 +48,7 @@ final class SimTables
             'sim_record_codes',
             'sim_completeness_checks',
             'sim_record_access_logs',
+            'sim_record_attachments',
             'sim_release_requests',
             // U-05B Tagihan & U-03 Laporan
             'sim_bills',
