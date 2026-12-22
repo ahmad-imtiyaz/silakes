@@ -5,7 +5,22 @@
 
 ## 0. Status proyek
 
-- **Tahap saat ini: RANCANGAN DISETUJUI, MASUK RANCANGAN TEKNIS (ERD & alur).** Kode aplikasi baru ditulis setelah ERD disepakati user. Kerjakan step by step: rancangan → backend → frontend (lihat §10).
+- **Tahap saat ini: MEMBANGUN TAHAP 1** (ERD sudah disepakati). Kerjakan step by step: rancangan → backend → frontend → manual book (lihat §10), commit & push per sub-langkah.
+- **Progres per 23 Des 2026** (Tahap 1 ±80%, keseluruhan ±40%). Nama langkah mengikuti judul commit ("Langkah 2h-3: …"):
+  | §10 Tahap 1 | Status | Langkah |
+  |---|---|---|
+  | 1 Fondasi | ✅ | 1, F |
+  | 2 Data induk akademik | 🟡 pengguna + impor Excel ✅; halaman kelola unit, MK, CPMK, semester, ruang ⬜ (data masih dari seeder) | 1d |
+  | 3 Kelas, kelompok, wizard skenario, rubrik | 🟡 wizard + rubrik + templat ✅; halaman kelola kelas & kelompok ⬜ | 2g |
+  | 4 Sesi, presensi, workspace, peran, paket data, arsip-reset, jejak | ✅ (UI booking ruang ⬜, ikut langkah 11) | 2a |
+  | 5 Data induk simulasi + tarif per periode | ✅ | 2h-1 |
+  | 6 U-01, 7 U-02, 8 U-05B tagihan & kasir, 9 U-03 rekap/dasbor/laporan | ✅ (+ kartu pasien, tiket antrean, matriks hak akses, indeks kasus, lampiran RME) | 2b–2e, 2h |
+  | 10 Pengumpulan, penilaian rubrik, rekap nilai | ✅ | 2f |
+  | 11 Lab | ⬜ | – |
+  | 12 Beranda peran ✅; halaman publik + /admin/tampilan ⬜ | 🟡 | F |
+- **Langkah berikutnya (urut):** (a) halaman kelola kelas & kelompok + data induk akademik (unit, MK, CPMK, semester, ruang) untuk Kepala Lab/dosen, plus kelola templat rubrik; (b) Lab langkah 11; (c) halaman publik + /admin/tampilan; lalu Tahap 2.
+- **Celah kecil yang tercatat:** jadwal praktik dokter di pendaftaran U-01 belum ada; umpan balik otomatis dari `expected_results`/jebakan (TrapChecker) belum ada (rencana Tahap 3).
+- **Rincian status per menu dokumen acuan** ada di `docs/manual/16-kesesuaian-dokumen.md`; riwayat & rencana di `docs/manual/15-riwayat-pembaruan.md`. Perbarui keduanya + tabel di atas setiap selesai satu langkah.
 - **Sumber acuan dan cakupannya:**
   | Dokumen | Dipakai untuk | Di repo? |
   |---|---|---|
