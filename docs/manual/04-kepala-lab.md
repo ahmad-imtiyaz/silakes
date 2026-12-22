@@ -139,6 +139,6 @@ Klik **Batal** untuk membatalkan dan memilih berkas lain.
 ## 4.5 Yang belum tersedia untuk Kepala Lab (menyusul)
 
 Data induk akademik (unit, mata kuliah, CPMK, semester, ruang), rekap nilai, laporan lab, dan
-**/admin/tampilan** (mengganti gambar/ilustrasi). Lihat [Bab 14](14-riwayat-pembaruan.md#rencana-berikutnya).
+**/admin/tampilan** (mengganti gambar/ilustrasi). Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
 
 [← Bab 3](03-masuk-dan-akun.md) · [Daftar isi](README.md) · [Bab 5 →](05-dosen.md)

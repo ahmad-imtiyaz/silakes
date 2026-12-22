@@ -1,9 +1,32 @@
-# Bab 14 · Riwayat pembaruan
+# Bab 15 · Riwayat pembaruan
 
-[← Bab 13](13-faq.md) · [Daftar isi](README.md)
+[← Bab 14](14-faq.md) · [Daftar isi](README.md)
 
 Catatan fitur yang ditambahkan di setiap langkah pembangunan, dari yang terbaru. Manual ikut
 diperbarui setiap kali ada fitur baru.
+
+## 23 Des 2026: Langkah 2e (U-03 Sistem Informasi)
+
+**Baru:**
+- **Dasbor operasional**: kunjungan (baru/lama), median waktu tunggu, BOR/ALOS/BTO/TOI, kelengkapan RME,
+  pendapatan, tren per hari, status tempat tidur, 10 besar diagnosis. Saringan periode, unit, penjamin.
+  Ikon ⓘ menampilkan definisi, rumus, sumber, dan nilai acuan ([Bab 12](12-u03-sistem-informasi.md)).
+- **Rekap & indikator**: enam jenis rekap (kunjungan, waktu tunggu, indikator tempat tidur, 10 besar
+  diagnosis, pendapatan, kelengkapan RME) dengan baris total, perhitungan, dan **kamus indikator**.
+- **Laporan draf → final**: catatan analisis, finalisasi membekukan angka, laporan final tidak bisa diubah/dihapus.
+- **Ekspor Excel/CSV** dan **cetak/PDF** berlabel simulasi. Angkanya selalu sama dengan layar.
+- **Data sumber**: menelusuri angka dasbor ke baris kunjungan, rawat inap, pembayaran, dan kelengkapan RME
+  (hanya Operator Data & Analis; Pimpinan cukup angka agregat).
+- Paket data baru **RSU Sehat Bersama – Data Sebulan**: 40 pasien riwayat dan ± 190 kunjungan 30 hari
+  terakhir (rawat inap, RME final, tagihan lunas).
+- Data demo: skenario dan sesi U-03 (**ADK-204 Sistem Informasi Kesehatan**, Kelas 4B, Dosen Demo 3).
+  `DemoSeeder` kini aman dijalankan ulang ([Bab 2.5](02-menyalakan-web.md#25-mengembalikan-data-demo-ke-awal)).
+- Manual: **Bab 12 U-03** baru, **Latihan E**, tanya jawab dasbor & laporan. Bab Latihan, Tanya jawab,
+  dan Riwayat bergeser menjadi Bab 13–15.
+
+**Perubahan kecil:**
+- Grafik dibuat dengan komponen HTML/CSS sendiri (tanpa Chart.js): lebih ringan, ikut tercetak, dan
+  warnanya mengikuti token ungu.
 
 ## 22 Des 2026: Langkah 2d (Kelola Pengguna + Tagihan & Kasir) + Manual Book
 
@@ -67,8 +90,7 @@ Urutan bisa berubah sesuai kebutuhan dosen.
 
 | Langkah | Fitur | Bab manual yang akan ditambah/diperbarui |
 |---|---|---|
-| Berikutnya | **U-03 Sistem Informasi**: rekap, dasbor operasional, laporan & ekspor dari data U-01/U-02/U-05B | Bab baru U-03 |
-| | Pengumpulan hasil praktik, **penilaian rubrik**, rekap nilai + ekspor Excel/PDF | Bab 5, Bab 6 |
+| Berikutnya | Pengumpulan hasil praktik, **penilaian rubrik**, rekap nilai + ekspor Excel/PDF | Bab 5, Bab 6 |
 | | Kelas & kelompok, **wizard skenario**, rubrik + template | Bab 5 |
 | | Data induk akademik (unit, mata kuliah, CPMK, semester, ruang) | Bab 4 |
 | | **Lab**: jadwal & booking ruang, inventaris (QR & foto), checklist, logbook | Bab 7 |
@@ -76,4 +98,4 @@ Urutan bisa berubah sesuai kebutuhan dosen.
 | Tahap 2 | U-05A SDM, U-05B lanjutan, U-05C Logistik, U-06 Puskesmas, impor data U-03, peminjaman & pemeliharaan alat, cadangan data | Bab baru per modul |
 | Ditunda | U-04 Mutu & Keselamatan Pasien, mutu lab | – |
 
-[← Bab 13](13-faq.md) · [Daftar isi](README.md)
+[← Bab 14](14-faq.md) · [Daftar isi](README.md)

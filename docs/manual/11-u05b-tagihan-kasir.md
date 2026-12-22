@@ -1,6 +1,6 @@
 # Bab 11 · U-05B Tagihan & Kasir
 
-[← Bab 10](10-u02-rekam-medis.md) · [Daftar isi](README.md) · [Bab 12 →](12-latihan-lengkap.md)
+[← Bab 10](10-u02-rekam-medis.md) · [Daftar isi](README.md) · [Bab 12 →](12-u03-sistem-informasi.md)
 
 Modul ini melatih pekerjaan kasir: **layanan yang sudah selesai menjadi tagihan**, lalu kasir
 **memfinalisasi**, **menerima pembayaran**, **menerbitkan kuitansi**, dan menyusun **rekap kas harian**.
@@ -180,4 +180,4 @@ Buka **Rekap Kas**.
 
 - **Cetak rekap** membuka versi cetak (dengan label simulasi). Angkanya selalu sama dengan layar.
 
-[← Bab 10](10-u02-rekam-medis.md) · [Daftar isi](README.md) · [Bab 12 →](12-latihan-lengkap.md)
+[← Bab 10](10-u02-rekam-medis.md) · [Daftar isi](README.md) · [Bab 12 →](12-u03-sistem-informasi.md)

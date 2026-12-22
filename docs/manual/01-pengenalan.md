@@ -18,7 +18,7 @@ semua datanya buatan.
 
 | Pilar | Isi | Status sekarang |
 |---|---|---|
-| **A. Simulasi praktik** | Aplikasi praktik (mini-SIMRS & mini-SIMPUS) dengan rumah sakit dan Puskesmas fiktif. Data antarmodul saling tersambung | U-01, U-02, dan U-05B (tagihan & kasir) **sudah bisa dipakai** |
+| **A. Simulasi praktik** | Aplikasi praktik (mini-SIMRS & mini-SIMPUS) dengan rumah sakit dan Puskesmas fiktif. Data antarmodul saling tersambung | U-01, U-02, U-03 (dasbor & laporan), dan U-05B (tagihan & kasir) **sudah bisa dipakai** |
 | **B. Pembelajaran praktikum** | Kelas, skenario, sesi praktikum, presensi, peran simulasi, penilaian | Sesi praktikum, presensi, peran, reset **sudah ada**. Pembuatan kelas/skenario & penilaian **menyusul** |
 | **C. Pengelolaan lab** | Jadwal/booking ruang, inventaris alat, peminjaman, logbook, checklist | **Menyusul** (beranda laboran sudah ada) |
 
@@ -28,7 +28,7 @@ semua datanya buatan.
 |---|---|---|
 | U-01 | Administrasi Pelayanan Kesehatan (pendaftaran, antrean, rawat jalan, penunjang, rawat inap) | ✅ Sudah ada, lihat [Bab 9](09-u01-pelayanan.md) |
 | U-02 | Rekam Medis & Informasi Kesehatan (indeks, berkas, RME, kode, finalisasi, adendum, kerahasiaan) | ✅ Sudah ada, lihat [Bab 10](10-u02-rekam-medis.md) |
-| U-03 | Sistem Informasi Manajemen Kesehatan (rekap, dasbor, laporan) | ⏳ Berikutnya |
+| U-03 | Sistem Informasi Manajemen Kesehatan: **dasbor, rekap, laporan & ekspor** | ✅ Sudah ada, lihat [Bab 12](12-u03-sistem-informasi.md). Impor & pertukaran data: Tahap 2 |
 | U-04 | Manajemen Mutu & Keselamatan Pasien | ⏸️ Ditunda (menunggu konfirmasi mitra) |
 | U-05A | Manajemen SDM | ⏳ Tahap 2 |
 | U-05B | Manajemen Keuangan: **tagihan & kasir** | ✅ Sudah ada, lihat [Bab 11](11-u05b-tagihan-kasir.md). Anggaran, belanja, dll. menyusul |
@@ -67,8 +67,8 @@ Hanya berlaku **di dalam ruang simulasi**. Ditetapkan oleh dosen untuk tiap maha
 | Petugas Rekam Medis | Berkas fisik, cek kelengkapan, verifikasi, finalisasi, adendum, pelepasan informasi |
 | Petugas Pengodean | Memberi kode diagnosis/tindakan latihan |
 | Kasir | Membuat tagihan, menerima pembayaran, kuitansi |
-| Pimpinan | Menyetujui koreksi pembayaran, melihat laporan |
-| Operator Data, Analis | Laporan (U-03, menyusul) |
+| Pimpinan | Menyetujui koreksi pembayaran, melihat dasbor & laporan (angka agregat) |
+| Operator Data, Analis | Menyusun rekap & laporan, ekspor, menelusuri data sumber (U-03) |
 
 Daftar lengkap peran → menu ada di [Bab 8](08-ruang-simulasi.md#84-peran-simulasi-dan-menu-yang-muncul).
 
@@ -125,7 +125,7 @@ Daftar lengkap peran → menu ada di [Bab 8](08-ruang-simulasi.md#84-peran-simul
                                      ▼
                       Kasir (U-05B): tagihan ► finalisasi ► pembayaran ► kuitansi ► rekap kas
                                      ▼
-                      Laporan (U-03, menyusul)
+                      Laporan (U-03): dasbor ► rekap ► laporan draf ► final ► ekspor
 ```
 
 Data dicatat sekali di sumbernya lalu dipakai ulang. Contoh: layanan yang dicatat di poli otomatis

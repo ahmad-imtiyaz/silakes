@@ -1,6 +1,6 @@
-# Bab 12 · Latihan lengkap (langkah demi langkah)
+# Bab 13 · Latihan lengkap (langkah demi langkah)
 
-[← Bab 11](11-u05b-tagihan-kasir.md) · [Daftar isi](README.md) · [Bab 13 →](13-faq.md)
+[← Bab 12](12-u03-sistem-informasi.md) · [Daftar isi](README.md) · [Bab 14 →](14-faq.md)
 
 Bab ini berisi latihan yang bisa diikuti persis, klik demi klik. Cocok untuk mencoba sendiri seluruh
 web. Semua contoh memakai akun demo ([Bab 2.4](02-menyalakan-web.md#24-akun-demo)).
@@ -11,6 +11,7 @@ web. Semua contoh memakai akun demo ([Bab 2.4](02-menyalakan-web.md#24-akun-demo
 | [B](#latihan-b-pasien-igd-dirawat-inap-pindah-tempat-tidur-pulang) | Pasien IGD dirawat inap, pindah tempat tidur, pulang, ditagih | ± 15 menit |
 | [C](#latihan-c-rekam-medis-saja-dari-kunjungan-riwayat) | Rekam medis saja, dari kunjungan riwayat | ± 10 menit |
 | [D](#latihan-d-kasir-saja-dari-kunjungan-riwayat) | Kasir saja: tunai, penjamin, bayar sebagian, koreksi | ± 10 menit |
+| [E](#latihan-e-membaca-dasbor-dan-menyusun-laporan-u-03) | U-03: membaca dasbor, menelusuri data sumber, menyusun & mengekspor laporan final | ± 20 menit |
 
 ---
 
@@ -170,4 +171,38 @@ Tidak perlu mengerjakan U-01, karena data awal sudah punya kunjungan riwayat.
 | 8 | Pimpinan | Koreksi salah satu pembayaran dengan alasan | Baris negatif muncul |
 | 9 | Kasir | **Rekap Kas** → **Cetak rekap** | Total per cara bayar, koreksi negatif |
 
-[← Bab 11](11-u05b-tagihan-kasir.md) · [Daftar isi](README.md) · [Bab 13 →](13-faq.md)
+---
+
+## Latihan E: membaca dasbor dan menyusun laporan (U-03)
+
+Latihan ini memakai sesi **Kelas 4B · ADK-204 Sistem Informasi Kesehatan** dengan paket **Data
+Sebulan** ([Bab 12.0](12-u03-sistem-informasi.md#120-data-untuk-latihan-paket-data-sebulan)).
+
+**Persiapan (dosen):** masuk sebagai **dosen3** (`dosen3@silakes.test`) → **Sesi Praktikum** →
+**Kelola** sesi *Membaca dasbor dan menyusun laporan bulanan rumah sakit*. Bila masih *Direncanakan*,
+klik **Siapkan sesi** lalu **Buka sesi**. Di **Kelompok 1**, beri **Nadine Mulyani** peran **Operator
+Data**, **Analis**, dan **Pimpinan** → **Simpan peran**.
+
+**Mahasiswa:** masuk dengan NIM `9926010021` / `password` → **Praktikum** → isi kode presensi →
+**Masuk ruang simulasi**. Siapkan kertas atau Notepad untuk mencatat angka.
+
+| # | Peran | Lakukan | Hasil yang benar |
+|---|---|---|---|
+| 1 | Analis | **Dasbor**, periode **30 hari terakhir**. Catat **Kunjungan**, **Median waktu tunggu**, dan **BOR** | Tiga angka tercatat (contoh di manual: 179, 22 menit, 60,7%) |
+| 2 | Analis | Klik **ⓘ** di kartu BOR. Tulis rumusnya dengan kata-kata sendiri, lalu bandingkan dengan acuan 60–85% | Bisa menjelaskan "hari perawatan ÷ (tempat tidur × hari)" dan apakah BOR di dalam acuan |
+| 3 | Operator Data | **Dasbor** → **Unit: Instalasi Gawat Darurat**. Catat jumlah kunjungan IGD → klik **Lihat data sumber** di kartu Kunjungan | Jumlah baris di Data Sumber **sama** dengan angka di kartu |
+| 4 | Analis | **Rekap & Indikator** → **Indikator tempat tidur** → hitung ulang BOR dengan kalkulator dari kolom **Perhitungan** → **Simpan sebagai laporan**, tulis catatan analisis → **Simpan draf** | Hasil kalkulator sama dengan kolom **Nilai**. Laporan berstatus **Draf** |
+| 5 | Operator Data | Buka laporan itu → **Excel**. Buka berkasnya di Excel | Label simulasi di baris pertama dan terakhir. Angka BOR/ALOS/BTO/TOI **sama** dengan di layar |
+| 6 | Analis | Kembali ke laporan → **Finalisasi** → **OK** | Status **Final**, kotak hijau "angka dibekukan". Tombol **Hapus draf** hilang |
+| 7 | Pimpinan | Ganti peran ke **Pimpinan** → **Laporan** → buka laporan final → **Cetak / PDF** | Laporan bisa dibaca dan dicetak. Menu **Data Sumber** tidak ada |
+
+**Tantangan tambahan (opsional):**
+
+| # | Lakukan | Yang diharapkan |
+|---|---|---|
+| E1 | Tab **Rawat inap** di Data Sumber: jumlahkan kolom **Hari perawatan di periode** halaman demi halaman (atau lihat total di atas tabel) | Sama dengan "Hari perawatan" di rekap tempat tidur |
+| E2 | Rekap **Kelengkapan RME**: unit mana yang paling sering belum lengkap saat cek pertama? Lihat tab **Kelengkapan RME** di Data Sumber untuk contohnya | Bisa menyebut unitnya dan satu contoh kunjungan |
+| E3 | Ganti periode ke **7 hari terakhir**. Apa yang berubah pada BOR dan BTO? Kenapa BTO jadi jauh lebih kecil? | BTO dihitung per periode, jadi periode pendek membuat BTO kecil. Bandingkan dengan acuan per tahun secara hati-hati |
+| E4 | Sebagai Pimpinan, ketik sendiri alamat `…/sim-data/sumber` di browser | Muncul **Akses ditolak** |
+
+[← Bab 12](12-u03-sistem-informasi.md) · [Daftar isi](README.md) · [Bab 14 →](14-faq.md)

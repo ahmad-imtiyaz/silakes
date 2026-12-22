@@ -29,6 +29,6 @@ Fitur pengelolaan lab dibangun pada langkah berikutnya.
 | Checklist | Kesiapan sebelum sesi, penutupan setelah sesi, K3 |
 | Logbook | Catatan pemakaian lab, dibuat otomatis saat sesi ditutup |
 
-Manual ini akan diperbarui ketika fitur-fitur tersebut tersedia ([Bab 14](14-riwayat-pembaruan.md)).
+Manual ini akan diperbarui ketika fitur-fitur tersebut tersedia ([Bab 15](15-riwayat-pembaruan.md)).
 
 [← Bab 6](06-mahasiswa.md) · [Daftar isi](README.md) · [Bab 8 →](08-ruang-simulasi.md)

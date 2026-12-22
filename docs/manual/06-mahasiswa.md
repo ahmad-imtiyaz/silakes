@@ -60,6 +60,6 @@ dijelaskan di [Bab 8](08-ruang-simulasi.md), lalu tugas per modul di [Bab 9](09-
 ## 6.5 Yang belum tersedia untuk mahasiswa (menyusul)
 
 Mengumpulkan hasil praktik + refleksi, melihat nilai, logbook, dan pengajuan pinjam alat.
-Lihat [Bab 14](14-riwayat-pembaruan.md#rencana-berikutnya).
+Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
 
 [← Bab 5](05-dosen.md) · [Daftar isi](README.md) · [Bab 7 →](07-laboran.md)

@@ -46,7 +46,8 @@ Klik **Siapkan sesi**. Sistem otomatis:
 
 1. Membuat **ruang simulasi** untuk setiap kelompok (mode kelompok) atau setiap mahasiswa (mode individu).
 2. Mengisi tiap ruang dengan **paket data** skenario (contoh: *RSU Sehat Bersama – Poli Umum & Rawat Inap*):
-   unit layanan, dokter, tempat tidur, tarif, 20 pasien, dan 5 kunjungan riwayat.
+   unit layanan, dokter, tempat tidur, tarif, 20 pasien, dan 5 kunjungan riwayat. Skenario U-03 memakai
+   paket **Data Sebulan** yang berisi riwayat 30 hari ([Bab 12.0](12-u03-sistem-informasi.md#120-data-untuk-latihan-paket-data-sebulan)).
 3. **Membagi peran simulasi** ke anggota secara bergiliran, sesuai daftar **Peran skenario**
    (chip di kanan atas daftar kelompok). Peran bisa diubah sesudahnya.
 
@@ -76,7 +77,7 @@ Setiap kartu kelompok menampilkan anggota beserta chip perannya. Untuk mengubah:
 3. Klik **Simpan peran**.
 
 > 💡 Satu mahasiswa boleh memegang **beberapa peran**. Di ruang simulasi ia berganti peran lewat
-> **Bertugas sebagai**. Untuk latihan sendirian (mis. mencoba [Bab 12](12-latihan-lengkap.md)),
+> **Bertugas sebagai**. Untuk latihan sendirian (mis. mencoba [Bab 13](13-latihan-lengkap.md)),
 > berikan semua peran yang dibutuhkan ke satu mahasiswa.
 >
 > 💡 Peran yang dibutuhkan per tugas: lihat tabel di [Bab 8.4](08-ruang-simulasi.md#84-peran-simulasi-dan-menu-yang-muncul).
@@ -113,6 +114,6 @@ Yang terjadi:
 ## 5.7 Yang belum tersedia untuk dosen (menyusul)
 
 Membuat kelas & kelompok, wizard skenario, paket data sendiri, rubrik, penilaian, rekap nilai,
-pantau langsung (dasbor kemajuan), dan pengajuan booking ruang. Lihat [Bab 14](14-riwayat-pembaruan.md#rencana-berikutnya).
+pantau langsung (dasbor kemajuan), dan pengajuan booking ruang. Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
 
 [← Bab 4](04-kepala-lab.md) · [Daftar isi](README.md) · [Bab 6 →](06-mahasiswa.md)

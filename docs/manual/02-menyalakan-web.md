@@ -73,25 +73,26 @@ Login bisa memakai email, NIM, atau NIDN.
 | Kepala Lab (juga Dosen) | `kepala.lab@silakes.test` | Mengelola pengguna |
 | Dosen 1 | `dosen1@silakes.test` atau NIDN `9900000001` | Pengampu **Kelas 4A**, sesi sedang **berjalan** |
 | Dosen 2 | `dosen2@silakes.test` atau NIDN `9900000002` | Pengampu **Kelas 4B**, sesi masih **direncanakan** |
-| Dosen 3 | `dosen3@silakes.test` atau NIDN `9900000003` | |
+| Dosen 3 | `dosen3@silakes.test` atau NIDN `9900000003` | Pengampu **Kelas 4B** untuk MK Sistem Informasi Kesehatan (sesi U-03, paket Data Sebulan) |
 | Laboran | `laboran@silakes.test` | |
 | Mahasiswa | NIM `9926010001` s.d. `9926010040` | `…001–020` kelas 4A, `…021–040` kelas 4B |
 
 Contoh yang dipakai di manual ini: mahasiswa **Laksana Tamba** (NIM `9926010009`, Kelas 4A,
-Kelompok 2).
+Kelompok 2). Untuk U-03 dipakai **Nadine Mulyani** (NIM `9926010021`, Kelas 4B, Kelompok 1).
 
 ## 2.5 Mengembalikan data demo ke awal
 
 | Kebutuhan | Cara |
 |---|---|
 | Satu ruang simulasi berantakan | Dosen klik **Reset** di halaman sesi ([Bab 5.6](05-dosen.md#56-arsipkan-lalu-reset-ruang-simulasi)). Paling aman, hasil kerja diarsipkan dulu |
+| Ada data demo baru (mis. skenario U-03) tapi tidak mau menghapus data lama | `php artisan migrate`, lalu `php artisan db:seed --class=SimDatasetSeeder` dan `php artisan db:seed --class=DemoSeeder`. Aman diulang: akun, kata sandi yang sudah diganti, dan sesi yang berjalan tidak diubah |
 | Semua data demo mau diulang dari nol | `php artisan migrate:fresh --seed` (⚠️ **menghapus seluruh isi database lokal**) |
 | Mencoba alur U-01 lewat terminal saja | `php artisan sim:walkthrough` (tambahkan `--reset` untuk mengulang) |
 
 ## 2.6 Pemeriksaan kode (untuk pengembang)
 
 ```bash
-composer test   # Pint (kerapian kode) + PHPStan (pemeriksaan tipe) + Pest (203 test otomatis)
+composer test   # Pint (kerapian kode) + PHPStan (pemeriksaan tipe) + Pest (226 test otomatis)
 ```
 
 Setiap kali kode dikirim ke GitHub, pemeriksaan yang sama berjalan otomatis (GitHub Actions).

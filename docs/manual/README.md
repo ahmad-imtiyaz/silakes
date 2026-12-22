@@ -5,8 +5,8 @@
 > Manual ini menjelaskan cara memakai web dari nol sampai fitur terbaru. Bacalah berurutan bila
 > baru pertama kali, atau langsung lompat lewat **Peta cepat** di bawah.
 
-**Versi manual:** 22 Des 2026 · sesuai kode sampai *Langkah 2d-2 (Tagihan & Kasir)*.
-Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](14-riwayat-pembaruan.md).
+**Versi manual:** 23 Des 2026 · sesuai kode sampai *Langkah 2e (U-03 Sistem Informasi)*.
+Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-riwayat-pembaruan.md).
 
 ![Halaman masuk SILAKES](img/01-login.jpg)
 
@@ -27,9 +27,10 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](14-
 | [9. U-01 Pelayanan](09-u01-pelayanan.md) | Pendaftaran, antrean, kunjungan, penunjang, rawat inap | Mahasiswa & dosen |
 | [10. U-02 Rekam Medis](10-u02-rekam-medis.md) | Indeks & berkas, RME, kelengkapan, kode, finalisasi, adendum, kerahasiaan | Mahasiswa & dosen |
 | [11. U-05B Tagihan & Kasir](11-u05b-tagihan-kasir.md) | Tagihan, pembayaran, kuitansi, koreksi, rekap kas | Mahasiswa & dosen |
-| [12. Latihan lengkap](12-latihan-lengkap.md) | Satu pasien dari loket sampai lunas, langkah demi langkah | Semua (praktik) |
-| [13. Tanya jawab & masalah umum](13-faq.md) | "Kok tombolnya tidak ada?", akses ditolak, lupa sandi, dll. | Semua |
-| [14. Riwayat pembaruan](14-riwayat-pembaruan.md) | Fitur apa yang ditambahkan di tiap langkah | Semua |
+| [12. U-03 Sistem Informasi](12-u03-sistem-informasi.md) | Dasbor, indikator (BOR/ALOS/BTO/TOI dll.), rekap, laporan draf/final, ekspor Excel/CSV/PDF, data sumber | Mahasiswa & dosen |
+| [13. Latihan lengkap](13-latihan-lengkap.md) | Latihan A–E langkah demi langkah, dari loket sampai lunas dan masuk laporan | Semua (praktik) |
+| [14. Tanya jawab & masalah umum](14-faq.md) | "Kok tombolnya tidak ada?", akses ditolak, lupa sandi, dll. | Semua |
+| [15. Riwayat pembaruan](15-riwayat-pembaruan.md) | Fitur apa yang ditambahkan di tiap langkah | Semua |
 
 ---
 
@@ -49,8 +50,11 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](14-
 | Mendaftarkan pasien dan melayani di poli | [Bab 9](09-u01-pelayanan.md) |
 | Mengisi dan memfinalisasi RME | [Bab 10](10-u02-rekam-medis.md) |
 | Membuat tagihan dan menerima pembayaran | [Bab 11](11-u05b-tagihan-kasir.md) |
-| Mencoba seluruh alur dari awal sampai akhir | [Bab 12](12-latihan-lengkap.md) |
-| Tombol yang saya cari tidak muncul | [Bab 13](13-faq.md) |
+| Membaca dasbor dan indikator rumah sakit | [Bab 12](12-u03-sistem-informasi.md) |
+| Arti BOR, ALOS, BTO, TOI dengan contoh hitungan | [Bab 12.3](12-u03-sistem-informasi.md#123-memahami-indikator-penjelasan-sederhana) |
+| Membuat laporan bulanan dan mengekspornya ke Excel/PDF | [Bab 12.5](12-u03-sistem-informasi.md#125-menyimpan-laporan-draf-lalu-final) |
+| Mencoba seluruh alur dari awal sampai akhir | [Bab 13](13-latihan-lengkap.md) |
+| Tombol yang saya cari tidak muncul | [Bab 14](14-faq.md) |
 
 ---
 

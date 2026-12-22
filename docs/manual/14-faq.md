@@ -1,6 +1,6 @@
-# Bab 13 · Tanya jawab & masalah umum
+# Bab 14 · Tanya jawab & masalah umum
 
-[← Bab 12](12-latihan-lengkap.md) · [Daftar isi](README.md) · [Bab 14 →](14-riwayat-pembaruan.md)
+[← Bab 13](13-latihan-lengkap.md) · [Daftar isi](README.md) · [Bab 15 →](15-riwayat-pembaruan.md)
 
 ## Masuk & akun
 
@@ -52,6 +52,8 @@ Hampir selalu karena **peran simulasi aktif** tidak berhak. Cek tabel [Bab 8.4](
 | RME: **Tambah kode** | Petugas Pengodean |
 | Tagihan & Kasir | Kasir (lihat saja: Pimpinan) |
 | Tombol **Koreksi** pembayaran | Pimpinan |
+| Dasbor, Rekap & Indikator, Laporan | Operator Data, Analis, Pimpinan |
+| **Simpan sebagai laporan**, **Finalisasi** laporan, menu **Data Sumber** | Operator Data, Analis |
 
 Bila peran itu tidak ada di pilihan **Bertugas sebagai**, minta dosen menambahkannya ([Bab 5.4](05-dosen.md#54-mengatur-peran-simulasi-mahasiswa)).
 
@@ -95,6 +97,31 @@ Minta dosen klik **Reset** ([Bab 5.6](05-dosen.md#56-arsipkan-lalu-reset-ruang-s
 **Apakah pekerjaan kelompok lain bisa mengganggu kelompok saya?**
 Tidak. Setiap kelompok punya ruang simulasi dan data sendiri.
 
+## Dasbor & laporan (U-03)
+
+**Dasbor saya sepi, angkanya kecil sekali.**
+Ruang simulasi memakai paket data biasa (hanya 5 kunjungan riwayat). Minta dosen memakai skenario
+dengan paket **Data Sebulan** ([Bab 12.0](12-u03-sistem-informasi.md#120-data-untuk-latihan-paket-data-sebulan)),
+atau kerjakan dulu beberapa kunjungan di U-01 sampai kasir.
+
+**BOR 60% tapi semua tempat tidur kosong. Salah hitung?**
+Tidak. BOR menghitung pemakaian **selama periode**, sedangkan "Tempat tidur saat ini" adalah status
+**hari ini**. Semua pasien riwayat sudah pulang.
+
+**Angka di layar saya berbeda dengan gambar di manual.**
+Wajar. Riwayat dibuat mundur dari hari ruang disiapkan/di-reset, dan "30 hari terakhir" selalu dihitung
+dari hari ini. Yang penting: dasbor, rekap, ekspor, dan data sumber **saling cocok** untuk saringan yang sama.
+
+**Laporan final salah, bagaimana mengubahnya?**
+Tidak bisa diubah atau dihapus. Buat laporan baru dari halaman **Rekap & indikator**, lalu tulis di
+catatan analisis bahwa laporan ini menggantikan laporan sebelumnya.
+
+**Berkas CSV terbuka jadi satu kolom di Excel.**
+Komputernya memakai pengaturan bahasa Inggris (pemisah koma). Unduh versi **Excel** saja.
+
+**Menu Data Sumber tidak ada.**
+Peran aktif kamu **Pimpinan**. Data sumber hanya untuk Operator Data dan Analis.
+
 ## Tampilan
 
 **Tampilan berantakan atau tanpa warna.**
@@ -108,4 +135,4 @@ Tidak bisa dan tidak boleh dihilangkan.
 **Layar apa yang disarankan?**
 Komputer lab/laptop dengan lebar layar minimal 1280 px. Tablet bisa dipakai; menu samping bisa dibuka lewat tombol menu.
 
-[← Bab 12](12-latihan-lengkap.md) · [Daftar isi](README.md) · [Bab 14 →](14-riwayat-pembaruan.md)
+[← Bab 13](13-latihan-lengkap.md) · [Daftar isi](README.md) · [Bab 15 →](15-riwayat-pembaruan.md)

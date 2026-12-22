@@ -57,8 +57,8 @@ Bila dosen memberimu lebih dari satu peran:
 | **Petugas Rekam Medis** | Antrean & Poli, Rawat Inap (lihat), Indeks & Berkas, Daftar RME, Kerahasiaan | Lihat isi klinis, cek kelengkapan, verifikasi, terima/tolak kode, finalisasi, adendum, pinjam/kembali berkas, setujui pelepasan salinan |
 | **Petugas Pengodean** | Antrean & Poli, Rawat Inap (lihat), Indeks & Berkas, Daftar RME | Lihat isi klinis, tambah/hapus kode, pilih diagnosis utama |
 | **Kasir** | Tagihan & Kasir, Rekap Kas | Buat & finalisasi tagihan, terima pembayaran, cetak kuitansi |
-| **Pimpinan** | Tagihan & Kasir, Rekap Kas | Menyetujui **koreksi pembayaran**, melihat laporan |
-| **Operator Data, Analis** | Rekap Kas | Laporan (modul U-03 menyusul) |
+| **Pimpinan** | Dasbor, Rekap & Indikator, Laporan, Tagihan & Kasir, Rekap Kas | Menyetujui **koreksi pembayaran**, melihat dasbor & laporan, ekspor/cetak. Tidak bisa membuka Data Sumber |
+| **Operator Data, Analis** | Dasbor, Rekap & Indikator, Laporan, Data Sumber, Rekap Kas | Menyusun rekap, menyimpan & memfinalisasi laporan, ekspor/cetak, menelusuri data sumber ([Bab 12](12-u03-sistem-informasi.md)) |
 | **Dosen pengampu (mode baca)** | Semua menu | Hanya melihat, termasuk isi klinis RME. Tidak bisa mengubah |
 
 > ⚠️ **Contoh aturan kerahasiaan:** Petugas Loket **tidak bisa** membuka isi klinis RME. Bila
@@ -102,6 +102,11 @@ Paket **RSU Sehat Bersama – Poli Umum & Rawat Inap** berisi:
 | `SIM-000003` | Citra Lestari | IGD → rawat inap kelas 3, 3 hari | JKN (tiruan) | Draf (belum disahkan, sengaja salah) | Rp650.000 |
 | `SIM-000004` | Dewi Anggraeni | Poli Penyakit Dalam + gula darah | Asuransi (tiruan) | Final | Rp210.000 |
 | `SIM-000013` | Mega Utami | Poli Anak | JKN (tiruan) | Draf | Rp175.000 |
+
+**Paket "Data Sebulan"** (untuk latihan U-03) berisi semua data di atas **ditambah** 40 pasien riwayat
+(`SIM-000021`–`SIM-000060`) dan ± 190 kunjungan selesai selama 30 hari terakhir, lengkap dengan rawat
+inap, RME final, dan tagihan lunas. Pasien baru yang didaftarkan di paket ini mulai dari `SIM-000061`.
+Rinciannya di [Bab 12.0](12-u03-sistem-informasi.md#120-data-untuk-latihan-paket-data-sebulan).
 
 > 💡 Paket data juga berisi **jebakan latihan**. Contoh: pasien *Siti Rahmawati* sudah terdaftar
 > sebagai `SIM-000007`. Bila petugas loket membuat pasien baru dengan nama dan tanggal lahir yang
