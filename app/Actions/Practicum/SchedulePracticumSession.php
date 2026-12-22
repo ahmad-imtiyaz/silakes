@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -98,7 +99,7 @@ class SchedulePracticumSession
         $students = (int) $class->getAttribute('students_count');
 
         if ($room->capacity > 0 && $students > $room->capacity) {
-            throw new BusinessRuleException("Ruang {$room->name} berkapasitas {$room->capacity} orang, sedangkan kelas ini {$students} mahasiswa. Pilih ruang lain atau bagi kelasnya.");
+            throw new BusinessRuleException("{$this->roomLabel($room)} berkapasitas {$room->capacity} orang, sedangkan kelas ini {$students} mahasiswa. Pilih ruang lain atau bagi kelasnya.");
         }
     }
 
@@ -106,13 +107,19 @@ class SchedulePracticumSession
     {
         $session = PracticumSession::query()->with('practicumClass.course')->where('room_id', $room->id)->overlapping($startsAt, $endsAt)->first();
         if ($session !== null) {
-            throw new BusinessRuleException("Ruang {$room->name} sudah dipakai {$session->practicumClass->course->code} {$session->practicumClass->name} pada {$session->starts_at->format('H:i')}–{$session->ends_at->format('H:i')}.");
+            throw new BusinessRuleException("{$this->roomLabel($room)} sudah dipakai {$session->practicumClass->course->code} {$session->practicumClass->name} pada {$session->starts_at->format('H:i')}–{$session->ends_at->format('H:i')}.");
         }
 
         $booking = Booking::query()->where('room_id', $room->id)->where('status', BookingStatus::Approved->value)
             ->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)->first();
         if ($booking !== null) {
-            throw new BusinessRuleException("Ruang {$room->name} sudah dipesan pada {$booking->starts_at->format('H:i')}–{$booking->ends_at->format('H:i')}.");
+            throw new BusinessRuleException("{$this->roomLabel($room)} sudah dipesan pada {$booking->starts_at->format('H:i')}–{$booking->ends_at->format('H:i')}.");
         }
+    }
+
+    /** "Ruang Praktik Terpadu" tetap, "Area Komputer" menjadi "Ruang Area Komputer". */
+    private function roomLabel(Room $room): string
+    {
+        return Str::startsWith(Str::lower($room->name), 'ruang') ? $room->name : "Ruang {$room->name}";
     }
 }

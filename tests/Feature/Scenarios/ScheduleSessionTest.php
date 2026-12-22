@@ -67,10 +67,11 @@ it('menolak kelas dari mata kuliah lain', function () {
 
 it('menolak ruang yang kapasitasnya kurang', function () {
     $existing = createPracticumSession(studentCount: 6);
-    $room = Room::query()->create(['name' => 'Ruang Kecil', 'capacity' => 4]);
+    $room = Room::query()->create(['name' => 'Area Kecil', 'capacity' => 4]);
 
-    app(SchedulePracticumSession::class)->handle($existing->scenario, scheduleInput($existing, ['roomId' => $room->id]), $existing->practicumClass->lecturer);
-})->throws(BusinessRuleException::class, 'Ruang Kecil berkapasitas 4 orang, sedangkan kelas ini 6 mahasiswa.');
+    expect(fn () => app(SchedulePracticumSession::class)->handle($existing->scenario, scheduleInput($existing, ['roomId' => $room->id]), $existing->practicumClass->lecturer))
+        ->toThrow(fn (BusinessRuleException $e) => expect($e->getMessage())->toStartWith('Ruang Area Kecil berkapasitas 4 orang, sedangkan kelas ini 6 mahasiswa.'));
+});
 
 it('menolak bentrok ruang tetapi mengizinkan sesi yang bersambung', function () {
     $existing = createPracticumSession();
@@ -82,7 +83,7 @@ it('menolak bentrok ruang tetapi mengizinkan sesi yang bersambung', function () 
     $other->update(['room_id' => $room->id, 'starts_at' => "{$date} 09:00", 'ends_at' => "{$date} 11:00"]);
 
     expect(fn () => app(SchedulePracticumSession::class)->handle($existing->scenario, scheduleInput($existing, ['roomId' => $room->id, 'startTime' => '10:00', 'endTime' => '12:00']), $lecturer))
-        ->toThrow(BusinessRuleException::class, 'Ruang Praktik Terpadu sudah dipakai TST-001 Kelas Uji pada 09:00–11:00.');
+        ->toThrow(fn (BusinessRuleException $e) => expect($e->getMessage())->toBe('Ruang Praktik Terpadu sudah dipakai TST-001 Kelas Uji pada 09:00–11:00.'));
 
     $session = app(SchedulePracticumSession::class)->handle($existing->scenario, scheduleInput($existing, ['roomId' => $room->id, 'startTime' => '11:00', 'endTime' => '12:40']), $lecturer);
     expect($session->exists)->toBeTrue();
