@@ -41,6 +41,7 @@ final class SimNavigation
             // Data induk bersama: semua peran boleh membaca (abilities kosong = selalu tampil).
             'Bersama' => [
                 ['label' => 'Data Induk & Tarif', 'route' => 'sim.master', 'icon' => 'circle-stack', 'abilities' => []],
+                ['label' => 'Peran & Hak Akses', 'route' => 'sim.access', 'icon' => 'key', 'abilities' => []],
             ],
         ];
 

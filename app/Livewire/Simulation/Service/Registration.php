@@ -14,7 +14,10 @@ use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimPayer;
 use App\Models\Simulation\SimServiceUnit;
+use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
+use App\Simulation\CurrentWorkspace;
+use App\Simulation\SimGate;
 use Flux\Flux;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
@@ -31,6 +34,7 @@ use Livewire\Component;
  * @property-read Collection<int, SimServiceUnit> $units
  * @property-read Collection<int, SimEmployee> $doctors
  * @property-read Collection<int, SimPayer> $payers
+ * @property-read ?SimVisit $lastVisit
  */
 class Registration extends Component
 {
@@ -57,11 +61,36 @@ class Registration extends Component
 
     public bool $duplicateBlocking = false;
 
+    /** Kunjungan yang baru saja didaftarkan, untuk mencetak tiket antrean & kartu pasien. */
+    #[Locked]
+    public ?int $lastVisitId = null;
+
     public function mount(SimWorkspace $workspace): void
     {
         $this->workspace = $workspace;
         $this->enterWorkspace();
+        abort_unless(self::canOpen(), 403, 'Halaman ini untuk petugas pendaftaran.');
         $this->resetPatientForm();
+    }
+
+    /**
+     * Petugas loket/admisi, termasuk mode baca, dan dosen pengampu.
+     */
+    public static function canOpen(): bool
+    {
+        $gate = app(SimGate::class);
+
+        return app(CurrentWorkspace::class)->isSupervisor()
+            || $gate->canView(SimAbility::RegisterPatient)
+            || $gate->canView(SimAbility::RegisterVisit);
+    }
+
+    #[Computed]
+    public function lastVisit(): ?SimVisit
+    {
+        return $this->lastVisitId !== null
+            ? SimVisit::query()->with(['patient', 'serviceUnit', 'queueTickets' => fn ($q) => $q->latest('id')])->find($this->lastVisitId)
+            : null;
     }
 
     /**
@@ -158,6 +187,8 @@ class Registration extends Component
         ));
 
         if ($visit !== null) {
+            $this->lastVisitId = $visit->id;
+            unset($this->lastVisit);
             $ticket = $visit->queueTickets()->latest('id')->first();
             Flux::toast(
                 $ticket ? "Nomor antrean {$visit->serviceUnit->name}: {$ticket->number}." : 'Pasien langsung menuju IGD.',

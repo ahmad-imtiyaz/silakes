@@ -64,4 +64,17 @@ enum SimAbility: string
             self::ViewSourceData => 'menelusuri angka laporan ke data sumber',
         };
     }
+
+    /**
+     * Modul tempat tindakan ini berada (untuk matriks hak akses).
+     */
+    public function module(): string
+    {
+        return match ($this) {
+            self::RegisterPatient, self::RegisterVisit, self::ServeVisit, self::OrderAncillary, self::ProcessAncillary, self::ManageAdmission => 'Pelayanan (U-01)',
+            self::ViewClinicalContent, self::EditRecordDraft, self::VerifyRecord, self::AddAddendum, self::CodeRecord, self::ManageRecordFiles, self::ApproveRelease => 'Rekam Medis (U-02)',
+            self::ViewReports, self::ManageReports, self::ViewSourceData => 'Sistem Informasi (U-03)',
+            self::ManageBilling, self::RecordPayment, self::ApprovePaymentCorrection, self::ManageTariffs => 'Keuangan (U-05B)',
+        };
+    }
 }

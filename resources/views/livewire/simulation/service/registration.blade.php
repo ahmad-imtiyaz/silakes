@@ -51,7 +51,10 @@
                 <div class="mt-4 rounded-2xl border border-primary-200 bg-primary-50/60 p-4">
                     <div class="flex items-start justify-between gap-3">
                         <x-sim.patient :patient="$p" />
-                        <flux:button size="xs" variant="ghost" icon="x-mark" wire:click="clearPatient">Ganti</flux:button>
+                        <div class="flex shrink-0 gap-1">
+                            <flux:button size="xs" variant="ghost" icon="identification" :href="route('sim.print.patient-card', [$workspace, $p->id])" target="_blank">Kartu pasien</flux:button>
+                            <flux:button size="xs" variant="ghost" icon="x-mark" wire:click="clearPatient">Ganti</flux:button>
+                        </div>
                     </div>
                     <dl class="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                         <div><dt class="text-xs text-muted">Tanggal lahir</dt><dd class="text-ink">{{ $p->birth_date->translatedFormat('d M Y') }}</dd></div>
@@ -80,11 +83,30 @@
                             @endforeach
                         </flux:select>
                         <div class="flex items-end">
-                            <flux:button type="submit" variant="primary" icon="ticket" class="w-full">Daftar & cetak antrean</flux:button>
+                            <flux:button type="submit" variant="primary" icon="ticket" class="w-full">Daftarkan kunjungan</flux:button>
                         </div>
                     </form>
                 @endif
             @else
+                @if ($this->lastVisit)
+                    @php($lv = $this->lastVisit)
+                    @php($lt = $lv->queueTickets->first())
+                    <div class="mt-4 rounded-2xl border border-success/30 bg-success-bg p-4" role="status">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-success-text">Kunjungan {{ $lv->visit_number }} terdaftar</p>
+                                <p class="mt-0.5 text-sm text-ink">{{ $lv->patient->name }} <span class="font-mono text-xs text-muted">({{ $lv->patient->rm_number }})</span> · {{ $lv->serviceUnit->name }}</p>
+                                <p class="mt-0.5 text-xs text-ink-2">{{ $lt ? 'Nomor antrean '.$lt->number : 'Pasien IGD langsung ditangani, tanpa nomor antrean.' }}</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                @if ($lt)
+                                    <flux:button size="sm" variant="primary" icon="ticket" :href="route('sim.print.queue-ticket', [$workspace, $lt->id])" target="_blank">Cetak tiket antrean</flux:button>
+                                @endif
+                                <flux:button size="sm" variant="outline" icon="identification" :href="route('sim.print.patient-card', [$workspace, $lv->sim_patient_id])" target="_blank">Kartu pasien</flux:button>
+                            </div>
+                        </div>
+                    </div>
+                @endif
                 <x-ui.empty-state image="kosong-antrean" title="Pilih pasien terlebih dulu" description="Cari pasien di sebelah kiri. Pasien lama tetap memakai nomor RM lamanya; setiap kunjungan mendapat nomor kunjungan baru." class="py-6" />
             @endif
         </x-ui.card>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\SimPrintController;
 use App\Http\Controllers\SimReportController;
 use App\Http\Controllers\SimRoleController;
+use App\Livewire\Simulation\Access\AccessMatrix;
 use App\Livewire\Simulation\Billing\BillIndex;
 use App\Livewire\Simulation\Billing\BillShow;
 use App\Livewire\Simulation\Billing\CashSummary;
@@ -33,6 +34,8 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::post('peran', SimRoleController::class)->name('role.switch');
 
     // U-01 Pelayanan
+    Route::get('pelayanan/kartu-pasien/{patient}', [SimPrintController::class, 'patientCard'])->whereNumber('patient')->name('print.patient-card');
+    Route::get('pelayanan/tiket-antrean/{ticket}', [SimPrintController::class, 'queueTicket'])->whereNumber('ticket')->name('print.queue-ticket');
     Route::livewire('pelayanan/pendaftaran', Registration::class)->name('registration');
     Route::livewire('pelayanan/antrean', Queue::class)->name('queue');
     Route::livewire('pelayanan/kunjungan/{visit}', VisitShow::class)->name('visit')->whereNumber('visit');
@@ -47,6 +50,7 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
 
     // Data induk bersama (fasilitas, unit, bangsal, pegawai, penjamin, tarif, kode)
     Route::livewire('data-induk', MasterDataIndex::class)->name('master');
+    Route::livewire('hak-akses', AccessMatrix::class)->name('access');
 
     // U-05B Tagihan & Kasir
     Route::livewire('keuangan/tagihan', BillIndex::class)->name('billing');

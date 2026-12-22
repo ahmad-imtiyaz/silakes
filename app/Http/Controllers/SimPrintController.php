@@ -6,8 +6,11 @@ use App\Enums\SimRole;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Livewire\Simulation\Billing\BillIndex;
 use App\Livewire\Simulation\Billing\CashSummary;
+use App\Livewire\Simulation\Service\Registration;
 use App\Models\Simulation\SimFacility;
+use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimPayment;
+use App\Models\Simulation\SimQueueTicket;
 use App\Models\SimWorkspace;
 use App\Simulation\Billing\CashReport;
 use App\Simulation\WorkspaceEntry;
@@ -49,12 +52,55 @@ class SimPrintController
         ]);
     }
 
+    /**
+     * Kartu identitas berobat pasien (dokumen Bu Arum, U-01: "kartu registrasi").
+     */
+    public function patientCard(Request $request, SimWorkspace $workspace, int $patient): View
+    {
+        $this->enterAsRegistrar($request, $workspace);
+
+        $patient = SimPatient::query()->with('defaultPayer')->findOrFail($patient);
+
+        return view('simulation.print.patient-card', [
+            'patient' => $patient,
+            'facility' => SimFacility::query()->first(),
+            'title' => 'Kartu pasien '.$patient->rm_number,
+        ]);
+    }
+
+    /**
+     * Tiket antrean (dokumen Bu Arum, U-01: "tiket antrean").
+     */
+    public function queueTicket(Request $request, SimWorkspace $workspace, int $ticket): View
+    {
+        $this->enterAsRegistrar($request, $workspace);
+
+        $ticket = SimQueueTicket::query()->with(['visit.patient', 'visit.doctor', 'visit.payer', 'serviceUnit'])->findOrFail($ticket);
+
+        return view('simulation.print.queue-ticket', [
+            'ticket' => $ticket,
+            'facility' => SimFacility::query()->first(),
+            'title' => "Tiket antrean {$ticket->serviceUnit->name} nomor {$ticket->number}",
+        ]);
+    }
+
     private function enter(Request $request, SimWorkspace $workspace): void
+    {
+        $this->enterWorkspace($request, $workspace);
+        abort_unless(BillIndex::canOpen(), 403, 'Dokumen ini untuk Kasir dan Pimpinan.');
+    }
+
+    private function enterAsRegistrar(Request $request, SimWorkspace $workspace): void
+    {
+        $this->enterWorkspace($request, $workspace);
+        abort_unless(Registration::canOpen(), 403, 'Dokumen ini untuk petugas pendaftaran.');
+    }
+
+    private function enterWorkspace(Request $request, SimWorkspace $workspace): void
     {
         $user = $request->user();
         abort_if($user === null, 403);
 
         app(WorkspaceEntry::class)->enter($user, $workspace, SimRole::tryFrom((string) $request->session()->get(InteractsWithSimulation::roleSessionKey($workspace))));
-        abort_unless(BillIndex::canOpen(), 403, 'Dokumen ini untuk Kasir dan Pimpinan.');
     }
 }
