@@ -2,19 +2,29 @@
 
 namespace App\Simulation;
 
+use App\Enums\AdmissionEntrySource;
 use App\Enums\BedStatus;
+use App\Enums\MedicalRecordStatus;
 use App\Enums\RecordFileStatus;
+use App\Enums\VerificationStatus;
+use App\Enums\VisitStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Models\ReferenceCode;
 use App\Models\SimDataset;
+use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimBed;
+use App\Models\Simulation\SimBedOccupancy;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimFacility;
+use App\Models\Simulation\SimMedicalRecord;
 use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimPayer;
+use App\Models\Simulation\SimRecordCode;
 use App\Models\Simulation\SimRecordFile;
 use App\Models\Simulation\SimServiceType;
 use App\Models\Simulation\SimServiceUnit;
 use App\Models\Simulation\SimTariff;
+use App\Models\Simulation\SimVisit;
 use App\Models\Simulation\SimWard;
 use App\Models\SimWorkspace;
 use Illuminate\Support\Arr;
@@ -74,20 +84,22 @@ class SimWorkspaceSeeder
             ])->id;
         }
 
+        $beds = [];
         foreach ($this->rows($payload, 'beds') as $row) {
-            SimBed::query()->create([
+            $beds[$row['code']] = SimBed::query()->create([
                 ...Arr::only($row, ['code', 'room_name', 'bed_class']),
                 'sim_ward_id' => $wards[$row['ward']],
                 'status' => $row['status'] ?? BedStatus::Available->value,
-            ]);
+            ])->id;
         }
 
+        $employees = [];
         foreach ($this->rows($payload, 'employees') as $row) {
-            SimEmployee::query()->create([
+            $employees[$row['employee_number']] = SimEmployee::query()->create([
                 ...Arr::only($row, ['employee_number', 'name', 'profession', 'position', 'employment_type', 'started_on']),
                 'sim_facility_id' => $facilities[$row['facility']],
                 'sim_service_unit_id' => isset($row['unit']) ? $units[$row['unit']] : null,
-            ]);
+            ])->id;
         }
 
         $payers = [];
@@ -112,8 +124,9 @@ class SimWorkspaceSeeder
         }
 
         $highestRm = 0;
+        $patients = [];
         foreach ($this->rows($payload, 'patients') as $row) {
-            $patient = SimPatient::query()->create([
+            $patients[$row['rm_number']] = $patient = SimPatient::query()->create([
                 ...Arr::only($row, ['rm_number', 'name', 'nik', 'birth_date', 'sex', 'address', 'phone', 'jkn_number']),
                 'default_payer_id' => isset($row['payer']) ? $payers[$row['payer']] : null,
             ]);
@@ -130,6 +143,100 @@ class SimWorkspaceSeeder
 
         // Pasien baru melanjutkan nomor setelah pasien bawaan paket (mis. SIM-000021).
         $this->numbers->bumpTo($workspace, 'rm', $highestRm);
+
+        $facilityId = reset($facilities);
+        if ($facilityId === false) {
+            return;
+        }
+
+        foreach ($this->rows($payload, 'record_history') as $row) {
+            $this->copyHistoryVisit($workspace, $row, [
+                'facility' => $facilityId,
+                'units' => $units,
+                'payers' => $payers,
+                'employees' => $employees,
+                'beds' => $beds,
+                'patients' => $patients,
+            ]);
+        }
+    }
+
+    /**
+     * Kunjungan lampau (sudah selesai) beserta RME-nya, untuk latihan U-02.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  array{facility: int, units: array<int>, payers: array<int>, employees: array<int>, beds: array<int>, patients: array<SimPatient>}  $maps
+     */
+    private function copyHistoryVisit(SimWorkspace $workspace, array $row, array $maps): void
+    {
+        $patient = $maps['patients'][$row['rm_number']];
+        $registeredAt = now()->subDays((int) $row['days_ago'])->setTime(8, 30);
+        $admission = $row['admission'] ?? null;
+        $finishedAt = $admission !== null
+            ? $registeredAt->copy()->addDays((int) $admission['days'])->setTime(10, 0)
+            : $registeredAt->copy()->addMinutes(50);
+
+        $visit = SimVisit::query()->create([
+            'visit_number' => $this->numbers->visitNumber($workspace, $registeredAt),
+            'sim_patient_id' => $patient->id,
+            'sim_facility_id' => $maps['facility'],
+            'sim_service_unit_id' => $maps['units'][$row['unit']],
+            'doctor_id' => isset($row['doctor']) ? $maps['employees'][$row['doctor']] : null,
+            'sim_payer_id' => $maps['payers'][$row['payer']],
+            'visit_type' => $row['visit_type'],
+            'status' => VisitStatus::Done,
+            'registered_at' => $registeredAt,
+            'called_at' => $registeredAt->copy()->addMinutes(10),
+            'started_at' => $registeredAt->copy()->addMinutes(15),
+            'finished_at' => $finishedAt,
+        ]);
+
+        if ($admission !== null) {
+            $admittedAt = $registeredAt->copy()->addHour();
+            $stay = SimAdmission::query()->create([
+                'sim_visit_id' => $visit->id,
+                'entry_source' => AdmissionEntrySource::FromVisit,
+                'admitted_at' => $admittedAt,
+                'discharged_at' => $finishedAt,
+                'discharge_status' => $admission['discharge_status'],
+            ]);
+            SimBedOccupancy::query()->create([
+                'sim_admission_id' => $stay->id,
+                'sim_bed_id' => $maps['beds'][$admission['bed']],
+                'from_at' => $admittedAt,
+                'to_at' => $finishedAt,
+            ]);
+        }
+
+        $record = $row['record'];
+        $status = MedicalRecordStatus::from($record['status']);
+        $closedAt = $finishedAt->copy()->addDay();
+
+        $medicalRecord = SimMedicalRecord::query()->create([
+            'sim_visit_id' => $visit->id,
+            'form' => $record['form'],
+            'status' => $status,
+            'verified_at' => $status === MedicalRecordStatus::Draft ? null : $closedAt,
+            'finalized_at' => $status === MedicalRecordStatus::Final ? $closedAt : null,
+        ]);
+
+        foreach ($record['codes'] ?? [] as $code) {
+            $reference = ReferenceCode::query()->where('code', $code['code'])->first();
+
+            if ($reference === null) {
+                continue; // kode belum ada di daftar kode latihan: lewati, jangan gagalkan sesi
+            }
+
+            SimRecordCode::query()->create([
+                'sim_medical_record_id' => $medicalRecord->id,
+                'reference_code_id' => $reference->id,
+                'kind' => $reference->system->codeKind(),
+                'is_primary' => $code['primary'] ?? false,
+                'verification_status' => VerificationStatus::Verified,
+            ]);
+        }
+
+        $patient->recordFile()->update(['last_activity_at' => $finishedAt]);
     }
 
     /**

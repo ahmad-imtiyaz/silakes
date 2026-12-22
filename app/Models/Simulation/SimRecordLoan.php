@@ -42,4 +42,12 @@ class SimRecordLoan extends Model
     {
         return $this->belongsTo(SimServiceUnit::class, 'sim_service_unit_id');
     }
+
+    /**
+     * Terlambat: belum kembali dan sudah lewat tanggal harus kembali.
+     */
+    public function isOverdue(): bool
+    {
+        return $this->returned_at === null && $this->due_at->lt(today());
+    }
 }

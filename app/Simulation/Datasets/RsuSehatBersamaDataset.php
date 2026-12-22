@@ -101,6 +101,7 @@ class RsuSehatBersamaDataset
             'tariff_valid_from' => '2026-01-01',
             'patients' => self::patients(),
             'case_notes' => self::caseNotes(),
+            'record_history' => self::recordHistory(),
             'ancillary_results' => [
                 'LAB-DL' => 'Hasil contoh (fiktif): Hb 13,2 g/dL; leukosit 11.800/µL; trombosit 245.000/µL.',
                 'LAB-GDS' => 'Hasil contoh (fiktif): GDS 182 mg/dL.',
@@ -134,7 +135,8 @@ class RsuSehatBersamaDataset
                 'key' => 'incomplete_record',
                 'unit' => 'U-02',
                 'rm_number' => 'SIM-000003',
-                'message' => 'Ringkasan pulang pasien SIM-000003 belum diisi tanda tangan petugas (simulasi). Berkas harus dikembalikan untuk dilengkapi.',
+                'checklist_item' => 'signature',
+                'message' => 'RME rawat inap pasien SIM-000003 belum disahkan (tanda tangan petugas simulasi). Berkas harus dikembalikan ke Petugas Pelayanan untuk dilengkapi.',
             ],
         ];
     }
@@ -151,6 +153,12 @@ class RsuSehatBersamaDataset
                 'existing_patient_rm' => 'SIM-000007',
                 'patient_count_before_practice' => 20,
                 'bed_count' => 10,
+            ],
+            'U-02' => [
+                'incomplete_record_rm' => 'SIM-000003',
+                'final_record_rm' => 'SIM-000004',
+                // Kunci jawaban pengodean latihan per pasien (dari catatan kasus).
+                'practice_codes' => collect(self::caseNotes())->pluck('practice_code', 'rm_number')->all(),
             ],
             'U-05B' => [
                 'example_outpatient_bill' => [
@@ -229,6 +237,89 @@ class RsuSehatBersamaDataset
             ['rm_number' => 'SIM-000007', 'complaint' => 'Nyeri ulu hati sejak kemarin (fiktif).', 'practice_code' => 'K29.7'],
             ['rm_number' => 'SIM-000010', 'complaint' => 'Kontrol gula darah (fiktif).', 'practice_code' => 'E11.9'],
             ['rm_number' => 'SIM-000013', 'complaint' => 'Diare sejak pagi (fiktif).', 'practice_code' => 'A09'],
+        ];
+    }
+
+    /**
+     * Riwayat kunjungan lampau beserta RME-nya, agar latihan U-02 bisa dimulai tanpa
+     * mengerjakan U-01 dulu. Isi formulir hanyalah teks latihan fiktif (AGENT.md §2.3).
+     * Tanggal dihitung mundur dari saat workspace diisi (days_ago).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function recordHistory(): array
+    {
+        return [
+            [
+                // Draf lengkap: siap dicek kelengkapan, dikode, diverifikasi, lalu difinalisasi.
+                'rm_number' => 'SIM-000001', 'unit' => 'POLI-UMUM', 'doctor' => 'PGW-001', 'payer' => 'JKN',
+                'visit_type' => 'outpatient', 'days_ago' => 6,
+                'record' => [
+                    'status' => 'draft',
+                    'form' => [
+                        'complaint' => 'Batuk dan pilek 4 hari (fiktif).',
+                        'examination' => 'Keadaan umum baik. Tenggorokan tampak kemerahan (teks latihan).',
+                        'diagnosis_text' => 'Infeksi saluran pernapasan atas (teks latihan).',
+                        'procedure_text' => 'Wawancara dan pemeriksaan fisik umum.',
+                        'plan' => 'Edukasi istirahat cukup; kontrol bila keluhan menetap (teks latihan).',
+                        'provider_name' => 'dr. Andika Pratama (fiktif)',
+                        'signed' => true,
+                    ],
+                ],
+            ],
+            [
+                // JEBAKAN incomplete_record: rawat inap, ringkasan pulang ada, tetapi belum disahkan.
+                'rm_number' => 'SIM-000003', 'unit' => 'IGD', 'doctor' => 'PGW-005', 'payer' => 'JKN',
+                'visit_type' => 'inpatient', 'days_ago' => 5,
+                'admission' => ['bed' => 'MLT-04', 'days' => 3, 'discharge_status' => 'recovered'],
+                'record' => [
+                    'status' => 'draft',
+                    'form' => [
+                        'complaint' => 'Demam tinggi 3 hari, rawat inap 3 hari lalu pulang (fiktif).',
+                        'examination' => 'Keadaan umum lemah saat masuk; membaik selama perawatan (teks latihan).',
+                        'diagnosis_text' => 'Demam berdarah dengue (teks latihan).',
+                        'procedure_text' => 'Pemasangan infus; pemeriksaan darah berkala (teks latihan).',
+                        'plan' => 'Kontrol ke poli 3 hari setelah pulang (teks latihan).',
+                        'discharge_summary' => 'Pasien dirawat 3 hari di Bangsal Melati, pulang dalam keadaan membaik (teks latihan).',
+                        'provider_name' => 'dr. Fajar Nugroho (fiktif)',
+                        'signed' => false,
+                    ],
+                ],
+            ],
+            [
+                // Sudah final: untuk latihan koreksi lewat adendum dan permintaan salinan.
+                'rm_number' => 'SIM-000004', 'unit' => 'POLI-PD', 'doctor' => 'PGW-004', 'payer' => 'ASR',
+                'visit_type' => 'outpatient', 'days_ago' => 10,
+                'record' => [
+                    'status' => 'final',
+                    'form' => [
+                        'complaint' => 'Kontrol tekanan darah rutin (fiktif).',
+                        'examination' => 'Keadaan umum baik (teks latihan).',
+                        'diagnosis_text' => 'Hipertensi (teks latihan).',
+                        'procedure_text' => 'Wawancara dan pemeriksaan fisik umum.',
+                        'plan' => 'Kontrol rutin bulan depan (teks latihan).',
+                        'provider_name' => 'dr. Lestari Wulan, Sp.PD (fiktif)',
+                        'signed' => true,
+                    ],
+                    'codes' => [
+                        ['code' => 'I10', 'primary' => true],
+                        ['code' => '89.7'],
+                    ],
+                ],
+            ],
+            [
+                // Draf yang belum selesai diisi: latihan Petugas Pelayanan melengkapi formulir.
+                'rm_number' => 'SIM-000013', 'unit' => 'POLI-ANAK', 'doctor' => 'PGW-003', 'payer' => 'JKN',
+                'visit_type' => 'outpatient', 'days_ago' => 2,
+                'record' => [
+                    'status' => 'draft',
+                    'form' => [
+                        'complaint' => 'Diare sejak pagi (fiktif).',
+                        'provider_name' => 'dr. Bayu Saputra, Sp.A (fiktif)',
+                        'signed' => false,
+                    ],
+                ],
+            ],
         ];
     }
 }

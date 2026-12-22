@@ -21,4 +21,15 @@ enum ReferenceCodeSystem: string
             self::ProcedurePractice => 'Tindakan (latihan)',
         };
     }
+
+    /**
+     * Jenis kode di RME: kode diagnosis atau kode tindakan.
+     */
+    public function codeKind(): CodeKind
+    {
+        return match ($this) {
+            self::DiagnosisPractice => CodeKind::Diagnosis,
+            self::ProcedurePractice => CodeKind::Procedure,
+        };
+    }
 }

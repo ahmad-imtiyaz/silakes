@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * RME per kunjungan. Setelah final hanya bisa dikoreksi lewat adendum.
@@ -94,5 +95,23 @@ class SimMedicalRecord extends Model
     public function releaseRequests(): HasMany
     {
         return $this->hasMany(SimReleaseRequest::class);
+    }
+
+    /**
+     * Hasil cek kelengkapan terakhir.
+     *
+     * @return HasOne<SimCompletenessCheck, $this>
+     */
+    public function latestCheck(): HasOne
+    {
+        return $this->hasOne(SimCompletenessCheck::class)->latestOfMany();
+    }
+
+    /**
+     * Teks isian formulir (kosong bila belum diisi).
+     */
+    public function field(string $key): string|bool|null
+    {
+        return ($this->form ?? [])[$key] ?? null;
     }
 }

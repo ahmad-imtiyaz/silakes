@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Log akses RME, termasuk percobaan yang ditolak.
+ * sim_role berisi slug SimRole, atau "supervisor" untuk dosen pengampu (mode pantau).
  */
 #[Fillable(['sim_workspace_id', 'sim_medical_record_id', 'user_id', 'sim_role', 'action', 'was_allowed', 'accessed_at'])]
 class SimRecordAccessLog extends Model
@@ -24,7 +25,6 @@ class SimRecordAccessLog extends Model
     protected function casts(): array
     {
         return [
-            'sim_role' => SimRole::class,
             'action' => RecordAccessAction::class,
             'was_allowed' => 'boolean',
             'accessed_at' => 'datetime',
@@ -45,5 +45,16 @@ class SimRecordAccessLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Nama peran yang dipakai saat mengakses (dosen pengampu ditandai terpisah).
+     */
+    public function roleLabel(): string
+    {
+        return match ($this->sim_role) {
+            'supervisor' => 'Dosen pengampu',
+            default => SimRole::tryFrom($this->sim_role)?->label() ?? 'Tanpa peran',
+        };
     }
 }

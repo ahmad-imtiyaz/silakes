@@ -141,3 +141,27 @@ erDiagram
 - Rekam medis dapat difinalisasi.
 - Koreksi menghasilkan adendum.
 - Pengguna tanpa hak (mis. petugas loket) tidak dapat melihat isi klinis.
+
+## Alur status RME (sudah dibangun, Langkah 2c)
+
+```
+Petugas Pelayanan          Petugas Rekam Medis            Petugas Pengodean
+-----------------          -------------------            -----------------
+isi draf  ───────────────► cek kelengkapan
+   ▲                          │ tidak lengkap → dikembalikan + catatan
+   └──────────────────────────┘
+                              │ lengkap (dan RME tidak berubah sesudahnya)
+                              ▼
+                           verifikasi  ◄─── kunjungan harus sudah selesai
+                              │                              pilih kode latihan
+                              │ periksa kode: terima/tolak ◄─ (diagnosis pertama = utama)
+                              ▼
+                           finalisasi  ◄─── ada diagnosis utama, semua kode diterima
+                              │
+koreksi ─► ADENDUM (alasan wajib, versi lama disimpan, versi +1)
+```
+
+- **RME dibuat otomatis** saat Petugas Pelayanan pertama kali menyimpan formulir (satu RME per kunjungan).
+- **Cek kelengkapan diisi mahasiswa** (bukan dihitung otomatis), karena itulah yang dilatih. Jebakan paket data `incomplete_record` (SIM-000003, butir `signature`) dipakai untuk umpan balik.
+- **Log akses** mencatat setiap pembukaan isi klinis, termasuk yang ditolak dan akses dosen pengampu (`supervisor`).
+- **Paket data** membawa 4 kunjungan riwayat (`record_history`) agar U-02 bisa dilatih tanpa mengerjakan U-01 dulu: SIM-000001 (draf lengkap), SIM-000003 (rawat inap, belum disahkan), SIM-000004 (final, untuk adendum dan salinan), SIM-000013 (draf belum lengkap).

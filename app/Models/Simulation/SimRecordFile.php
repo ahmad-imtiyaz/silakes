@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Berkas rekam medis fisik (satu per pasien).
@@ -42,5 +43,15 @@ class SimRecordFile extends Model
     public function loans(): HasMany
     {
         return $this->hasMany(SimRecordLoan::class);
+    }
+
+    /**
+     * Peminjaman yang belum kembali (tracer masih terpasang di rak).
+     *
+     * @return HasOne<SimRecordLoan, $this>
+     */
+    public function activeLoan(): HasOne
+    {
+        return $this->hasOne(SimRecordLoan::class)->whereNull('returned_at')->latest('out_at');
     }
 }
