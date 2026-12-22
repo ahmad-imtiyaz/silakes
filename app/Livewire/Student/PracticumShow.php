@@ -44,7 +44,7 @@ class PracticumShow extends Component
     {
         Gate::authorize('view', $session);
 
-        $this->session = $session->load(['scenario.steps', 'scenario.course', 'practicumClass.lecturer', 'room']);
+        $this->session = $session->load(['scenario.steps', 'scenario.course', 'scenario.attachments', 'practicumClass.lecturer', 'room']);
         $this->reflection = (string) $this->submission?->reflection;
     }
 

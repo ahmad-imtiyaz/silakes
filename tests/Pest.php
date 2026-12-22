@@ -2,6 +2,12 @@
 
 use App\Actions\Practicum\PrepareSession;
 use App\Actions\Practicum\StartSession;
+use App\Actions\Scenarios\PublishScenario;
+use App\Actions\Scenarios\SaveScenarioBriefing;
+use App\Actions\Scenarios\SaveScenarioDataset;
+use App\Actions\Scenarios\SaveScenarioIdentity;
+use App\Actions\Scenarios\SaveScenarioRubric;
+use App\Actions\Scenarios\SaveScenarioSteps;
 use App\Actions\Simulation\Registration\RegisterVisit;
 use App\Actions\Simulation\Registration\StartService;
 use App\Enums\ScenarioMode;
@@ -21,6 +27,7 @@ use App\Models\Simulation\SimServiceType;
 use App\Models\Simulation\SimServiceUnit;
 use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
+use App\Models\Unit;
 use App\Models\User;
 use App\Simulation\CurrentWorkspace;
 use App\Simulation\Datasets\RsuSehatBersamaDataset;
@@ -285,4 +292,63 @@ function runningGradableSession(ScenarioMode $mode = ScenarioMode::Group, int $s
     app(StartSession::class)->handle($session->refresh(), $lecturer);
 
     return $session->refresh();
+}
+
+/**
+ * Mata kuliah uji beserta 2 CPMK dan unit U-01 untuk test wizard skenario.
+ */
+function wizardCourse(string $code = 'TST-001'): Course
+{
+    $course = Course::query()->firstOrCreate(['code' => $code], ['name' => 'Mata Kuliah Uji', 'credits' => 2]);
+    foreach (['CPMK-1' => 'Melakukan registrasi pasien', 'CPMK-2' => 'Menjelaskan alur pasien'] as $cpmk => $description) {
+        $course->cpmks()->firstOrCreate(['code' => $cpmk], ['description' => $description]);
+    }
+    Unit::query()->firstOrCreate(['code' => 'U-01'], ['name' => 'Administrasi Pelayanan Kesehatan']);
+
+    return $course;
+}
+
+/**
+ * @return array<int, array{name: string, weight: int, levels: array<int, string>}>
+ */
+function rubricInput(array $weights = [30, 30, 20, 20]): array
+{
+    return array_map(fn (int $weight, int $index) => [
+        'name' => 'Kriteria '.($index + 1),
+        'weight' => $weight,
+        'levels' => [1 => 'Belum memenuhi', 2 => 'Cukup', 3 => 'Baik', 4 => 'Sangat baik'],
+    ], $weights, array_keys($weights));
+}
+
+/**
+ * Skenario lengkap (kelima langkah wajib) lewat action wizard; opsional langsung diterbitkan.
+ */
+function completeScenario(User $lecturer, ?Course $course = null, bool $publish = false): Scenario
+{
+    $course ??= wizardCourse();
+
+    $scenario = app(SaveScenarioIdentity::class)->handle([
+        'title' => 'Registrasi pasien rawat jalan peserta JKN',
+        'courseId' => $course->id,
+        'unitIds' => [Unit::query()->where('code', 'U-01')->value('id')],
+        'cpmkIds' => $course->cpmks()->pluck('id')->all(),
+        'mode' => ScenarioMode::Group->value,
+        'type' => 'practicum',
+        'duration' => 150,
+        'objective' => 'Mahasiswa mampu mendaftarkan pasien baru dan lama.',
+    ], null, $lecturer);
+
+    app(SaveScenarioBriefing::class)->handle($scenario, "**Kasus.** Pasien datang ke Poli Umum.\n\n- Cari pasien lama dulu.", $lecturer);
+    app(SaveScenarioDataset::class)->handle($scenario, rsuDataset()->id, $lecturer);
+    app(SaveScenarioSteps::class)->handle($scenario, [
+        ['instruction' => 'Daftarkan 3 pasien baru', 'role' => SimRole::FrontDesk->value],
+        ['instruction' => 'Tulis refleksi alur pelayanan', 'role' => null],
+    ], [SimRole::Cashier->value], $lecturer);
+    app(SaveScenarioRubric::class)->handle($scenario, rubricInput(), $lecturer);
+
+    if ($publish) {
+        app(PublishScenario::class)->handle($scenario->refresh(), $lecturer);
+    }
+
+    return $scenario->refresh();
 }

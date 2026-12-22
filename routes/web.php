@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\UserImportTemplateController;
 use App\Http\Controllers\GradeRecapController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\ScenarioAttachmentController;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Users\UserImport;
 use App\Livewire\Admin\Users\UserIndex;
@@ -24,6 +25,7 @@ Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'logi
 
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', [RoleController::class, 'home'])->name('dashboard');
+    Route::get('lampiran-skenario/{attachment}', ScenarioAttachmentController::class)->name('scenarios.attachment');
     Route::post('peran/{role}', [RoleController::class, 'switch'])->name('role.switch');
 
     Route::middleware('app.role:mahasiswa')->prefix('mahasiswa')->name('student.')->group(function () {

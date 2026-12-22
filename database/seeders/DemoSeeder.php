@@ -37,6 +37,8 @@ use Illuminate\Support\Facades\Hash;
  */
 class DemoSeeder extends Seeder
 {
+    private const OLD_BRIEFING = 'Gunakan hanya data simulasi. Kerjakan sesuai peran yang dibagikan dosen.';
+
     private string $password;
 
     public function run(): void
@@ -91,6 +93,7 @@ class DemoSeeder extends Seeder
             [
                 'course' => 'ADK-202', 'owner' => $lecturers[0], 'units' => ['U-01'],
                 'title' => 'Pasien lama: rawat jalan, rawat inap, pindah tempat tidur, lalu pulang',
+                'briefing' => "**Kasus.** Ibu Siti Rahmawati, pasien lama RSU Sehat Bersama, datang ke Poli Umum. Setelah diperiksa, dokter poli (fiktif) meminta pasien dirawat inap.\n\n**Yang perlu diperhatikan:**\n\n- Cari pasien lama lebih dulu. Jangan membuat No. RM baru.\n- Pilih kelas rawat sesuai penjamin pasien.\n- Catat alasan setiap pemindahan tempat tidur.",
                 'objective' => 'Mendaftarkan pasien lama tanpa membuat No. RM baru, melanjutkan ke rawat inap, memindahkan tempat tidur, dan mencatat pasien pulang.',
                 'roles' => [SimRole::FrontDesk, SimRole::Admission, SimRole::Cashier],
                 'steps' => [
@@ -105,6 +108,7 @@ class DemoSeeder extends Seeder
             [
                 'course' => 'ADK-203', 'owner' => $lecturers[1], 'units' => ['U-02'],
                 'title' => 'Telusuri berkas, lengkapi RME, finalisasi, lalu adendum',
+                'briefing' => "**Kasus.** Berkas rekam medis pasien SIM-000003 diminta untuk pemeriksaan kelengkapan. RME rawat inapnya belum lengkap.\n\n**Yang perlu diperhatikan:**\n\n- Catat setiap peminjaman berkas fisik (tracer).\n- RME yang sudah final hanya boleh dikoreksi lewat adendum, beserta alasannya.\n- Isi klinis bersifat rahasia: hanya peran yang berhak yang boleh membukanya.",
                 'objective' => 'Menelusuri berkas fisik, melengkapi RME latihan, memfinalisasi, lalu mengoreksi melalui adendum.',
                 'roles' => [SimRole::MedicalRecords, SimRole::Coder, SimRole::CareProvider, SimRole::FrontDesk],
                 'steps' => [
@@ -119,6 +123,7 @@ class DemoSeeder extends Seeder
             [
                 'course' => 'ADK-201', 'owner' => $lecturers[0], 'units' => ['U-01', 'U-02', 'U-03', 'U-05'],
                 'title' => 'Satu pasien dari pendaftaran sampai tagihan lunas dan masuk laporan',
+                'briefing' => "**Kasus.** Seorang pasien datang ke Poli Umum, diperiksa, diminta pemeriksaan darah lengkap, lalu membayar di kasir. Telusuri kunjungannya sampai masuk laporan.\n\n**Yang perlu diperhatikan:**\n\n- Satu pasien = satu No. RM. Satu kedatangan = satu No. kunjungan.\n- Tagihan dibuat dari layanan yang sudah selesai, dengan tarif yang berlaku.",
                 'objective' => 'Menelusuri satu kunjungan lintas unit melalui No. RM dan No. kunjungan.',
                 'roles' => [SimRole::FrontDesk, SimRole::CareProvider, SimRole::Cashier, SimRole::Analyst],
                 'steps' => [
@@ -131,6 +136,7 @@ class DemoSeeder extends Seeder
             [
                 'course' => 'ADK-204', 'owner' => $lecturers[2], 'units' => ['U-03'], 'dataset' => $monthDataset,
                 'title' => 'Membaca dasbor dan menyusun laporan bulanan rumah sakit',
+                'briefing' => "**Kasus.** Direktur RSU Sehat Bersama meminta laporan operasional 30 hari terakhir untuk rapat bulanan.\n\n**Yang perlu diperhatikan:**\n\n- Baca definisi tiap indikator sebelum menafsirkan angka.\n- Pastikan angka di laporan sama dengan dasbor dan berkas ekspor.\n- Pimpinan cukup melihat angka agregat.",
                 'objective' => 'Membaca indikator operasional (kunjungan, waktu tunggu, BOR/ALOS/BTO/TOI, pendapatan, kelengkapan RME), menelusuri angka ke data sumber, lalu menyusun laporan final.',
                 'roles' => [SimRole::DataOperator, SimRole::Analyst, SimRole::Executive],
                 'steps' => [
@@ -150,9 +156,16 @@ class DemoSeeder extends Seeder
         foreach ($scenarios as $data) {
             $course = Course::query()->where('code', $data['course'])->firstOrFail();
 
+            $briefing = $data['briefing']."\n\nGunakan hanya data simulasi. Kerjakan sesuai peran yang dibagikan dosen.";
+
             $scenario = Scenario::query()->firstOrNew(['title' => $data['title']]);
             if ($scenario->exists) {
-                continue; // sudah ada: biarkan (mungkin sudah dipakai sesi)
+                // Sudah ada (mungkin dipakai sesi): hanya briefing bawaan lama yang diperbarui.
+                if (in_array(trim((string) $scenario->briefing), [self::OLD_BRIEFING, '<p>'.self::OLD_BRIEFING.'</p>'], true)) {
+                    $scenario->update(['briefing' => $briefing]);
+                }
+
+                continue;
             }
 
             $scenario->fill([
@@ -161,7 +174,7 @@ class DemoSeeder extends Seeder
                 'sim_dataset_id' => ($data['dataset'] ?? $dataset)->id,
                 'rubric_id' => $this->copyRubric($rubricTemplate, $data['owner'], $data['title'])->id,
                 'objective' => $data['objective'],
-                'briefing' => '<p>Gunakan hanya data simulasi. Kerjakan sesuai peran yang dibagikan dosen.</p>',
+                'briefing' => $briefing,
                 'mode' => ScenarioMode::Group,
                 'type' => ScenarioType::Practicum,
                 'duration_minutes' => 100,

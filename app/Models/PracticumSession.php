@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\SessionStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -35,6 +37,16 @@ class PracticumSession extends Model
             'ends_at' => 'datetime',
             'status' => SessionStatus::class,
         ];
+    }
+
+    /**
+     * Sesi yang waktunya beririsan dengan rentang [$startsAt, $endsAt).
+     *
+     * @param  Builder<PracticumSession>  $query
+     */
+    public function scopeOverlapping(Builder $query, CarbonInterface $startsAt, CarbonInterface $endsAt): void
+    {
+        $query->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt);
     }
 
     /**

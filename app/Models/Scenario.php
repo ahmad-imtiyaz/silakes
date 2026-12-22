@@ -6,6 +6,7 @@ use App\Enums\FacilityType;
 use App\Enums\ScenarioMode;
 use App\Enums\ScenarioStatus;
 use App\Enums\ScenarioType;
+use App\Enums\SessionStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -126,6 +127,15 @@ class Scenario extends Model
     public function sessions(): HasMany
     {
         return $this->hasMany(PracticumSession::class);
+    }
+
+    /**
+     * Terkunci bila sudah ada sesi yang disiapkan/berjalan/selesai: langkah, rubrik, dan paket datanya
+     * sudah dipakai mahasiswa, sehingga perubahan harus lewat salinan baru.
+     */
+    public function isLocked(): bool
+    {
+        return $this->sessions()->where('status', '!=', SessionStatus::Planned->value)->exists();
     }
 
     /**

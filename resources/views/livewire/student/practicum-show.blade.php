@@ -22,7 +22,19 @@
                 @endif
                 @if ($session->scenario->briefing)
                     <h2 class="mt-5 text-sm font-bold uppercase tracking-wide text-primary-700">Arahan dosen</h2>
-                    <p class="mt-1 text-sm text-ink-2">{!! nl2br(e(strip_tags($session->scenario->briefing))) !!}</p>
+                    <div class="md mt-1 text-sm text-ink-2">{{ \App\Support\Markdown::render($session->scenario->briefing) }}</div>
+                @endif
+                @if ($session->scenario->attachments->isNotEmpty())
+                    <h2 class="mt-5 text-sm font-bold uppercase tracking-wide text-primary-700">Lampiran</h2>
+                    <ul class="mt-2 flex flex-wrap gap-2">
+                        @foreach ($session->scenario->attachments as $attachment)
+                            <li>
+                                <a href="{{ route('scenarios.attachment', $attachment) }}" class="inline-flex min-h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-primary hover:border-primary-200 hover:bg-primary-50">
+                                    <flux:icon.paper-clip variant="micro" /> {{ $attachment->original_name }}
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
                 @endif
             </x-ui.card>
 
