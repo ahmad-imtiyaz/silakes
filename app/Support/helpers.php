@@ -27,10 +27,12 @@ if (! function_exists('site_image')) {
 
 if (! function_exists('rupiah')) {
     /**
-     * Format mata uang AGENT.md §2.7: Rp1.234.567
+     * Format mata uang AGENT.md §2.7: Rp1.234.567 (negatif: -Rp1.234.567, mis. baris koreksi).
      */
     function rupiah(float|int|string|null $amount): string
     {
-        return 'Rp'.number_format((float) $amount, 0, ',', '.');
+        $value = round((float) $amount);
+
+        return ($value < 0 ? '-' : '').'Rp'.number_format(abs($value), 0, ',', '.');
     }
 }

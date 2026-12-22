@@ -79,7 +79,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
                             <thead class="bg-surface text-xs font-semibold uppercase tracking-wide text-muted">
-                                <tr><th class="px-5 py-2.5">Kuitansi</th><th class="px-5 py-2.5">Cara bayar</th><th class="px-5 py-2.5 text-right">Jumlah</th><th class="px-5 py-2.5">Petugas</th><th class="px-5 py-2.5"><span class="sr-only">Aksi</span></th></tr>
+                                <tr><th class="px-5 py-2.5">Kuitansi</th><th class="px-5 py-2.5 whitespace-nowrap">Cara bayar</th><th class="px-5 py-2.5 text-right">Jumlah</th><th class="px-5 py-2.5">Petugas</th><th class="px-5 py-2.5"><span class="sr-only">Aksi</span></th></tr>
                             </thead>
                             <tbody class="divide-y divide-line">
                                 @foreach ($bill->payments->sortBy('id') as $payment)
@@ -95,8 +95,8 @@
                                             @endif
                                         </td>
                                         <td class="px-5 py-2.5">{{ $payment->method->label() }}</td>
-                                        <td @class(['px-5 py-2.5 text-right font-semibold', 'text-danger-text' => $isCorrection, 'text-ink' => ! $isCorrection])>{{ rupiah($payment->amount) }}</td>
-                                        <td class="px-5 py-2.5 text-xs">{{ $payment->receiver?->name ?? '–' }}@if ($payment->approver)<div class="text-muted">Disetujui {{ $payment->approver->name }}</div>@endif</td>
+                                        <td @class(['px-5 py-2.5 text-right font-semibold whitespace-nowrap', 'text-danger-text' => $isCorrection, 'text-ink' => ! $isCorrection])>{{ rupiah($payment->amount) }}</td>
+                                        <td class="px-5 py-2.5 text-xs whitespace-nowrap">{{ $payment->receiver?->name ?? '–' }}@if ($payment->approver)<div class="text-muted">Disetujui {{ $payment->approver->name }}</div>@endif</td>
                                         <td class="px-5 py-2.5">
                                             <div class="flex justify-end gap-1">
                                                 <flux:button size="sm" variant="ghost" icon="printer" :href="route('sim.billing.receipt', [$workspace, $payment->id])" target="_blank">Kuitansi</flux:button>
@@ -171,8 +171,11 @@
             <flux:input wire:model.live.debounce.300ms="amount" type="number" min="1" step="1" label="Jumlah dibayar (Rp)" />
             <div x-show="$wire.method === 'cash'" x-cloak class="space-y-2 rounded-xl bg-surface p-3">
                 <flux:input x-model="received" type="number" min="0" step="1" label="Uang diterima dari pasien (Rp)" description="Opsional, untuk menghitung kembalian." />
-                <p class="text-sm text-ink-2">Kembalian:
+                <p class="text-sm text-ink-2" x-show="!received || Number(received) >= (Number($wire.amount) || 0)">Kembalian:
                     <strong class="text-primary-800" x-text="'Rp' + new Intl.NumberFormat('id-ID').format(Math.max(0, (Number(received) || 0) - (Number($wire.amount) || 0)))"></strong>
+                </p>
+                <p class="text-sm font-semibold text-danger-text" x-show="received && Number(received) < (Number($wire.amount) || 0)" x-cloak>
+                    Uang kurang <span x-text="'Rp' + new Intl.NumberFormat('id-ID').format((Number($wire.amount) || 0) - Number(received))"></span>. Periksa lagi uang dari pasien, atau ubah jumlah dibayar (bayar sebagian).
                 </p>
             </div>
             <div class="flex justify-end gap-2">

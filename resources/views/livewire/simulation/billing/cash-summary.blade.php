@@ -36,7 +36,7 @@
                                 </td>
                                 <td class="px-5 py-2.5"><x-sim.patient :patient="$payment->bill->visit->patient" /></td>
                                 <td class="px-5 py-2.5">{{ $payment->method->label() }}</td>
-                                <td @class(['px-5 py-2.5 text-right font-semibold', 'text-danger-text' => $isCorrection, 'text-ink' => ! $isCorrection])>{{ rupiah($payment->amount) }}</td>
+                                <td @class(['px-5 py-2.5 text-right font-semibold whitespace-nowrap', 'text-danger-text' => $isCorrection, 'text-ink' => ! $isCorrection])>{{ rupiah($payment->amount) }}</td>
                                 <td class="px-5 py-2.5 text-xs">{{ $payment->receiver?->name ?? '–' }}</td>
                             </tr>
                         @endforeach

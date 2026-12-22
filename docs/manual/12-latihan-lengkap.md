@@ -1,0 +1,173 @@
+# Bab 12 · Latihan lengkap (langkah demi langkah)
+
+[← Bab 11](11-u05b-tagihan-kasir.md) · [Daftar isi](README.md) · [Bab 13 →](13-faq.md)
+
+Bab ini berisi latihan yang bisa diikuti persis, klik demi klik. Cocok untuk mencoba sendiri seluruh
+web. Semua contoh memakai akun demo ([Bab 2.4](02-menyalakan-web.md#24-akun-demo)).
+
+| Latihan | Isi | Waktu |
+|---|---|---|
+| [A](#latihan-a-satu-pasien-dari-loket-sampai-lunas) | Satu pasien rawat jalan: loket → poli → lab → selesai → RME final → tagihan lunas | ± 20 menit |
+| [B](#latihan-b-pasien-igd-dirawat-inap-pindah-tempat-tidur-pulang) | Pasien IGD dirawat inap, pindah tempat tidur, pulang, ditagih | ± 15 menit |
+| [C](#latihan-c-rekam-medis-saja-dari-kunjungan-riwayat) | Rekam medis saja, dari kunjungan riwayat | ± 10 menit |
+| [D](#latihan-d-kasir-saja-dari-kunjungan-riwayat) | Kasir saja: tunai, penjamin, bayar sebagian, koreksi | ± 10 menit |
+
+---
+
+## Persiapan (sekali, oleh dosen)
+
+1. Masuk sebagai **dosen1** (`dosen1@silakes.test` / `password`).
+2. **Sesi Praktikum** → **Kelola** sesi Kelas 4A.
+3. Bila status masih *Direncanakan*: klik **Siapkan sesi**, lalu **Buka sesi**. Catat **kode presensi**.
+4. Di kartu **Kelompok 2**, klik ✎ di baris **Laksana Tamba**, lalu centang **semua peran** berikut:
+   Petugas Loket, Petugas Admisi/Bangsal, Petugas Penunjang, Petugas Rekam Medis, Petugas Pengodean,
+   Petugas Pelayanan, Pimpinan, Kasir → **Simpan peran**.
+5. (Opsional) Klik **Reset** di Kelompok 2 agar mulai dari data awal → isi alasan → **Arsipkan lalu reset**.
+6. **Keluar**.
+
+> 💡 Agar dosen dan mahasiswa bisa login bersamaan, buka mahasiswa di jendela penyamaran
+> (`Ctrl + Shift + N` di Chrome/Edge).
+
+## Masuk sebagai mahasiswa
+
+1. Masuk dengan NIM `9926010009` / `password` (Laksana Tamba).
+2. **Praktikum** → buka sesi Kelas 4A → ketik kode presensi → **Hadir**.
+3. Klik **Masuk ruang simulasi**.
+
+---
+
+## Latihan A: satu pasien dari loket sampai lunas
+
+Pasien: **Siti Rahmawati** (`SIM-000007`), pasien **lama**, datang ke **Poli Umum**, bayar **Umum**.
+
+### A1. Daftar di loket (Petugas Loket)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 1 | **Bertugas sebagai** → **Petugas Loket** | Menu: Pendaftaran, Antrean & Poli |
+| 2 | **Pendaftaran** → ketik `Siti` di **Cari pasien** | Muncul *Siti Rahmawati · SIM-000007* |
+| 3 | Klik pasien itu | Identitasnya tampil di kanan |
+| 4 | **Tujuan** *Poli Umum*, **Dokter** *dr. Ratna Kusuma (fiktif)*, **Penjamin** *Umum (bayar sendiri)* | |
+| 5 | Klik **Daftar & cetak antrean** | Pesan *Kunjungan KJ-… terdaftar. Nomor antrean Poli Umum: 1.* No. RM **tetap** `SIM-000007` |
+
+> 🧪 **Uji jebakan:** klik **Pasien baru**, isi nama `Siti Rahmawati` dan tanggal lahir `21/04/1988`,
+> NIK `9999123456780001`, lalu **Simpan pasien**. Sistem memperingatkan calon pasien yang sama.
+> Yang benar: **jangan** buat No. RM baru. Tutup jendelanya (✕).
+
+### A2. Antrean & mulai layani (Petugas Loket)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 6 | **Antrean & Poli** → tab **Poli Umum** | Siti di daftar **Menunggu**, nomor 1 |
+| 7 | Klik **Panggil**, lalu **Layani** | Halaman **Kunjungan KJ-…** terbuka, status **Dilayani** |
+
+### A3. Pelayanan di poli (Petugas Pelayanan)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 8 | **Bertugas sebagai** → **Petugas Pelayanan** (tetap di halaman kunjungan) | Muncul bagian Tambah layanan, penunjang, **Selesai dilayani** |
+| 9 | **Tambah layanan** → *Konsultasi dokter umum* → **Catat** | Layanan: REG Rp25.000 + KONS-UMUM Rp75.000 = **Rp100.000** |
+| 10 | **Unit penunjang** *Laboratorium*, **Pemeriksaan** *Pemeriksaan darah lengkap* → **Kirim permintaan** | Permintaan berstatus **Diminta** |
+
+### A4. Laboratorium (Petugas Penunjang)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 11 | **Bertugas sebagai** → **Petugas Penunjang** → menu **Penunjang** | Permintaan Siti di tab *Perlu diproses* |
+| 12 | Klik **Proses**, lalu **Kirim hasil** | Status **Selesai**, hasil teks fiktif tampil. Biaya lab Rp90.000 otomatis tercatat |
+
+### A5. Selesai dilayani (Petugas Pelayanan)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 13 | **Bertugas sebagai** → **Petugas Pelayanan** → **Antrean & Poli** → tab *Poli Umum* → klik Siti di **Sedang dilayani** (atau buka dari Beranda fasilitas › Kunjungan terbaru) | Halaman kunjungan |
+| 14 | Klik **Selesai dilayani** → OK | Status **Selesai**. Total layanan **Rp190.000** |
+
+### A6. Rekam medis (Petugas Pelayanan → Rekam Medis → Pengodean → Rekam Medis)
+
+| # | Peran | Lakukan | Hasil yang benar |
+|---|---|---|---|
+| 15 | Petugas Pelayanan | Di halaman kunjungan klik **Isi RME** | Formulir RME latihan |
+| 16 | Petugas Pelayanan | **Isi anamnesis dari paket kasus**, lalu isi Hasil pemeriksaan, Diagnosis, Tindakan, Rencana, Nama petugas pengisi; centang **Pengesahan** → **Simpan draf** | Status **Draf** |
+| 17 | Petugas Loket | (uji kerahasiaan) ganti peran ke Petugas Loket di halaman yang sama | *Isi klinis terkunci untuk peran Anda*; log akses mencatat **Ditolak** |
+| 18 | Petugas Rekam Medis | **Cek kelengkapan** → centang semua butir → **Simpan hasil cek** → **Verifikasi** | Status **Terverifikasi** |
+| 19 | Petugas Pengodean | **Tambah kode** → `K29.7` → **Tambah** | Kode *Utama*, status *Menunggu* |
+| 20 | Petugas Rekam Medis | Klik **Terima** pada kode → **Finalisasi** → OK | Status **Final** |
+| 21 | Petugas Rekam Medis | **Tambah adendum** → ubah *Rencana / edukasi* → **Alasan koreksi** `Rencana kontrol belum tertulis` → **Simpan adendum** | **Versi 2**, Riwayat adendum tampil |
+
+### A7. Kasir (Kasir)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 22 | **Bertugas sebagai** → **Kasir** → **Tagihan & Kasir** | Tab *Siap ditagih* berisi Siti, perkiraan total **Rp190.000** |
+| 23 | Klik **Buat tagihan** | Tagihan `TG-…` status **Terbuka**, 3 rincian, total Rp190.000 |
+| 24 | Klik **Finalisasi tagihan** → OK | Status **Final** |
+| 25 | **Terima pembayaran** → *Tunai*, jumlah `190000`, uang diterima `200000` | Kembalian **Rp10.000** |
+| 26 | **Simpan & terbitkan kuitansi** | Status **Lunas**, kuitansi `KW-…` |
+| 27 | Klik **Kuitansi** | Kuitansi cetak dengan label simulasi |
+| 28 | **Rekap Kas** | Tunai Rp190.000 bertambah 1 kuitansi |
+
+### A8. Koreksi (Pimpinan), opsional
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 29 | **Bertugas sebagai** → **Pimpinan** → buka tagihan Siti → **Koreksi** → alasan `Salah input nominal` → **Setujui koreksi** | Baris **-Rp190.000**, status kembali **Final**, sisa Rp190.000 |
+| 30 | **Bertugas sebagai** → **Kasir** → **Terima pembayaran** lagi dengan data yang benar | Kembali **Lunas** |
+
+✅ **Selesai!** Satu pasien sudah melewati U-01 → U-02 → U-05B dan semuanya tercatat.
+
+---
+
+## Latihan B: pasien IGD dirawat inap, pindah tempat tidur, pulang
+
+Pasien: **Siti Rahmawati** (`SIM-000007`) datang ke **IGD**, penjamin **JKN (tiruan)**.
+
+| # | Peran | Lakukan | Hasil yang benar |
+|---|---|---|---|
+| 1 | Petugas Loket | **Pendaftaran** → cari `SIM-000007` → Tujuan **Instalasi Gawat Darurat**, Penjamin **JKN (tiruan)** → **Daftar & cetak antrean** | Kunjungan baru, No. RM tetap |
+| 2 | Petugas Loket | **Antrean & Poli** → tab IGD → **Layani** | Kunjungan **Dilayani** |
+| 3 | Petugas Pelayanan | **Tambah layanan** → *Pelayanan IGD* → **Catat** | +Rp125.000 |
+| 4 | Petugas Admisi/Bangsal | Klik **Rawat inap** di halaman kunjungan → pilih tempat tidur kelas 3, contoh `MLT-01` → **Admisi** | Pasien di **Pasien sedang dirawat**, `MLT-01` **Terisi**, +Rp50.000 administrasi |
+| 5 | Petugas Admisi/Bangsal | **Pindah** → `MLT-02` → alasan `Dekat ruang perawat` → **Pindahkan** | `MLT-02` Terisi, `MLT-01` **Dibersihkan** |
+| 6 | Petugas Admisi/Bangsal | **Pulang** → *Sembuh/Perbaikan* → **Pulangkan** | Kunjungan **Selesai**, biaya kamar dihitung otomatis |
+| 7 | Petugas Admisi/Bangsal | Klik **Tandai siap** pada `MLT-01` dan `MLT-02` | Kembali **Kosong** |
+| 8 | Kasir | **Tagihan & Kasir** → **Buat tagihan** → **Finalisasi tagihan** → **Terima pembayaran** | Cara bayar otomatis **Dijamin penjamin**, lalu **Lunas** |
+
+> 💡 Bila dirawat 3 hari di kelas 3, totalnya = REG 25.000 + IGD 125.000 + ADM-RI 50.000 + kamar
+> 3 × 150.000 = **Rp650.000**. Bila masuk dan pulang di hari yang sama, kamar dihitung 1 hari
+> (total Rp350.000).
+
+---
+
+## Latihan C: rekam medis saja, dari kunjungan riwayat
+
+Tidak perlu mengerjakan U-01, karena data awal sudah punya kunjungan riwayat.
+
+| # | Peran | Lakukan | Hasil yang benar |
+|---|---|---|---|
+| 1 | Petugas Pelayanan | **Daftar RME** → tab *Belum final* → buka RME `SIM-000013` (Mega Utami) → lengkapi isian → **Simpan draf** | Draf tersimpan |
+| 2 | Petugas Rekam Medis | **Cek kelengkapan** → centang → **Verifikasi** | Terverifikasi |
+| 3 | Petugas Pengodean | Tambah kode diagnosis latihan | Kode *Menunggu* |
+| 4 | Petugas Rekam Medis | **Terima** kode → **Finalisasi** | Final |
+| 5 | Petugas Rekam Medis | Buka RME `SIM-000003` (Citra Lestari) → **Cek kelengkapan** | Butir **Pengesahan (tanda tangan) petugas** belum ada → jangan dicentang → tulis catatan kekurangan, contoh `RME belum disahkan dokter` → **Simpan hasil cek**. Hasil: **Tidak lengkap** (benar!) |
+| 6 | Petugas Rekam Medis | Buka RME final `SIM-000004` (Dewi Anggraeni) → **Tambah adendum** | Versi naik, versi lama tersimpan |
+| 7 | Petugas Rekam Medis | **Indeks & Berkas** → cari `Dewi` → **Pinjamkan** ke Poli Penyakit Dalam → lalu **Catat kembali ke rak** | Status berkas Dipinjam → Di rak |
+| 8 | Petugas Rekam Medis | **Kerahasiaan** → **Catat permintaan salinan** untuk RME `SIM-000004` → **Setujui** → **Serahkan salinan** | Tercatat di log akses |
+
+---
+
+## Latihan D: kasir saja, dari kunjungan riwayat
+
+| # | Peran | Lakukan | Hasil yang benar |
+|---|---|---|---|
+| 1 | Kasir | **Tagihan & Kasir** → tab *Siap ditagih* | 5 kunjungan riwayat |
+| 2 | Kasir | Tagih **Budi Santoso** (`SIM-000002`, Umum) → finalisasi → bayar **Tunai** Rp190.000 | Lunas |
+| 3 | Kasir | Tagih **Dewi Anggraeni** (`SIM-000004`, Asuransi) → finalisasi → bayar **Dijamin penjamin** Rp210.000 | Lunas |
+| 4 | Kasir | Tagih **Citra Lestari** (`SIM-000003`, JKN, rawat inap) → finalisasi → bayar **sebagian** Rp500.000 | **Dibayar sebagian**, sisa Rp150.000 |
+| 5 | Kasir | Bayar sisa Rp150.000 | Lunas |
+| 6 | Kasir | Coba bayar tagihan **Terbuka** (belum final) | Ditolak: *Finalisasi tagihan dulu…* |
+| 7 | Kasir | Coba **Dijamin penjamin** untuk pasien Umum | Pilihan tidak tersedia / ditolak |
+| 8 | Pimpinan | Koreksi salah satu pembayaran dengan alasan | Baris negatif muncul |
+| 9 | Kasir | **Rekap Kas** → **Cetak rekap** | Total per cara bayar, koreksi negatif |
+
+[← Bab 11](11-u05b-tagihan-kasir.md) · [Daftar isi](README.md) · [Bab 13 →](13-faq.md)

@@ -11,7 +11,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Title('Profile settings')]
+#[Title('Profil akun')]
 class Profile extends Component
 {
     use ProfileValidationRules;
@@ -77,13 +77,5 @@ class Profile extends Component
         $user = Auth::user();
 
         return $user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail();
-    }
-
-    #[Computed]
-    public function showDeleteUser(): bool
-    {
-        $user = Auth::user();
-
-        return ! $user instanceof MustVerifyEmail || $user->hasVerifiedEmail();
     }
 }

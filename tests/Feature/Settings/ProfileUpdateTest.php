@@ -92,37 +92,14 @@ class ProfileUpdateTest extends TestCase
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
-    public function test_user_can_delete_their_account(): void
+    public function test_users_cannot_delete_their_own_account(): void
     {
-        $user = User::factory()->create();
+        // Akun dikelola Kepala Lab (dinonaktifkan, bukan dihapus), jadi tidak ada tombol hapus akun mandiri.
+        $this->actingAs(User::factory()->create());
 
-        $this->actingAs($user);
-
-        $response = Livewire::test('settings.delete-user-form')
-            ->set('password', 'password')
-            ->call('deleteUser');
-
-        $response
-            ->assertHasNoErrors()
-            ->assertRedirect('/');
-
-        // Pengguna memakai soft delete: akun tidak hilang permanen, bisa dipulihkan admin.
-        $this->assertSoftDeleted($user);
-        $this->assertFalse(auth()->check());
-    }
-
-    public function test_correct_password_must_be_provided_to_delete_account(): void
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user);
-
-        $response = Livewire::test('settings.delete-user-form')
-            ->set('password', 'wrong-password')
-            ->call('deleteUser');
-
-        $response->assertHasErrors(['password']);
-
-        $this->assertNotNull($user->fresh());
+        $this->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Profil akun')
+            ->assertDontSee('Hapus akun');
     }
 }

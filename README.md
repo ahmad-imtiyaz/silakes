@@ -5,6 +5,7 @@ Berisi mini-SIMRS untuk praktik mahasiswa (data fiktif), pengelolaan praktikum, 
 
 > **Semua data simulasi fiktif.** Lab ini bukan klinik; tidak ada pelayanan atau keputusan klinis nyata.
 
+- **Manual book (cara memakai web):** [`docs/manual/`](docs/manual/README.md)
 - Panduan kerja dan aturan proyek: [`AGENT.md`](AGENT.md)
 - Rancangan database (ERD): [`docs/erd/`](docs/erd/README.md)
 - Rancangan tampilan: [`docs/Rancangan-Desain-SILAKES.pdf`](docs/Rancangan-Desain-SILAKES.pdf)

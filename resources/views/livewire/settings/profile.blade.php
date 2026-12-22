@@ -1,7 +1,7 @@
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
+    <flux:heading level="2" class="sr-only">Profil akun</flux:heading>
 
     <x-settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
@@ -29,8 +29,6 @@
             </div>
         </form>
 
-        @if ($this->showDeleteUser)
-            <livewire:settings.delete-user-form />
-        @endif
+        {{-- Hapus akun mandiri sengaja tidak tersedia: akun dikelola Kepala Lab (nonaktifkan, bukan hapus). --}}
     </x-settings.layout>
 </section>

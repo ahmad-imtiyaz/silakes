@@ -71,16 +71,22 @@
                                 <td class="px-5 py-3">
                                     <div class="flex justify-end gap-1">
                                         <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="openEdit({{ $user->id }})">Ubah</flux:button>
-                                        <flux:button size="sm" variant="ghost" icon="key" wire:click="resetPassword({{ $user->id }})"
-                                            wire:confirm="Buat kata sandi sementara baru untuk {{ $user->name }}? Kata sandi lamanya langsung tidak berlaku.">Kata sandi baru</flux:button>
-                                        @unless ($user->is(auth()->user()))
-                                            @if ($user->is_active)
-                                                <flux:button size="sm" variant="ghost" icon="no-symbol" wire:click="toggleActive({{ $user->id }})"
-                                                    wire:confirm="Nonaktifkan akun {{ $user->name }}? Ia tidak bisa masuk sampai diaktifkan lagi. Data dan riwayatnya tetap tersimpan.">Nonaktifkan</flux:button>
-                                            @else
-                                                <flux:button size="sm" variant="ghost" icon="check-circle" wire:click="toggleActive({{ $user->id }})">Aktifkan</flux:button>
-                                            @endif
-                                        @endunless
+                                        {{-- Aksi lain di menu "⋯" agar tabel muat di layar laptop 1366px --}}
+                                        <flux:dropdown position="bottom" align="end">
+                                            <flux:button size="sm" variant="ghost" icon="ellipsis-horizontal" aria-label="Aksi lain untuk {{ $user->name }}" />
+                                            <flux:menu>
+                                                <flux:menu.item icon="key" wire:click="resetPassword({{ $user->id }})"
+                                                    wire:confirm="Buat kata sandi sementara baru untuk {{ $user->name }}? Kata sandi lamanya langsung tidak berlaku.">Kata sandi baru</flux:menu.item>
+                                                @unless ($user->is(auth()->user()))
+                                                    @if ($user->is_active)
+                                                        <flux:menu.item icon="no-symbol" variant="danger" wire:click="toggleActive({{ $user->id }})"
+                                                            wire:confirm="Nonaktifkan akun {{ $user->name }}? Ia tidak bisa masuk sampai diaktifkan lagi. Data dan riwayatnya tetap tersimpan.">Nonaktifkan</flux:menu.item>
+                                                    @else
+                                                        <flux:menu.item icon="check-circle" wire:click="toggleActive({{ $user->id }})">Aktifkan</flux:menu.item>
+                                                    @endif
+                                                @endunless
+                                            </flux:menu>
+                                        </flux:dropdown>
                                     </div>
                                 </td>
                             </tr>

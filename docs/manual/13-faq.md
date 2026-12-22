@@ -1,0 +1,111 @@
+# Bab 13 · Tanya jawab & masalah umum
+
+[← Bab 12](12-latihan-lengkap.md) · [Daftar isi](README.md) · [Bab 14 →](14-riwayat-pembaruan.md)
+
+## Masuk & akun
+
+**Saya tidak bisa login.**
+- Periksa: NIM/NIDN/email benar? Kata sandi benar (huruf besar/kecil berpengaruh)?
+- Salah 5× dalam 1 menit → tunggu sekitar 1 menit.
+- Pesan *"Akun Anda sedang dinonaktifkan"* → minta Kepala Lab mengaktifkan ([Bab 4.3](04-kepala-lab.md#43-mengubah-membuat-kata-sandi-baru-menonaktifkan)).
+
+**Saya lupa kata sandi.**
+Minta Kepala Lab membuat **Kata sandi baru** (menu ⋯ di halaman Pengguna). Setelah masuk, ganti di
+**Pengaturan akun › Keamanan**.
+
+**Di mana tombol daftar akun?**
+Memang tidak ada. Akun dibuat Kepala Lab ([Bab 4](04-kepala-lab.md)).
+
+**Di mana tombol hapus akun?**
+Sengaja tidak ada. Akun yang tidak dipakai lagi **dinonaktifkan** oleh Kepala Lab, agar presensi,
+nilai, dan jejak aktivitasnya tetap tersimpan.
+
+**Kenapa menu "Masuk sebagai" tidak muncul?**
+Menu itu hanya muncul bila akunmu punya lebih dari satu peran aplikasi.
+
+## Akses ditolak
+
+![Halaman 403](img/90-error-403.jpg)
+
+**Muncul "403 Akses tidak diizinkan".**
+Kamu membuka halaman yang tidak boleh dibuka peranmu. Contoh:
+- Dosen membuka sesi milik dosen lain.
+- Mahasiswa membuka ruang simulasi kelompok lain.
+- Peran simulasi aktif tidak berhak membuka halaman itu (contoh: Petugas Loket membuka halaman Tagihan).
+
+Klik **Kembali** atau **Ke beranda**. Bila memang seharusnya boleh, periksa peran aplikasi
+(**Masuk sebagai**) atau peran simulasi (**Bertugas sebagai**).
+
+## Ruang simulasi
+
+**Menu atau tombol yang saya cari tidak ada.**
+Hampir selalu karena **peran simulasi aktif** tidak berhak. Cek tabel [Bab 8.4](08-ruang-simulasi.md#84-peran-simulasi-dan-menu-yang-muncul):
+
+| Yang dicari | Peran yang dibutuhkan |
+|---|---|
+| Pendaftaran | Petugas Loket / Admisi |
+| Tombol **Selesai dilayani**, **Tambah layanan**, **Kirim permintaan** penunjang | Petugas Pelayanan (Selesai dilayani juga Petugas Loket) |
+| Rawat Inap: **Admisi pasien**, **Pindah**, **Pulang** | Petugas Admisi/Bangsal |
+| Penunjang: **Proses**, **Kirim hasil** | Petugas Penunjang |
+| RME: **Simpan draf** | Petugas Pelayanan |
+| RME: **Cek kelengkapan**, **Verifikasi**, **Finalisasi**, **Terima/Tolak** kode | Petugas Rekam Medis |
+| RME: **Tambah kode** | Petugas Pengodean |
+| Tagihan & Kasir | Kasir (lihat saja: Pimpinan) |
+| Tombol **Koreksi** pembayaran | Pimpinan |
+
+Bila peran itu tidak ada di pilihan **Bertugas sebagai**, minta dosen menambahkannya ([Bab 5.4](05-dosen.md#54-mengatur-peran-simulasi-mahasiswa)).
+
+**Tombol tidak muncul padahal perannya sudah benar.**
+Tombol juga bergantung pada **status data**. Contoh:
+- **Selesai dilayani** hanya saat kunjungan *Dilayani*.
+- **Batalkan kunjungan** hanya sebelum dilayani.
+- **Rawat inap** hanya saat kunjungan rawat jalan/IGD sedang dilayani.
+- **Verifikasi** hanya setelah cek kelengkapan *Lengkap*.
+- **Terima pembayaran** hanya setelah tagihan *Final*.
+- **Buat tagihan** hanya untuk kunjungan *Selesai*.
+
+**"Selesai dilayani" gagal: ada pemeriksaan penunjang belum selesai.**
+Minta Petugas Penunjang memproses dan **Kirim hasil** dulu ([Bab 9.4](09-u01-pelayanan.md#94-penunjang-petugas-penunjang)).
+
+**Tempat tidur yang saya mau tidak ada di pilihan.**
+Tempat tidur itu sedang **Terisi** atau **Dibersihkan**. Bila sudah siap, klik **Tandai siap** di papan tempat tidur.
+
+**Isi klinis RME terkunci.**
+Peran aktif tidak berhak (contoh Petugas Loket/Kasir). Ganti ke Petugas Pelayanan, Rekam Medis, atau Pengodean.
+Percobaan tadi tercatat di log akses sebagai *Ditolak*. Itu normal dan memang bagian dari latihan kerahasiaan.
+
+**RME tidak bisa diubah.**
+RME yang sudah *Terverifikasi* atau *Final* tidak bisa diubah langsung. Setelah final, koreksi lewat
+**Tambah adendum** ([Bab 10.8](10-u02-rekam-medis.md#108-adendum-koreksi-rme-final)).
+
+**Finalisasi RME gagal.**
+Baca pesannya. Penyebab paling umum: belum diverifikasi, belum ada diagnosis utama, ada kode yang belum
+diperiksa atau ditolak ([Bab 10.7](10-u02-rekam-medis.md#107-memeriksa-kode--finalisasi-petugas-rekam-medis)).
+
+**Kunjungan tidak muncul di "Siap ditagih".**
+Kunjungan harus berstatus **Selesai** (sudah *Selesai dilayani* atau pasien *Pulang*). Kunjungan yang
+sudah punya tagihan ada di tab **Belum lunas** / **Lunas**.
+
+**Salah mencatat pembayaran.**
+Jangan panik: Pimpinan bisa **Koreksi** ([Bab 11.6](11-u05b-tagihan-kasir.md#116-koreksi-pembayaran-pimpinan)), lalu kasir mencatat ulang yang benar.
+
+**Data ruang simulasi berantakan dan ingin mengulang dari awal.**
+Minta dosen klik **Reset** ([Bab 5.6](05-dosen.md#56-arsipkan-lalu-reset-ruang-simulasi)). Hasil kerja diarsipkan dulu, jadi tidak hilang.
+
+**Apakah pekerjaan kelompok lain bisa mengganggu kelompok saya?**
+Tidak. Setiap kelompok punya ruang simulasi dan data sendiri.
+
+## Tampilan
+
+**Tampilan berantakan atau tanpa warna.**
+Muat ulang halaman (`Ctrl + F5`). Di laptop pengembang, pastikan `composer run dev` berjalan atau
+`npm run build` sudah dijalankan ([Bab 2.7](02-menyalakan-web.md#27-kalau-gagal-menyala)).
+
+**Kenapa ada banner kuning di atas?**
+Banner `DATA SIMULASI – BUKAN DATA PASIEN NYATA` wajib ada di setiap layar dan dokumen simulasi.
+Tidak bisa dan tidak boleh dihilangkan.
+
+**Layar apa yang disarankan?**
+Komputer lab/laptop dengan lebar layar minimal 1280 px. Tablet bisa dipakai; menu samping bisa dibuka lewat tombol menu.
+
+[← Bab 12](12-latihan-lengkap.md) · [Daftar isi](README.md) · [Bab 14 →](14-riwayat-pembaruan.md)
