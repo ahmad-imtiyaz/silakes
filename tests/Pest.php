@@ -325,7 +325,7 @@ function rubricInput(array $weights = [30, 30, 20, 20]): array
  */
 function completeScenario(User $lecturer, ?Course $course = null, bool $publish = false): Scenario
 {
-    $course ??= wizardCourse();
+    $course = wizardCourse($course->code ?? 'TST-001');
 
     $scenario = app(SaveScenarioIdentity::class)->handle([
         'title' => 'Registrasi pasien rawat jalan peserta JKN',

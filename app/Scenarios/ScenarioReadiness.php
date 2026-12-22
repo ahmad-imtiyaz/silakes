@@ -33,9 +33,21 @@ final class ScenarioReadiness
         $this->issues = $this->check();
     }
 
-    public static function for(Scenario $scenario): self
+    /**
+     * @param  bool  $fresh  muat ulang relasi (false: pakai relasi yang sudah dimuat, untuk daftar)
+     */
+    public static function for(Scenario $scenario, bool $fresh = true): self
     {
-        $scenario->load(['units', 'cpmks', 'steps', 'roleTemplates', 'rubric.criteria.levels'])->loadCount('sessions');
+        $relations = ['units', 'cpmks', 'steps', 'roleTemplates', 'rubric.criteria.levels'];
+
+        if ($fresh) {
+            $scenario->load($relations)->loadCount('sessions');
+        } else {
+            $scenario->loadMissing($relations);
+            if ($scenario->getAttribute('sessions_count') === null) {
+                $scenario->loadCount('sessions');
+            }
+        }
 
         return new self($scenario);
     }

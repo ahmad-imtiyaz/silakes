@@ -4,6 +4,9 @@
         :description="$session->practicumClass->course->name.' · Kelas '.$session->practicumClass->name.' · '.$session->starts_at->translatedFormat('l, d M Y H:i')">
         <x-slot:actions>
             <x-ui.chip :tone="$status->color()" dot>{{ $status->label() }}</x-ui.chip>
+            @can('view', $session->scenario)
+                <flux:button variant="ghost" icon="document-text" :href="route('lecturer.scenarios.show', $session->scenario)" wire:navigate>Skenario</flux:button>
+            @endcan
             @if ($status === \App\Enums\SessionStatus::Planned)
                 <flux:button variant="primary" icon="sparkles" wire:click="prepare" wire:loading.attr="disabled">Siapkan sesi</flux:button>
             @elseif ($status === \App\Enums\SessionStatus::Ready)

@@ -20,7 +20,11 @@
     </div>
 
     @if ($upcoming->isEmpty())
-        <x-ui.card><x-ui.empty-state title="Belum ada sesi terjadwal" description="Sesi praktikum untuk kelas Anda akan tampil di sini." /></x-ui.card>
+        <x-ui.card>
+            <x-ui.empty-state title="Belum ada sesi terjadwal" description="Susun skenario praktikum, terbitkan, lalu jadwalkan untuk kelas Anda.">
+                <flux:button variant="primary" icon="document-text" :href="route('lecturer.scenarios.index')" wire:navigate>Ke Skenario</flux:button>
+            </x-ui.empty-state>
+        </x-ui.card>
     @else
         <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($upcoming as $session)

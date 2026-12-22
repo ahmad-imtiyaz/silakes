@@ -10,6 +10,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Course;
 use App\Models\Scenario;
 use App\Models\User;
+use App\Scenarios\ScenarioOptions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -37,7 +38,7 @@ class SaveScenarioIdentity
             'title' => ['required', 'string', 'max:160'],
             'courseId' => ['required', 'integer', Rule::exists('courses', 'id')->whereNull('deleted_at')],
             'unitIds' => ['array'],
-            'unitIds.*' => ['integer', 'distinct', Rule::exists('units', 'id')->whereNull('deleted_at')],
+            'unitIds.*' => ['integer', 'distinct', Rule::exists('units', 'id')->whereNull('deleted_at')->whereIn('code', ScenarioOptions::UNIT_CODES)],
             'cpmkIds' => ['array'],
             'cpmkIds.*' => ['integer', 'distinct', Rule::exists('cpmks', 'id')->where('course_id', $courseId)],
             'mode' => ['required', Rule::enum(ScenarioMode::class)],
@@ -46,6 +47,7 @@ class SaveScenarioIdentity
             'objective' => ['nullable', 'string', 'max:2000'],
         ], [
             'cpmkIds.*.exists' => 'CPMK yang dipilih bukan milik mata kuliah ini.',
+            'unitIds.*.exists' => 'Unit ini belum memiliki modul simulasi.',
             'duration.min' => 'Durasi minimal 30 menit.',
             'duration.max' => 'Durasi maksimal 480 menit (8 jam).',
         ], [

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-labelledby="t"><title id="t">Ilustrasi skenario praktikum kosong</title>
+  <ellipse cx="120" cy="142" rx="92" ry="10" fill="#EBE3FD"/>
+  <rect x="62" y="30" width="96" height="108" rx="8" fill="#F5F1FE" stroke="#D7C8FB" stroke-width="2" transform="rotate(-6 110 84)"/>
+  <rect x="76" y="24" width="96" height="112" rx="8" fill="#fff" stroke="#D7C8FB" stroke-width="2"/>
+  <rect x="88" y="38" width="48" height="8" rx="4" fill="#6D3FD8"/>
+  <rect x="88" y="52" width="70" height="5" rx="2.5" fill="#EBE3FD"/>
+  <rect x="88" y="62" width="62" height="5" rx="2.5" fill="#EBE3FD"/>
+  <circle cx="93" cy="82" r="5" fill="#0F9F5F"/><path d="M90.5 82 l2 2 l3.5 -4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="103" y="79" width="52" height="6" rx="3" fill="#D7C8FB"/>
+  <circle cx="93" cy="99" r="5" fill="#fff" stroke="#B9A0F5" stroke-width="2"/><rect x="103" y="96" width="44" height="6" rx="3" fill="#EBE3FD"/>
+  <circle cx="93" cy="116" r="5" fill="#fff" stroke="#B9A0F5" stroke-width="2"/><rect x="103" y="113" width="50" height="6" rx="3" fill="#EBE3FD"/>
+  <circle cx="186" cy="52" r="20" fill="#8B5CF0"/><path d="M186 42 v20 M176 52 h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M40 98 l6 -14 l6 14 l-6 -4 z" fill="#F5A524"/><circle cx="46" cy="110" r="4" fill="#0E8F8A"/>
+  <circle cx="204" cy="104" r="5" fill="#D7C8FB"/><circle cx="36" cy="54" r="7" fill="#B9A0F5" opacity=".7"/>
+</svg>

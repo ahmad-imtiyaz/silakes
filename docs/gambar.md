@@ -26,6 +26,8 @@ Jadi ada dua cara mengganti gambar tanpa mengubah kode:
 | `kosong-data` | State kosong umum | 192×128 | Ilustrasi berkas kosong |
 | `kosong-antrean` | State kosong antrean/kunjungan | 192×128 | Ilustrasi kursi tunggu |
 | `kosong-nilai` | State kosong penilaian & nilai | 192×128 | Ilustrasi papan nilai |
+| `kosong-skenario` | State kosong daftar skenario | 192×128 | Ilustrasi lembar skenario + tanda tambah |
+| `skenario-wizard` | Panel samping wizard skenario | 280×160 | Ilustrasi dosen menyusun langkah praktik |
 | `rme-terkunci` | Isi klinis RME terkunci untuk peran tanpa hak (U-02) | 192×128 | Ilustrasi map rekam medis bergembok |
 | `error-403` | Halaman akses ditolak (403, 419) | 260×176 | |
 | `error-404` | Halaman tidak ditemukan (404, 500) | 260×176 | |
