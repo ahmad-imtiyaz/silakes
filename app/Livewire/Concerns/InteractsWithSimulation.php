@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Enums\SessionStatus;
 use App\Enums\SimAbility;
 use App\Enums\SimRole;
+use App\Enums\SubmissionStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Simulation\SimFacility;
 use App\Models\SimWorkspace;
@@ -38,6 +40,17 @@ trait InteractsWithSimulation
     protected function enterWorkspace(): void
     {
         app(WorkspaceEntry::class)->enter(auth()->user(), $this->workspace, SimRole::tryFrom((string) session(self::roleSessionKey($this->workspace))));
+    }
+
+    /** Alasan ruang simulasi hanya bisa dilihat, untuk ditampilkan ke mahasiswa. */
+    public static function readOnlyReason(SimWorkspace $workspace): string
+    {
+        return match (true) {
+            $workspace->session->status !== SessionStatus::Running => 'Sesi tidak sedang berjalan',
+            $workspace->submission?->status === SubmissionStatus::Graded => 'Hasil kerja sudah dinilai',
+            $workspace->submission?->status === SubmissionStatus::Submitted => 'Hasil kerja sudah dikumpulkan',
+            default => 'Anda belum diberi peran',
+        };
     }
 
     public static function roleSessionKey(SimWorkspace $workspace): string
@@ -91,6 +104,7 @@ trait InteractsWithSimulation
                 'activeRole' => $current->role(),
                 'roles' => $this->workspace->rolesFor(auth()->user()),
                 'supervisor' => $current->isSupervisor(),
+                'readOnlyReason' => $current->isReadOnly() ? self::readOnlyReason($this->workspace) : null,
                 'backUrl' => $current->isSupervisor()
                     ? route('lecturer.sessions.show', $session)
                     : route('student.practicum.show', $session),

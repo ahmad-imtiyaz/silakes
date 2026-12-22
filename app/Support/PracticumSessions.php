@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\PracticumSession;
+use App\Models\SimWorkspace;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -21,6 +22,21 @@ final class PracticumSessions
         return PracticumSession::query()
             ->whereHas('practicumClass.students', fn (Builder $q) => $q->whereKey($student->id))
             ->with(['scenario', 'practicumClass.course', 'room']);
+    }
+
+    /**
+     * Ruang simulasi tempat mahasiswa menjadi anggota (individu atau lewat kelompok).
+     *
+     * @return Builder<SimWorkspace>
+     */
+    public static function workspacesOf(User $student): Builder
+    {
+        $groupIds = $student->practicumGroups()->pluck('practicum_groups.id');
+
+        return SimWorkspace::query()->where(function (Builder $q) use ($student, $groupIds) {
+            $q->where(fn (Builder $w) => $w->where('owner_type', 'user')->where('owner_id', $student->id))
+                ->orWhere(fn (Builder $w) => $w->where('owner_type', 'group')->whereIn('owner_id', $groupIds));
+        });
     }
 
     /**

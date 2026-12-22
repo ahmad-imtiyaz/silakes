@@ -24,11 +24,18 @@ class CurrentWorkspace
      */
     private bool $supervisor = false;
 
-    public function set(SimWorkspace $workspace, ?SimRole $role = null, bool $supervisor = false): void
+    /**
+     * Anggota yang hanya boleh melihat (hasil sudah dikumpulkan atau sesi tidak berjalan):
+     * menu sesuai perannya tetap tampil, tetapi semua tindakan pengubah data ditolak.
+     */
+    private bool $readOnly = false;
+
+    public function set(SimWorkspace $workspace, ?SimRole $role = null, bool $supervisor = false, bool $readOnly = false): void
     {
         $this->workspace = $workspace;
         $this->role = $role;
         $this->supervisor = $supervisor;
+        $this->readOnly = $readOnly;
     }
 
     public function clear(): void
@@ -36,6 +43,7 @@ class CurrentWorkspace
         $this->workspace = null;
         $this->role = null;
         $this->supervisor = false;
+        $this->readOnly = false;
     }
 
     public function get(): ?SimWorkspace
@@ -63,6 +71,11 @@ class CurrentWorkspace
         return $this->supervisor;
     }
 
+    public function isReadOnly(): bool
+    {
+        return $this->readOnly;
+    }
+
     /**
      * Jalankan sebuah proses di dalam workspace tertentu, lalu kembalikan keadaan sebelumnya.
      * Dipakai seeder paket data dan test.
@@ -74,14 +87,14 @@ class CurrentWorkspace
      */
     public function run(SimWorkspace $workspace, Closure $callback, ?SimRole $role = null, bool $supervisor = false): mixed
     {
-        $previous = [$this->workspace, $this->role, $this->supervisor];
+        $previous = [$this->workspace, $this->role, $this->supervisor, $this->readOnly];
 
         $this->set($workspace, $role, $supervisor);
 
         try {
             return $callback();
         } finally {
-            [$this->workspace, $this->role, $this->supervisor] = $previous;
+            [$this->workspace, $this->role, $this->supervisor, $this->readOnly] = $previous;
         }
     }
 }

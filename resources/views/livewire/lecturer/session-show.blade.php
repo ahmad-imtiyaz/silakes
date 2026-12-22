@@ -8,15 +8,20 @@
                 <flux:button variant="primary" icon="sparkles" wire:click="prepare" wire:loading.attr="disabled">Siapkan sesi</flux:button>
             @elseif ($status === \App\Enums\SessionStatus::Ready)
                 <flux:button variant="primary" icon="play" wire:click="start" wire:loading.attr="disabled">Buka sesi</flux:button>
+            @elseif ($status === \App\Enums\SessionStatus::Running)
+                <flux:button variant="danger" icon="stop-circle" x-on:click="$flux.modal('close-session').show()">Tutup sesi</flux:button>
+            @endif
+            @if ($this->workspaces->isNotEmpty())
+                <flux:button icon="clipboard-document-check" :href="route('lecturer.grading.index', ['sesi' => $session->id, 'status' => 'semua'])" wire:navigate>Penilaian</flux:button>
             @endif
         </x-slot:actions>
     </x-ui.page-header>
 
     {{-- Alur status sesi --}}
     <x-ui.card class="mb-6">
-        @php($steps = [['planned', 'Terencana', 'Jadwal sudah dibuat'], ['ready', 'Siap', 'Ruang simulasi berisi data awal'], ['running', 'Berjalan', 'Presensi dibuka, kelompok bekerja']])
-        @php($order = ['planned' => 0, 'ready' => 1, 'running' => 2, 'closed' => 3, 'evaluated' => 3])
-        <ol class="grid gap-4 sm:grid-cols-3">
+        @php($steps = [['planned', 'Terencana', 'Jadwal sudah dibuat'], ['ready', 'Siap', 'Ruang simulasi berisi data awal'], ['running', 'Berjalan', 'Presensi dibuka, kelompok bekerja'], ['closed', 'Ditutup', 'Hasil kerja dikumpulkan'], ['evaluated', 'Dinilai', 'Semua hasil sudah dinilai']])
+        @php($order = ['planned' => 0, 'ready' => 1, 'running' => 2, 'closed' => 3, 'evaluated' => 5])
+        <ol class="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
             @foreach ($steps as $i => [$key, $label, $hint])
                 @php($done = $order[$status->value] > $i)
                 @php($current = $order[$status->value] === $i)
@@ -69,6 +74,16 @@
                         <div>
                             <h3 class="font-bold text-ink">{{ $workspace->owner->name }}</h3>
                             <p class="text-xs text-muted">Ruang #{{ $workspace->id }} · reset {{ $workspace->reset_count }}× · {{ $workspace->archives_count }} arsip</p>
+                            @if ($workspace->submission)
+                                <a href="{{ route('lecturer.grading.show', $workspace->submission) }}" wire:navigate class="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-700">
+                                    <x-ui.chip :tone="$workspace->submission->status->color()" dot>{{ $workspace->submission->status->label() }}</x-ui.chip>
+                                    @if ($workspace->submission->status === \App\Enums\SubmissionStatus::Graded)
+                                        Nilai {{ \App\Grading\GradeRecap::number((float) $workspace->submission->final_score) }}
+                                    @elseif ($workspace->submission->status === \App\Enums\SubmissionStatus::Submitted)
+                                        Nilai sekarang →
+                                    @endif
+                                </a>
+                            @endif
                         </div>
                         <div class="flex gap-2">
                             <flux:button size="sm" variant="ghost" icon="eye" :href="route('sim.home', $workspace)">Pantau</flux:button>
@@ -132,6 +147,28 @@
                 <flux:button type="submit" variant="primary">Simpan peran</flux:button>
             </div>
         </form>
+    </flux:modal>
+
+    {{-- Modal tutup sesi --}}
+    <flux:modal name="close-session" class="w-full max-w-md">
+        <div class="space-y-5">
+            <div>
+                <h2 class="text-lg font-extrabold text-primary-900">Tutup sesi praktikum?</h2>
+                @php($pending = $this->workspaces->filter(fn ($w) => $w->submission?->status === \App\Enums\SubmissionStatus::InProgress)->count())
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-2">
+                    <li>Presensi berhenti dan ruang simulasi menjadi mode baca.</li>
+                    <li>Hasil kerja bisa dinilai di menu <strong>Penilaian</strong>.</li>
+                    @if ($pending > 0)
+                        <li><strong>{{ $pending }} kelompok</strong> belum mengumpulkan; hasilnya akan dikumpulkan otomatis apa adanya.</li>
+                    @endif
+                </ul>
+                <p class="mt-3 text-xs text-muted">Sesi yang sudah ditutup tidak bisa dibuka lagi.</p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                <flux:button variant="danger" icon="stop-circle" wire:click="closeSession">Tutup sesi</flux:button>
+            </div>
+        </div>
     </flux:modal>
 
     {{-- Modal reset --}}

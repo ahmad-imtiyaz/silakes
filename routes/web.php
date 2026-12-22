@@ -1,14 +1,19 @@
 <?php
 
 use App\Http\Controllers\Admin\UserImportTemplateController;
+use App\Http\Controllers\GradeRecapController;
 use App\Http\Controllers\RoleController;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Users\UserImport;
 use App\Livewire\Admin\Users\UserIndex;
 use App\Livewire\Lab\Home as LabHome;
+use App\Livewire\Lecturer\Grading\GradeRecapPage;
+use App\Livewire\Lecturer\Grading\GradingIndex;
+use App\Livewire\Lecturer\Grading\GradingShow;
 use App\Livewire\Lecturer\Home as LecturerHome;
 use App\Livewire\Lecturer\SessionIndex;
 use App\Livewire\Lecturer\SessionShow;
+use App\Livewire\Student\Grades as StudentGrades;
 use App\Livewire\Student\Home as StudentHome;
 use App\Livewire\Student\PracticumIndex;
 use App\Livewire\Student\PracticumShow;
@@ -25,12 +30,18 @@ Route::middleware('auth')->group(function () {
         Route::livewire('/', StudentHome::class)->name('home');
         Route::livewire('praktikum', PracticumIndex::class)->name('practicum.index');
         Route::livewire('praktikum/{session}', PracticumShow::class)->name('practicum.show');
+        Route::livewire('nilai', StudentGrades::class)->name('grades');
     });
 
     Route::middleware('app.role:dosen')->prefix('dosen')->name('lecturer.')->group(function () {
         Route::livewire('/', LecturerHome::class)->name('home');
         Route::livewire('sesi', SessionIndex::class)->name('sessions.index');
         Route::livewire('sesi/{session}', SessionShow::class)->name('sessions.show');
+        Route::livewire('penilaian', GradingIndex::class)->name('grading.index');
+        Route::livewire('penilaian/{submission}', GradingShow::class)->whereNumber('submission')->name('grading.show');
+        Route::livewire('penilaian/rekap/{session}', GradeRecapPage::class)->name('grading.recap');
+        Route::get('penilaian/rekap/{session}/ekspor/{format}', [GradeRecapController::class, 'export'])->whereIn('format', ['xlsx', 'csv'])->name('grading.export');
+        Route::get('penilaian/rekap/{session}/cetak', [GradeRecapController::class, 'print'])->name('grading.print');
     });
 
     Route::middleware('app.role:laboran')->prefix('lab')->name('lab.')->group(function () {

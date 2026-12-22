@@ -6,6 +6,7 @@ use App\Actions\Practicum\StartSession;
 use App\Actions\Practicum\SyncMemberSimRoles;
 use App\Enums\ScenarioMode;
 use App\Enums\SessionStatus;
+use App\Enums\SimAbility;
 use App\Enums\SimRole;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\BusinessRuleException;
@@ -15,6 +16,7 @@ use App\Models\Simulation\SimRecordFile;
 use App\Models\Simulation\SimTariff;
 use App\Models\User;
 use App\Simulation\CurrentWorkspace;
+use App\Simulation\SimGate;
 use App\Simulation\WorkspaceEntry;
 use Illuminate\Auth\Access\AuthorizationException;
 use Spatie\Activitylog\Models\Activity;
@@ -145,13 +147,17 @@ describe('masuk workspace', function () {
 
     it('hanya membolehkan anggota bekerja saat sesi berjalan', function () {
         $this->entry->enter($this->member, $this->workspace);
-        expect($this->current->role())->toBeNull(); // sesi belum dibuka: hanya melihat
+        // Sesi belum dibuka: mode baca, menu perannya tampil tetapi tindakan ditolak.
+        expect($this->current->isReadOnly())->toBeTrue()
+            ->and(app(SimGate::class)->allows(SimAbility::RegisterPatient))->toBeFalse()
+            ->and(app(SimGate::class)->canView(SimAbility::RegisterPatient))->toBe($this->current->role()?->can(SimAbility::RegisterPatient) ?? false);
 
         app(StartSession::class)->handle($this->session->refresh(), lecturerOf($this->session));
         $this->workspace->refresh();
 
         $this->entry->enter($this->member, $this->workspace);
-        expect($this->current->role())->toBe($this->workspace->rolesFor($this->member)[0]);
+        expect($this->current->role())->toBe($this->workspace->rolesFor($this->member)[0])
+            ->and($this->current->isReadOnly())->toBeFalse();
     });
 
     it('mengganti peran aktif hanya ke peran yang dimiliki', function () {

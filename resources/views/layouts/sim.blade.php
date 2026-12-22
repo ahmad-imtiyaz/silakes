@@ -35,7 +35,10 @@
                 @elseif ($activeRole)
                     <div class="mt-1 text-sm font-bold">{{ $activeRole->label() }}</div>
                 @else
-                    <div class="mt-1 text-sm text-primary-200">Hanya melihat (sesi tidak berjalan)</div>
+                    <div class="mt-1 text-sm text-primary-200">Hanya melihat{{ ($readOnlyReason ?? null) ? ' ('.lcfirst($readOnlyReason).')' : '' }}</div>
+                @endif
+                @if (($readOnlyReason ?? null) && $activeRole)
+                    <div class="mt-1.5 inline-flex items-center gap-1 rounded-md bg-white/15 px-1.5 py-0.5 text-[11px] font-semibold text-primary-100"><flux:icon.eye variant="micro" /> Mode baca</div>
                 @endif
             </div>
 
@@ -71,6 +74,9 @@
                         <flux:icon.bars-3 />
                     </button>
                     <div class="min-w-0 flex-1 truncate font-display text-base font-bold text-ink">{{ $title ?? 'Simulasi' }}</div>
+                    @if ($readOnlyReason ?? null)
+                        <x-ui.chip tone="gray" class="hidden md:inline-flex"><flux:icon.lock-closed variant="micro" /> Mode baca · {{ $readOnlyReason }}</x-ui.chip>
+                    @endif
                     @if ($activeRole)
                         <x-ui.chip tone="info" class="hidden sm:inline-flex"><flux:icon.user variant="micro" /> {{ $activeRole->label() }}</x-ui.chip>
                     @elseif ($supervisor)

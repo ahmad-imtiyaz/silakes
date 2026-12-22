@@ -32,7 +32,7 @@ class Dashboard extends Component
     /** Peran U-03 (operator data, analis, pimpinan) dan dosen pengampu. */
     public static function canOpen(): bool
     {
-        return app(CurrentWorkspace::class)->isSupervisor() || app(SimGate::class)->allows(SimAbility::ViewReports);
+        return app(CurrentWorkspace::class)->isSupervisor() || app(SimGate::class)->canView(SimAbility::ViewReports);
     }
 
     public function render(): View

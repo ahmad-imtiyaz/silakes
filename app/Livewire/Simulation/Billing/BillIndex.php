@@ -122,6 +122,6 @@ class BillIndex extends Component
 
         return app(CurrentWorkspace::class)->isSupervisor()
             || collect([SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReports])
-                ->contains(fn (SimAbility $ability) => $gate->allows($ability));
+                ->contains(fn (SimAbility $ability) => $gate->canView($ability));
     }
 }

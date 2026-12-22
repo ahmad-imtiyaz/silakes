@@ -19,10 +19,12 @@ final class Navigation
             AppRole::Mahasiswa => [
                 ['label' => 'Beranda', 'route' => 'student.home', 'icon' => 'home', 'active' => 'student.home'],
                 ['label' => 'Praktikum', 'route' => 'student.practicum.index', 'icon' => 'beaker', 'active' => 'student.practicum.*'],
+                ['label' => 'Nilai', 'route' => 'student.grades', 'icon' => 'academic-cap', 'active' => 'student.grades'],
             ],
             AppRole::Dosen => [
                 ['label' => 'Beranda', 'route' => 'lecturer.home', 'icon' => 'home', 'active' => 'lecturer.home'],
                 ['label' => 'Sesi Praktikum', 'route' => 'lecturer.sessions.index', 'icon' => 'calendar-days', 'active' => 'lecturer.sessions.*'],
+                ['label' => 'Penilaian', 'route' => 'lecturer.grading.index', 'icon' => 'clipboard-document-check', 'active' => 'lecturer.grading.*'],
             ],
             AppRole::Laboran => [
                 ['label' => 'Beranda', 'route' => 'lab.home', 'icon' => 'home', 'active' => 'lab.home'],

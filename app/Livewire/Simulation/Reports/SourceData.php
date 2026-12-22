@@ -43,7 +43,7 @@ class SourceData extends Component
         $this->workspace = $workspace;
         $this->enterWorkspace();
         abort_unless(
-            app(CurrentWorkspace::class)->isSupervisor() || app(SimGate::class)->allows(SimAbility::ViewSourceData),
+            app(CurrentWorkspace::class)->isSupervisor() || app(SimGate::class)->canView(SimAbility::ViewSourceData),
             403,
             'Data sumber hanya untuk Operator Data dan Analis. Pimpinan melihat angka agregat di dasbor.',
         );

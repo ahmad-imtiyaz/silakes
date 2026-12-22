@@ -3,6 +3,7 @@
 namespace App\Livewire\Lecturer;
 
 use App\Actions\Practicum\ArchiveAndResetWorkspace;
+use App\Actions\Practicum\CloseSession;
 use App\Actions\Practicum\PrepareSession;
 use App\Actions\Practicum\StartSession;
 use App\Actions\Practicum\SyncMemberSimRoles;
@@ -68,6 +69,19 @@ class SessionShow extends Component
     public function presentIds(): array
     {
         return array_values($this->session->attendances()->pluck('user_id')->map(fn (mixed $id): int => (int) $id)->all());
+    }
+
+    public function closeSession(CloseSession $close): void
+    {
+        Flux::modal('close-session')->close();
+        $auto = 0;
+        $this->run(function () use ($close, &$auto) {
+            $auto = $close->handle($this->session, auth()->user());
+        }, 'Sesi ditutup. Hasil kerja siap dinilai di menu Penilaian.');
+
+        if ($auto > 0) {
+            Flux::toast("{$auto} hasil kerja yang belum dikumpulkan ikut dikumpulkan otomatis.", variant: 'warning');
+        }
     }
 
     public function prepare(PrepareSession $prepare): void

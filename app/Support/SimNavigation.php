@@ -44,7 +44,7 @@ final class SimNavigation
 
         foreach ($groups as $heading => $items) {
             // Dosen pengampu (mode pantau) melihat semua menu dalam mode baca.
-            $visible = array_values(array_filter($items, fn (array $item) => $supervisor || collect($item['abilities'])->contains(fn (SimAbility $a) => $gate->allows($a))));
+            $visible = array_values(array_filter($items, fn (array $item) => $supervisor || collect($item['abilities'])->contains(fn (SimAbility $a) => $gate->canView($a))));
 
             if ($visible !== []) {
                 $menu[] = [

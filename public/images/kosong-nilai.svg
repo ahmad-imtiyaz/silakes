@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-labelledby="t"><title id="t">Ilustrasi lembar nilai kosong</title>
+  <ellipse cx="120" cy="142" rx="88" ry="10" fill="#EBE3FD"/>
+  <rect x="70" y="26" width="100" height="112" rx="8" fill="#fff" stroke="#D7C8FB" stroke-width="2"/>
+  <rect x="98" y="18" width="44" height="16" rx="5" fill="#8B5CF0"/>
+  <circle cx="120" cy="26" r="3" fill="#fff"/>
+  <circle cx="86" cy="56" r="5" fill="#EBE3FD" stroke="#B9A0F5" stroke-width="2"/><rect x="98" y="53" width="58" height="6" rx="3" fill="#D7C8FB"/>
+  <circle cx="86" cy="78" r="5" fill="#EBE3FD" stroke="#B9A0F5" stroke-width="2"/><rect x="98" y="75" width="46" height="6" rx="3" fill="#EBE3FD"/>
+  <circle cx="86" cy="100" r="5" fill="#EBE3FD" stroke="#B9A0F5" stroke-width="2"/><rect x="98" y="97" width="52" height="6" rx="3" fill="#EBE3FD"/>
+  <rect x="84" y="116" width="72" height="12" rx="6" fill="#F5F1FE"/>
+  <path d="M168 104 l22 -40 a6 6 0 0 1 10 6 l-22 40 l-12 6 z" fill="#6D3FD8"/><path d="M168 104 l2 12 l10 -6" fill="#F5A524"/>
+  <circle cx="54" cy="40" r="12" fill="#0E8F8A" opacity=".85"/><path d="M49 40 l4 4 l7 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

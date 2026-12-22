@@ -40,8 +40,11 @@ class WorkspaceEntry
         }
 
         if ($gate->allows('view', $workspace)) {
-            // Mis. sesi sudah ditutup: hanya bisa melihat, tanpa peran aktif.
-            $this->current->set($workspace);
+            // Hasil sudah dikumpulkan atau sesi tidak berjalan: anggota melihat sesuai perannya,
+            // tanpa bisa mengubah data. Pengguna lain (mis. kepala lab) hanya melihat beranda.
+            $roles = $workspace->rolesFor($user);
+            $role = $roles === [] ? null : (in_array($requestedRole, $roles, true) ? $requestedRole : $roles[0]);
+            $this->current->set($workspace, $role, readOnly: true);
 
             return;
         }

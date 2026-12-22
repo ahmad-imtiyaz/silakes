@@ -2,21 +2,10 @@
 
 namespace App\Grading;
 
-use App\Enums\ReportStatus;
-use App\Enums\VisitStatus;
 use App\Models\ScenarioStep;
-use App\Models\Simulation\SimAdmission;
-use App\Models\Simulation\SimBill;
-use App\Models\Simulation\SimMedicalRecord;
-use App\Models\Simulation\SimPatient;
-use App\Models\Simulation\SimPayment;
-use App\Models\Simulation\SimRecordAddendum;
-use App\Models\Simulation\SimReport;
-use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
 use App\Models\StepProgress;
 use App\Models\User;
-use App\Simulation\CurrentWorkspace;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\Activitylog\Models\Activity;
@@ -42,30 +31,39 @@ final class WorkSummary
         return ['total' => $steps->count(), 'done' => $progress->filter(fn ($p, $id) => $steps->contains('id', $id))->count(), 'items' => $items];
     }
 
+    /** Hasil kerja yang dihitung, dari peristiwa di jejak aktivitas. */
+    public const OUTPUTS = [
+        'patient_registered' => 'Pasien baru didaftarkan',
+        'visit_registered' => 'Kunjungan baru',
+        'visit_finished' => 'Kunjungan selesai dilayani',
+        'patient_admitted' => 'Pasien masuk rawat inap',
+        'record_finalized' => 'RME difinalisasi',
+        'record_addendum_added' => 'Adendum RME',
+        'bill_generated' => 'Tagihan dibuat',
+        'payment_recorded' => 'Pembayaran dicatat',
+        'report_finalized' => 'Laporan final (U-03)',
+    ];
+
     /**
-     * Data yang dibuat kelompok sejak data awal dimuat (data paket tidak dihitung).
+     * Hasil kerja percobaan terakhir. Dihitung dari jejak aktivitas (waktu nyata), bukan dari
+     * tanggal di data simulasi, agar data riwayat bawaan paket tidak ikut terhitung.
      *
      * @return list<array{label: string, value: int}>
      */
     public function outputs(): array
     {
-        $since = $this->workspace->seeded_at;
+        $counts = $this->currentAttempt()
+            ->whereIn('event', array_keys(self::OUTPUTS))
+            ->selectRaw('event, count(*) as total')
+            ->groupBy('event')
+            ->pluck('total', 'event');
 
-        return app(CurrentWorkspace::class)->run($this->workspace, function () use ($since): array {
-            $after = fn (Builder $query, string $column = 'created_at') => $since !== null ? $query->where($column, '>', $since) : $query;
+        $rows = [];
+        foreach (self::OUTPUTS as $event => $label) {
+            $rows[] = ['label' => $label, 'value' => (int) ($counts[$event] ?? 0)];
+        }
 
-            return [
-                ['label' => 'Pasien baru didaftarkan', 'value' => $after(SimPatient::query())->count()],
-                ['label' => 'Kunjungan baru', 'value' => $after(SimVisit::query())->count()],
-                ['label' => 'Kunjungan selesai dilayani', 'value' => $after(SimVisit::query(), 'finished_at')->where('status', VisitStatus::Done->value)->count()],
-                ['label' => 'Pasien masuk rawat inap', 'value' => $after(SimAdmission::query(), 'admitted_at')->count()],
-                ['label' => 'RME difinalisasi', 'value' => $after(SimMedicalRecord::query(), 'finalized_at')->count()],
-                ['label' => 'Adendum RME', 'value' => $after(SimRecordAddendum::query())->count()],
-                ['label' => 'Tagihan dibuat', 'value' => $after(SimBill::query())->count()],
-                ['label' => 'Pembayaran dicatat', 'value' => $after(SimPayment::query())->count()],
-                ['label' => 'Laporan final (U-03)', 'value' => $after(SimReport::query(), 'finalized_at')->where('status', ReportStatus::Final->value)->count()],
-            ];
-        });
+        return $rows;
     }
 
     /**
@@ -81,13 +79,25 @@ final class WorkSummary
     }
 
     /**
+     * Aktivitas percobaan terakhir: sejak data awal dimuat (ulang), tanpa catatan reset oleh dosen.
+     *
+     * @return Builder<Activity>
+     */
+    public function currentAttempt(): Builder
+    {
+        return $this->activityQuery()
+            ->where('event', '!=', 'workspace_reset')
+            ->when($this->workspace->seeded_at, fn (Builder $q, $since) => $q->where('created_at', '>=', $since));
+    }
+
+    /**
      * Kontribusi anggota: jumlah tindakan tercatat dan peran yang dipakai.
      *
      * @return list<array{user: User, actions: int, roles: list<string>}>
      */
     public function contributions(): array
     {
-        $activities = $this->activityQuery()->get(['causer_id', 'causer_type', 'properties']);
+        $activities = $this->currentAttempt()->get(['causer_id', 'causer_type', 'properties']);
 
         return array_values($this->workspace->members()->map(function (User $member) use ($activities): array {
             $mine = $activities->filter(fn (Activity $a) => (int) $a->causer_id === $member->id && $a->causer_type === $member->getMorphClass());
@@ -110,7 +120,7 @@ final class WorkSummary
      */
     public function period(): array
     {
-        $query = $this->activityQuery()->where('event', '!=', 'workspace_reset');
+        $query = $this->currentAttempt();
 
         return [
             'first' => $query->clone()->oldest()->first()?->created_at,
