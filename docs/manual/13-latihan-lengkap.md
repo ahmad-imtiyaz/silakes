@@ -13,6 +13,7 @@ web. Semua contoh memakai akun demo ([Bab 2.4](02-menyalakan-web.md#24-akun-demo
 | [D](#latihan-d-kasir-saja-dari-kunjungan-riwayat) | Kasir saja: tunai, penjamin, bayar sebagian, koreksi | ± 10 menit |
 | [E](#latihan-e-membaca-dasbor-dan-menyusun-laporan-u-03) | U-03: membaca dasbor, menelusuri data sumber, menyusun & mengekspor laporan final | ± 20 menit |
 | [F](#latihan-f-mengumpulkan-hasil-dan-menilai-dengan-rubrik) | Mahasiswa mencentang langkah, menulis refleksi, mengumpulkan. Dosen menilai dengan rubrik, mengunduh rekap nilai | ± 15 menit |
+| [G](#latihan-g-menyusun-skenario-lewat-wizard-menerbitkan-dan-menjadwalkan) | Dosen menyusun skenario baru lewat wizard 6 langkah, menerbitkan, lalu menjadwalkan sesi untuk kelas | ± 15 menit |
 
 ---
 
@@ -252,5 +253,67 @@ dosen di jendela penyamaran (`Ctrl + Shift + N`).
 
 > ⚠️ Setelah F5, sesi Kelas 4B tidak bisa dibuka lagi. Untuk mengulang data demo dari nol:
 > `php artisan migrate:fresh --seed` ([Bab 2](02-menyalakan-web.md); ⚠️ menghapus seluruh isi database lokal).
+
+---
+
+## Latihan G: menyusun skenario lewat wizard, menerbitkan, dan menjadwalkan
+
+Dosen menyusun skenario baru dari nol untuk Kelas 4A. Masuk sebagai **dosen1** (`dosen1@silakes.test`).
+Latihan ini tidak mengubah sesi yang sedang berjalan, jadi aman dilakukan kapan saja.
+
+**Bagian 1 · Identitas sampai rubrik**
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 1 | Menu **Skenario** → **Buat skenario** | Wizard terbuka di **Langkah 1 dari 6 · Identitas** |
+| 2 | **Judul skenario**: `Registrasi pasien rawat jalan peserta JKN`. **Mata kuliah**: *ADK-202 · Administrasi Pelayanan Kesehatan* | **U-01** dan **CPMK-1**, **CPMK-2** langsung tercentang |
+| 3 | **Mode** *Kelompok*, **Jenis** *Praktikum*, **Durasi** `150`, **Tujuan praktik**: `Mahasiswa mampu mendaftarkan pasien baru dan lama, memverifikasi kepesertaan JKN (tiruan), dan mengatur antrean poli.` → **Simpan draf & lanjut** | Pindah ke **Briefing**. Chip **Draf** muncul di atas, langkah Identitas bertanda ✓ |
+| 4 | Ketik briefing di bawah tabel ini, lalu klik tab **Pratinjau** | Tulisan **Kasus.** tebal, tiga butir daftar tampil rapi |
+| 5 | (Opsional) Klik kotak **Unggah SOP, formulir, atau lembar kasus** dan pilih berkas PDF apa saja yang **tidak berisi data pribadi** | Berkas muncul di daftar **Lampiran** dengan notifikasi *Lampiran "…" ditambahkan* |
+| 6 | **Simpan & lanjut** → pilih **RSU Sehat Bersama – Poli Umum & Rawat Inap** → buka **3 jebakan untuk latihan** | Tampil daftar jebakan. Kartu menunjukkan 20 pasien, 10 tempat tidur |
+| 7 | **Simpan & lanjut**. Klik **Tambah langkah** tiga kali dan isi: (1) `Cari pasien lama Siti Rahmawati, lalu daftarkan kunjungan baru tanpa membuat No. RM baru` · peran *Petugas Loket*; (2) `Daftarkan Bapak Joko sebagai pasien baru dan cek calon duplikasi` · *Petugas Loket*; (3) `Tulis refleksi alur pelayanan` · *Semua anggota* | Tiga langkah bernomor 1–3. Chip **Belum disimpan** muncul |
+| 8 | **Simpan & lanjut** | Pindah ke **Rubrik**. Kalau kembali ke Langkah Tugas, **Petugas Loket** sudah tercentang otomatis di daftar peran |
+| 9 | Klik templat **Rubrik Praktik Administrasi (templat contoh)** | Empat kriteria 30/30/20/20, chip **Total bobot 100%** hijau |
+| 10 | Ubah bobot kriteria pertama menjadi `40` → **Simpan & lanjut** | Chip kuning **Total bobot 110%** dan pesan merah *Total bobot harus 100%. Sekarang 110%.* Wizard tetap di Rubrik |
+| 11 | Kembalikan bobot menjadi `30` → **Simpan & lanjut** | Pindah ke **Jadwal & Kelompok**, berisi kotak *Terbitkan skenario dulu*. Panel **Kelengkapan**: *5 dari 5 bagian wajib lengkap* |
+
+Briefing untuk langkah 4 (salin persis, termasuk baris kosongnya):
+
+```
+**Kasus.** Bapak Joko (pasien baru, peserta JKN tiruan) datang ke loket rawat jalan RSU Sehat Bersama dengan keluhan batuk. Ibu Siti Rahmawati (pasien lama) datang kontrol ke Poli Umum.
+
+**Yang perlu diperhatikan:**
+
+- Cari pasien lama lebih dulu. Jangan membuat No. RM baru.
+- Periksa status kepesertaan JKN tiruan sebelum memilih penjamin.
+- Berikan nomor antrean sesuai poli tujuan.
+
+Gunakan hanya data simulasi.
+```
+
+**Bagian 2 · Terbitkan dan jadwalkan**
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 12 | Klik **Terbitkan** (kanan atas) → **Ya, terbitkan** | Chip berubah menjadi **Terbit**. Formulir jadwal muncul |
+| 13 | **Kelas** *4A*, **Ruang** *Area Pengelola & Penyimpanan · kapasitas 4*, **Tanggal** `22/02/2027`, **Jam mulai** `08:00` | Di bawah kelas tampil *4A: 20 mahasiswa* dan empat kelompok. **Jam selesai** otomatis `10:30` |
+| 14 | **Jadwalkan sesi** | Ditolak: *Ruang Area Pengelola & Penyimpanan berkapasitas 4 orang, sedangkan kelas ini 20 mahasiswa…* |
+| 15 | Ganti ruang ke **Ruang Praktik Terpadu** → **Jadwalkan sesi** | Notifikasi *Sesi dijadwalkan: Senin, 22 Feb 2027 pukul 08:00.* Sesi muncul di **Sesi terjadwal** berstatus **Direncanakan** |
+| 16 | Klik **Pratinjau** (kanan atas) | Satu halaman berisi tujuan, CPMK, briefing + lampiran, langkah, tabel rubrik, paket data, peran, dan sesi 22 Feb |
+| 17 | Menu **Sesi Praktikum** | Sesi baru *22 Feb 2027* ada di daftar. **Kelola** membukanya; tombol **Skenario** kembali ke pratinjau |
+
+**Tantangan tambahan (opsional):**
+
+| # | Lakukan | Yang diharapkan |
+|---|---|---|
+| G1 | *(Lakukan sesudah langkah 3)* Klik **Terbitkan** sebelum mengisi briefing | Kotak **Skenario belum lengkap** berisi kekurangan Briefing, Data Kasus, Langkah Tugas, dan Rubrik |
+| G2 | Di langkah Jadwal, coba **4A**, ruang **Area Komputer**, tanggal `15/02/2027`, jam `09:00` | Ditolak: *Kelas 4A sudah punya sesi pada 08:00–09:40 di tanggal itu.* |
+| G3 | Di **Sesi terjadwal**, klik **Batalkan** pada sesi 22 Feb → **Ya, batalkan** | Sesi hilang dari daftar. Jadwalkan lagi seperti langkah 15 kalau masih ingin mencoba G5 |
+| G4 | **Skenario** → menu **⋯** di kartu *Pasien lama: rawat jalan, rawat inap, …* → **Ubah** | Banner kuning **Isi skenario ini dikunci** karena sesinya sedang berjalan. Klik **Buat salinan**: terbuka draf *Salinan – Pasien lama…* yang bisa diubah. Hapus lagi lewat **⋯** → **Hapus** |
+| G5 | Di jendela penyamaran, masuk sebagai **dosen2** (`dosen2@silakes.test`) → **Skenario** → tab **Dari dosen lain** | Skenario buatanmu tampil. Tombolnya hanya **Pratinjau** dan **Salin ke skenario saya** (tidak bisa diubah) |
+| G6 | Masih sebagai dosen2: tab **Skenario saya** → **Jadwalkan** pada skenario *Telusuri berkas…* → kelas **4B**, **Ruang Praktik Terpadu**, `22/02/2027`, jam `09:00` | Ditolak: *Ruang Praktik Terpadu sudah dipakai ADK-202 4A pada 08:00–10:30.* (butuh sesi dari langkah 15) |
+
+> 💡 Mau mengulang dari nol? Hapus skenario latihan: batalkan dulu sesinya (G3), lalu **Skenario** →
+> **⋯** → **Hapus**.
 
 [← Bab 12](12-u03-sistem-informasi.md) · [Daftar isi](README.md) · [Bab 14 →](14-faq.md)

@@ -44,12 +44,15 @@ Kartu berubah menjadi **Sudah hadir** beserta jamnya. Di layar dosen, namamu men
 | Bagian | Isi |
 |---|---|
 | Info sesi | Tanggal, jam, ruang |
-| **Tujuan** & **Arahan dosen** | Apa yang harus dicapai dan aturan main |
+| **Tujuan** & **Arahan dosen** | Apa yang harus dicapai dan cerita kasusnya (briefing). Bagian tebal dan daftar butir ditulis dosen untuk hal yang perlu diperhatikan |
+| **Lampiran** | Berkas dari dosen (SOP, formulir, lembar kasus). Klik namanya untuk mengunduh. Hanya tampil bila dosen melampirkan berkas |
 | **Langkah praktik** | Checklist tugas berurutan + bilah kemajuan (contoh *4/7 selesai*). Chip ungu = peran simulasi yang mengerjakan langkah itu |
 | **Hasil kerja & refleksi** | Kolom refleksi kelompok, tombol **Simpan draf** dan **Kumpulkan hasil**. Setelah dinilai: nilai dan umpan balik dosen |
 | **Rubrik penilaian** | Kriteria, bobot, dan deskriptor tiap skor. Klik untuk membuka |
 | **Ruang simulasi** | Nama kelompok, anggota, dan peran masing-masing ("(Anda)" = kamu) |
 | **Masuk ruang simulasi** | Tombol untuk mulai bekerja (menjadi **Lihat ruang simulasi (mode baca)** setelah hasil dikumpulkan) |
+
+![Halaman sesi: tujuan dan arahan dosen](img/113-praktikum-briefing-lampiran.jpg)
 
 ## 6.4 Masuk ruang simulasi
 

@@ -55,7 +55,7 @@ Hampir selalu karena **peran simulasi aktif** tidak berhak. Cek tabel [Bab 8.4](
 | Dasbor, Rekap & Indikator, Laporan | Operator Data, Analis, Pimpinan |
 | **Simpan sebagai laporan**, **Finalisasi** laporan, menu **Data Sumber** | Operator Data, Analis |
 
-Bila peran itu tidak ada di pilihan **Bertugas sebagai**, minta dosen menambahkannya ([Bab 5.4](05-dosen.md#54-mengatur-peran-simulasi-mahasiswa)).
+Bila peran itu tidak ada di pilihan **Bertugas sebagai**, minta dosen menambahkannya ([Bab 5.9](05-dosen.md#59-mengatur-peran-simulasi-mahasiswa)).
 
 **Tombol tidak muncul padahal perannya sudah benar.**
 Tombol juga bergantung pada **status data**. Contoh:
@@ -92,7 +92,7 @@ sudah punya tagihan ada di tab **Belum lunas** / **Lunas**.
 Jangan panik: Pimpinan bisa **Koreksi** ([Bab 11.6](11-u05b-tagihan-kasir.md#116-koreksi-pembayaran-pimpinan)), lalu kasir mencatat ulang yang benar.
 
 **Data ruang simulasi berantakan dan ingin mengulang dari awal.**
-Minta dosen klik **Reset** ([Bab 5.6](05-dosen.md#56-arsipkan-lalu-reset-ruang-simulasi)). Hasil kerja diarsipkan dulu, jadi tidak hilang.
+Minta dosen klik **Reset** ([Bab 5.11](05-dosen.md#511-arsipkan-lalu-reset-ruang-simulasi)). Hasil kerja diarsipkan dulu, jadi tidak hilang.
 
 **Apakah pekerjaan kelompok lain bisa mengganggu kelompok saya?**
 Tidak. Setiap kelompok punya ruang simulasi dan data sendiri.
@@ -152,11 +152,51 @@ laporan memang tidak menambah angka; periksa langsung lewat **Buka ruang simulas
 
 **Dosen: rumus nilainya bagaimana?**
 Nilai akhir = jumlah (skor ÷ skor maksimal × bobot). Skor 3, 2, 4, 4 dengan bobot 30, 30, 20, 20
-menghasilkan **77,5** ([Bab 5.9](05-dosen.md#59-menilai-dengan-rubrik)).
+menghasilkan **77,5** ([Bab 5.14](05-dosen.md#514-menilai-dengan-rubrik)).
 
 **Dosen: format ekspor untuk SIAKAD?**
 Belum ada format khusus karena masih menunggu ketentuan prodi. Gunakan berkas **Excel**: kolom NIM
 dan Nilai akhir bisa disalin ke format yang diminta.
+
+## Skenario & jadwal
+
+**Pilihan CPMK kosong: "Belum ada CPMK".**
+Mata kuliah itu belum punya CPMK di data induk. Skenario wajib menautkan minimal satu CPMK, jadi minta
+Kepala Lab menambahkannya. Data demo sudah berisi contoh CPMK untuk ke-12 mata kuliah.
+
+**Unit U-04 atau U-06 tidak bisa dipilih.**
+U-04 Mutu & Keselamatan Pasien masih ditunda, U-06 Puskesmas masuk Tahap 2. Yang bisa dipilih hanya
+unit yang modul simulasinya sudah ada: U-01, U-02, U-03, U-05.
+
+**Rubrik tidak mau tersimpan.**
+Periksa chip **Total bobot**: harus tepat **100%**. Semua kriteria juga wajib punya nama dan empat
+deskriptor skor.
+
+**Tombol Terbitkan memunculkan "Skenario belum lengkap".**
+Baca daftarnya: setiap baris menyebut langkah dan apa yang kurang. Panel **Kelengkapan** di kanan
+menunjukkan hal yang sama.
+
+**Skenario tidak bisa diubah: "Isi skenario ini dikunci".**
+Salah satu sesinya sudah disiapkan atau berjalan. Isinya dikunci supaya nilai mahasiswa tetap sesuai
+skenario saat itu. Klik **Buat salinan** untuk menyusun versi revisi ([Bab 5.5](05-dosen.md#55-pratinjau-salin-hapus-dan-skenario-terkunci)).
+
+**Skenario tidak bisa dihapus atau dikembalikan ke draf.**
+Skenario itu sudah punya sesi. Batalkan dulu sesi yang masih **Direncanakan**; sesi yang sudah
+disiapkan tidak bisa dibatalkan.
+
+**Di langkah Jadwal muncul "Belum ada kelas untuk mata kuliah ini".**
+Kamu belum mengampu kelas untuk mata kuliah skenario itu. Kelas dibuat oleh Kepala Lab (halaman
+kelas untuk dosen menyusul).
+
+**Jadwal ditolak karena kapasitas atau bentrok.**
+Pesannya menyebut sebabnya: ruang terlalu kecil, ruang sudah dipakai kelas lain atau dipesan pada jam
+itu, atau kelasmu sudah punya sesi di jam yang sama. Ganti ruang atau jamnya ([Bab 5.4](05-dosen.md#54-menjadwalkan-sesi-untuk-kelas)).
+
+**Siapkan sesi gagal: "Kelas belum memiliki kelompok yang berisi anggota".**
+Untuk mode kelompok, kelas harus sudah dibagi kelompok. Minta Kepala Lab membentuk kelompoknya dulu.
+
+**Lampiran gagal diunggah.**
+Pastikan berkas paling besar 10 MB, jenisnya PDF/Word/Excel/PowerPoint/JPG/PNG, dan lampiran belum lima.
 
 ## Tampilan
 

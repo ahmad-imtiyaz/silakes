@@ -19,7 +19,7 @@ semua datanya buatan.
 | Pilar | Isi | Status sekarang |
 |---|---|---|
 | **A. Simulasi praktik** | Aplikasi praktik (mini-SIMRS & mini-SIMPUS) dengan rumah sakit dan Puskesmas fiktif. Data antarmodul saling tersambung | U-01, U-02, U-03 (dasbor & laporan), dan U-05B (tagihan & kasir) **sudah bisa dipakai** |
-| **B. Pembelajaran praktikum** | Kelas, skenario, sesi praktikum, presensi, peran simulasi, penilaian | Sesi praktikum, presensi, peran, reset, pengumpulan, **penilaian rubrik**, rekap nilai **sudah ada**. Pembuatan kelas/skenario/rubrik sendiri **menyusul** |
+| **B. Pembelajaran praktikum** | Kelas, skenario, sesi praktikum, presensi, peran simulasi, penilaian | **Wizard skenario** (termasuk rubrik), penjadwalan sesi, presensi, peran, reset, pengumpulan, **penilaian rubrik**, rekap nilai **sudah ada**. Pembuatan kelas & kelompok sendiri **menyusul** |
 | **C. Pengelolaan lab** | Jadwal/booking ruang, inventaris alat, peminjaman, logbook, checklist | **Menyusul** (beranda laboran sudah ada) |
 
 ## 1.3 Unit praktik (modul simulasi)
@@ -46,7 +46,7 @@ Menentukan **halaman** apa yang bisa dibuka setelah login.
 | Peran aplikasi | Contoh pekerjaan di SILAKES |
 |---|---|
 | **Kepala Lab** | Membuat dan mengelola akun pengguna, melihat ringkasan lab |
-| **Dosen** | Menyiapkan, membuka, dan menutup sesi praktikum, membagi peran simulasi, memantau, me-reset, menilai dengan rubrik, mengunduh rekap nilai |
+| **Dosen** | Menyusun skenario lewat wizard dan menjadwalkannya, menyiapkan, membuka, dan menutup sesi praktikum, membagi peran simulasi, memantau, me-reset, menilai dengan rubrik, mengunduh rekap nilai |
 | **Mahasiswa** | Presensi, masuk ruang simulasi, mengerjakan praktik, menulis refleksi, mengumpulkan hasil, melihat nilai |
 | **Laboran** | Mengelola lab (jadwal, alat, checklist), fitur menyusul |
 
@@ -81,7 +81,7 @@ Daftar lengkap peran → menu ada di [Bab 8](08-ruang-simulasi.md#84-peran-simul
 | Istilah | Artinya |
 |---|---|
 | **Sesi praktikum** | Satu pertemuan praktikum: kelas tertentu, skenario tertentu, jadwal tertentu |
-| **Skenario** | Kasus latihan dari dosen: tujuan, arahan, langkah praktik, paket data, peran yang dibutuhkan |
+| **Skenario** | Kasus latihan dari dosen: tujuan, arahan (briefing) + lampiran, langkah praktik, paket data, peran yang dibutuhkan, rubrik. Disusun lewat **wizard**, berstatus **Draf** atau **Terbit** |
 | **Paket data** | Isi awal rumah sakit fiktif: unit layanan, dokter, tempat tidur, tarif, 20 pasien, riwayat kunjungan, isi klinis fiktif |
 | **Ruang simulasi** (*workspace*) | "Rumah sakit pribadi" milik satu kelompok (atau satu mahasiswa). Datanya terpisah dari kelompok lain, seperti *sandbox* |
 | **Arsip & reset** | Reset mengembalikan ruang simulasi ke data awal. Sebelum itu, hasil kerja **selalu diarsipkan** dulu |

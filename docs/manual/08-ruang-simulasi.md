@@ -10,7 +10,7 @@ sendiri dengan data sendiri.
 | Siapa | Dari mana |
 |---|---|
 | Mahasiswa | **Praktikum** → buka sesi → **Masuk ruang simulasi** ([Bab 6](06-mahasiswa.md#64-masuk-ruang-simulasi)) |
-| Dosen | **Sesi Praktikum** → **Kelola** → **Pantau** di kartu kelompok (mode baca) ([Bab 5.5](05-dosen.md#55-memantau-kelompok)) |
+| Dosen | **Sesi Praktikum** → **Kelola** → **Pantau** di kartu kelompok (mode baca) ([Bab 5.10](05-dosen.md#510-memantau-kelompok)) |
 
 ## 8.2 Mengenal tampilan ruang simulasi
 

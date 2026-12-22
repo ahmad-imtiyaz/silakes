@@ -5,6 +5,30 @@
 Catatan fitur yang ditambahkan di setiap langkah pembangunan, dari yang terbaru. Manual ikut
 diperbarui setiap kali ada fitur baru.
 
+## 23 Des 2026: Langkah 2g (Wizard skenario & penjadwalan sesi)
+
+**Baru:**
+- Menu **Skenario** untuk dosen: daftar kartu **Skenario saya** / **Dari dosen lain**, pencarian,
+  **Buat salinan**, **Hapus**, dan **Pratinjau** seluruh isi skenario ([Bab 5.1](05-dosen.md#51-menu-skenario)).
+- **Wizard 6 langkah**: Identitas (unit, CPMK otomatis tercentang), **Briefing** dengan format sederhana +
+  pratinjau + **lampiran** (SOP/formulir, maks. 5 berkas), Data Kasus (ringkasan isi paket + jebakan),
+  Langkah Tugas + peran, **Rubrik** dari templat (total bobot langsung terlihat, bisa disimpan sebagai
+  templat baru), Jadwal & Kelompok. Panel **Kelengkapan**, simpan otomatis saat pindah langkah, dan
+  chip **Belum disimpan** ([Bab 5.2](05-dosen.md#52-membuat-skenario-lewat-wizard)).
+- **Terbitkan** dengan daftar kekurangan, **Kembalikan ke draf** ([Bab 5.3](05-dosen.md#53-menerbitkan-skenario)).
+- **Jadwalkan sesi** dari wizard: cek kapasitas ruang, bentrok ruang (sesi lain & booking), dan bentrok
+  kelas. **Batalkan** jadwal yang masih Direncanakan ([Bab 5.4](05-dosen.md#54-menjadwalkan-sesi-untuk-kelas)).
+- **Skenario terkunci** setelah sesinya disiapkan, dengan ajakan **Buat salinan** untuk revisi
+  ([Bab 5.5](05-dosen.md#55-pratinjau-salin-hapus-dan-skenario-terkunci)).
+- Mahasiswa: arahan dosen tampil berformat (tebal, daftar butir) dan **lampiran bisa diunduh**
+  dari halaman praktikum ([Bab 6.3](06-mahasiswa.md#63-isi-halaman-sesi)).
+- Manual: Bab 5 ditata ulang mengikuti urutan kerja (skenario → sesi → penilaian; subbab sesi dan
+  penilaian kini 5.6–5.15), **Latihan G**, tanya jawab skenario & jadwal.
+
+**Perubahan kecil:**
+- Data demo: contoh CPMK untuk ke-12 mata kuliah. Briefing skenario contoh memakai format baru.
+- Beranda dosen: tombol **Ke Skenario** bila belum ada sesi. Halaman sesi: tombol **Skenario**.
+
 ## 23 Des 2026: Langkah 2f (Pengumpulan, penilaian rubrik, rekap nilai)
 
 **Baru:**
@@ -14,10 +38,10 @@ diperbarui setiap kali ada fitur baru.
 - **Dosen**: menu **Penilaian** (perlu dinilai / sudah dinilai / masih dikerjakan), **lembar penilaian**
   berisi bukti kerja (hasil kerja, langkah, kontribusi anggota, refleksi, jejak aktivitas) dan rubrik
   dengan **nilai akhir otomatis**, umpan balik, **penyesuaian nilai per anggota** (alasan wajib), dan
-  **Kembalikan untuk diperbaiki** ([Bab 5.8–5.9](05-dosen.md#58-menu-penilaian)).
-- **Rekap nilai** per sesi + unduh **Excel/CSV** + **cetak/PDF** ([Bab 5.10](05-dosen.md#510-rekap-nilai--unduh)).
+  **Kembalikan untuk diperbaiki** ([Bab 5.13–5.14](05-dosen.md#513-menu-penilaian)).
+- **Rekap nilai** per sesi + unduh **Excel/CSV** + **cetak/PDF** ([Bab 5.15](05-dosen.md#515-rekap-nilai--unduh)).
 - Tombol **Tutup sesi**: hasil yang belum dikumpulkan ikut dikumpulkan otomatis. Status sesi kini lima
-  tahap: Direncanakan → Siap → Berjalan → **Ditutup** → **Dinilai** ([Bab 5.7](05-dosen.md#57-menutup-sesi)).
+  tahap: Direncanakan → Siap → Berjalan → **Ditutup** → **Dinilai** ([Bab 5.12](05-dosen.md#512-menutup-sesi)).
 - **Mode baca** untuk mahasiswa setelah hasil dikumpulkan: menu peran tetap tampil, data tidak bisa
   diubah ([Bab 8.6](08-ruang-simulasi.md#86-mode-baca)).
 - Jejak aktivitas kini juga mencatat pendaftaran pasien & kunjungan, selesai dilayani, alih poli,
@@ -113,7 +137,7 @@ Urutan bisa berubah sesuai kebutuhan dosen.
 
 | Langkah | Fitur | Bab manual yang akan ditambah/diperbarui |
 |---|---|---|
-| Berikutnya | Kelas & kelompok, **wizard skenario**, kelola rubrik + template | Bab 5 |
+| Berikutnya | Kelas & kelompok (dosen/Kepala Lab), halaman kelola templat rubrik | Bab 4, Bab 5 |
 | | Data induk akademik (unit, mata kuliah, CPMK, semester, ruang) | Bab 4 |
 | | **Lab**: jadwal & booking ruang, inventaris (QR & foto), checklist, logbook | Bab 7 |
 | | Halaman publik + **/admin/tampilan** (ganti gambar) | Bab 3, Bab 4 |

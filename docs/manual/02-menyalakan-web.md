@@ -84,7 +84,7 @@ Kelompok 2). Untuk U-03 dipakai **Nadine Mulyani** (NIM `9926010021`, Kelas 4B, 
 
 | Kebutuhan | Cara |
 |---|---|
-| Satu ruang simulasi berantakan | Dosen klik **Reset** di halaman sesi ([Bab 5.6](05-dosen.md#56-arsipkan-lalu-reset-ruang-simulasi)). Paling aman, hasil kerja diarsipkan dulu |
+| Satu ruang simulasi berantakan | Dosen klik **Reset** di halaman sesi ([Bab 5.11](05-dosen.md#511-arsipkan-lalu-reset-ruang-simulasi)). Paling aman, hasil kerja diarsipkan dulu |
 | Ada data demo baru (mis. skenario U-03) tapi tidak mau menghapus data lama | `php artisan migrate`, lalu `php artisan db:seed --class=SimDatasetSeeder` dan `php artisan db:seed --class=DemoSeeder`. Aman diulang: akun, kata sandi yang sudah diganti, dan sesi yang berjalan tidak diubah |
 | Semua data demo mau diulang dari nol | `php artisan migrate:fresh --seed` (⚠️ **menghapus seluruh isi database lokal**) |
 | Mencoba alur U-01 lewat terminal saja | `php artisan sim:walkthrough` (tambahkan `--reset` untuk mengulang) |
@@ -92,7 +92,7 @@ Kelompok 2). Untuk U-03 dipakai **Nadine Mulyani** (NIM `9926010021`, Kelas 4B, 
 ## 2.6 Pemeriksaan kode (untuk pengembang)
 
 ```bash
-composer test   # Pint (kerapian kode) + PHPStan (pemeriksaan tipe) + Pest (255 test otomatis)
+composer test   # Pint (kerapian kode) + PHPStan (pemeriksaan tipe) + Pest (289 test otomatis)
 ```
 
 Setiap kali kode dikirim ke GitHub, pemeriksaan yang sama berjalan otomatis (GitHub Actions).

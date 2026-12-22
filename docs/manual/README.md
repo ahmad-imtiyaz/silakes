@@ -5,7 +5,7 @@
 > Manual ini menjelaskan cara memakai web dari nol sampai fitur terbaru. Bacalah berurutan bila
 > baru pertama kali, atau langsung lompat lewat **Peta cepat** di bawah.
 
-**Versi manual:** 23 Des 2026 · sesuai kode sampai *Langkah 2f (Pengumpulan, penilaian rubrik, rekap nilai)*.
+**Versi manual:** 23 Des 2026 · sesuai kode sampai *Langkah 2g (Wizard skenario & penjadwalan sesi)*.
 Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-riwayat-pembaruan.md).
 
 ![Halaman masuk SILAKES](img/01-login.jpg)
@@ -20,7 +20,7 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | [2. Menyalakan web](02-menyalakan-web.md) | Menjalankan web di komputer, akun demo, mengembalikan data demo | Pengembang / admin teknis |
 | [3. Masuk & akun](03-masuk-dan-akun.md) | Login, tampilan umum, "Masuk sebagai", ganti kata sandi, keluar | Semua |
 | [4. Kepala Lab](04-kepala-lab.md) | Beranda, membuat akun dosen/mahasiswa/laboran, impor dari Excel | Kepala Lab |
-| [5. Dosen](05-dosen.md) | Sesi praktikum: siapkan, buka, kode presensi, atur peran, pantau, reset, tutup sesi, **penilaian rubrik**, rekap nilai | Dosen |
+| [5. Dosen](05-dosen.md) | **Wizard skenario** (briefing, paket data, langkah, rubrik), terbitkan & **jadwalkan sesi**, sesi praktikum: siapkan, buka, atur peran, pantau, reset, tutup, penilaian rubrik, rekap nilai | Dosen |
 | [6. Mahasiswa](06-mahasiswa.md) | Presensi, ruang simulasi, checklist langkah, refleksi, kumpulkan hasil, nilai | Mahasiswa |
 | [7. Laboran](07-laboran.md) | Beranda laboran (fitur lab menyusul) | Laboran |
 | [8. Ruang simulasi](08-ruang-simulasi.md) | Cara kerja ruang simulasi, "Bertugas sebagai", peran dan menunya, mode baca | Mahasiswa & dosen |
@@ -28,7 +28,7 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | [10. U-02 Rekam Medis](10-u02-rekam-medis.md) | Indeks & berkas, RME, kelengkapan, kode, finalisasi, adendum, kerahasiaan | Mahasiswa & dosen |
 | [11. U-05B Tagihan & Kasir](11-u05b-tagihan-kasir.md) | Tagihan, pembayaran, kuitansi, koreksi, rekap kas | Mahasiswa & dosen |
 | [12. U-03 Sistem Informasi](12-u03-sistem-informasi.md) | Dasbor, indikator (BOR/ALOS/BTO/TOI dll.), rekap, laporan draf/final, ekspor Excel/CSV/PDF, data sumber | Mahasiswa & dosen |
-| [13. Latihan lengkap](13-latihan-lengkap.md) | Latihan A–F langkah demi langkah, dari loket sampai lunas, masuk laporan, sampai dinilai | Semua (praktik) |
+| [13. Latihan lengkap](13-latihan-lengkap.md) | Latihan A–G langkah demi langkah: dari loket sampai lunas, masuk laporan, dinilai, sampai menyusun skenario sendiri | Semua (praktik) |
 | [14. Tanya jawab & masalah umum](14-faq.md) | "Kok tombolnya tidak ada?", akses ditolak, lupa sandi, dll. | Semua |
 | [15. Riwayat pembaruan](15-riwayat-pembaruan.md) | Fitur apa yang ditambahkan di tiap langkah | Semua |
 
@@ -43,9 +43,11 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | Login pertama kali / ganti kata sandi | [Bab 3](03-masuk-dan-akun.md) |
 | Membuat akun dosen, mahasiswa, atau laboran | [Bab 4 › Tambah pengguna](04-kepala-lab.md#41-menambah-satu-pengguna) |
 | Membuat banyak akun mahasiswa sekaligus | [Bab 4 › Impor dari Excel](04-kepala-lab.md#44-impor-banyak-pengguna-dari-excel) |
-| Memulai praktikum di kelas | [Bab 5](05-dosen.md) |
-| Memberi mahasiswa peran Kasir / Rekam Medis, dst. | [Bab 5 › Atur peran](05-dosen.md#54-mengatur-peran-simulasi-mahasiswa) |
-| Mengembalikan ruang simulasi ke data awal | [Bab 5 › Reset](05-dosen.md#56-arsipkan-lalu-reset-ruang-simulasi) |
+| Menyusun skenario praktikum baru | [Bab 5.2](05-dosen.md#52-membuat-skenario-lewat-wizard) |
+| Menjadwalkan sesi praktikum untuk kelas | [Bab 5.4](05-dosen.md#54-menjadwalkan-sesi-untuk-kelas) |
+| Memulai praktikum di kelas | [Bab 5.8](05-dosen.md#58-menyiapkan-lalu-membuka-sesi) |
+| Memberi mahasiswa peran Kasir / Rekam Medis, dst. | [Bab 5 › Atur peran](05-dosen.md#59-mengatur-peran-simulasi-mahasiswa) |
+| Mengembalikan ruang simulasi ke data awal | [Bab 5 › Reset](05-dosen.md#511-arsipkan-lalu-reset-ruang-simulasi) |
 | Ikut praktikum sebagai mahasiswa | [Bab 6](06-mahasiswa.md) |
 | Mendaftarkan pasien dan melayani di poli | [Bab 9](09-u01-pelayanan.md) |
 | Mengisi dan memfinalisasi RME | [Bab 10](10-u02-rekam-medis.md) |
@@ -55,9 +57,9 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | Membuat laporan bulanan dan mengekspornya ke Excel/PDF | [Bab 12.5](12-u03-sistem-informasi.md#125-menyimpan-laporan-draf-lalu-final) |
 | Mengumpulkan hasil praktik + refleksi | [Bab 6.6](06-mahasiswa.md#66-menulis-refleksi--mengumpulkan-hasil) |
 | Melihat nilai dan umpan balik dosen | [Bab 6.8](06-mahasiswa.md#68-melihat-nilai) |
-| Menutup sesi praktikum | [Bab 5.7](05-dosen.md#57-menutup-sesi) |
-| Menilai hasil kerja kelompok dengan rubrik | [Bab 5.9](05-dosen.md#59-menilai-dengan-rubrik) |
-| Mengunduh rekap nilai ke Excel / PDF | [Bab 5.10](05-dosen.md#510-rekap-nilai--unduh) |
+| Menutup sesi praktikum | [Bab 5.12](05-dosen.md#512-menutup-sesi) |
+| Menilai hasil kerja kelompok dengan rubrik | [Bab 5.14](05-dosen.md#514-menilai-dengan-rubrik) |
+| Mengunduh rekap nilai ke Excel / PDF | [Bab 5.15](05-dosen.md#515-rekap-nilai--unduh) |
 | Mencoba seluruh alur dari awal sampai akhir | [Bab 13](13-latihan-lengkap.md) |
 | Tombol yang saya cari tidak muncul | [Bab 14](14-faq.md) |
 
