@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\UserImportTemplateController;
 use App\Http\Controllers\RoleController;
 use App\Livewire\Admin\Home as AdminHome;
+use App\Livewire\Admin\Users\UserImport;
+use App\Livewire\Admin\Users\UserIndex;
 use App\Livewire\Lab\Home as LabHome;
 use App\Livewire\Lecturer\Home as LecturerHome;
 use App\Livewire\Lecturer\SessionIndex;
@@ -36,6 +39,9 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('app.role:kepala_lab')->prefix('admin')->name('admin.')->group(function () {
         Route::livewire('/', AdminHome::class)->name('home');
+        Route::livewire('pengguna', UserIndex::class)->name('users.index');
+        Route::livewire('pengguna/impor', UserImport::class)->name('users.import');
+        Route::get('pengguna/template-impor', UserImportTemplateController::class)->name('users.template');
     });
 
     require __DIR__.'/simulation.php';

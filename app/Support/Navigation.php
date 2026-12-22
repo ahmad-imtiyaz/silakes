@@ -29,6 +29,7 @@ final class Navigation
             ],
             AppRole::KepalaLab => [
                 ['label' => 'Beranda', 'route' => 'admin.home', 'icon' => 'home', 'active' => 'admin.home'],
+                ['label' => 'Pengguna', 'route' => 'admin.users.index', 'icon' => 'users', 'active' => 'admin.users.*'],
             ],
         };
     }
