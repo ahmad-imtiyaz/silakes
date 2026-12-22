@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Scope;
  * Bila tidak ada workspace aktif (mis. halaman dosen yang melihat beberapa kelompok),
  * scope tidak memfilter: halaman seperti itu WAJIB memakai ->forWorkspace($workspace)
  * secara eksplisit dan dilindungi Policy.
+ *
+ * @implements Scope<Model>
  */
 class WorkspaceScope implements Scope
 {
