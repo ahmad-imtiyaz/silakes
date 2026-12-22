@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\AppRole;
+
+/**
+ * Menu sidebar per peran aplikasi. Hanya halaman yang sudah jadi yang dicantumkan
+ * (AGENT.md §2.9: jangan tampilkan halaman setengah jadi).
+ */
+final class Navigation
+{
+    /**
+     * @return list<array{label: string, route: string, icon: string, active: string}>
+     */
+    public static function for(AppRole $role): array
+    {
+        return match ($role) {
+            AppRole::Mahasiswa => [
+                ['label' => 'Beranda', 'route' => 'student.home', 'icon' => 'home', 'active' => 'student.home'],
+                ['label' => 'Praktikum', 'route' => 'student.practicum.index', 'icon' => 'beaker', 'active' => 'student.practicum.*'],
+            ],
+            AppRole::Dosen => [
+                ['label' => 'Beranda', 'route' => 'lecturer.home', 'icon' => 'home', 'active' => 'lecturer.home'],
+                ['label' => 'Sesi Praktikum', 'route' => 'lecturer.sessions.index', 'icon' => 'calendar-days', 'active' => 'lecturer.sessions.*'],
+            ],
+            AppRole::Laboran => [
+                ['label' => 'Beranda', 'route' => 'lab.home', 'icon' => 'home', 'active' => 'lab.home'],
+            ],
+            AppRole::KepalaLab => [
+                ['label' => 'Beranda', 'route' => 'admin.home', 'icon' => 'home', 'active' => 'admin.home'],
+            ],
+        };
+    }
+}

@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '403')
+@section('image', 'error-403')
+@section('title', 'Akses tidak diizinkan')
+@section('message', __($exception?->getMessage() ?: 'Halaman ini tidak tersedia untuk peran Anda.'))

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400" role="img" aria-labelledby="t"><title id="t">Ilustrasi petugas administrasi kesehatan bekerja di depan komputer</title>
+  <circle cx="380" cy="80" r="56" fill="#B9A0F5" opacity=".35"/>
+  <circle cx="70" cy="300" r="40" fill="#D7C8FB" opacity=".6"/>
+  <rect x="40" y="330" width="400" height="14" rx="7" fill="#D7C8FB"/>
+  <!-- papan grafik -->
+  <rect x="270" y="120" width="160" height="120" rx="14" fill="#fff" stroke="#D7C8FB" stroke-width="3"/>
+  <rect x="290" y="200" width="18" height="24" rx="4" fill="#B9A0F5"/>
+  <rect x="318" y="180" width="18" height="44" rx="4" fill="#8B5CF0"/>
+  <rect x="346" y="160" width="18" height="64" rx="4" fill="#6D3FD8"/>
+  <rect x="374" y="188" width="18" height="36" rx="4" fill="#0E8F8A"/>
+  <path d="M290 150 L330 140 L360 146 L410 132" fill="none" stroke="#F5A524" stroke-width="4" stroke-linecap="round"/>
+  <!-- meja & monitor -->
+  <rect x="70" y="250" width="230" height="12" rx="6" fill="#462494"/>
+  <rect x="96" y="262" width="10" height="68" fill="#462494"/>
+  <rect x="264" y="262" width="10" height="68" fill="#462494"/>
+  <rect x="120" y="160" width="130" height="84" rx="10" fill="#2B1760"/>
+  <rect x="130" y="170" width="110" height="64" rx="6" fill="#F5F1FE"/>
+  <rect x="140" y="182" width="60" height="7" rx="3" fill="#8B5CF0"/>
+  <rect x="140" y="196" width="88" height="6" rx="3" fill="#D7C8FB"/>
+  <rect x="140" y="208" width="72" height="6" rx="3" fill="#D7C8FB"/>
+  <rect x="140" y="220" width="40" height="6" rx="3" fill="#0E8F8A"/>
+  <rect x="176" y="244" width="18" height="8" fill="#462494"/>
+  <!-- orang -->
+  <path d="M52 330 C52 270 70 236 100 236 C130 236 140 270 140 330 Z" fill="#6D3FD8"/>
+  <circle cx="98" cy="206" r="24" fill="#F2C9A8"/>
+  <path d="M74 202 C74 182 88 172 102 172 C118 172 126 184 124 200 C114 192 96 190 74 202 Z" fill="#2B1760"/>
+  <path d="M120 262 L160 246" stroke="#F2C9A8" stroke-width="12" stroke-linecap="round"/>
+  <rect x="150" y="238" width="44" height="10" rx="4" fill="#B9A0F5"/>
+  <!-- berkas -->
+  <rect x="214" y="226" width="40" height="24" rx="3" fill="#fff" stroke="#B9A0F5" stroke-width="2"/>
+  <rect x="220" y="232" width="22" height="4" rx="2" fill="#8B5CF0"/>
+</svg>

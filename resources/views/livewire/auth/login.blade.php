@@ -51,5 +51,9 @@
             </div>
         </form>
 
+        <p class="rounded-xl bg-primary-50 px-4 py-3 text-xs text-primary-700">
+            Akun dibuat oleh Kepala Lab. Mahasiswa masuk dengan <strong>NIM</strong>, dosen dengan <strong>NIDN</strong>.
+        </p>
+
     </div>
 </x-layouts::auth>

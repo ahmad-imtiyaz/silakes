@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" role="img" aria-labelledby="t"><title id="t">Ilustrasi kepala lab memegang papan laporan</title>
+  <circle cx="250" cy="70" r="46" fill="#B9A0F5" opacity=".35"/>
+  <circle cx="40" cy="160" r="26" fill="#D7C8FB" opacity=".45"/>
+  <rect x="20" y="186" width="280" height="10" rx="5" fill="#D7C8FB" opacity=".7"/>
+  <rect x="180" y="76" width="84" height="110" rx="8" fill="#fff" stroke="#D7C8FB" stroke-width="3"/>
+  <rect x="204" y="68" width="36" height="16" rx="5" fill="#8B5CF0"/>
+  <path d="M196 108 L204 116 L218 100" fill="none" stroke="#0F9F5F" stroke-width="4" stroke-linecap="round"/><rect x="224" y="104" width="28" height="5" rx="2.5" fill="#D7C8FB"/>
+  <path d="M196 136 L204 144 L218 128" fill="none" stroke="#0F9F5F" stroke-width="4" stroke-linecap="round"/><rect x="224" y="132" width="28" height="5" rx="2.5" fill="#D7C8FB"/>
+  <rect x="196" y="158" width="56" height="5" rx="2.5" fill="#B9A0F5"/>
+  <path d="M70 186 C70 140 86 118 112 118 C138 118 152 140 152 186 Z" fill="#6D3FD8"/>
+  <circle cx="111" cy="92" r="22" fill="#F2C9A8"/>
+  <path d="M89 90 C89 70 102 62 114 62 C128 62 136 74 134 90 C124 82 104 80 89 90 Z" fill="#2B1760"/>
+</svg>

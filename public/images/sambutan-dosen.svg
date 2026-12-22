@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" role="img" aria-labelledby="t"><title id="t">Ilustrasi dosen menjelaskan grafik di papan</title>
+  <circle cx="250" cy="70" r="46" fill="#B9A0F5" opacity=".35"/>
+  <circle cx="40" cy="160" r="26" fill="#D7C8FB" opacity=".45"/>
+  <rect x="20" y="186" width="280" height="10" rx="5" fill="#D7C8FB" opacity=".7"/>
+  <rect x="176" y="70" width="96" height="70" rx="8" fill="#fff" stroke="#D7C8FB" stroke-width="3"/>
+  <rect x="190" y="112" width="12" height="18" rx="3" fill="#B9A0F5"/><rect x="208" y="98" width="12" height="32" rx="3" fill="#8B5CF0"/><rect x="226" y="86" width="12" height="44" rx="3" fill="#6D3FD8"/><rect x="244" y="104" width="12" height="26" rx="3" fill="#0E8F8A"/>
+  <path d="M150 140 L180 110" stroke="#F2C9A8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M70 186 C70 140 86 118 112 118 C138 118 152 140 152 186 Z" fill="#462494"/>
+  <circle cx="111" cy="92" r="22" fill="#F2C9A8"/>
+  <path d="M88 92 C88 70 100 62 112 62 C126 62 136 72 134 92 C130 78 120 74 110 74 C100 74 92 80 88 92 Z" fill="#2B1760"/>
+</svg>

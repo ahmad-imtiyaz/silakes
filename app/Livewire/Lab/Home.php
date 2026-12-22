@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Livewire\Lab;
+
+use App\Enums\ItemCondition;
+use App\Enums\SessionStatus;
+use App\Models\InventoryItem;
+use App\Models\PracticumSession;
+use App\Models\Room;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+#[Title('Beranda Laboran')]
+class Home extends Component
+{
+    public function render(): View
+    {
+        return view('livewire.lab.home', [
+            'stats' => [
+                'rooms' => Room::query()->count(),
+                'items' => InventoryItem::query()->count(),
+                'attention' => InventoryItem::query()->where('condition', '!=', ItemCondition::Good->value)->count(),
+                'week' => PracticumSession::query()->whereBetween('starts_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
+            ],
+            'upcoming' => PracticumSession::query()
+                ->with(['scenario', 'practicumClass.course', 'room'])
+                ->whereIn('status', [SessionStatus::Planned->value, SessionStatus::Ready->value, SessionStatus::Running->value])
+                ->orderBy('starts_at')->limit(6)->get(),
+        ]);
+    }
+}

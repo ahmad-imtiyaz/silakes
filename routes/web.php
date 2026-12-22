@@ -1,11 +1,43 @@
 <?php
 
+use App\Http\Controllers\RoleController;
+use App\Livewire\Admin\Home as AdminHome;
+use App\Livewire\Lab\Home as LabHome;
+use App\Livewire\Lecturer\Home as LecturerHome;
+use App\Livewire\Lecturer\SessionIndex;
+use App\Livewire\Lecturer\SessionShow;
+use App\Livewire\Student\Home as StudentHome;
+use App\Livewire\Student\PracticumIndex;
+use App\Livewire\Student\PracticumShow;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+// Halaman publik (Langkah 12) belum dibuat: sementara langsung ke login/beranda.
+Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'))->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+Route::middleware('auth')->group(function () {
+    Route::get('dashboard', [RoleController::class, 'home'])->name('dashboard');
+    Route::post('peran/{role}', [RoleController::class, 'switch'])->name('role.switch');
+
+    Route::middleware('app.role:mahasiswa')->prefix('mahasiswa')->name('student.')->group(function () {
+        Route::livewire('/', StudentHome::class)->name('home');
+        Route::livewire('praktikum', PracticumIndex::class)->name('practicum.index');
+        Route::livewire('praktikum/{session}', PracticumShow::class)->name('practicum.show');
+    });
+
+    Route::middleware('app.role:dosen')->prefix('dosen')->name('lecturer.')->group(function () {
+        Route::livewire('/', LecturerHome::class)->name('home');
+        Route::livewire('sesi', SessionIndex::class)->name('sessions.index');
+        Route::livewire('sesi/{session}', SessionShow::class)->name('sessions.show');
+    });
+
+    Route::middleware('app.role:laboran')->prefix('lab')->name('lab.')->group(function () {
+        Route::livewire('/', LabHome::class)->name('home');
+    });
+
+    Route::middleware('app.role:kepala_lab')->prefix('admin')->name('admin.')->group(function () {
+        Route::livewire('/', AdminHome::class)->name('home');
+    });
+
 });
 
 require __DIR__.'/settings.php';

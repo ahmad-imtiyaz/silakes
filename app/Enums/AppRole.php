@@ -25,4 +25,27 @@ enum AppRole: string
             self::Laboran => 'Laboran',
         };
     }
+
+    /**
+     * Halaman beranda tiap peran.
+     */
+    public function homeRoute(): string
+    {
+        return match ($this) {
+            self::KepalaLab => 'admin.home',
+            self::Dosen => 'lecturer.home',
+            self::Mahasiswa => 'student.home',
+            self::Laboran => 'lab.home',
+        };
+    }
+
+    /**
+     * Urutan bawaan bila pengguna punya lebih dari satu peran.
+     *
+     * @return list<self>
+     */
+    public static function priority(): array
+    {
+        return [self::KepalaLab, self::Dosen, self::Laboran, self::Mahasiswa];
+    }
 }

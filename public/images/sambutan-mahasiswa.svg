@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" role="img" aria-labelledby="t"><title id="t">Ilustrasi mahasiswa dengan laptop dan topi wisuda</title>
+  <circle cx="250" cy="70" r="46" fill="#B9A0F5" opacity=".35"/>
+  <circle cx="40" cy="160" r="26" fill="#D7C8FB" opacity=".45"/>
+  <rect x="20" y="186" width="280" height="10" rx="5" fill="#D7C8FB" opacity=".7"/>
+  <rect x="170" y="128" width="96" height="58" rx="8" fill="#2B1760"/>
+  <rect x="178" y="136" width="80" height="40" rx="4" fill="#F5F1FE"/>
+  <rect x="186" y="144" width="40" height="5" rx="2.5" fill="#8B5CF0"/>
+  <rect x="186" y="155" width="62" height="5" rx="2.5" fill="#D7C8FB"/>
+  <rect x="186" y="166" width="30" height="5" rx="2.5" fill="#0E8F8A"/>
+  <path d="M200 96 L236 80 L272 96 L236 112 Z" fill="#462494"/><path d="M216 104 L216 118 C226 126 246 126 256 118 L256 104" fill="#6D3FD8"/>
+  <path d="M70 186 C70 140 86 118 112 118 C138 118 152 140 152 186 Z" fill="#8B5CF0"/>
+  <circle cx="111" cy="92" r="22" fill="#F2C9A8"/>
+  <path d="M89 90 C89 70 102 62 114 62 C128 62 136 74 134 90 C124 80 106 80 89 90 Z" fill="#2B1760"/>
+</svg>

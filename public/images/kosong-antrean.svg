@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-labelledby="t"><title id="t">Ilustrasi kursi tunggu yang kosong</title>
+  <ellipse cx="120" cy="140" rx="96" ry="10" fill="#EBE3FD"/>
+  <rect x="30" y="98" width="180" height="10" rx="5" fill="#462494"/>
+  <g fill="#B9A0F5"><rect x="38" y="60" width="44" height="40" rx="8"/><rect x="98" y="60" width="44" height="40" rx="8"/><rect x="158" y="60" width="44" height="40" rx="8"/></g>
+  <g fill="#8B5CF0"><rect x="34" y="92" width="52" height="10" rx="5"/><rect x="94" y="92" width="52" height="10" rx="5"/><rect x="154" y="92" width="52" height="10" rx="5"/></g>
+  <rect x="44" y="108" width="6" height="26" fill="#462494"/><rect x="190" y="108" width="6" height="26" fill="#462494"/>
+  <rect x="88" y="14" width="64" height="30" rx="8" fill="#fff" stroke="#D7C8FB" stroke-width="2"/>
+  <text x="120" y="35" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#6D3FD8">0</text>
+</svg>
