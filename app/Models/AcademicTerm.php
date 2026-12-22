@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Semester akademik.
+ *
+ * @property int $id
+ * @property string $name
+ * @property CarbonImmutable $starts_on
+ * @property CarbonImmutable $ends_on
+ * @property bool $is_active
  */
 #[Fillable(['name', 'starts_on', 'ends_on', 'is_active'])]
 class AcademicTerm extends Model

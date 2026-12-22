@@ -1,0 +1,254 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\AppRole;
+use App\Enums\ScenarioMode;
+use App\Enums\ScenarioStatus;
+use App\Enums\ScenarioType;
+use App\Enums\SessionStatus;
+use App\Enums\SimRole;
+use App\Models\AcademicTerm;
+use App\Models\Course;
+use App\Models\PracticumClass;
+use App\Models\PracticumGroup;
+use App\Models\PracticumSession;
+use App\Models\Room;
+use App\Models\Rubric;
+use App\Models\Scenario;
+use App\Models\SimDataset;
+use App\Models\Unit;
+use App\Models\User;
+use App\Simulation\Datasets\RsuSehatBersamaDataset;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+/**
+ * Data DEMO untuk lingkungan lokal saja (bukan produksi).
+ *
+ * Semua akun fiktif, kata sandi "password":
+ * - kepala.lab@silakes.test (Kepala Lab)
+ * - dosen1..3@silakes.test, NIDN 9900000001..3 (Dosen)
+ * - laboran@silakes.test (Laboran)
+ * - 40 mahasiswa, NIM 9926010001..9926010040
+ */
+class DemoSeeder extends Seeder
+{
+    private string $password;
+
+    public function run(): void
+    {
+        $this->password = Hash::make('password');
+        fake('id_ID')->seed(2026); // nama mahasiswa demo selalu sama setiap seeding
+
+        $head = $this->user('Kepala Lab Demo', 'kepala.lab@silakes.test', AppRole::KepalaLab);
+        $lecturers = collect(range(1, 3))->map(fn (int $i) => $this->user(
+            "Dosen Demo {$i}", "dosen{$i}@silakes.test", AppRole::Dosen, ['nidn' => '990000000'.$i],
+        ));
+        $this->user('Laboran Demo', 'laboran@silakes.test', AppRole::Laboran);
+
+        // Kepala lab juga dosen (contoh satu akun dengan dua peran).
+        $head->assignRole(AppRole::Dosen->value);
+
+        $students = collect(range(1, 40))->map(fn (int $i) => $this->user(
+            fake('id_ID')->firstName().' '.fake('id_ID')->lastName(),
+            'mhs'.str_pad((string) $i, 2, '0', STR_PAD_LEFT).'@silakes.test',
+            AppRole::Mahasiswa,
+            ['nim' => '99260100'.str_pad((string) $i, 2, '0', STR_PAD_LEFT)],
+        ));
+
+        $term = AcademicTerm::query()->where('is_active', true)->firstOrFail();
+        $room = Room::query()->where('name', 'Ruang Praktik Terpadu')->firstOrFail();
+        $dataset = SimDataset::query()->where('name', RsuSehatBersamaDataset::NAME)->firstOrFail();
+        $rubricTemplate = $this->rubricTemplate($head);
+
+        $classes = [
+            ['ADK-202', '4A', $lecturers[0], $students->slice(0, 20)],
+            ['ADK-203', '4B', $lecturers[1], $students->slice(20, 20)],
+        ];
+
+        foreach ($classes as [$courseCode, $name, $lecturer, $members]) {
+            $course = Course::query()->where('code', $courseCode)->firstOrFail();
+            $class = PracticumClass::query()->updateOrCreate(
+                ['course_id' => $course->id, 'academic_term_id' => $term->id, 'name' => $name],
+                ['lecturer_id' => $lecturer->id],
+            );
+            $class->students()->sync($members->pluck('id'));
+
+            foreach ($members->values()->chunk(5) as $index => $chunk) {
+                $group = PracticumGroup::query()->updateOrCreate(['practicum_class_id' => $class->id, 'name' => 'Kelompok '.($index + 1)]);
+                $group->members()->sync($chunk->pluck('id'));
+            }
+        }
+
+        $scenarios = [
+            [
+                'course' => 'ADK-202', 'owner' => $lecturers[0], 'units' => ['U-01'],
+                'title' => 'Pasien lama: rawat jalan, rawat inap, pindah tempat tidur, lalu pulang',
+                'objective' => 'Mendaftarkan pasien lama tanpa membuat No. RM baru, melanjutkan ke rawat inap, memindahkan tempat tidur, dan mencatat pasien pulang.',
+                'roles' => [SimRole::FrontDesk, SimRole::Admission, SimRole::Cashier],
+                'steps' => [
+                    [SimRole::FrontDesk, 'Cari pasien "Siti Rahmawati" dan pastikan memakai No. RM lama (SIM-000007).'],
+                    [SimRole::FrontDesk, 'Buat kunjungan baru ke Poli Umum dan terbitkan nomor antrean.'],
+                    [SimRole::Admission, 'Buat admisi rawat inap dari kunjungan tersebut dan pilih tempat tidur kelas 3 yang kosong.'],
+                    [SimRole::Admission, 'Pindahkan pasien ke tempat tidur lain dan catat alasannya.'],
+                    [SimRole::Admission, 'Catat pasien pulang dan periksa status tempat tidur.'],
+                    [null, 'Cocokkan riwayat kunjungan dengan status hunian tempat tidur.'],
+                ],
+            ],
+            [
+                'course' => 'ADK-203', 'owner' => $lecturers[1], 'units' => ['U-02'],
+                'title' => 'Telusuri berkas, lengkapi RME, finalisasi, lalu adendum',
+                'objective' => 'Menelusuri berkas fisik, melengkapi RME latihan, memfinalisasi, lalu mengoreksi melalui adendum.',
+                'roles' => [SimRole::MedicalRecords, SimRole::Coder, SimRole::CareProvider, SimRole::FrontDesk],
+                'steps' => [
+                    [SimRole::MedicalRecords, 'Telusuri berkas fisik pasien SIM-000003 dan catat peminjaman (tracer).'],
+                    [SimRole::CareProvider, 'Lengkapi formulir RME kunjungan dari catatan kasus fiktif.'],
+                    [SimRole::Coder, 'Isi kode diagnosis latihan dan tandai diagnosis utama.'],
+                    [SimRole::MedicalRecords, 'Periksa kelengkapan, lalu finalisasi RME.'],
+                    [SimRole::CareProvider, 'Tambahkan adendum untuk mengoreksi satu isian beserta alasannya.'],
+                    [SimRole::FrontDesk, 'Uji kerahasiaan: sebagai petugas loket, coba buka isi klinis (harus ditolak).'],
+                ],
+            ],
+            [
+                'course' => 'ADK-201', 'owner' => $lecturers[0], 'units' => ['U-01', 'U-02', 'U-03', 'U-05'],
+                'title' => 'Satu pasien dari pendaftaran sampai tagihan lunas dan masuk laporan',
+                'objective' => 'Menelusuri satu kunjungan lintas unit melalui No. RM dan No. kunjungan.',
+                'roles' => [SimRole::FrontDesk, SimRole::CareProvider, SimRole::Cashier, SimRole::Analyst],
+                'steps' => [
+                    [SimRole::FrontDesk, 'Daftarkan pasien dan buat kunjungan Poli Umum.'],
+                    [SimRole::CareProvider, 'Minta pemeriksaan darah lengkap dan lengkapi RME.'],
+                    [SimRole::Cashier, 'Buat tagihan dari layanan yang selesai dan catat pembayaran.'],
+                    [SimRole::Analyst, 'Pastikan kunjungan dan pendapatan muncul di dasbor dan laporan.'],
+                ],
+            ],
+        ];
+
+        $unitIds = Unit::query()->pluck('id', 'code');
+
+        foreach ($scenarios as $data) {
+            $course = Course::query()->where('code', $data['course'])->firstOrFail();
+
+            $scenario = Scenario::query()->updateOrCreate(['title' => $data['title']], [
+                'owner_id' => $data['owner']->id,
+                'course_id' => $course->id,
+                'sim_dataset_id' => $dataset->id,
+                'rubric_id' => $this->copyRubric($rubricTemplate, $data['owner'], $data['title'])->id,
+                'objective' => $data['objective'],
+                'briefing' => '<p>Gunakan hanya data simulasi. Kerjakan sesuai peran yang dibagikan dosen.</p>',
+                'mode' => ScenarioMode::Group,
+                'type' => ScenarioType::Practicum,
+                'duration_minutes' => 100,
+                'status' => ScenarioStatus::Published,
+            ]);
+
+            $scenario->units()->sync($unitIds->only($data['units'])->values());
+            $scenario->cpmks()->sync($course->cpmks()->pluck('id'));
+
+            $scenario->steps()->delete();
+            foreach ($data['steps'] as $position => [$role, $instruction]) {
+                $scenario->steps()->create(['position' => $position + 1, 'instruction' => $instruction, 'required_sim_role' => $role]);
+            }
+
+            $scenario->roleTemplates()->delete();
+            foreach ($data['roles'] as $role) {
+                $scenario->roleTemplates()->create(['sim_role' => $role]);
+            }
+        }
+
+        // Satu sesi terencana per kelas (belum dibuka, jadi belum ada workspace).
+        foreach (PracticumClass::query()->with('course')->get() as $class) {
+            $scenario = Scenario::query()->where('course_id', $class->course_id)->first();
+
+            if ($scenario === null) {
+                continue;
+            }
+
+            PracticumSession::query()->updateOrCreate(
+                ['scenario_id' => $scenario->id, 'practicum_class_id' => $class->id],
+                [
+                    'room_id' => $room->id,
+                    'starts_at' => $term->starts_on->addWeeks(2)->setTime(8, 0),
+                    'ends_at' => $term->starts_on->addWeeks(2)->setTime(9, 40),
+                    'status' => SessionStatus::Planned,
+                ],
+            );
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $extra
+     */
+    private function user(string $name, string $email, AppRole $role, array $extra = []): User
+    {
+        $user = User::query()->updateOrCreate(['email' => $email], [
+            'name' => $name,
+            'password' => $this->password,
+            'is_active' => true,
+            'email_verified_at' => now(),
+            ...$extra,
+        ]);
+
+        $user->assignRole($role->value);
+
+        return $user;
+    }
+
+    /**
+     * Templat rubrik contoh dari aspek penilaian Panduan Bab 6.4 (bobot 30/30/20/20).
+     */
+    private function rubricTemplate(User $owner): Rubric
+    {
+        $rubric = Rubric::query()->updateOrCreate(
+            ['name' => 'Rubrik Praktik Administrasi (templat contoh)', 'is_template' => true],
+            ['owner_id' => $owner->id],
+        );
+
+        $criteria = [
+            ['Ketepatan prosedur administrasi', 30],
+            ['Akurasi data dan dokumen', 30],
+            ['Komunikasi dan kerja tim', 20],
+            ['Etika dan perlindungan data', 20],
+        ];
+
+        $levels = [
+            1 => 'Belum memenuhi: banyak kesalahan, perlu bimbingan penuh.',
+            2 => 'Cukup: beberapa kesalahan penting, sebagian langkah tepat.',
+            3 => 'Baik: kesalahan kecil, sebagian besar langkah tepat.',
+            4 => 'Sangat baik: tepat, lengkap, dan sesuai SOP.',
+        ];
+
+        $rubric->criteria()->delete();
+        foreach ($criteria as $position => [$name, $weight]) {
+            $criterion = $rubric->criteria()->create(['name' => $name, 'weight' => $weight, 'position' => $position + 1]);
+
+            foreach ($levels as $score => $descriptor) {
+                $criterion->levels()->create(['score' => $score, 'descriptor' => $descriptor]);
+            }
+        }
+
+        return $rubric->load('criteria.levels');
+    }
+
+    /**
+     * Skenario memakai SALINAN rubrik agar perubahan templat tidak mengubah nilai lama.
+     */
+    private function copyRubric(Rubric $template, User $owner, string $scenarioTitle): Rubric
+    {
+        $copy = Rubric::query()->updateOrCreate(
+            ['name' => 'Rubrik: '.$scenarioTitle, 'is_template' => false],
+            ['owner_id' => $owner->id],
+        );
+
+        $copy->criteria()->delete();
+        foreach ($template->criteria as $criterion) {
+            $newCriterion = $copy->criteria()->create($criterion->only(['name', 'weight', 'position']));
+
+            foreach ($criterion->levels as $level) {
+                $newCriterion->levels()->create($level->only(['score', 'descriptor']));
+            }
+        }
+
+        return $copy;
+    }
+}
