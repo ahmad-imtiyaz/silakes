@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SILAKES — Rancangan Web Laboratorium Administrasi Kesehatan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0058E6; --p7:#0046B8; --p9:#0B2A66; --p1:#CCE0FF; --p05:#E6F0FF; --p02:#F3F7FE;
+  --ink:#181D23; --ink2:#3A424D; --mut:#6B7480; --line:#E3E8EF; --bg:#F5F8FD;
+  --ok:#12B76A; --ok1:#E3F8EE; --warn:#F5A524; --warn1:#FFF4DE; --bad:#D92D20; --bad1:#FDECEA;
+  --teal:#0E9F9A; --vio:#6D4AFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:1280px 720px;margin:0}
+html,body{background:#d9dee6}
+body{font-family:Heebo,Segoe UI,Arial,sans-serif;color:var(--ink);font-size:15px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,.raleway{font-family:Raleway,Segoe UI,Arial,sans-serif}
+.slide{width:1280px;height:720px;position:relative;overflow:hidden;background:#fff;page-break-after:always;break-after:page;margin:0 auto}
+@media screen{.slide{margin:24px auto;box-shadow:0 8px 30px rgba(0,0,0,.12)}}
+.pad{padding:44px 60px 0}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--p)}
+.title{font-size:34px;font-weight:800;line-height:1.15;margin-top:6px;letter-spacing:-.01em}
+.lead{font-size:16px;color:var(--ink2);margin-top:10px;max-width:900px}
+.foot{position:absolute;left:60px;right:60px;bottom:20px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:9px}
+.foot b{color:var(--p);font-weight:700}
+.grid{display:grid;gap:18px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#fff}
+.card h3{font-size:17px;font-weight:700;margin-bottom:6px}
+.card p,.card li{font-size:13.5px;color:var(--ink2)}
+.card ul{padding-left:18px}
+.chip{align-self:center;white-space:nowrap;display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--p05);color:var(--p7)}
+.chip.ok{background:var(--ok1);color:#08784A}.chip.warn{background:var(--warn1);color:#9A5B00}.chip.bad{background:var(--bad1);color:var(--bad)}.chip.gray{background:#EEF1F5;color:var(--ink2)}
+.ic{width:38px;height:38px;border-radius:10px;background:var(--p05);color:var(--p);display:flex;align-items:center;justify-content:center;font-weight:800;font-family:Raleway;font-size:15px;flex:none}
+.ic svg{width:20px;height:20px}
+.row{display:flex;gap:12px;align-items:flex-start}
+.note{font-size:12.5px;color:var(--mut)}
+.frame .note{font-size:9px}
+.blue{color:var(--p)}
+
+/* ===== Mock app ===== */
+.frame{border:1px solid #CBD3DF;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 14px 40px rgba(11,42,102,.13);position:relative}
+.bar{height:28px;background:#EEF2F7;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid #DCE2EA}
+.bar i{width:9px;height:9px;border-radius:50%;background:#F26B5B;display:block}.bar i:nth-child(2){background:#F5BE4F}.bar i:nth-child(3){background:#5BC566}
+.bar .url{margin-left:12px;flex:1;height:17px;border-radius:5px;background:#fff;font-size:9.5px;color:var(--mut);display:flex;align-items:center;padding-left:8px}
+.app{display:grid;grid-template-columns:158px 1fr;font-size:10.5px;line-height:1.4;height:calc(100% - 28px)}
+.side{background:#fff;border-right:1px solid var(--line);padding:10px 8px}
+.brand{display:flex;align-items:center;gap:6px;font-family:Raleway;font-weight:800;font-size:12.5px;color:var(--p9);padding:2px 4px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand .lg{width:20px;height:20px;border-radius:6px;background:var(--p);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+.role{font-size:8.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:2px 6px 4px;font-weight:600}
+.nav a{display:flex;gap:6px;align-items:center;padding:5px 7px;border-radius:6px;color:var(--ink2);text-decoration:none;margin-bottom:1px}
+.nav a.on{background:var(--p05);color:var(--p);font-weight:600}
+.nav a span.d{width:6px;height:6px;border-radius:2px;background:#B9C3D0}.nav a.on span.d{background:var(--p)}
+.main{background:var(--bg);padding:10px 14px;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.top h4{font-family:Raleway;font-size:14px;font-weight:800}
+.ava{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--mut)}
+.ava b{width:20px;height:20px;border-radius:50%;background:var(--p1);display:block}
+.simbar{background:var(--warn1);border:1px solid #F7CF85;color:#8A5300;font-weight:700;font-size:9.5px;padding:4px 8px;border-radius:6px;margin-bottom:8px;display:flex;justify-content:space-between}
+.k{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.k .n{font-family:Raleway;font-size:18px;font-weight:800;color:var(--ink)}
+.k .l{font-size:9px;color:var(--mut)}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.box h5{font-size:10.5px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+table.t{width:100%;border-collapse:collapse;font-size:9.5px}
+table.t th{text-align:left;color:var(--mut);font-weight:600;padding:4px 5px;border-bottom:1px solid var(--line);background:#FAFBFD}
+table.t td{padding:4px 5px;border-bottom:1px solid #EEF1F5}
+.btn{display:inline-block;background:var(--p);color:#fff;font-weight:600;border-radius:6px;padding:4px 10px;font-size:9.5px}
+.btn.o{background:#fff;color:var(--p);border:1px solid var(--p1)}
+.fld{margin-bottom:6px}.fld label{display:block;font-size:8.5px;color:var(--mut);margin-bottom:2px;font-weight:600}
+.inp{border:1px solid #D5DCE6;border-radius:5px;min-height:21px;padding-top:3px!important;padding-bottom:3px;background:#fff;padding:0 6px;display:flex;align-items:center;font-size:9.5px;color:var(--ink2)}
+.inp.ph{color:#A0A8B3}
+.bar2{height:6px;border-radius:9px;background:#E8EDF4;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--p);border-radius:9px}
+.pin{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:5;font-family:Raleway}
+/* explanation column */
+.exp{display:flex;flex-direction:column;gap:11px}
+.exp .it{display:flex;gap:11px}
+.exp .num{width:24px;height:24px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;flex:none;font-family:Raleway;margin-top:1px}
+.exp b{display:block;font-size:14.5px}
+.exp p{font-size:13px;color:var(--ink2);line-height:1.45}
+.exp .hdr{font-size:12px;font-weight:700;color:var(--p);letter-spacing:.1em;text-transform:uppercase}
+.mk .chip{font-size:12.5px;padding:4px 11px}
+.mockwrap{display:grid;grid-template-columns:790px 1fr;gap:30px;margin-top:18px}
+</style>
+</head>
+<body>
+
+<!-- =============== 1. COVER =============== -->
+<section class="slide" style="background:linear-gradient(135deg,#0B2A66 0%,#0046B8 55%,#0058E6 100%);color:#fff">
+  <svg style="position:absolute;right:-120px;top:-120px;opacity:.08" width="620" height="620" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="1"/><circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-width="1"/><circle cx="50" cy="50" r="24" fill="none" stroke="#fff" stroke-width="1"/></svg>
+  <div style="position:absolute;left:70px;top:64px;display:flex;align-items:center;gap:16px">
+    <div style="background:#fff;border-radius:14px;padding:8px 12px"><img src="assets/logo-ivet.png" style="height:64px;display:block"></div>
+    <div style="font-size:14px;line-height:1.4;opacity:.9">Program Studi S1 Administrasi Kesehatan<br>Fakultas Ilmu Kesehatan · Universitas Ivet</div>
+  </div>
+  <div style="position:absolute;left:70px;top:230px;width:660px">
+    <div class="kicker" style="color:#9CC2FF">Rancangan Awal · Bahan Diskusi Dosen</div>
+    <h1 style="font-size:66px;font-weight:800;line-height:1.02;margin-top:14px;letter-spacing:-.02em">SILAKES</h1>
+    <div style="font-size:25px;font-weight:600;font-family:Raleway;margin-top:10px;line-height:1.3">Sistem Informasi Laboratorium<br>Administrasi Kesehatan</div>
+    <p style="font-size:16px;opacity:.85;margin-top:18px;max-width:560px">Web untuk praktikum simulasi mahasiswa, pengelolaan praktikum oleh dosen, dan administrasi laboratorium. Disusun mengacu pada Panduan Standar Minimal Laboratorium Kesehatan Prodi Administrasi Kesehatan (2024).</p>
+  </div>
+  <!-- mini preview -->
+  <div class="frame" style="position:absolute;right:70px;top:200px;width:430px;height:300px;transform:rotate(-2deg)">
+    <div class="bar"><i></i><i></i><i></i><div class="url">silakes.unisvet.ac.id</div></div>
+    <div class="app" style="grid-template-columns:96px 1fr;font-size:8px">
+      <div class="side" style="padding:6px"><div class="brand" style="font-size:9px"><span class="lg" style="width:14px;height:14px;font-size:7px">S</span>SILAKES</div>
+        <div class="nav"><a class="on"><span class="d"></span>Beranda</a><a><span class="d"></span>Praktikum</a><a><span class="d"></span>Simulasi</a><a><span class="d"></span>Penilaian</a><a><span class="d"></span>Jadwal Lab</a><a><span class="d"></span>Inventaris</a></div></div>
+      <div class="main" style="padding:8px">
+        <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:5px"><div class="k" style="padding:5px"><div class="n" style="font-size:13px">4</div><div class="l" style="font-size:7px">Praktikum aktif</div></div><div class="k" style="padding:5px"><div class="n" style="font-size:13px">126</div><div class="l" style="font-size:7px">Mahasiswa</div></div><div class="k" style="padding:5px"><div class="n" style="font-size:13px">95%</div><div class="l" style="font-size:7px">Alat siap</div></div></div>
+        <div class="box" style="margin-top:6px;height:150px;padding:6px"><h5 style="font-size:8px">Aktivitas praktikum</h5>
+          <svg viewBox="0 0 300 100" style="width:100%;height:110px"><polyline fill="none" stroke="#0058E6" stroke-width="3" points="0,80 40,62 80,70 120,40 160,48 200,25 240,32 300,12"/><polyline fill="none" stroke="#9CC2FF" stroke-width="3" points="0,90 40,85 80,78 120,70 160,72 200,60 240,55 300,50"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;left:70px;bottom:40px;font-size:13px;opacity:.75">Nama "SILAKES" masih nama kerja dan bisa diganti · Desember 2026</div>
+</section>
+
+<!-- =============== 2. LATAR BELAKANG =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">01 · Latar Belakang</div>
+  <h2 class="title">Mengapa lab Adminkes perlu web sendiri?</h2>
+  <p class="lead">Panduan menetapkan lab Adminkes sebagai <b>laboratorium simulasi terpadu</b>. Mahasiswa berlatih lewat skenario, dokumen fiktif, aplikasi demonstrasi, permainan peran, dan studi kasus, bukan lewat tindakan klinis.</p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:26px">
+    <div class="card"><div class="row"><div class="ic">1</div><div><h3>Butuh tempat simulasi digital</h3><p>Bab VII 7.3 menghendaki praktik SIMRS/SIMPUS memakai <b>akun demonstrasi dan data sintetis</b>. Aplikasi SIMRS komersial mahal dan tidak dirancang untuk mengajar.</p></div></div></div>
+    <div class="card"><div class="row"><div class="ic">2</div><div><h3>Praktikum perlu bukti tertulis</h3><p>Bab VI 6.2 mewajibkan bukti di setiap tahap: RPS/modul, checklist kesiapan, daftar hadir, logbook, rubrik, dan RTL. Selama ini bukti tersebut tersebar di kertas dan berkas terpisah.</p></div></div></div>
+    <div class="card"><div class="row"><div class="ic">3</div><div><h3>Lab harus dimonitor</h3><p>Bab VII dan IX meminta pencatatan inventaris, jadwal, peminjaman, pemeliharaan, serta 7 indikator monitoring dan audit internal.</p></div></div></div>
+  </div>
+  <div class="card" style="margin-top:20px;background:var(--p02);border-color:var(--p1);display:flex;gap:24px;align-items:center">
+    <div style="font-family:Raleway;font-weight:800;font-size:20px;color:var(--p);flex:none;width:210px;line-height:1.25">Tujuan<br>SILAKES</div>
+    <ol style="padding-left:18px;font-size:14px;color:var(--ink2);columns:2;column-gap:36px">
+      <li>Menyediakan <b>simulasi 6 unit praktik</b> yang bisa langsung dipakai mahasiswa.</li>
+      <li>Memudahkan dosen <b>menyusun skenario, memantau, dan menilai</b> praktikum.</li>
+      <li>Mengaitkan setiap praktikum dengan <b>mata kuliah, CPMK, dan RPS</b>.</li>
+      <li>Mencatat <b>jadwal, inventaris, dan logbook</b> lab secara rapi.</li>
+      <li>Menyiapkan <b>bukti audit dan indikator mutu</b> untuk Prodi, Fakultas, dan LPM.</li>
+      <li>Menjamin <b>etika data</b>: hanya data fiktif yang boleh dipakai.</li>
+    </ol>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>2</span></div></section>
+
+<!-- =============== 3. KONSEP =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">02 · Konsep</div>
+  <h2 class="title">Satu web, tiga pilar</h2>
+  <p class="lead">Tiap pilar menjawab bagian tertentu dari Panduan, dan ketiganya memakai data yang sama: unit, mata kuliah, kelas, dan jadwal.</p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:24px">
+    <div class="card" style="border-top:4px solid var(--p)">
+      <span class="chip">Bab II & IV</span><h3 style="margin-top:8px;font-size:20px">A. Simulasi Praktik</h3>
+      <p style="margin-bottom:8px">Mini aplikasi untuk tiap unit praktik, dipakai mahasiswa dengan data fiktif.</p>
+      <ul><li>U-01 Pendaftaran, admission, antrean</li><li>U-02 Rekam medis, indeks, penyimpanan</li><li>U-03 SIMRS/SIMPUS demo dan dashboard</li><li>U-04 Insiden, audit mutu, RCA, FMEA</li><li>U-05 SDM, anggaran, kartu stok, klaim</li><li>U-06 Perencanaan dan pelaporan puskesmas</li></ul>
+    </div>
+    <div class="card" style="border-top:4px solid var(--teal)">
+      <span class="chip" style="background:#E0F5F4;color:#0B7A76">Bab VI</span><h3 style="margin-top:8px;font-size:20px">B. Pembelajaran Praktikum</h3>
+      <p style="margin-bottom:8px">Alat kerja dosen dari tahap perencanaan sampai evaluasi.</p>
+      <ul><li>Kelas praktikum per mata kuliah</li><li>Penyusun skenario: CPMK, briefing, kasus, tugas</li><li>Bank data simulasi (pasien fiktif, stok, dll.)</li><li>Presensi, pemantauan langsung, refleksi</li><li>Penilaian dengan rubrik (Bab 6.4)</li><li>Rekap nilai dan evaluasi praktikum</li></ul>
+    </div>
+    <div class="card" style="border-top:4px solid var(--vio)">
+      <span class="chip" style="background:#EEEAFF;color:#4E30D6">Bab VII & IX</span><h3 style="margin-top:8px;font-size:20px">C. Pengelolaan Lab</h3>
+      <p style="margin-bottom:8px">Sistem informasi lab sesuai Bab 7.3.</p>
+      <ul><li>Jadwal dan booking ruang/unit</li><li>Inventaris alat (Lampiran 2)</li><li>Peminjaman, pemeliharaan, kerusakan</li><li>Logbook penggunaan (Lampiran 3)</li><li>Checklist audit kelayakan (Lampiran 1)</li><li>Indikator monitoring dan RTL (Lampiran 4)</li></ul>
+    </div>
+  </div>
+  <div style="margin-top:16px;display:flex;gap:10px;align-items:center;background:var(--warn1);border:1px solid #F7CF85;border-radius:12px;padding:10px 16px;font-size:13.5px;color:#7A4A00">
+    <div><b>Prinsip utama:</b> SILAKES adalah tempat latihan, <u>bukan</u> sistem pelayanan pasien. Semua halaman simulasi diberi label <b>"DATA SIMULASI – BUKAN DATA PASIEN NYATA"</b> (Bab 8.3).</div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>3</span></div></section>
+
+<!-- =============== 4. PERAN =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">03 · Pengguna</div>
+  <h2 class="title">Empat peran, masing-masing punya ruang kerja sendiri</h2>
+  <p class="lead">Akses dibatasi sesuai peran (Bab 7.3). Satu akun bisa memegang lebih dari satu peran, misalnya Kepala Lab yang juga dosen pengampu.</p>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:20px;gap:14px">
+    <div class="card"><div class="ic" style="margin-bottom:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><h3>Admin / Kepala Lab</h3><p>Mengatur pengguna dan data induk (unit, MK, CPMK), memantau indikator, menjalankan audit, dan menyetujui RTL.</p></div>
+    <div class="card"><div class="ic" style="margin-bottom:8px;background:#E0F5F4;color:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c3 2 7 2 10 0V9"/></svg></div><h3>Dosen</h3><p>Membuat kelas dan skenario praktikum, menyiapkan data simulasi, memantau sesi, menilai dengan rubrik, dan memberi umpan balik.</p></div>
+    <div class="card"><div class="ic" style="margin-bottom:8px;background:#FFF1DA;color:#C27A00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></div><h3>Mahasiswa</h3><p>Mengikuti praktikum, mengerjakan simulasi unit, mengisi logbook dan refleksi, lalu melihat nilai dan umpan balik.</p></div>
+    <div class="card"><div class="ic" style="margin-bottom:8px;background:#EEEAFF;color:var(--vio)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3"/></svg></div><h3>Laboran / PLP</h3><p>Mengelola jadwal ruang, inventaris, peminjaman, pemeliharaan, kerusakan, serta checklist kesiapan dan penutupan.</p></div>
+  </div>
+  <table class="t" style="margin-top:18px;font-size:12.5px">
+    <tr><th style="width:34%">Fitur</th><th>Admin/Kepala Lab</th><th>Dosen</th><th>Mahasiswa</th><th>Laboran/PLP</th></tr>
+    <tr><td>Data induk: unit, MK, CPMK, pengguna</td><td><span class="chip ok">Kelola</span></td><td><span class="chip gray">Lihat</span></td><td>–</td><td><span class="chip gray">Lihat</span></td></tr>
+    <tr><td>Kelas, skenario, dan bank data simulasi</td><td><span class="chip gray">Lihat</span></td><td><span class="chip ok">Kelola</span></td><td><span class="chip">Kerjakan</span></td><td>–</td></tr>
+    <tr><td>Penilaian dan rekap nilai</td><td><span class="chip gray">Rekap</span></td><td><span class="chip ok">Kelola</span></td><td><span class="chip gray">Nilai sendiri</span></td><td>–</td></tr>
+    <tr><td>Jadwal, inventaris, peminjaman, pemeliharaan</td><td><span class="chip gray">Lihat</span></td><td><span class="chip">Ajukan booking</span></td><td><span class="chip">Ajukan pinjam</span></td><td><span class="chip ok">Kelola</span></td></tr>
+    <tr><td>Indikator, audit, dan RTL</td><td><span class="chip ok">Kelola</span></td><td><span class="chip gray">Isi survei</span></td><td><span class="chip gray">Isi survei</span></td><td><span class="chip">Isi bukti</span></td></tr>
+  </table>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>4</span></div></section>
+
+<!-- =============== 5. PETA FITUR =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">04 · Peta Fitur</div>
+  <h2 class="title">Struktur menu (sitemap)</h2>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px">
+    <div class="card" style="padding:14px 16px"><span class="chip">Publik</span>
+      <ul style="margin-top:8px;font-size:13px;line-height:1.75"><li>Beranda: profil lab dan 6 unit</li><li>Tata tertib dan SOP lab</li><li>Jadwal lab (tampilan publik)</li><li>Login (NIM/NIDN)</li></ul></div>
+    <div class="card" style="padding:14px 16px"><span class="chip" style="background:#FFF1DA;color:#9A5B00">Mahasiswa</span>
+      <ul style="margin-top:8px;font-size:13px;line-height:1.75"><li>Beranda: tugas dan jadwal</li><li>Praktikum Saya</li><li>Ruang Simulasi U-01 s.d. U-06</li><li>Logbook dan refleksi</li><li>Nilai dan umpan balik</li><li>Pinjam alat</li></ul></div>
+    <div class="card" style="padding:14px 16px"><span class="chip" style="background:#E0F5F4;color:#0B7A76">Dosen</span>
+      <ul style="margin-top:8px;font-size:13px;line-height:1.75"><li>Beranda: kelas dan progres</li><li>Kelas Praktikum</li><li>Skenario Praktikum</li><li>Bank Data Simulasi</li><li>Pantau Sesi (langsung)</li><li>Penilaian dan Rubrik</li><li>Booking Ruang</li></ul></div>
+    <div class="card" style="padding:14px 16px"><span class="chip" style="background:#EEEAFF;color:#4E30D6">Laboran & Kepala Lab</span>
+      <ul style="margin-top:8px;font-size:13px;line-height:1.75"><li>Jadwal dan Booking</li><li>Inventaris, Peminjaman</li><li>Pemeliharaan, Kerusakan</li><li>Logbook Penggunaan</li><li>Indikator Mutu, Audit, RTL</li><li>Pengguna dan Data Induk</li><li>Laporan (PDF/Excel)</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:16px;padding:14px 18px">
+    <div style="font-weight:700;font-size:14px;margin-bottom:8px">Pemetaan mata kuliah ke unit simulasi (Bab 6.3), dipakai otomatis saat dosen membuat skenario</div>
+    <div class="mk" style="display:flex;flex-wrap:wrap;gap:8px">
+      <span class="chip gray">Manajemen Rumah Sakit → U-01, U-04, U-05</span><span class="chip gray">Administrasi Pelayanan Kesehatan → U-01</span><span class="chip gray">Manajemen Rekam Medis → U-02</span><span class="chip gray">Sistem Informasi Kesehatan → U-03</span><span class="chip gray">Manajemen Mutu Pelayanan → U-04</span><span class="chip gray">Manajemen SDM Kesehatan → U-05</span><span class="chip gray">Manajemen Keuangan/Pembiayaan → U-05</span><span class="chip gray">Manajemen Logistik → U-05</span><span class="chip gray">Manajemen Puskesmas → U-06</span><span class="chip gray">Perencanaan & Evaluasi Program → U-03, U-06</span><span class="chip gray">Statistik/Epidemiologi → U-03, U-06</span><span class="chip gray">Kebijakan Kesehatan → U-04, U-06</span>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>5</span></div></section>
+
+<!-- =============== 6. ALUR PRAKTIKUM =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">05 · Alur Kerja</div>
+  <h2 class="title">Siklus praktikum Bab 6.2, berjalan di dalam web</h2>
+  <p class="lead">Setiap tahap otomatis menghasilkan bukti/dokumen yang diminta Panduan, sehingga dosen tidak perlu lagi membuatnya terpisah.</p>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:30px;position:relative">
+    <div style="position:absolute;left:10%;right:10%;top:27px;height:3px;background:var(--p1)"></div>
+    <!-- step -->
+    <div style="text-align:center;padding:0 10px;position:relative"><div style="width:56px;height:56px;border-radius:50%;background:var(--p);color:#fff;font-family:Raleway;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto;border:5px solid #fff;box-shadow:0 0 0 2px var(--p1)">1</div><h3 style="font-size:17px;margin-top:10px">Perencanaan</h3><p class="note" style="font-size:12.5px;color:var(--ink2);margin-top:4px">Dosen membuat skenario: MK, CPMK, unit, kasus fiktif, langkah, rubrik, kelompok, dan jadwal.</p><div class="chip" style="margin-top:8px">Bukti: rencana praktik</div></div>
+    <div style="text-align:center;padding:0 10px;position:relative"><div style="width:56px;height:56px;border-radius:50%;background:var(--p);color:#fff;font-family:Raleway;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto;border:5px solid #fff;box-shadow:0 0 0 2px var(--p1)">2</div><h3 style="font-size:17px;margin-top:10px">Persiapan</h3><p class="note" style="font-size:12.5px;color:var(--ink2);margin-top:4px">Laboran mengisi checklist kesiapan ruang, perangkat, dan dokumen simulasi. Sistem mengecek bentrok jadwal.</p><div class="chip" style="margin-top:8px">Bukti: checklist kesiapan</div></div>
+    <div style="text-align:center;padding:0 10px;position:relative"><div style="width:56px;height:56px;border-radius:50%;background:var(--p);color:#fff;font-family:Raleway;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto;border:5px solid #fff;box-shadow:0 0 0 2px var(--p1)">3</div><h3 style="font-size:17px;margin-top:10px">Pelaksanaan</h3><p class="note" style="font-size:12.5px;color:var(--ink2);margin-top:4px">Briefing di layar, presensi lewat kode/QR, mahasiswa praktik di ruang simulasi, dosen memantau progres secara langsung.</p><div class="chip" style="margin-top:8px">Bukti: daftar hadir, observasi</div></div>
+    <div style="text-align:center;padding:0 10px;position:relative"><div style="width:56px;height:56px;border-radius:50%;background:var(--p);color:#fff;font-family:Raleway;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto;border:5px solid #fff;box-shadow:0 0 0 2px var(--p1)">4</div><h3 style="font-size:17px;margin-top:10px">Penutupan</h3><p class="note" style="font-size:12.5px;color:var(--ink2);margin-top:4px">Mahasiswa mengumpulkan hasil dan refleksi. Laboran mencatat kondisi alat. Logbook terisi otomatis.</p><div class="chip" style="margin-top:8px">Bukti: logbook, checklist tutup</div></div>
+    <div style="text-align:center;padding:0 10px;position:relative"><div style="width:56px;height:56px;border-radius:50%;background:var(--p);color:#fff;font-family:Raleway;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto;border:5px solid #fff;box-shadow:0 0 0 2px var(--p1)">5</div><h3 style="font-size:17px;margin-top:10px">Evaluasi</h3><p class="note" style="font-size:12.5px;color:var(--ink2);margin-top:4px">Dosen menilai dengan rubrik. Mahasiswa mengisi survei layanan. Temuan masuk ke RTL.</p><div class="chip" style="margin-top:8px">Bukti: rubrik, nilai, RTL</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:30px">
+    <div class="card" style="background:var(--p02);border-color:var(--p1)"><h3>Satu praktikum dalam sistem</h3><p><b>Kelas Praktikum</b> (MK + semester + dosen) memuat beberapa <b>Skenario</b>. Satu skenario dijalankan sebagai satu <b>Sesi</b> pada jadwal tertentu. Mahasiswa mengerjakan sesi itu sendiri atau berkelompok, dan hasilnya tersimpan sebagai <b>Pengumpulan</b> yang dinilai dosen.</p></div>
+    <div class="card" style="background:var(--p02);border-color:var(--p1)"><h3>Data simulasi terpisah per sesi</h3><p>Tiap sesi punya salinan data fiktif sendiri (sandbox). Pekerjaan mahasiswa tidak saling menimpa, dan dosen bisa <b>mengulang (reset)</b> skenario untuk kelas berikutnya tanpa input ulang.</p></div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>6</span></div></section>
+
+<!-- =============== 7. MOCKUP: BERANDA PUBLIK =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">06 · Gambaran Tampilan</div>
+  <h2 class="title">Beranda publik dan halaman login</h2>
+  <div class="mockwrap">
+    <div class="frame" style="height:510px">
+      <div class="bar"><i></i><i></i><i></i><div class="url">silakes.unisvet.ac.id</div></div>
+      <div style="font-size:10.5px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 18px;border-bottom:1px solid var(--line)">
+          <div class="brand" style="border:0;padding:0;margin:0"><span class="lg">S</span>SILAKES <span style="font-weight:500;color:var(--mut);font-family:Heebo;font-size:9.5px">· Lab Adminkes Univ. Ivet</span></div>
+          <div style="display:flex;gap:16px;color:var(--ink2);align-items:center"><span>Beranda</span><span>Unit Praktik</span><span>Jadwal Lab</span><span>Tata Tertib</span><span class="btn">Masuk</span></div>
+        </div>
+        <div style="background:linear-gradient(120deg,#0B2A66,#0058E6);color:#fff;padding:26px 22px;display:grid;grid-template-columns:1.1fr 1fr;gap:16px;position:relative">
+          <div><div style="font-size:9px;letter-spacing:.1em;opacity:.8;font-weight:700">LABORATORIUM SIMULASI TERPADU</div>
+            <div style="font-family:Raleway;font-weight:800;font-size:21px;line-height:1.2;margin-top:6px">Berlatih mengelola fasilitas kesehatan, dari loket sampai laporan.</div>
+            <div style="opacity:.85;margin-top:8px">Praktikum administrasi RS, klinik, dan puskesmas dengan data simulasi yang aman.</div>
+            <div style="margin-top:12px;display:flex;gap:8px"><span class="btn" style="background:#fff;color:var(--p)">Masuk ke SILAKES</span><span class="btn" style="background:transparent;border:1px solid #9CC2FF">Lihat jadwal lab</span></div></div>
+          <div style="background:#fff;border-radius:10px;padding:12px;color:var(--ink)"><div style="font-weight:700;font-size:11px;margin-bottom:8px">Masuk</div>
+            <div class="fld"><label>NIM / NIDN / Email</label><div class="inp ph">contoh: 2201234</div></div>
+            <div class="fld"><label>Kata sandi</label><div class="inp ph">••••••••</div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="note" style="font-size:9px">Lupa kata sandi?</span><span class="btn">Masuk</span></div></div>
+          <div class="pin" style="right:-6px;top:30px">2</div>
+        </div>
+        <div style="padding:14px 18px;position:relative"><div style="font-family:Raleway;font-weight:800;font-size:13px;margin-bottom:8px">6 Unit Praktik</div>
+          <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
+            <div class="box"><span class="chip">U-01</span><div style="font-weight:700;margin-top:4px">Administrasi Pelayanan / Mini Klinik</div><div class="note" style="font-size:9px">Registrasi, admission, alur pasien</div></div>
+            <div class="box"><span class="chip">U-02</span><div style="font-weight:700;margin-top:4px">Rekam Medis & Informasi Kesehatan</div><div class="note" style="font-size:9px">Berkas, indeks, RME, kerahasiaan</div></div>
+            <div class="box"><span class="chip">U-03</span><div style="font-weight:700;margin-top:4px">Sistem Informasi Manajemen Kes.</div><div class="note" style="font-size:9px">SIMRS/SIMPUS demo, dashboard</div></div>
+            <div class="box"><span class="chip">U-04</span><div style="font-weight:700;margin-top:4px">Mutu & Keselamatan Pasien</div><div class="note" style="font-size:9px">Indikator mutu, insiden, RCA, FMEA</div></div>
+            <div class="box"><span class="chip">U-05</span><div style="font-weight:700;margin-top:4px">SDM, Keuangan & Logistik</div><div class="note" style="font-size:9px">Beban kerja, anggaran, stok, klaim</div></div>
+            <div class="box"><span class="chip">U-06</span><div style="font-weight:700;margin-top:4px">Puskesmas & Program Kesehatan</div><div class="note" style="font-size:9px">Perencanaan, pencatatan, pelaporan</div></div>
+          </div><div class="pin" style="left:-6px;top:40px">3</div></div>
+      </div>
+      <div class="pin" style="left:-10px;top:70px">1</div>
+    </div>
+    <div class="exp"><div class="hdr">Penjelasan</div>
+      <div class="it"><div class="num">1</div><div><b>Wajah lab di internet</b><p>Halaman depan yang bisa dibuka siapa saja: profil lab, tata tertib, SOP, dan jadwal pemakaian ruang. Gayanya biru-putih ala aplikasi rumah sakit modern.</p></div></div>
+      <div class="it"><div class="num">2</div><div><b>Satu pintu login</b><p>Mahasiswa masuk dengan NIM, dosen dengan NIDN. Setelah login, menu menyesuaikan peran masing-masing.</p></div></div>
+      <div class="it"><div class="num">3</div><div><b>Enam unit praktik</b><p>Kartu unit mengikuti Bab II 2.3. Tiap kartu membuka penjelasan kompetensi, alat yang tersedia, dan mata kuliah terkait.</p></div></div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>7</span></div></section>
+
+<!-- =============== 8. MOCKUP: DASHBOARD DOSEN =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">07 · Ruang Kerja Dosen</div>
+  <h2 class="title">Beranda dosen: semua kelas dalam satu layar</h2>
+  <div class="mockwrap">
+    <div class="frame" style="height:510px">
+      <div class="bar"><i></i><i></i><i></i><div class="url">silakes.unisvet.ac.id/dosen</div></div>
+      <div class="app">
+        <div class="side"><div class="brand"><span class="lg">S</span>SILAKES</div><div class="role">Dosen</div>
+          <div class="nav"><a class="on"><span class="d"></span>Beranda</a><a><span class="d"></span>Kelas Praktikum</a><a><span class="d"></span>Skenario</a><a><span class="d"></span>Bank Data Simulasi</a><a><span class="d"></span>Pantau Sesi</a><a><span class="d"></span>Penilaian</a><a><span class="d"></span>Booking Ruang</a><a><span class="d"></span>Laporan</a></div></div>
+        <div class="main" style="position:relative">
+          <div class="top"><h4>Selamat pagi, Bu Rina 👋</h4><div class="ava">Semester Genap 2026/2027<b></b></div></div>
+          <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px">
+            <div class="k"><div class="n">4</div><div class="l">Kelas praktikum aktif</div></div>
+            <div class="k"><div class="n">126</div><div class="l">Mahasiswa terdaftar</div></div>
+            <div class="k"><div class="n" style="color:var(--warn)">38</div><div class="l">Pengumpulan belum dinilai</div></div>
+            <div class="k"><div class="n">2</div><div class="l">Sesi minggu ini</div></div>
+          </div>
+          <div class="grid" style="grid-template-columns:1.45fr 1fr;gap:8px;margin-top:8px">
+            <div class="box" style="position:relative"><h5>Kelas Praktikum <span class="btn o">+ Kelas</span></h5>
+              <table class="t"><tr><th>Mata Kuliah</th><th>Kelas</th><th>Unit</th><th>Progres</th></tr>
+                <tr><td>Administrasi Pelayanan Kes.</td><td>4A</td><td><span class="chip">U-01</span></td><td><div class="bar2"><i style="width:72%"></i></div></td></tr>
+                <tr><td>Manajemen Rekam Medis</td><td>4B</td><td><span class="chip">U-02</span></td><td><div class="bar2"><i style="width:45%"></i></div></td></tr>
+                <tr><td>Manajemen Mutu Pelayanan</td><td>6A</td><td><span class="chip">U-04</span></td><td><div class="bar2"><i style="width:30%"></i></div></td></tr>
+                <tr><td>Manajemen Logistik Kes.</td><td>6B</td><td><span class="chip">U-05</span></td><td><div class="bar2"><i style="width:60%"></i></div></td></tr></table>
+              <div class="pin" style="right:-8px;top:-8px">1</div></div>
+            <div class="box" style="position:relative"><h5>Jadwal Sesi</h5>
+              <div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #EEF1F5"><div style="text-align:center;background:var(--p05);color:var(--p);border-radius:6px;padding:3px 6px;font-weight:700">Sen<br>22</div><div><b>Registrasi Rawat Jalan</b><div class="note" style="font-size:9px">08.00–10.30 · Ruang Praktik Terpadu · 4A</div></div></div>
+              <div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #EEF1F5"><div style="text-align:center;background:var(--p05);color:var(--p);border-radius:6px;padding:3px 6px;font-weight:700">Rab<br>24</div><div><b>Analisis Insiden + RCA</b><div class="note" style="font-size:9px">13.00–15.30 · Area Komputer · 6A</div></div></div>
+              <div style="margin-top:6px"><span class="chip ok">Ruang dikonfirmasi laboran</span></div>
+              <div class="pin" style="right:-8px;top:-8px">2</div></div>
+          </div>
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+            <div class="box" style="position:relative"><h5>Perlu tindakan</h5>
+              <div style="padding:3px 0">• <b>12</b> pengumpulan "Registrasi Rawat Jalan" menunggu penilaian</div>
+              <div style="padding:3px 0">• Rubrik "Analisis RCA" belum diterbitkan ke mahasiswa</div>
+              <div style="padding:3px 0">• Booking ruang 29 Des menunggu persetujuan</div><div class="pin" style="right:-8px;top:-8px">3</div></div>
+            <div class="box"><h5>Rata-rata nilai per CPMK</h5>
+              <div style="display:flex;align-items:flex-end;gap:10px;height:62px;padding-top:4px">
+                <div style="flex:1;text-align:center"><div style="height:46px;background:var(--p);border-radius:3px 3px 0 0"></div><div class="note" style="font-size:8px">CPMK1</div></div>
+                <div style="flex:1;text-align:center"><div style="height:38px;background:var(--p);border-radius:3px 3px 0 0"></div><div class="note" style="font-size:8px">CPMK2</div></div>
+                <div style="flex:1;text-align:center"><div style="height:28px;background:#9CC2FF;border-radius:3px 3px 0 0"></div><div class="note" style="font-size:8px">CPMK3</div></div>
+                <div style="flex:1;text-align:center"><div style="height:42px;background:var(--p);border-radius:3px 3px 0 0"></div><div class="note" style="font-size:8px">CPMK4</div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="exp"><div class="hdr">Penjelasan</div>
+      <div class="it"><div class="num">1</div><div><b>Kelas praktikum</b><p>Satu kelas = satu mata kuliah + satu rombel. Unit simulasi terisi otomatis dari pemetaan MK, dan bilah progres menunjukkan berapa skenario yang sudah berjalan.</p></div></div>
+      <div class="it"><div class="num">2</div><div><b>Jadwal terhubung ke lab</b><p>Sesi yang dijadwalkan dosen langsung masuk ke kalender laboran, sehingga bentrok ruang bisa dicegah.</p></div></div>
+      <div class="it"><div class="num">3</div><div><b>Daftar "Perlu tindakan"</b><p>Pengingat pekerjaan yang tertunda: menilai, menerbitkan rubrik, atau persetujuan booking.</p></div></div>
+      <p class="note" style="margin-top:4px">Grafik nilai per CPMK membantu dosen melihat capaian pembelajaran yang masih lemah.</p>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>8</span></div></section>
+
+<!-- =============== 9. MOCKUP: PENYUSUN SKENARIO =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">08 · Ruang Kerja Dosen</div>
+  <h2 class="title">Menyusun skenario praktikum</h2>
+  <div class="mockwrap">
+    <div class="frame" style="height:510px">
+      <div class="bar"><i></i><i></i><i></i><div class="url">silakes.unisvet.ac.id/dosen/skenario/baru</div></div>
+      <div class="app">
+        <div class="side"><div class="brand"><span class="lg">S</span>SILAKES</div><div class="role">Dosen</div>
+          <div class="nav"><a><span class="d"></span>Beranda</a><a><span class="d"></span>Kelas Praktikum</a><a class="on"><span class="d"></span>Skenario</a><a><span class="d"></span>Bank Data Simulasi</a><a><span class="d"></span>Pantau Sesi</a><a><span class="d"></span>Penilaian</a><a><span class="d"></span>Booking Ruang</a></div></div>
+        <div class="main">
+          <div class="top"><h4>Skenario Baru</h4><div style="display:flex;gap:6px"><span class="btn o">Simpan draf</span><span class="btn">Terbitkan</span></div></div>
+          <div style="display:flex;gap:4px;margin-bottom:8px;position:relative">
+            <span class="chip" style="background:var(--p);color:#fff">1 Identitas</span><span class="chip gray">2 Briefing</span><span class="chip gray">3 Data Kasus</span><span class="chip gray">4 Langkah Tugas</span><span class="chip gray">5 Rubrik</span><span class="chip gray">6 Jadwal & Kelompok</span>
+            <div class="pin" style="left:-12px;top:-4px">1</div></div>
+          <div class="grid" style="grid-template-columns:1.25fr 1fr;gap:8px">
+            <div class="box">
+              <div class="fld"><label>Judul skenario</label><div class="inp">Registrasi pasien rawat jalan peserta JKN</div></div>
+              <div class="grid" style="grid-template-columns:1fr 1fr;gap:6px">
+                <div class="fld"><label>Mata kuliah</label><div class="inp">Administrasi Pelayanan Kes. ▾</div></div>
+                <div class="fld"><label>Unit simulasi</label><div class="inp">U-01 Mini Klinik ▾</div></div></div>
+              <div class="fld" style="position:relative"><label>CPMK yang dilatih</label>
+                <div style="display:flex;flex-wrap:wrap;gap:4px"><span class="chip">CPMK-2 Melakukan registrasi sesuai SOP</span><span class="chip">CPMK-3 Menjelaskan alur pasien</span><span class="chip gray">+ tambah</span></div><div class="pin" style="right:-4px;top:-6px">2</div></div>
+              <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:6px">
+                <div class="fld"><label>Mode</label><div class="inp">Kelompok (4) ▾</div></div>
+                <div class="fld"><label>Durasi</label><div class="inp">150 menit</div></div>
+                <div class="fld"><label>Jenis</label><div class="inp">Praktikum ▾</div></div></div>
+              <div class="fld"><label>Tujuan praktik</label><div class="inp" style="height:40px;align-items:flex-start;padding-top:4px">Mahasiswa mampu mendaftarkan pasien baru & lama, memverifikasi kepesertaan, dan mengatur antrean poli.</div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="box" style="position:relative"><h5>Data kasus (fiktif)</h5>
+                <div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #EEF1F5"><span>Paket "Poli Umum – 20 pasien"</span><span class="chip ok">dipakai</span></div>
+                <div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #EEF1F5"><span>Generate otomatis</span><span class="btn o" style="padding:1px 6px">Buat 30</span></div>
+                <div style="display:flex;justify-content:space-between;padding:3px 0"><span>Impor dari Excel</span><span class="btn o" style="padding:1px 6px">Unggah</span></div>
+                <div class="pin" style="right:-8px;top:-8px">3</div></div>
+              <div class="box" style="position:relative"><h5>Langkah tugas</h5>
+                <div style="padding:2px 0">1. Daftarkan 3 pasien baru</div><div style="padding:2px 0">2. Verifikasi kepesertaan JKN (simulasi)</div><div style="padding:2px 0">3. Atur antrean dan cetak bukti</div><div style="padding:2px 0">4. Tulis refleksi alur pelayanan</div>
+                <div class="pin" style="right:-8px;top:-8px">4</div></div>
+              <div class="box"><h5>Rubrik <span class="chip">Template: Prosedur Administrasi</span></h5><div class="note" style="font-size:9px">4 kriteria · skala 1–4 · total bobot 100%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="exp"><div class="hdr">Penjelasan</div>
+      <div class="it"><div class="num">1</div><div><b>Wizard 6 langkah</b><p>Dosen dipandu berurutan, mulai dari identitas sampai jadwal. Draf bisa disimpan dan dipakai lagi tiap semester.</p></div></div>
+      <div class="it"><div class="num">2</div><div><b>Terikat ke CPMK</b><p>Tiap skenario wajib menautkan CPMK, sehingga nilai bisa direkap per capaian pembelajaran untuk keperluan akreditasi.</p></div></div>
+      <div class="it"><div class="num">3</div><div><b>Data kasus fiktif</b><p>Pilih paket siap pakai, buat otomatis, atau impor dari Excel. Semua data diberi label simulasi.</p></div></div>
+      <div class="it"><div class="num">4</div><div><b>Langkah dan rubrik</b><p>Langkah tugas menjadi checklist bagi mahasiswa. Rubrik bisa diambil dari template (Bab 6.4).</p></div></div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>9</span></div></section>
+
+<!-- =============== 10. MOCKUP: MAHASISWA =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">09 · Ruang Kerja Mahasiswa</div>
+  <h2 class="title">Praktikum dari sisi mahasiswa</h2>
+  <div class="mockwrap">
+    <div class="frame" style="height:510px">
+      <div class="bar"><i></i><i></i><i></i><div class="url">silakes.unisvet.ac.id/praktikum/registrasi-rawat-jalan</div></div>
+      <div class="app">
+        <div class="side"><div class="brand"><span class="lg">S</span>SILAKES</div><div class="role">Mahasiswa</div>
+          <div class="nav"><a><span class="d"></span>Beranda</a><a class="on"><span class="d"></span>Praktikum Saya</a><a><span class="d"></span>Ruang Simulasi</a><a><span class="d"></span>Logbook & Refleksi</a><a><span class="d"></span>Nilai</a><a><span class="d"></span>Pinjam Alat</a></div></div>
+        <div class="main">
+          <div class="top"><h4>Registrasi Pasien Rawat Jalan Peserta JKN</h4><span class="chip ok">Sesi berlangsung · sisa 01:42:10</span></div>
+          <div class="grid" style="grid-template-columns:1fr 1.2fr;gap:8px">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="box" style="position:relative"><h5>Briefing</h5><div style="color:var(--ink2)">Kamu bertugas di loket pendaftaran Klinik Pratama "Sehat Bersama" (fiktif). Hari ini ada 20 pasien poli umum. Ikuti SOP pendaftaran dan atur antrean.</div>
+                <div style="margin-top:6px;display:flex;gap:4px"><span class="chip gray">SOP Pendaftaran.pdf</span><span class="chip gray">Alur Pasien.png</span></div><div class="pin" style="right:-8px;top:-8px">1</div></div>
+              <div class="box" style="position:relative"><h5>Langkah tugas <span class="note">2/4</span></h5>
+                <div style="padding:3px 0;color:var(--ok)">✔ Daftarkan 3 pasien baru</div>
+                <div style="padding:3px 0;color:var(--ok)">✔ Verifikasi kepesertaan JKN</div>
+                <div style="padding:3px 0">○ Atur antrean dan cetak bukti</div>
+                <div style="padding:3px 0">○ Tulis refleksi alur pelayanan</div>
+                <div class="bar2" style="margin-top:4px"><i style="width:50%"></i></div><div class="pin" style="left:-8px;top:-8px">2</div></div>
+              <div class="box"><h5>Kelompok 3</h5><div class="note" style="font-size:9.5px">Andi · Sari · Dewi · Fajar</div></div>
+            </div>
+            <div class="box" style="position:relative;display:flex;flex-direction:column"><h5>Ruang Simulasi U-01</h5>
+              <div style="flex:1;border:1.5px dashed var(--p1);border-radius:8px;background:var(--p02);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:12px;text-align:center">
+                <div style="font-family:Raleway;font-weight:800;color:var(--p);font-size:13px">Buka Mini-SIMRS</div>
+                <div class="note" style="font-size:9.5px">Aplikasi simulasi pendaftaran dan antrean terbuka sesuai unit skenario ini (lihat halaman berikut).</div>
+                <span class="btn">Masuk ruang simulasi →</span></div>
+              <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span class="note" style="font-size:9px">Tersimpan otomatis 10:42</span><span class="btn o">Kumpulkan hasil</span></div>
+              <div class="pin" style="right:-8px;top:-8px">3</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="exp"><div class="hdr">Penjelasan</div>
+      <div class="it"><div class="num">1</div><div><b>Briefing dan bahan</b><p>Konteks kasus, SOP, dan dokumen pendukung dari dosen tampil di awal sesi.</p></div></div>
+      <div class="it"><div class="num">2</div><div><b>Checklist langkah</b><p>Mahasiswa tahu posisinya. Dosen melihat progres yang sama secara langsung di menu "Pantau Sesi".</p></div></div>
+      <div class="it"><div class="num">3</div><div><b>Masuk ruang simulasi</b><p>Mini aplikasi unit terbuka dengan data fiktif khusus sesi ini, tersimpan otomatis, lalu dikumpulkan untuk dinilai.</p></div></div>
+      <p class="note" style="margin-top:4px">Tampilan dibuat responsif, jadi bisa dibuka dari komputer lab maupun laptop mahasiswa.</p>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>10</span></div></section>
+
+<!-- =============== 11. MOCKUP: SIMULASI U-01 =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">10 · Contoh Simulasi · U-01</div>
+  <h2 class="title">Mini-SIMRS: pendaftaran dan antrean</h2>
+  <div class="mockwrap">
+    <div class="frame" style="height:510px">
+      <div class="bar"><i></i><i></i><i></i><div class="url">silakes.unisvet.ac.id/simulasi/u01/sesi/482</div></div>
+      <div class="app">
+        <div class="side" style="background:var(--p9);border:0"><div class="brand" style="color:#fff;border-color:#24427E"><span class="lg" style="background:#fff;color:var(--p9)">+</span>Mini-SIMRS</div><div class="role" style="color:#9CB3DA">Klinik Pratama (fiktif)</div>
+          <div class="nav"><a class="on" style="background:#1D4CA0;color:#fff"><span class="d" style="background:#fff"></span>Pendaftaran</a><a style="color:#C9D6EE"><span class="d"></span>Antrean Poli</a><a style="color:#C9D6EE"><span class="d"></span>Data Pasien</a><a style="color:#C9D6EE"><span class="d"></span>Rawat Inap/Admission</a><a style="color:#C9D6EE"><span class="d"></span>Cetak Dokumen</a></div></div>
+        <div class="main" style="position:relative">
+          <div class="simbar" style="position:relative"><span>⚠ DATA SIMULASI – BUKAN DATA PASIEN NYATA</span><span>Sesi #482 · Kelompok 3</span><div class="pin" style="left:-12px;top:-4px">1</div></div>
+          <div class="grid" style="grid-template-columns:1.3fr 1fr;gap:8px">
+            <div class="box" style="position:relative"><h5>Pendaftaran Pasien <span><span class="chip">Pasien Baru</span> <span class="chip gray">Pasien Lama</span></span></h5>
+              <div class="grid" style="grid-template-columns:1fr 1fr;gap:6px">
+                <div class="fld"><label>No. RM (otomatis)</label><div class="inp">SIM-00-01-27</div></div>
+                <div class="fld"><label>Cara bayar</label><div class="inp">JKN / BPJS ▾</div></div>
+                <div class="fld"><label>Nama pasien</label><div class="inp">Sutrisno Wibowo</div></div>
+                <div class="fld"><label>NIK (fiktif)</label><div class="inp">3374 0000 0000 1234</div></div>
+                <div class="fld"><label>Tanggal lahir</label><div class="inp">12/03/1968</div></div>
+                <div class="fld"><label>No. kartu JKN (fiktif)</label><div class="inp">0001 9999 0000 1</div></div>
+                <div class="fld"><label>Poli tujuan</label><div class="inp">Poli Umum ▾</div></div>
+                <div class="fld"><label>Dokter</label><div class="inp">dr. Contoh, Sp.PD ▾</div></div></div>
+              <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:4px"><span class="btn o">Cek kepesertaan (simulasi)</span><span class="btn">Daftarkan & ambil antrean</span></div>
+              <div class="pin" style="left:-8px;top:-8px">2</div></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="box" style="position:relative"><h5>Antrean Poli Umum</h5>
+                <div style="display:flex;gap:8px;align-items:center"><div style="background:var(--p);color:#fff;border-radius:8px;padding:6px 10px;text-align:center"><div style="font-size:8px;opacity:.8">DIPANGGIL</div><div style="font-family:Raleway;font-weight:800;font-size:20px">A-07</div></div>
+                  <div style="font-size:9.5px">Menunggu: <b>5</b><br>Rata-rata tunggu: <b>14 mnt</b></div></div>
+                <table class="t" style="margin-top:6px"><tr><td>A-08</td><td>Rahmawati S.</td><td><span class="chip warn">Menunggu</span></td></tr><tr><td>A-09</td><td>Joko P.</td><td><span class="chip warn">Menunggu</span></td></tr><tr><td>A-10</td><td>Sutrisno W.</td><td><span class="chip">Baru</span></td></tr></table>
+                <div class="pin" style="right:-8px;top:-8px">3</div></div>
+              <div class="box" style="background:var(--bad1);border-color:#F6C4BF;position:relative"><h5 style="color:var(--bad)">Umpan balik otomatis</h5><div style="color:#8B1E14;font-size:9.5px">Tanggal lahir tidak cocok dengan kartu JKN pada kasus #12. Periksa kembali sebelum menyimpan.</div><div class="pin" style="right:-8px;top:-8px">4</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="exp"><div class="hdr">Penjelasan</div>
+      <div class="it"><div class="num">1</div><div><b>Label simulasi selalu tampil</b><p>Pita kuning di setiap layar dan di setiap dokumen cetak, sesuai Bab 8.3.</p></div></div>
+      <div class="it"><div class="num">2</div><div><b>Formulir mirip SIMRS sungguhan</b><p>Alurnya menyerupai SIMRS yang dipakai di RS/klinik, sehingga mahasiswa terbiasa sebelum magang.</p></div></div>
+      <div class="it"><div class="num">3</div><div><b>Antrean berjalan</b><p>Nomor antrean, status, dan waktu tunggu berubah saat pasien didaftarkan dan dipanggil.</p></div></div>
+      <div class="it"><div class="num">4</div><div><b>Umpan balik otomatis</b><p>Dosen bisa memasang "jebakan" pada data kasus (misalnya data tidak cocok) untuk melatih ketelitian.</p></div></div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>11</span></div></section>
+
+<!-- =============== 12. ENAM UNIT SIMULASI =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">11 · Ruang Simulasi</div>
+  <h2 class="title">Apa yang dikerjakan mahasiswa di tiap unit</h2>
+  <p class="lead">Tiap unit adalah mini-aplikasi dengan data fiktif. Dosen memilih fitur mana yang dipakai di tiap skenario.</p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px">
+    <div class="card" style="padding:15px 18px"><div class="row" style="align-items:center;margin-bottom:6px"><div class="ic">01</div><h3 style="margin:0;font-size:16px">Administrasi Pelayanan / Mini Klinik</h3></div>
+      <ul style="font-size:12.5px"><li>Pendaftaran pasien baru/lama, rawat jalan dan rawat inap</li><li>Antrean poli dan papan panggil</li><li>Admission, informasi kamar, alur pasien</li></ul></div>
+    <div class="card" style="padding:15px 18px"><div class="row" style="align-items:center;margin-bottom:6px"><div class="ic">02</div><h3 style="margin:0;font-size:16px">Rekam Medis & Informasi Kes.</h3></div>
+      <ul style="font-size:12.5px"><li>Rekam medis elektronik sederhana (formulir fiktif)</li><li>Penomoran, indeks pasien, tracer/peminjaman berkas</li><li>Kode diagnosis latihan dan hak akses/kerahasiaan</li></ul></div>
+    <div class="card" style="padding:15px 18px"><div class="row" style="align-items:center;margin-bottom:6px"><div class="ic">03</div><h3 style="margin:0;font-size:16px">Sistem Informasi Manajemen Kes.</h3></div>
+      <ul style="font-size:12.5px"><li>Dashboard kunjungan, BOR, LOS, 10 besar penyakit</li><li>Olah data simulasi dan ekspor ke Excel</li><li>Menyusun laporan rutin (RL/SIMPUS latihan)</li></ul></div>
+    <div class="card" style="padding:15px 18px"><div class="row" style="align-items:center;margin-bottom:6px"><div class="ic">04</div><h3 style="margin:0;font-size:16px">Mutu & Keselamatan Pasien</h3></div>
+      <ul style="font-size:12.5px"><li>Pelaporan insiden (KTD/KNC/KTC) dan grading risiko</li><li>Lembar kerja RCA (5 Why, fishbone) dan FMEA (RPN)</li><li>Indikator mutu, audit, rencana tindak lanjut</li></ul></div>
+    <div class="card" style="padding:15px 18px"><div class="row" style="align-items:center;margin-bottom:6px"><div class="ic">05</div><h3 style="margin:0;font-size:16px">SDM, Keuangan & Logistik</h3></div>
+      <ul style="font-size:12.5px"><li>Analisis beban kerja (WISN) dan jadwal dinas</li><li>Anggaran, unit cost, tarif sederhana</li><li>Kartu stok, pengadaan, stok opname, klaim BPJS latihan</li></ul></div>
+    <div class="card" style="padding:15px 18px"><div class="row" style="align-items:center;margin-bottom:6px"><div class="ic">06</div><h3 style="margin:0;font-size:16px">Puskesmas & Program Kesehatan</h3></div>
+      <ul style="font-size:12.5px"><li>Register dan pencatatan program (KIA, imunisasi, dll.)</li><li>Perencanaan tingkat puskesmas (RUK/RPK latihan)</li><li>Profil wilayah, evaluasi program, dan pelaporan</li></ul></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+    <div style="background:var(--p02);border:1px solid var(--p1);border-radius:12px;padding:10px 16px;font-size:13px;color:var(--ink2)"><b class="blue">Contoh lintas unit (Tahap 2):</b> pasien didaftarkan di U-01, rekam medisnya tercatat di U-02, lalu kunjungannya muncul di dashboard U-03.</div>
+    <div style="background:var(--warn1);border:1px solid #F7CF85;border-radius:12px;padding:10px 16px;font-size:13px;color:#7A4A00"><b>Batas klinis (Bab 8.4):</b> tidak ada fitur diagnosis atau tindakan medis. Isian klinis hanya untuk latihan administrasi.</div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>12</span></div></section>
+
+<!-- =============== 13. MOCKUP U-04 INSIDEN/RCA =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">12 · Contoh Simulasi · U-04</div>
+  <h2 class="title">Pelaporan insiden dan analisis akar masalah (RCA)</h2>
+  <div class="mockwrap">
+    <div class="frame" style="height:510px">
+      <div class="bar"><i></i><i></i><i></i><div class="url">silakes.unisvet.ac.id/simulasi/u04/sesi/497/rca</div></div>
+      <div class="app">
+        <div class="side" style="background:var(--p9);border:0"><div class="brand" style="color:#fff;border-color:#24427E"><span class="lg" style="background:#fff;color:var(--p9)">+</span>Mutu & KP</div><div class="role" style="color:#9CB3DA">RS Contoh (fiktif)</div>
+          <div class="nav"><a style="color:#C9D6EE"><span class="d"></span>Laporan Insiden</a><a style="color:#C9D6EE"><span class="d"></span>Grading Risiko</a><a class="on" style="background:#1D4CA0;color:#fff"><span class="d" style="background:#fff"></span>RCA</a><a style="color:#C9D6EE"><span class="d"></span>FMEA</a><a style="color:#C9D6EE"><span class="d"></span>Indikator Mutu</a></div></div>
+        <div class="main">
+          <div class="simbar"><span>⚠ DATA SIMULASI – BUKAN DATA PASIEN NYATA</span><span>Kasus: Salah identifikasi pasien saat pengambilan sampel</span></div>
+          <div class="grid" style="grid-template-columns:1fr 1.25fr;gap:8px">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="box" style="position:relative"><h5>Ringkasan insiden</h5>
+                <table class="t"><tr><td class="note">Jenis</td><td><span class="chip warn">KNC</span></td></tr><tr><td class="note">Unit</td><td>Rawat Inap Mawar</td></tr><tr><td class="note">Dampak</td><td>Tidak ada cedera</td></tr><tr><td class="note">Grading</td><td><span class="chip" style="background:#FFF0C2;color:#8A6100">Kuning – risiko sedang</span></td></tr></table>
+                <div class="pin" style="right:-8px;top:-8px">1</div></div>
+              <div class="box" style="position:relative"><h5>Matriks risiko</h5>
+                <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:2px">
+                  <i style="height:13px;background:#9BE2B9"></i><i style="height:13px;background:#9BE2B9"></i><i style="height:13px;background:#FFE08A"></i><i style="height:13px;background:#FFB27A"></i><i style="height:13px;background:#F28B82"></i>
+                  <i style="height:13px;background:#9BE2B9"></i><i style="height:13px;background:#FFE08A"></i><i style="height:13px;background:#FFE08A;outline:2px solid var(--ink)"></i><i style="height:13px;background:#FFB27A"></i><i style="height:13px;background:#F28B82"></i>
+                  <i style="height:13px;background:#FFE08A"></i><i style="height:13px;background:#FFE08A"></i><i style="height:13px;background:#FFB27A"></i><i style="height:13px;background:#F28B82"></i><i style="height:13px;background:#F28B82"></i></div>
+                <div class="note" style="font-size:8.5px;margin-top:4px">Dampak × probabilitas, dihitung otomatis</div></div>
+            </div>
+            <div class="box" style="position:relative"><h5>Lembar kerja RCA <span class="chip gray">Fishbone</span></h5>
+              <svg viewBox="0 0 330 150" style="width:100%;height:150px;font-family:Heebo">
+                <line x1="20" y1="75" x2="270" y2="75" stroke="#0058E6" stroke-width="2.5"/><rect x="270" y="58" width="58" height="34" rx="5" fill="#0058E6"/><text x="299" y="72" fill="#fff" font-size="8" text-anchor="middle" font-weight="700">Salah</text><text x="299" y="83" fill="#fff" font-size="8" text-anchor="middle" font-weight="700">identifikasi</text>
+                <g stroke="#7FA9EE" stroke-width="1.5"><line x1="70" y1="20" x2="100" y2="75"/><line x1="150" y1="20" x2="180" y2="75"/><line x1="230" y1="20" x2="255" y2="75"/><line x1="70" y1="130" x2="100" y2="75"/><line x1="150" y1="130" x2="180" y2="75"/><line x1="230" y1="130" x2="255" y2="75"/></g>
+                <g font-size="8.5" font-weight="700" fill="#181D23"><text x="45" y="15">Manusia</text><text x="128" y="15">Prosedur</text><text x="210" y="15">Peralatan</text><text x="40" y="143">Lingkungan</text><text x="128" y="143">Komunikasi</text><text x="210" y="143">Kebijakan</text></g>
+                <g font-size="7" fill="#3A424D"><text x="78" y="40">Petugas baru</text><text x="160" y="40">Tidak cek 2 identitas</text><text x="236" y="40">Gelang tidak terbaca</text><text x="80" y="115">Bangsal penuh</text><text x="160" y="115">Handover tidak lengkap</text></g></svg>
+              <div class="fld" style="margin-top:4px"><label>5 Why: mengapa petugas tidak mengecek 2 identitas?</label><div class="inp">SOP belum disosialisasikan kepada petugas shift malam</div></div>
+              <div class="fld"><label>Rekomendasi / RTL</label><div class="inp">Sosialisasi SOP identifikasi + audit kepatuhan mingguan (PIC: Ka. Ruang)</div></div>
+              <div class="pin" style="right:-8px;top:-8px">2</div></div>
+          </div>
+          <div class="box" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;position:relative"><span>Diskusi kelompok: <b>4 komentar</b> · versi terakhir oleh Sari, 10:51</span><span class="btn">Kumpulkan analisis</span><div class="pin" style="left:-8px;top:-8px">3</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="exp"><div class="hdr">Penjelasan</div>
+      <div class="it"><div class="num">1</div><div><b>Laporan insiden dan grading</b><p>Mahasiswa mengisi laporan insiden dari kasus fiktif. Grading risiko dihitung dari matriks dampak × probabilitas.</p></div></div>
+      <div class="it"><div class="num">2</div><div><b>Alat analisis terpandu</b><p>Fishbone, 5 Why, dan FMEA tersedia dalam bentuk formulir, sehingga dosen tinggal menilai mutu analisisnya.</p></div></div>
+      <div class="it"><div class="num">3</div><div><b>Kerja kelompok</b><p>Anggota kelompok mengedit lembar yang sama, dan riwayat versinya tercatat untuk menilai kontribusi.</p></div></div>
+      <p class="note" style="margin-top:4px">Pola yang sama dipakai di unit lain, misalnya kartu stok U-05 dan register program U-06.</p>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>13</span></div></section>
+
+<!-- =============== 14. MOCKUP PENILAIAN =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">13 · Ruang Kerja Dosen</div>
+  <h2 class="title">Penilaian dengan rubrik</h2>
+  <div class="mockwrap">
+    <div class="frame" style="height:510px">
+      <div class="bar"><i></i><i></i><i></i><div class="url">silakes.unisvet.ac.id/dosen/penilaian/482/kelompok-3</div></div>
+      <div class="app">
+        <div class="side"><div class="brand"><span class="lg">S</span>SILAKES</div><div class="role">Dosen</div>
+          <div class="nav"><a><span class="d"></span>Beranda</a><a><span class="d"></span>Kelas Praktikum</a><a><span class="d"></span>Skenario</a><a><span class="d"></span>Bank Data Simulasi</a><a><span class="d"></span>Pantau Sesi</a><a class="on"><span class="d"></span>Penilaian</a><a><span class="d"></span>Booking Ruang</a></div></div>
+        <div class="main">
+          <div class="top"><h4>Penilaian · Kelompok 3 · Registrasi Rawat Jalan</h4><div style="display:flex;gap:6px"><span class="btn o">‹ Sebelumnya</span><span class="btn o">Berikutnya ›</span></div></div>
+          <div class="grid" style="grid-template-columns:1fr 1.2fr;gap:8px">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="box" style="position:relative"><h5>Hasil kerja</h5>
+                <table class="t"><tr><td>Pasien terdaftar</td><td><b>3/3</b></td></tr><tr><td>Verifikasi JKN benar</td><td><b>2/3</b> <span class="chip bad">1 salah</span></td></tr><tr><td>Antrean sesuai urutan</td><td><b>Ya</b></td></tr><tr><td>Waktu pengerjaan</td><td>98 menit</td></tr></table>
+                <span class="btn o" style="margin-top:6px">Lihat jejak aktivitas</span><div class="pin" style="right:-8px;top:-8px">1</div></div>
+              <div class="box"><h5>Refleksi mahasiswa</h5><div style="color:var(--ink2);font-size:9.5px">"Kami sempat salah memasukkan nomor kartu karena tidak mencocokkan tanggal lahir. Ke depan kami akan cek dua identitas dulu…"</div></div>
+            </div>
+            <div class="box" style="position:relative"><h5>Rubrik: Prosedur Administrasi <span class="chip">Bobot 100%</span></h5>
+              <table class="t"><tr><th>Kriteria</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Bobot</th></tr>
+                <tr><td>Ketepatan prosedur sesuai SOP</td><td>○</td><td>○</td><td style="color:var(--p)">●</td><td>○</td><td>30%</td></tr>
+                <tr><td>Akurasi data</td><td>○</td><td style="color:var(--p)">●</td><td>○</td><td>○</td><td>30%</td></tr>
+                <tr><td>Komunikasi dan kerja tim</td><td>○</td><td>○</td><td>○</td><td style="color:var(--p)">●</td><td>20%</td></tr>
+                <tr><td>Etika dan perlindungan data</td><td>○</td><td>○</td><td>○</td><td style="color:var(--p)">●</td><td>20%</td></tr></table>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;background:var(--p05);border-radius:6px;padding:6px 8px"><span>Nilai akhir</span><span style="font-family:Raleway;font-weight:800;font-size:18px;color:var(--p)">77,5</span></div>
+              <div class="fld" style="margin-top:8px"><label>Umpan balik untuk kelompok</label><div class="inp" style="height:36px;align-items:flex-start;padding-top:4px">Alur sudah baik. Perhatikan verifikasi identitas sebelum menyimpan data kepesertaan.</div></div>
+              <div style="display:flex;justify-content:space-between;margin-top:6px"><span class="note" style="font-size:9px">☐ Sesuaikan nilai per anggota</span><span class="btn">Simpan & kirim</span></div>
+              <div class="pin" style="right:-8px;top:-8px">2</div></div>
+          </div>
+          <div class="box" style="margin-top:8px;display:flex;gap:10px;align-items:center;position:relative"><span><b>Rekap kelas 4A:</b> 12 dinilai · 3 belum · rata-rata 79,2</span><span class="btn o">Ekspor Excel</span><span class="btn o">Unduh PDF</span><div class="pin" style="left:-8px;top:-8px">3</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="exp"><div class="hdr">Penjelasan</div>
+      <div class="it"><div class="num">1</div><div><b>Bukti kerja tersaji</b><p>Sistem merangkum hasil simulasi beserta jejak aktivitas (siapa mengerjakan apa), jadi dosen tidak perlu memeriksa berkas satu per satu.</p></div></div>
+      <div class="it"><div class="num">2</div><div><b>Rubrik terbuka</b><p>Sesuai Bab 6.4, rubrik sudah diumumkan ke mahasiswa sebelum praktik. Nilai dihitung otomatis dari bobot, dan dosen bisa menyesuaikan nilai per anggota kelompok.</p></div></div>
+      <div class="it"><div class="num">3</div><div><b>Rekap dan ekspor</b><p>Rekap per kelas atau per CPMK bisa diunduh ke Excel/PDF untuk dimasukkan ke SIAKAD atau dokumen akreditasi.</p></div></div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>14</span></div></section>
+
+<!-- =============== 15. MOCKUP LABORAN =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">14 · Ruang Kerja Laboran / PLP</div>
+  <h2 class="title">Jadwal, inventaris, dan logbook lab</h2>
+  <div class="mockwrap">
+    <div class="frame" style="height:510px">
+      <div class="bar"><i></i><i></i><i></i><div class="url">silakes.unisvet.ac.id/lab/jadwal</div></div>
+      <div class="app">
+        <div class="side"><div class="brand"><span class="lg">S</span>SILAKES</div><div class="role">Laboran / PLP</div>
+          <div class="nav"><a><span class="d"></span>Beranda</a><a class="on"><span class="d"></span>Jadwal & Booking</a><a><span class="d"></span>Inventaris</a><a><span class="d"></span>Peminjaman</a><a><span class="d"></span>Pemeliharaan</a><a><span class="d"></span>Kerusakan</a><a><span class="d"></span>Logbook</a><a><span class="d"></span>Checklist</a></div></div>
+        <div class="main">
+          <div class="top"><h4>Jadwal Lab · 22–26 Des</h4><div style="display:flex;gap:6px"><span class="chip warn">2 booking menunggu</span><span class="btn">+ Booking</span></div></div>
+          <div class="box" style="position:relative;padding:6px">
+            <div style="display:grid;grid-template-columns:70px repeat(5,1fr);gap:3px;font-size:9px">
+              <div></div><div style="text-align:center;font-weight:700">Sen</div><div style="text-align:center;font-weight:700">Sel</div><div style="text-align:center;font-weight:700">Rab</div><div style="text-align:center;font-weight:700">Kam</div><div style="text-align:center;font-weight:700">Jum</div>
+              <div class="note">Ruang Terpadu</div><div style="background:var(--p05);border-left:3px solid var(--p);padding:3px;border-radius:3px">08.00 Adm Pelayanan 4A</div><div></div><div style="background:var(--p05);border-left:3px solid var(--p);padding:3px;border-radius:3px">08.00 Rekam Medis 4B</div><div></div><div style="background:var(--warn1);border-left:3px solid var(--warn);padding:3px;border-radius:3px">Menunggu: Penelitian</div>
+              <div class="note">Area Komputer</div><div></div><div style="background:#E0F5F4;border-left:3px solid var(--teal);padding:3px;border-radius:3px">10.00 SIK 4C</div><div style="background:var(--p05);border-left:3px solid var(--p);padding:3px;border-radius:3px">13.00 Mutu 6A</div><div style="background:#E0F5F4;border-left:3px solid var(--teal);padding:3px;border-radius:3px">10.00 Statistik 2A</div><div></div>
+            </div><div class="pin" style="right:-8px;top:-8px">1</div></div>
+          <div class="grid" style="grid-template-columns:1.35fr 1fr;gap:8px;margin-top:8px">
+            <div class="box" style="position:relative"><h5>Inventaris <span class="note">Lampiran 2</span></h5>
+              <table class="t"><tr><th>Kode</th><th>Nama alat</th><th>Unit</th><th>Jml</th><th>Kondisi</th></tr>
+                <tr><td>U03-001</td><td>Laptop praktik</td><td>U-03</td><td>10</td><td><span class="chip ok">Baik 9</span> <span class="chip bad">Rusak 1</span></td></tr>
+                <tr><td>U01-004</td><td>Scanner dokumen</td><td>U-01</td><td>1</td><td><span class="chip ok">Baik</span></td></tr>
+                <tr><td>U02-010</td><td>Filling cabinet</td><td>U-02</td><td>2</td><td><span class="chip ok">Baik</span></td></tr>
+                <tr><td>U04-002</td><td>LCD proyektor</td><td>U-04</td><td>1</td><td><span class="chip warn">Servis</span></td></tr></table>
+              <div class="pin" style="right:-8px;top:-8px">2</div></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="box" style="position:relative"><h5>Checklist kesiapan · Sen 08.00</h5>
+                <div>☑ Komputer menyala dan terhubung ke jaringan</div><div>☑ Dokumen simulasi tersedia</div><div>☐ Printer: kertas habis</div><div>☑ Jalur evakuasi bebas</div>
+                <div class="pin" style="right:-8px;top:-8px">3</div></div>
+              <div class="box"><h5>Pemeliharaan terjadwal</h5><div>Servis PC & jaringan · <span class="chip warn">7 hari lagi</span></div><div>Stok opname semester · <span class="chip gray">Jan 2027</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="exp"><div class="hdr">Penjelasan</div>
+      <div class="it"><div class="num">1</div><div><b>Kalender ruang/zona</b><p>Booking dari dosen, penelitian, atau pengabdian masuk ke sini. Laboran menyetujuinya, dan sistem menolak jadwal yang bentrok atau melebihi kapasitas.</p></div></div>
+      <div class="it"><div class="num">2</div><div><b>Inventaris per unit</b><p>Kolomnya mengikuti formulir Lampiran 2 (kode, spesifikasi, jumlah, kondisi, lokasi, PIC). Bisa dicetak sebagai label QR.</p></div></div>
+      <div class="it"><div class="num">3</div><div><b>Checklist digital</b><p>Checklist kesiapan dan penutupan per sesi menjadi bukti indikator "alat siap ≥95%". Logbook (Lampiran 3) terisi otomatis dari sesi yang selesai.</p></div></div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>15</span></div></section>
+
+<!-- =============== 16. MOCKUP KEPALA LAB =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">15 · Ruang Kerja Kepala Lab</div>
+  <h2 class="title">Monitoring indikator, audit, dan tindak lanjut</h2>
+  <div class="mockwrap">
+    <div class="frame" style="height:510px">
+      <div class="bar"><i></i><i></i><i></i><div class="url">silakes.unisvet.ac.id/admin/mutu</div></div>
+      <div class="app">
+        <div class="side"><div class="brand"><span class="lg">S</span>SILAKES</div><div class="role">Kepala Lab</div>
+          <div class="nav"><a><span class="d"></span>Beranda</a><a class="on"><span class="d"></span>Indikator Mutu</a><a><span class="d"></span>Audit Kelayakan</a><a><span class="d"></span>RTL Temuan</a><a><span class="d"></span>Survei Kepuasan</a><a><span class="d"></span>Pengguna</a><a><span class="d"></span>Data Induk</a><a><span class="d"></span>Laporan</a></div></div>
+        <div class="main">
+          <div class="top"><h4>Indikator Monitoring · Semester Genap 2026/2027</h4><span class="btn o">Unduh laporan semester</span></div>
+          <div class="box" style="position:relative"><table class="t"><tr><th>#</th><th>Indikator (Bab 9.1)</th><th>Target</th><th>Capaian</th><th></th></tr>
+            <tr><td>1</td><td>Ketersediaan dokumen pengelolaan wajib</td><td>100%</td><td><b>92%</b></td><td><span class="chip warn">Belum</span></td></tr>
+            <tr><td>2</td><td>Kesesuaian alat dengan praktikum prioritas</td><td>≥80%</td><td><b>84%</b></td><td><span class="chip ok">Tercapai</span></td></tr>
+            <tr><td>3</td><td>Kesiapan alat sebelum praktikum</td><td>≥95%</td><td><b>96%</b></td><td><span class="chip ok">Tercapai</span></td></tr>
+            <tr><td>4</td><td>Praktikum terlaksana sesuai jadwal</td><td>≥90%</td><td><b>93%</b></td><td><span class="chip ok">Tercapai</span></td></tr>
+            <tr><td>5</td><td>Pemeliharaan terencana terlaksana</td><td>100%</td><td><b>100%</b></td><td><span class="chip ok">Tercapai</span></td></tr>
+            <tr><td>6</td><td>Evaluasi kepuasan pengguna</td><td>1×/smt</td><td><b>1×</b></td><td><span class="chip ok">Tercapai</span></td></tr>
+            <tr><td>7</td><td>Temuan audit punya PIC dan target</td><td>100%</td><td><b>80%</b></td><td><span class="chip bad">Perlu RTL</span></td></tr></table>
+            <div class="pin" style="right:-8px;top:-8px">1</div></div>
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+            <div class="box" style="position:relative"><h5>Audit kelayakan <span class="note">Lampiran 1</span></h5>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:9.5px"><span>A. Ruang & prasarana</span><span class="chip ok">Sesuai</span><span>B. Organisasi & SDM</span><span class="chip ok">Sesuai</span><span>C. Sarana & inventaris</span><span class="chip ok">Sesuai</span><span>E. Dokumen & SI</span><span class="chip bad">Belum</span><span>F. Keselamatan & etika</span><span class="chip ok">Sesuai</span></div>
+              <div class="pin" style="right:-8px;top:-8px">2</div></div>
+            <div class="box" style="position:relative"><h5>RTL temuan <span class="note">Lampiran 4</span></h5>
+              <table class="t"><tr><td>SOP peminjaman belum disahkan</td><td>PIC: Koord.</td><td><span class="chip warn">31 Jan</span></td></tr><tr><td>APAR kedaluwarsa</td><td>PIC: Laboran</td><td><span class="chip ok">Selesai</span></td></tr><tr><td>Tanpa PIC</td><td>–</td><td><span class="chip bad">Tetapkan</span></td></tr></table>
+              <div class="pin" style="right:-8px;top:-8px">3</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="exp"><div class="hdr">Penjelasan</div>
+      <div class="it"><div class="num">1</div><div><b>7 indikator terhitung otomatis</b><p>Angka capaian diambil dari data harian: checklist, jadwal, logbook, dan pemeliharaan. Tidak perlu rekap manual menjelang audit.</p></div></div>
+      <div class="it"><div class="num">2</div><div><b>Checklist audit digital</b><p>Aspek A–G pada Lampiran 1 diisi beserta bukti objektif (berkas/foto) dan status Sesuai, Belum, atau N/A.</p></div></div>
+      <div class="it"><div class="num">3</div><div><b>Temuan jadi RTL</b><p>Setiap temuan "Belum" otomatis menjadi baris RTL yang wajib punya PIC, tenggat, dan bukti penyelesaian (Bab 9.2).</p></div></div>
+      <p class="note" style="margin-top:4px">Laporan semester untuk Prodi, Fakultas, dan LPM bisa diunduh sekali klik.</p>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>16</span></div></section>
+
+<!-- =============== 17. KEAMANAN & ETIKA =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">16 · Keamanan, Keselamatan & Etika</div>
+  <h2 class="title">Cara SILAKES menjalankan Bab VIII</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:18px;margin-top:24px">
+    <div class="card"><h3>Perlindungan data</h3><ul style="line-height:1.75">
+      <li><b>Hanya data fiktif:</b> generator data pasien sintetis tersedia. Saat impor Excel, sistem memperingatkan bila ada pola NIK atau nama yang tampak asli.</li>
+      <li><b>Label permanen:</b> "DATA SIMULASI – BUKAN DATA PASIEN NYATA" tampil di setiap layar simulasi, dokumen cetak, dan ekspor.</li>
+      <li><b>Akses berbasis peran:</b> mahasiswa hanya melihat sesi dan kelompoknya sendiri.</li>
+      <li><b>Kata sandi aman:</b> kata sandi terenkripsi, ada batas percobaan login, dan reset dilakukan oleh admin.</li>
+      <li><b>Pembersihan data:</b> data sesi diarsipkan atau dihapus sesuai kebijakan di akhir semester (Bab 7.3).</li></ul></div>
+    <div class="card"><h3>Keselamatan dan tata tertib lab</h3><ul style="line-height:1.75">
+      <li><b>Halaman tata tertib dan SOP darurat</b> dengan nomor darurat, jalur evakuasi, dan lokasi APAR/P3K (Bab 8.2).</li>
+      <li><b>Checklist K3</b> masuk dalam checklist kesiapan sesi: kabel, jalur sirkulasi, dan kondisi listrik.</li>
+      <li><b>Laporan kerusakan/kejadian</b> bisa dibuat dosen atau mahasiswa dan langsung diterima laboran.</li>
+      <li><b>Pernyataan etika:</b> mahasiswa menyetujui pakta kerahasiaan sebelum sesi pertama (Bab 8.3 butir 4).</li>
+      <li><b>Jejak audit:</b> siapa mengubah apa dan kapan, untuk data inventaris dan nilai.</li></ul></div>
+  </div>
+  <div style="margin-top:18px;background:var(--p9);color:#fff;border-radius:14px;padding:16px 22px;display:flex;gap:18px;align-items:center">
+    <div style="font-family:Raleway;font-weight:800;font-size:18px;flex:none">Batas tegas</div>
+    <div style="font-size:14px;opacity:.92">SILAKES tidak menyimpan rekam medis pasien nyata, tidak terhubung ke BPJS/SATUSEHAT produksi, dan tidak menyediakan fitur diagnosis atau tindakan klinis. Semua "bridging" hanya tiruan untuk latihan.</div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>17</span></div></section>
+
+<!-- =============== 18. TEKNOLOGI & TAHAPAN =============== -->
+<section class="slide"><div class="pad">
+  <div class="kicker">17 · Teknologi & Tahapan</div>
+  <h2 class="title">Dibangun bertahap, mengikuti Bab 9.3</h2>
+  <div style="display:grid;grid-template-columns:330px 1fr;gap:22px;margin-top:22px">
+    <div class="card" style="background:var(--p02);border-color:var(--p1)"><h3>Teknologi</h3>
+      <table class="t" style="font-size:12.5px"><tr><td class="note">Framework</td><td><b>Laravel 13</b> (PHP 8.3+)</td></tr><tr><td class="note">Antarmuka</td><td><b>Livewire + Alpine.js</b></td></tr><tr><td class="note">Tampilan</td><td><b>Tailwind CSS</b></td></tr><tr><td class="note">Database</td><td>MySQL / MariaDB</td></tr><tr><td class="note">Hak akses</td><td>Role & permission</td></tr><tr><td class="note">Laporan</td><td>Ekspor PDF & Excel</td></tr><tr><td class="note">Hosting</td><td>Server kampus / VPS</td></tr></table>
+      <p class="note" style="margin-top:10px">Semua berbasis web dan berjalan di browser komputer lab tanpa instalasi tambahan.</p></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="border-left:5px solid var(--p);padding:14px 18px"><div style="display:flex;justify-content:space-between"><h3>Tahap 1: Pemenuhan dasar (MVP)</h3><span class="chip">± 2–3 bulan</span></div>
+        <p>Login dan 4 peran, data induk (unit, MK, CPMK), kelas praktikum, penyusun skenario dan rubrik, <b>simulasi U-01 dan U-02</b>, penilaian, jadwal dan booking, inventaris, logbook, checklist kesiapan.</p></div>
+      <div class="card" style="border-left:5px solid var(--teal);padding:14px 18px"><div style="display:flex;justify-content:space-between"><h3>Tahap 2: Integrasi digital</h3><span class="chip" style="background:#E0F5F4;color:#0B7A76">± 2–3 bulan</span></div>
+        <p>Simulasi <b>U-03 (dashboard), U-04 (insiden, RCA, FMEA), U-05 (stok, anggaran, klaim)</b>, skenario lintas unit, pantau sesi langsung, peminjaman dan pemeliharaan, indikator mutu otomatis.</p></div>
+      <div class="card" style="border-left:5px solid var(--vio);padding:14px 18px"><div style="display:flex;justify-content:space-between"><h3>Tahap 3: Pengembangan unggulan</h3><span class="chip" style="background:#EEEAFF;color:#4E30D6">lanjutan</span></div>
+        <p>Simulasi <b>U-06 Puskesmas</b>, simulasi manajemen fasilitas terintegrasi, analitik nilai per CPMK, audit dan RTL lengkap, survei kepuasan, simulasi kebijakan.</p></div>
+    </div>
+  </div>
+</div>
+<div class="foot"><span><b>SILAKES</b> · Rancangan Web Lab Administrasi Kesehatan</span><span>18</span></div></section>
+
+<!-- =============== 19. MASUKAN =============== -->
+<section class="slide" style="background:linear-gradient(135deg,#0B2A66 0%,#0046B8 60%,#0058E6 100%);color:#fff"><div class="pad">
+  <div class="kicker" style="color:#9CC2FF">18 · Diskusi</div>
+  <h2 class="title" style="color:#fff">Masukan yang kami perlukan dari Bapak/Ibu Dosen</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px;margin-top:26px">
+    <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px 20px"><div style="font-family:Raleway;font-weight:800;font-size:17px">1. Prioritas unit simulasi</div><div style="opacity:.85;font-size:14px;margin-top:4px">Apakah Tahap 1 cukup dimulai dari U-01 dan U-02, atau ada unit lain yang lebih mendesak untuk semester depan?</div></div>
+    <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px 20px"><div style="font-family:Raleway;font-weight:800;font-size:17px">2. Skenario dan contoh kasus</div><div style="opacity:.85;font-size:14px;margin-top:4px">Modul, RPS, SOP, atau contoh kasus yang sudah dipakai di kelas, untuk dijadikan skenario awal dan paket data fiktif.</div></div>
+    <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px 20px"><div style="font-family:Raleway;font-weight:800;font-size:17px">3. Rubrik penilaian</div><div style="opacity:.85;font-size:14px;margin-top:4px">Format rubrik dan bobot yang biasa dipakai, serta apakah nilai perlu diekspor ke format SIAKAD tertentu.</div></div>
+    <div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px 20px"><div style="font-family:Raleway;font-weight:800;font-size:17px">4. Akun dan hosting</div><div style="opacity:.85;font-size:14px;margin-top:4px">Daftar mata kuliah, dosen, dan kelas, apakah login memakai akun kampus, serta di server mana web ini akan dipasang.</div></div>
+  </div>
+  <div style="position:absolute;left:60px;right:60px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div><div style="font-family:Raleway;font-weight:800;font-size:40px">Terima kasih</div><div style="opacity:.8;font-size:14px">Rancangan ini masih awal dan akan disesuaikan dengan masukan Bapak/Ibu.</div></div>
+    <div style="background:#fff;border-radius:12px;padding:6px 10px"><img src="assets/logo-ivet.png" style="height:56px;display:block"></div>
+  </div>
+</div></section>
+
+</body>
+</html>

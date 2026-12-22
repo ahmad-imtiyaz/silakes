@@ -1,0 +1,31 @@
+# Laravel
+/vendor/
+/node_modules/
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+auth.json
+
+# Editor & OS
+/.idea
+/.vscode
+/.fleet
+/.nova
+/.zed
+.DS_Store
+Thumbs.db
+
+# Claude Code (pengaturan lokal pribadi)
+.claude/settings.local.json
+
+# Dokumen & aset resmi kampus: tetap di lokal, tidak diunggah ke repo publik
+/Panduan Standar Minimal Laboratorium Administrasi Kesehatan Universitas Ivet.pdf
+/docs/deck/assets/logo-ivet.png
