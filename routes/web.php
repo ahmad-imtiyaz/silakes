@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
         Route::livewire('/', AdminHome::class)->name('home');
     });
 
+    require __DIR__.'/simulation.php';
 });
 
 require __DIR__.'/settings.php';

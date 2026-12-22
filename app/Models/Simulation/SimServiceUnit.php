@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Unit layanan: poli, IGD, penunjang, rekam medis, kasir, admisi.
+ *
+ * @property-read int|null $active_count Jumlah kunjungan aktif, hanya terisi bila dimuat dengan withCount (layar antrean).
  */
 #[Fillable(['sim_workspace_id', 'sim_facility_id', 'code', 'name', 'type', 'is_active'])]
 class SimServiceUnit extends Model

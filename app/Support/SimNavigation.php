@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\SimAbility;
+use App\Simulation\SimGate;
+
+/**
+ * Menu ruang simulasi. Menu hanya tampil bila peran aktif memiliki salah satu izinnya
+ * (AGENT.md §2.5b: peran simulasi membatasi menu dan tindakan). Dosen pengampu melihat semuanya (§4.2).
+ */
+final class SimNavigation
+{
+    /**
+     * @return list<array{heading: string, items: list<array{label: string, route: string, icon: string}>}>
+     */
+    public static function for(SimGate $gate, bool $supervisor = false): array
+    {
+        $groups = [
+            'Pelayanan (U-01)' => [
+                ['label' => 'Pendaftaran', 'route' => 'sim.registration', 'icon' => 'identification', 'abilities' => [SimAbility::RegisterPatient, SimAbility::RegisterVisit]],
+                ['label' => 'Antrean & Poli', 'route' => 'sim.queue', 'icon' => 'queue-list', 'abilities' => [SimAbility::ServeVisit, SimAbility::RegisterVisit, SimAbility::ViewClinicalContent]],
+                ['label' => 'Penunjang', 'route' => 'sim.ancillary', 'icon' => 'beaker', 'abilities' => [SimAbility::ProcessAncillary, SimAbility::OrderAncillary]],
+                ['label' => 'Rawat Inap', 'route' => 'sim.inpatient', 'icon' => 'home-modern', 'abilities' => [SimAbility::ManageAdmission, SimAbility::ViewClinicalContent]],
+            ],
+        ];
+
+        $menu = [];
+
+        foreach ($groups as $heading => $items) {
+            // Dosen pengampu (mode pantau) melihat semua menu dalam mode baca.
+            $visible = array_values(array_filter($items, fn (array $item) => $supervisor || collect($item['abilities'])->contains(fn (SimAbility $a) => $gate->allows($a))));
+
+            if ($visible !== []) {
+                $menu[] = [
+                    'heading' => $heading,
+                    'items' => array_map(fn (array $item) => ['label' => $item['label'], 'route' => $item['route'], 'icon' => $item['icon']], $visible),
+                ];
+            }
+        }
+
+        return $menu;
+    }
+}

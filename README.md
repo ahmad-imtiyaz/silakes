@@ -44,6 +44,19 @@ Kata sandi semua akun: `password`. Login bisa memakai **email, NIM, atau NIDN**.
 | Laboran | `laboran@silakes.test` |
 | Mahasiswa | NIM `9926010001` s.d. `9926010040` |
 
+## Mencoba alur praktikum (U-01)
+
+1. Masuk sebagai **dosen1** → *Sesi Praktikum* → buka sesi kelas 4A → **Siapkan sesi** → **Buka sesi**. Catat kode presensi.
+2. Di jendela lain (mis. mode penyamaran), masuk sebagai mahasiswa kelas 4A (NIM `9926010001`–`9926010020`) → *Praktikum* → isi kode presensi → **Masuk ruang simulasi**.
+3. Di ruang simulasi, ganti peran lewat pemilih **Bertugas sebagai** (peran bisa ditambah dosen lewat ikon pensil di halaman sesi):
+   - Petugas Loket: *Pendaftaran* (cari `SIM-000007`) → *Antrean & Poli* → Panggil → Layani
+   - Petugas Pelayanan: catat layanan, minta pemeriksaan lab
+   - Petugas Penunjang: *Penunjang* → Proses → Kirim hasil
+   - Petugas Admisi/Bangsal: dari detail kunjungan klik **Rawat inap** → pilih tempat tidur → Pindah → Pulang
+4. Dosen bisa **Pantau** (mode baca) atau **Reset** ruang simulasi (hasil kerja diarsipkan dulu).
+
+Versi terminal tanpa tampilan: `php artisan sim:walkthrough` (`--reset` untuk mengulang).
+
 ## Pemeriksaan kode
 
 ```bash
