@@ -6,6 +6,9 @@ use App\Enums\ReportStatus;
 use App\Enums\ReportType;
 use App\Models\Concerns\BelongsToWorkspace;
 use App\Models\User;
+use App\Simulation\Reports\ReportBuilder;
+use App\Simulation\Reports\ReportFilters;
+use App\Simulation\Reports\ReportTable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Laporan U-03; angka disalin ke result_snapshot saat final.
  */
-#[Fillable(['sim_workspace_id', 'sim_facility_id', 'type', 'period_start', 'period_end', 'filters', 'result_snapshot', 'status', 'generated_by', 'finalized_at'])]
+#[Fillable(['sim_workspace_id', 'sim_facility_id', 'type', 'title', 'period_start', 'period_end', 'filters', 'result_snapshot', 'notes', 'status', 'generated_by', 'finalized_by', 'finalized_at'])]
 class SimReport extends Model
 {
     use BelongsToWorkspace;
@@ -34,6 +37,45 @@ class SimReport extends Model
         ];
     }
 
+    /** Saringan laporan (periode dari kolom tanggal, unit & penjamin dari filters). */
+    public function reportFilters(): ReportFilters
+    {
+        return ReportFilters::fromArray([
+            ...($this->filters ?? []),
+            'from' => $this->period_start->toDateString(),
+            'to' => $this->period_end->toDateString(),
+        ]);
+    }
+
+    /**
+     * Tabel laporan: draf dihitung ulang dari data terbaru, final memakai angka yang dibekukan.
+     */
+    public function table(): ReportTable
+    {
+        if ($this->status === ReportStatus::Final && is_array($this->result_snapshot['table'] ?? null)) {
+            return ReportTable::fromArray($this->result_snapshot['table']);
+        }
+
+        return app(ReportBuilder::class)->build($this->type, $this->reportFilters());
+    }
+
+    /**
+     * Keterangan saringan; untuk laporan final memakai salinan saat difinalisasi.
+     *
+     * @return array{period: string, unit: string, payer: string}
+     */
+    public function filterLabels(): array
+    {
+        if ($this->status === ReportStatus::Final && is_array($this->result_snapshot['labels'] ?? null)) {
+            /** @var array{period: string, unit: string, payer: string} $labels */
+            $labels = $this->result_snapshot['labels'];
+
+            return $labels;
+        }
+
+        return $this->reportFilters()->labels();
+    }
+
     /**
      * @return BelongsTo<SimFacility, $this>
      */
@@ -48,5 +90,13 @@ class SimReport extends Model
     public function generator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'generated_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function finalizer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'finalized_by');
     }
 }

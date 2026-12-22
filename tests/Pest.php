@@ -120,6 +120,30 @@ function rsuDataset(): SimDataset
 }
 
 /**
+ * Paket "Data Sebulan" (paket dasar + riwayat 30 hari untuk latihan U-03).
+ */
+function monthDataset(): SimDataset
+{
+    if (! SimDataset::query()->where('name', RsuSehatBersamaDataset::MONTH_NAME)->exists()) {
+        app(SimDatasetSeeder::class)->run();
+    }
+
+    return SimDataset::query()->where('name', RsuSehatBersamaDataset::MONTH_NAME)->firstOrFail();
+}
+
+/**
+ * Workspace yang sudah diisi paket "Data Sebulan".
+ */
+function monthWorkspace(string $label = 'A'): SimWorkspace
+{
+    $workspace = createWorkspace($label);
+    $workspace->session->scenario->update(['sim_dataset_id' => monthDataset()->id]);
+    app(SimWorkspaceSeeder::class)->seed($workspace, monthDataset());
+
+    return $workspace->refresh();
+}
+
+/**
  * Workspace yang sudah diisi paket data RSU Sehat Bersama.
  */
 function seededWorkspace(string $label = 'A'): SimWorkspace

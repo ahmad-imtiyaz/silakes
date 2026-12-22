@@ -44,6 +44,7 @@ class SimWorkspaceSeeder
         private CurrentWorkspace $current,
         private SimNumberGenerator $numbers,
         private VisitServiceRecorder $services,
+        private BulkHistoryCopier $bulkHistory,
     ) {}
 
     public function seed(SimWorkspace $workspace, SimDataset $dataset): void
@@ -162,6 +163,15 @@ class SimWorkspaceSeeder
                 'patients' => $patients,
             ]);
         }
+
+        // Paket "Data Sebulan": riwayat 30 hari yang sudah tuntas, untuk latihan rekap & laporan U-03.
+        $this->bulkHistory->copy($workspace, $this->rows($payload, 'bulk_history'), [
+            'facility' => $facilityId,
+            'units' => $units,
+            'payers' => $payers,
+            'employees' => $employees,
+            'patients' => $patients,
+        ]);
     }
 
     /**

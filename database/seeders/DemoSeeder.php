@@ -31,6 +31,9 @@ use Illuminate\Support\Facades\Hash;
  * - dosen1..3@silakes.test, NIDN 9900000001..3 (Dosen)
  * - laboran@silakes.test (Laboran)
  * - 40 mahasiswa, NIM 9926010001..9926010040
+ *
+ * Aman dijalankan ulang: akun, kelas, dan skenario yang sudah ada tidak diubah, dan sesi
+ * yang sudah berjalan tidak dikembalikan ke status terencana.
  */
 class DemoSeeder extends Seeder
 {
@@ -60,11 +63,14 @@ class DemoSeeder extends Seeder
         $term = AcademicTerm::query()->where('is_active', true)->firstOrFail();
         $room = Room::query()->where('name', 'Ruang Praktik Terpadu')->firstOrFail();
         $dataset = SimDataset::query()->where('name', RsuSehatBersamaDataset::NAME)->firstOrFail();
+        $monthDataset = SimDataset::query()->where('name', RsuSehatBersamaDataset::MONTH_NAME)->firstOrFail();
         $rubricTemplate = $this->rubricTemplate($head);
 
         $classes = [
             ['ADK-202', '4A', $lecturers[0], $students->slice(0, 20)],
             ['ADK-203', '4B', $lecturers[1], $students->slice(20, 20)],
+            // Mahasiswa 4B juga mengambil Sistem Informasi Kesehatan (U-03) dengan Dosen 3.
+            ['ADK-204', '4B', $lecturers[2], $students->slice(20, 20)],
         ];
 
         foreach ($classes as [$courseCode, $name, $lecturer, $members]) {
@@ -122,6 +128,21 @@ class DemoSeeder extends Seeder
                     [SimRole::Analyst, 'Pastikan kunjungan dan pendapatan muncul di dasbor dan laporan.'],
                 ],
             ],
+            [
+                'course' => 'ADK-204', 'owner' => $lecturers[2], 'units' => ['U-03'], 'dataset' => $monthDataset,
+                'title' => 'Membaca dasbor dan menyusun laporan bulanan rumah sakit',
+                'objective' => 'Membaca indikator operasional (kunjungan, waktu tunggu, BOR/ALOS/BTO/TOI, pendapatan, kelengkapan RME), menelusuri angka ke data sumber, lalu menyusun laporan final.',
+                'roles' => [SimRole::DataOperator, SimRole::Analyst, SimRole::Executive],
+                'steps' => [
+                    [SimRole::Analyst, 'Buka Dasbor dengan periode 30 hari terakhir. Catat jumlah kunjungan, median waktu tunggu, dan BOR.'],
+                    [SimRole::Analyst, 'Klik ikon i pada BOR, lalu jelaskan rumusnya dengan kata-kata sendiri. Bandingkan dengan nilai acuan.'],
+                    [SimRole::DataOperator, 'Saring unit IGD, lalu telusuri angka kunjungannya ke Data Sumber. Cocokkan jumlah barisnya.'],
+                    [SimRole::Analyst, 'Susun rekap Indikator tempat tidur, simpan sebagai laporan, dan tulis catatan analisis.'],
+                    [SimRole::DataOperator, 'Ekspor laporan ke Excel dan pastikan angkanya sama dengan di layar.'],
+                    [SimRole::Analyst, 'Finalisasi laporan setelah diperiksa.'],
+                    [SimRole::Executive, 'Sebagai pimpinan, baca laporan final. Pastikan menu Data Sumber tidak tersedia.'],
+                ],
+            ],
         ];
 
         $unitIds = Unit::query()->pluck('id', 'code');
@@ -129,10 +150,15 @@ class DemoSeeder extends Seeder
         foreach ($scenarios as $data) {
             $course = Course::query()->where('code', $data['course'])->firstOrFail();
 
-            $scenario = Scenario::query()->updateOrCreate(['title' => $data['title']], [
+            $scenario = Scenario::query()->firstOrNew(['title' => $data['title']]);
+            if ($scenario->exists) {
+                continue; // sudah ada: biarkan (mungkin sudah dipakai sesi)
+            }
+
+            $scenario->fill([
                 'owner_id' => $data['owner']->id,
                 'course_id' => $course->id,
-                'sim_dataset_id' => $dataset->id,
+                'sim_dataset_id' => ($data['dataset'] ?? $dataset)->id,
                 'rubric_id' => $this->copyRubric($rubricTemplate, $data['owner'], $data['title'])->id,
                 'objective' => $data['objective'],
                 'briefing' => '<p>Gunakan hanya data simulasi. Kerjakan sesuai peran yang dibagikan dosen.</p>',
@@ -140,17 +166,15 @@ class DemoSeeder extends Seeder
                 'type' => ScenarioType::Practicum,
                 'duration_minutes' => 100,
                 'status' => ScenarioStatus::Published,
-            ]);
+            ])->save();
 
             $scenario->units()->sync($unitIds->only($data['units'])->values());
             $scenario->cpmks()->sync($course->cpmks()->pluck('id'));
 
-            $scenario->steps()->delete();
             foreach ($data['steps'] as $position => [$role, $instruction]) {
                 $scenario->steps()->create(['position' => $position + 1, 'instruction' => $instruction, 'required_sim_role' => $role]);
             }
 
-            $scenario->roleTemplates()->delete();
             foreach ($data['roles'] as $role) {
                 $scenario->roleTemplates()->create(['sim_role' => $role]);
             }
@@ -164,7 +188,7 @@ class DemoSeeder extends Seeder
                 continue;
             }
 
-            PracticumSession::query()->updateOrCreate(
+            PracticumSession::query()->firstOrCreate(
                 ['scenario_id' => $scenario->id, 'practicum_class_id' => $class->id],
                 [
                     'room_id' => $room->id,
@@ -181,7 +205,8 @@ class DemoSeeder extends Seeder
      */
     private function user(string $name, string $email, AppRole $role, array $extra = []): User
     {
-        $user = User::query()->updateOrCreate(['email' => $email], [
+        // Akun yang sudah ada tidak diubah (kata sandi yang sudah diganti tetap berlaku).
+        $user = User::query()->firstOrCreate(['email' => $email], [
             'name' => $name,
             'password' => $this->password,
             'is_active' => true,

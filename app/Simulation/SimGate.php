@@ -14,7 +14,7 @@ class SimGate
     /**
      * Dosen pengampu hanya membaca: isi klinis dan laporan, tanpa mengubah data.
      */
-    private const SUPERVISOR_ABILITIES = [SimAbility::ViewClinicalContent, SimAbility::ViewReports];
+    private const SUPERVISOR_ABILITIES = [SimAbility::ViewClinicalContent, SimAbility::ViewReports, SimAbility::ViewSourceData];
 
     public function __construct(private CurrentWorkspace $current) {}
 

@@ -8,7 +8,6 @@ use App\Models\Simulation\SimPayer;
 use App\Models\Simulation\SimServiceType;
 use App\Models\Simulation\SimTariff;
 use Carbon\CarbonInterface;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Mencari tarif yang berlaku untuk satu layanan pada satu waktu.
@@ -22,21 +21,13 @@ class TariffResolver
 {
     public function resolve(SimServiceType $serviceType, ?SimPayer $payer, ?BedClass $bedClass, CarbonInterface $at): SimTariff
     {
-        $date = $at->toDateString();
-
-        $tariff = SimTariff::query()
-            ->where('sim_service_type_id', $serviceType->id)
-            ->whereDate('valid_from', '<=', $date)
-            ->where(fn (Builder $q) => $q->whereNull('valid_to')->orWhereDate('valid_to', '>=', $date))
-            ->where(fn (Builder $q) => $q->whereNull('sim_payer_id')->orWhere('sim_payer_id', $payer?->id))
-            ->where(fn (Builder $q) => $q->whereNull('bed_class')->orWhere('bed_class', $bedClass?->value))
-            ->get()
-            ->sortByDesc(fn (SimTariff $t) => [
-                $t->sim_payer_id !== null ? 1 : 0,
-                $t->bed_class !== null ? 1 : 0,
-                $t->valid_from->timestamp,
-            ])
-            ->first();
+        $tariff = self::pick(
+            SimTariff::query()->where('sim_service_type_id', $serviceType->id)->get(),
+            $serviceType->id,
+            $payer?->id,
+            $bedClass,
+            $at,
+        );
 
         if ($tariff === null) {
             $class = $bedClass !== null ? " ({$bedClass->label()})" : '';
@@ -45,5 +36,29 @@ class TariffResolver
         }
 
         return $tariff;
+    }
+
+    /**
+     * Aturan pemilihan tarif yang sama, dijalankan pada daftar tarif yang sudah dimuat
+     * (dipakai juga saat mengisi riwayat paket data secara massal).
+     *
+     * @param  iterable<SimTariff>  $tariffs
+     */
+    public static function pick(iterable $tariffs, int $serviceTypeId, ?int $payerId, ?BedClass $bedClass, CarbonInterface $at): ?SimTariff
+    {
+        $date = $at->toDateString();
+
+        return collect($tariffs)
+            ->filter(fn (SimTariff $t) => $t->sim_service_type_id === $serviceTypeId
+                && $t->valid_from->toDateString() <= $date
+                && ($t->valid_to === null || $t->valid_to->toDateString() >= $date)
+                && ($t->sim_payer_id === null || $t->sim_payer_id === $payerId)
+                && ($t->bed_class === null || $t->bed_class === $bedClass))
+            ->sortByDesc(fn (SimTariff $t) => [
+                $t->sim_payer_id !== null ? 1 : 0,
+                $t->bed_class !== null ? 1 : 0,
+                $t->valid_from->timestamp,
+            ])
+            ->first();
     }
 }

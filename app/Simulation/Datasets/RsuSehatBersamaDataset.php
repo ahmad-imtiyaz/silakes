@@ -15,6 +15,9 @@ class RsuSehatBersamaDataset
 
     public const LABEL = 'DATA SIMULASI – BUKAN DATA PASIEN NYATA';
 
+    /** Paket yang sama ditambah riwayat 30 hari, untuk latihan rekap, dasbor, dan laporan (U-03). */
+    public const MONTH_NAME = 'RSU Sehat Bersama – Data Sebulan (Latihan Laporan)';
+
     /**
      * @return array<string, mixed>
      */
@@ -109,6 +112,26 @@ class RsuSehatBersamaDataset
                 'FARM-RESEP' => 'Resep diserahkan sesuai daftar obat simulasi (fiktif).',
             ],
         ];
+    }
+
+    /**
+     * Paket dasar + 40 pasien riwayat (SIM-000021 dst.) + riwayat pelayanan 30 hari yang sudah
+     * tuntas. Dipakai untuk latihan U-03 agar dasbor dan laporan punya data yang cukup.
+     *
+     * @return array<string, mixed>
+     */
+    public static function monthPayload(): array
+    {
+        $history = (new MonthlyHistory)->generate();
+        $payload = self::payload();
+
+        $payload['patients'] = [
+            ...$payload['patients'],
+            ...array_map(fn (array $patient) => array_diff_key($patient, ['is_child' => true]), $history['patients']),
+        ];
+        $payload['bulk_history'] = $history['visits'];
+
+        return $payload;
     }
 
     /**

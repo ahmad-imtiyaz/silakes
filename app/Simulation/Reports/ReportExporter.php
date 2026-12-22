@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Simulation\Reports;
+
+use App\Simulation\Datasets\RsuSehatBersamaDataset;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\XLSX\Writer;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * Ekspor laporan ke Excel (.xlsx) dan CSV. Isinya sama persis dengan tabel di layar
+ * (ReportTable yang sama), diawali dan diakhiri label simulasi (AGENT.md §2.2).
+ * Angka diekspor sebagai angka agar bisa dihitung ulang di Excel.
+ */
+final class ReportExporter
+{
+    /**
+     * Baris-baris berkas ekspor.
+     *
+     * @return list<list<string|int|float|null>>
+     */
+    public static function lines(ReportDocument $doc): array
+    {
+        $table = $doc->table;
+        $lines = [
+            [RsuSehatBersamaDataset::LABEL],
+            ['Laporan', $doc->title],
+            ['Fasilitas (fiktif)', $doc->facility],
+            ['Jenis laporan', $doc->type->label()],
+            ['Periode', $doc->labels['period']],
+            ['Unit', $doc->labels['unit']],
+            ['Penjamin', $doc->labels['payer']],
+            ['Status', $doc->status],
+            ['Diunduh', now()->translatedFormat('d M Y H:i')],
+            [],
+        ];
+
+        if ($table->summary !== []) {
+            $lines[] = ['Ringkasan'];
+            foreach ($table->summary as $item) {
+                $lines[] = [$item['label'], ReportTable::raw($item['value'], $item['format'])];
+            }
+            $lines[] = [];
+        }
+
+        $lines[] = [$table->title];
+        $lines[] = array_map(fn (array $c) => $c['label'], $table->columns);
+        foreach ([...$table->rows, ...($table->total !== null ? [$table->total] : [])] as $row) {
+            $lines[] = array_map(fn (array $c) => ReportTable::raw($row[$c['key']] ?? null, $c['format']), $table->columns);
+        }
+
+        $lines[] = [];
+        $lines[] = ['Definisi & sumber'];
+        foreach ($table->notes as $note) {
+            $lines[] = [$note];
+        }
+
+        if ($doc->notes !== null && $doc->notes !== '') {
+            $lines[] = [];
+            $lines[] = ['Catatan analisis', $doc->notes];
+        }
+
+        $lines[] = [];
+        $lines[] = [RsuSehatBersamaDataset::LABEL];
+
+        return $lines;
+    }
+
+    public static function csv(ReportDocument $doc): StreamedResponse
+    {
+        $lines = self::lines($doc);
+
+        return response()->streamDownload(function () use ($lines): void {
+            $out = fopen('php://output', 'w');
+
+            if ($out === false) {
+                return;
+            }
+
+            fwrite($out, "\xEF\xBB\xBF"); // BOM agar Excel membaca UTF-8
+            foreach ($lines as $line) {
+                // Pemisah titik koma dan koma desimal, sesuai pengaturan Excel berbahasa Indonesia.
+                fputcsv($out, array_map(fn ($v) => is_float($v) ? str_replace('.', ',', (string) round($v, 2)) : $v, $line), ';', '"', '');
+            }
+
+            fclose($out);
+        }, $doc->fileName('csv'), ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public static function xlsx(ReportDocument $doc): BinaryFileResponse
+    {
+        $base = (string) tempnam(sys_get_temp_dir(), 'lap');
+        @unlink($base);
+        $path = $base.'.xlsx';
+
+        $bold = (new Style)->withFontBold(true);
+        $warning = (new Style)->withFontBold(true)->withFontColor('92400E')->withBackgroundColor('FFF4DE');
+
+        $writer = new Writer;
+        $writer->openToFile($path);
+        $writer->getCurrentSheet()->setName('Laporan');
+
+        $headerIndex = 11 + ($doc->table->summary !== [] ? count($doc->table->summary) + 2 : 0);
+
+        foreach (self::lines($doc) as $index => $line) {
+            $values = array_map(fn ($v) => $v ?? '', $line);
+            $style = match (true) {
+                $line === [RsuSehatBersamaDataset::LABEL] => $warning,
+                $index === $headerIndex => $bold,
+                default => null,
+            };
+            $writer->addRow($style !== null ? Row::fromValuesWithStyle($values, $style) : Row::fromValues($values));
+        }
+
+        $writer->close();
+
+        return response()->download($path, $doc->fileName('xlsx'))->deleteFileAfterSend();
+    }
+}

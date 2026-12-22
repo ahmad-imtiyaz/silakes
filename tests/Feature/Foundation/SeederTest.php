@@ -75,7 +75,7 @@ it('membuat akun demo dengan peran yang benar', function () {
 });
 
 it('membuat kelas, kelompok, dan skenario terbit dengan rubrik salinan berbobot 100', function () {
-    expect(PracticumClass::query()->count())->toBe(2);
+    expect(PracticumClass::query()->count())->toBe(3); // 4A (ADK-202), 4B (ADK-203), 4B (ADK-204)
 
     foreach (PracticumClass::query()->with('groups.members')->get() as $class) {
         expect($class->groups)->toHaveCount(4)
@@ -84,7 +84,7 @@ it('membuat kelas, kelompok, dan skenario terbit dengan rubrik salinan berbobot 
 
     $scenarios = Scenario::query()->with(['rubric.criteria', 'steps'])->get();
 
-    expect($scenarios)->toHaveCount(3);
+    expect($scenarios)->toHaveCount(4);
 
     foreach ($scenarios as $scenario) {
         expect($scenario->status)->toBe(ScenarioStatus::Published)

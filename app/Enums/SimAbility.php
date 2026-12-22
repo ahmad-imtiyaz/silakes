@@ -36,6 +36,7 @@ enum SimAbility: string
     // U-03 Laporan
     case ViewReports = 'view_reports';
     case ManageReports = 'manage_reports';
+    case ViewSourceData = 'view_source_data';
 
     public function label(): string
     {
@@ -58,6 +59,7 @@ enum SimAbility: string
             self::ApprovePaymentCorrection => 'menyetujui koreksi pembayaran',
             self::ViewReports => 'melihat laporan',
             self::ManageReports => 'menyusun dan memfinalisasi laporan',
+            self::ViewSourceData => 'menelusuri angka laporan ke data sumber',
         };
     }
 }

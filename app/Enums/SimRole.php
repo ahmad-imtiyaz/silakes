@@ -73,7 +73,7 @@ enum SimRole: string
             self::MedicalRecords => [SimAbility::ViewClinicalContent, SimAbility::VerifyRecord, SimAbility::AddAddendum, SimAbility::ManageRecordFiles, SimAbility::ApproveRelease],
             self::Coder => [SimAbility::ViewClinicalContent, SimAbility::CodeRecord],
             self::CareProvider => [SimAbility::ServeVisit, SimAbility::OrderAncillary, SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::AddAddendum],
-            self::DataOperator, self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports],
+            self::DataOperator, self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData],
             self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection],
         };
     }
