@@ -122,6 +122,42 @@ Komputernya memakai pengaturan bahasa Inggris (pemisah koma). Unduh versi **Exce
 **Menu Data Sumber tidak ada.**
 Peran aktif kamu **Pimpinan**. Data sumber hanya untuk Operator Data dan Analis.
 
+## Pengumpulan & penilaian
+
+**Tombol Kumpulkan hasil tidak muncul.**
+Kartu itu hanya bisa diisi saat sesi **Berjalan** dan hasilnya belum dikumpulkan. Kalau statusnya
+sudah **Dikumpulkan**, salah satu anggota kelompokmu sudah mengumpulkan.
+
+**Pesan "refleksi minimal 20 karakter".**
+Refleksi wajib diisi sebelum mengumpulkan. Tulis minimal satu-dua kalimat tentang apa yang dipelajari.
+
+**Sudah terlanjur mengumpulkan, padahal masih ada yang salah.**
+Minta dosen klik **Kembalikan** di lembar penilaian (selama sesi masih berjalan dan belum dinilai).
+Atau minta dosen me-**Reset** ruang simulasi untuk mengulang dari awal.
+
+**Setelah mengumpulkan, saya tidak bisa menambah data di ruang simulasi.**
+Memang begitu: ruang simulasi menjadi **mode baca** ([Bab 8.6](08-ruang-simulasi.md#86-mode-baca))
+supaya yang dinilai dosen sama dengan yang dikumpulkan.
+
+**Nilai saya berbeda dengan teman sekelompok.**
+Dosen menyesuaikan nilaimu. Alasannya ada di menu **Nilai**, kotak **Nilai disesuaikan untuk Anda**.
+
+**Dosen: tombol Simpan nilai tidak ada dan skor rubrik tidak bisa diklik.**
+Hasil kerja masih **Dikerjakan** (belum dikumpulkan). Tunggu kelompok mengumpulkan, atau klik **Tutup sesi**.
+
+**Dosen: kotak "Hasil kerja" semuanya 0, padahal kelompok sudah bekerja.**
+Kotak itu menghitung tindakan **sejak data awal terakhir dimuat**. Bila ruang di-reset, hitungan mulai
+dari nol lagi. Data bawaan paket juga tidak dihitung. Membaca dasbor dan rekap tanpa menyimpan
+laporan memang tidak menambah angka; periksa langsung lewat **Buka ruang simulasi**.
+
+**Dosen: rumus nilainya bagaimana?**
+Nilai akhir = jumlah (skor ÷ skor maksimal × bobot). Skor 3, 2, 4, 4 dengan bobot 30, 30, 20, 20
+menghasilkan **77,5** ([Bab 5.9](05-dosen.md#59-menilai-dengan-rubrik)).
+
+**Dosen: format ekspor untuk SIAKAD?**
+Belum ada format khusus karena masih menunggu ketentuan prodi. Gunakan berkas **Excel**: kolom NIM
+dan Nilai akhir bisa disalin ke format yang diminta.
+
 ## Tampilan
 
 **Tampilan berantakan atau tanpa warna.**

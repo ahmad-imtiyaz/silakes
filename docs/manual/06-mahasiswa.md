@@ -2,8 +2,9 @@
 
 [← Bab 5](05-dosen.md) · [Daftar isi](README.md) · [Bab 7 →](07-laboran.md)
 
-Mahasiswa mengikuti sesi praktikum: **presensi**, lalu **masuk ruang simulasi** untuk mengerjakan
-langkah praktik sesuai peran. Menu: **Beranda** dan **Praktikum**.
+Mahasiswa mengikuti sesi praktikum: **presensi**, **masuk ruang simulasi** untuk mengerjakan
+langkah praktik sesuai peran, **mencentang langkah**, menulis **refleksi**, **mengumpulkan hasil**,
+lalu melihat **nilai dan umpan balik**. Menu: **Beranda**, **Praktikum**, dan **Nilai**.
 
 ## 6.0 Beranda Mahasiswa
 
@@ -44,9 +45,11 @@ Kartu berubah menjadi **Sudah hadir** beserta jamnya. Di layar dosen, namamu men
 |---|---|
 | Info sesi | Tanggal, jam, ruang |
 | **Tujuan** & **Arahan dosen** | Apa yang harus dicapai dan aturan main |
-| **Langkah praktik** | Daftar tugas berurutan. Chip ungu = peran simulasi yang mengerjakan langkah itu |
+| **Langkah praktik** | Checklist tugas berurutan + bilah kemajuan (contoh *4/7 selesai*). Chip ungu = peran simulasi yang mengerjakan langkah itu |
+| **Hasil kerja & refleksi** | Kolom refleksi kelompok, tombol **Simpan draf** dan **Kumpulkan hasil**. Setelah dinilai: nilai dan umpan balik dosen |
+| **Rubrik penilaian** | Kriteria, bobot, dan deskriptor tiap skor. Klik untuk membuka |
 | **Ruang simulasi** | Nama kelompok, anggota, dan peran masing-masing ("(Anda)" = kamu) |
-| **Masuk ruang simulasi** | Tombol untuk mulai bekerja |
+| **Masuk ruang simulasi** | Tombol untuk mulai bekerja (menjadi **Lihat ruang simulasi (mode baca)** setelah hasil dikumpulkan) |
 
 ## 6.4 Masuk ruang simulasi
 
@@ -57,9 +60,88 @@ dijelaskan di [Bab 8](08-ruang-simulasi.md), lalu tugas per modul di [Bab 9](09-
 > 💡 Data ruang simulasi **milik kelompokmu saja**. Kelompok lain punya salinan sendiri, jadi tidak
 > perlu takut mengganggu kelompok lain. Kalau datanya berantakan, minta dosen me-reset ruangmu.
 
-## 6.5 Yang belum tersedia untuk mahasiswa (menyusul)
+## 6.5 Mencentang langkah praktik
 
-Mengumpulkan hasil praktik + refleksi, melihat nilai, logbook, dan pengajuan pinjam alat.
-Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
+Setelah satu langkah selesai dikerjakan di ruang simulasi, kembali ke halaman sesi lalu **klik
+langkah itu** di kartu **Langkah praktik**.
+
+![Checklist langkah dan refleksi](img/86-praktikum-checklist-refleksi.jpg)
+
+- Langkah yang dicentang berubah hijau dengan tanda ✓ dan keterangan *Dicentang (nama) · (jam)*.
+- Bilah ungu di atas menunjukkan kemajuan kelompok, contoh **4/7 selesai**.
+- Salah centang? Klik lagi langkahnya untuk membatalkan.
+- Checklist ini **milik kelompok**: centangan satu anggota terlihat oleh semua anggota dan oleh dosen saat menilai.
+
+> 💡 Checklist adalah catatan kemajuan, bukan penilaian otomatis. Dosen tetap memeriksa hasil kerja
+> sebenarnya di ruang simulasi.
+
+## 6.6 Menulis refleksi & mengumpulkan hasil
+
+Di kartu **Hasil kerja & refleksi**:
+
+1. Tulis **Refleksi kelompok**, minimal 20 karakter: apa yang sudah berjalan baik, kesalahan apa yang
+   terjadi, dan apa yang akan diperbaiki. Semua anggota bisa mengedit refleksi yang sama.
+2. Klik **Simpan draf** untuk menyimpan sementara (boleh berkali-kali).
+3. Kalau semua langkah sudah selesai, klik **Kumpulkan hasil**. Muncul jendela konfirmasi:
+
+   ![Konfirmasi kumpulkan](img/87-praktikum-konfirmasi-kumpul.jpg)
+
+   Bila masih ada langkah yang belum dicentang, jendela ini mengingatkan jumlahnya.
+4. Klik **Ya, kumpulkan**.
+
+![Hasil terkumpul](img/88-praktikum-terkumpul.jpg)
+
+Setelah dikumpulkan:
+
+- Chip berubah menjadi **Dikumpulkan** dan muncul kotak **Menunggu penilaian dosen**.
+- Checklist dan refleksi **terkunci**.
+- Tombol berubah menjadi **Lihat ruang simulasi (mode baca)**: kamu masih bisa membuka menu peranmu
+  untuk melihat data, tetapi **tidak bisa mengubah apa pun** ([Bab 8.6](08-ruang-simulasi.md#86-mode-baca)).
+
+> ⚠️ Pengumpulan berlaku untuk **seluruh kelompok**, cukup satu anggota yang menekan tombolnya.
+> Sepakati dulu bersama kelompok sebelum mengumpulkan.
+>
+> ℹ️ Kalau dosen menutup sesi sebelum kelompokmu mengumpulkan, hasil kerja dikumpulkan otomatis apa adanya.
+
+**Dikembalikan dosen?** Bila dosen menilai hasilmu belum layak, ia bisa mengembalikannya. Status
+kembali **Dikerjakan**, kotak kuning **Dikembalikan dosen untuk diperbaiki** menampilkan catatannya,
+dan ruang simulasi bisa diedit lagi. Perbaiki, lalu kumpulkan ulang.
+
+## 6.7 Rubrik penilaian (terbuka sejak awal)
+
+Sesuai Panduan Bab 6.4, rubrik diumumkan **sebelum** praktik. Klik kartu **Rubrik penilaian** di
+halaman sesi untuk membukanya.
+
+![Rubrik penilaian](img/89-rubrik-terbuka.jpg)
+
+Setiap kriteria punya **bobot** (contoh 30%) dan **deskriptor** untuk skor 1–4. Nilai akhir dihitung:
+
+> **Nilai akhir = jumlah (skor ÷ skor maksimal × bobot)**. Contoh skor 3, 2, 4, 4 dengan bobot
+> 30, 30, 20, 20 → 22,5 + 15 + 20 + 20 = **77,5**.
+
+## 6.8 Melihat nilai
+
+Setelah dosen menilai, kartu **Hasil kerja & refleksi** di halaman sesi menampilkan **Nilai Anda**
+beserta umpan balik dosen:
+
+![Praktikum sudah dinilai](img/99-praktikum-dinilai.jpg)
+
+Klik **Rincian nilai** atau menu **Nilai** di samping untuk melihat semua nilai praktikum:
+
+![Halaman Nilai](img/98-nilai-mahasiswa.jpg)
+
+| Bagian | Isi |
+|---|---|
+| Kartu angka | **Praktikum diikuti**, **Sudah dinilai**, **Rata-rata nilai** |
+| Kartu per praktikum | Mata kuliah, skenario, tanggal, kelompok, status, dan **Nilai** besar di kanan |
+| **Rincian rubrik** | Skor tiap kriteria (bilah ungu, contoh *3/4*) beserta deskriptornya, dan **nilai rubrik kelompok** |
+| **Umpan balik dosen** | Catatan dosen, nama dosen, dan waktu penilaian |
+| **Nilai disesuaikan untuk Anda** | Hanya muncul bila dosen menyesuaikan nilaimu, beserta alasannya. Contoh: *Nilai Anda 65 (nilai kelompok 77,5)* |
+
+> 💡 Setiap anggota hanya melihat **nilainya sendiri**. Penyesuaian nilai anggota lain tidak terlihat.
+
+## 6.9 Yang belum tersedia untuk mahasiswa (menyusul)
+
+Logbook dan pengajuan pinjam alat. Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
 
 [← Bab 5](05-dosen.md) · [Daftar isi](README.md) · [Bab 7 →](07-laboran.md)

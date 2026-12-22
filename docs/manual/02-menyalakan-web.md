@@ -92,7 +92,7 @@ Kelompok 2). Untuk U-03 dipakai **Nadine Mulyani** (NIM `9926010021`, Kelas 4B, 
 ## 2.6 Pemeriksaan kode (untuk pengembang)
 
 ```bash
-composer test   # Pint (kerapian kode) + PHPStan (pemeriksaan tipe) + Pest (226 test otomatis)
+composer test   # Pint (kerapian kode) + PHPStan (pemeriksaan tipe) + Pest (255 test otomatis)
 ```
 
 Setiap kali kode dikirim ke GitHub, pemeriksaan yang sama berjalan otomatis (GitHub Actions).

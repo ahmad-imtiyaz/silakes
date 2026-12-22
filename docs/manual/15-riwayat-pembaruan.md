@@ -5,6 +5,29 @@
 Catatan fitur yang ditambahkan di setiap langkah pembangunan, dari yang terbaru. Manual ikut
 diperbarui setiap kali ada fitur baru.
 
+## 23 Des 2026: Langkah 2f (Pengumpulan, penilaian rubrik, rekap nilai)
+
+**Baru:**
+- **Mahasiswa**: checklist **Langkah praktik** (siapa & kapan mencentang), **refleksi kelompok** dengan
+  simpan draf, tombol **Kumpulkan hasil**, **rubrik terbuka** sebelum praktik, dan menu **Nilai**
+  (rincian skor per kriteria, umpan balik, nilai penyesuaian) ([Bab 6.5–6.8](06-mahasiswa.md#65-mencentang-langkah-praktik)).
+- **Dosen**: menu **Penilaian** (perlu dinilai / sudah dinilai / masih dikerjakan), **lembar penilaian**
+  berisi bukti kerja (hasil kerja, langkah, kontribusi anggota, refleksi, jejak aktivitas) dan rubrik
+  dengan **nilai akhir otomatis**, umpan balik, **penyesuaian nilai per anggota** (alasan wajib), dan
+  **Kembalikan untuk diperbaiki** ([Bab 5.8–5.9](05-dosen.md#58-menu-penilaian)).
+- **Rekap nilai** per sesi + unduh **Excel/CSV** + **cetak/PDF** ([Bab 5.10](05-dosen.md#510-rekap-nilai--unduh)).
+- Tombol **Tutup sesi**: hasil yang belum dikumpulkan ikut dikumpulkan otomatis. Status sesi kini lima
+  tahap: Direncanakan → Siap → Berjalan → **Ditutup** → **Dinilai** ([Bab 5.7](05-dosen.md#57-menutup-sesi)).
+- **Mode baca** untuk mahasiswa setelah hasil dikumpulkan: menu peran tetap tampil, data tidak bisa
+  diubah ([Bab 8.6](08-ruang-simulasi.md#86-mode-baca)).
+- Jejak aktivitas kini juga mencatat pendaftaran pasien & kunjungan, selesai dilayani, alih poli,
+  rujukan, serta permintaan & hasil penunjang (dipakai untuk menghitung kontribusi anggota).
+- Manual: Bab 5 & 6 diperluas, **Bab 8.6 Mode baca**, **Latihan F**, tanya jawab pengumpulan & penilaian.
+
+**Perubahan kecil:**
+- Reset ruang simulasi mengembalikan hasil yang sudah **Dikumpulkan** ke **Dikerjakan**. Hasil yang
+  sudah **Dinilai** tetap tidak bisa di-reset.
+
 ## 23 Des 2026: Langkah 2e (U-03 Sistem Informasi)
 
 **Baru:**
@@ -90,8 +113,7 @@ Urutan bisa berubah sesuai kebutuhan dosen.
 
 | Langkah | Fitur | Bab manual yang akan ditambah/diperbarui |
 |---|---|---|
-| Berikutnya | Pengumpulan hasil praktik, **penilaian rubrik**, rekap nilai + ekspor Excel/PDF | Bab 5, Bab 6 |
-| | Kelas & kelompok, **wizard skenario**, rubrik + template | Bab 5 |
+| Berikutnya | Kelas & kelompok, **wizard skenario**, kelola rubrik + template | Bab 5 |
 | | Data induk akademik (unit, mata kuliah, CPMK, semester, ruang) | Bab 4 |
 | | **Lab**: jadwal & booking ruang, inventaris (QR & foto), checklist, logbook | Bab 7 |
 | | Halaman publik + **/admin/tampilan** (ganti gambar) | Bab 3, Bab 4 |

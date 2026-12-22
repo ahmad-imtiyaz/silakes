@@ -5,7 +5,7 @@
 > Manual ini menjelaskan cara memakai web dari nol sampai fitur terbaru. Bacalah berurutan bila
 > baru pertama kali, atau langsung lompat lewat **Peta cepat** di bawah.
 
-**Versi manual:** 23 Des 2026 · sesuai kode sampai *Langkah 2e (U-03 Sistem Informasi)*.
+**Versi manual:** 23 Des 2026 · sesuai kode sampai *Langkah 2f (Pengumpulan, penilaian rubrik, rekap nilai)*.
 Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-riwayat-pembaruan.md).
 
 ![Halaman masuk SILAKES](img/01-login.jpg)
@@ -20,15 +20,15 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | [2. Menyalakan web](02-menyalakan-web.md) | Menjalankan web di komputer, akun demo, mengembalikan data demo | Pengembang / admin teknis |
 | [3. Masuk & akun](03-masuk-dan-akun.md) | Login, tampilan umum, "Masuk sebagai", ganti kata sandi, keluar | Semua |
 | [4. Kepala Lab](04-kepala-lab.md) | Beranda, membuat akun dosen/mahasiswa/laboran, impor dari Excel | Kepala Lab |
-| [5. Dosen](05-dosen.md) | Sesi praktikum: siapkan, buka, kode presensi, atur peran, pantau, reset | Dosen |
-| [6. Mahasiswa](06-mahasiswa.md) | Presensi dan masuk ruang simulasi | Mahasiswa |
+| [5. Dosen](05-dosen.md) | Sesi praktikum: siapkan, buka, kode presensi, atur peran, pantau, reset, tutup sesi, **penilaian rubrik**, rekap nilai | Dosen |
+| [6. Mahasiswa](06-mahasiswa.md) | Presensi, ruang simulasi, checklist langkah, refleksi, kumpulkan hasil, nilai | Mahasiswa |
 | [7. Laboran](07-laboran.md) | Beranda laboran (fitur lab menyusul) | Laboran |
-| [8. Ruang simulasi](08-ruang-simulasi.md) | Cara kerja ruang simulasi, "Bertugas sebagai", peran dan menunya | Mahasiswa & dosen |
+| [8. Ruang simulasi](08-ruang-simulasi.md) | Cara kerja ruang simulasi, "Bertugas sebagai", peran dan menunya, mode baca | Mahasiswa & dosen |
 | [9. U-01 Pelayanan](09-u01-pelayanan.md) | Pendaftaran, antrean, kunjungan, penunjang, rawat inap | Mahasiswa & dosen |
 | [10. U-02 Rekam Medis](10-u02-rekam-medis.md) | Indeks & berkas, RME, kelengkapan, kode, finalisasi, adendum, kerahasiaan | Mahasiswa & dosen |
 | [11. U-05B Tagihan & Kasir](11-u05b-tagihan-kasir.md) | Tagihan, pembayaran, kuitansi, koreksi, rekap kas | Mahasiswa & dosen |
 | [12. U-03 Sistem Informasi](12-u03-sistem-informasi.md) | Dasbor, indikator (BOR/ALOS/BTO/TOI dll.), rekap, laporan draf/final, ekspor Excel/CSV/PDF, data sumber | Mahasiswa & dosen |
-| [13. Latihan lengkap](13-latihan-lengkap.md) | Latihan A–E langkah demi langkah, dari loket sampai lunas dan masuk laporan | Semua (praktik) |
+| [13. Latihan lengkap](13-latihan-lengkap.md) | Latihan A–F langkah demi langkah, dari loket sampai lunas, masuk laporan, sampai dinilai | Semua (praktik) |
 | [14. Tanya jawab & masalah umum](14-faq.md) | "Kok tombolnya tidak ada?", akses ditolak, lupa sandi, dll. | Semua |
 | [15. Riwayat pembaruan](15-riwayat-pembaruan.md) | Fitur apa yang ditambahkan di tiap langkah | Semua |
 
@@ -53,6 +53,11 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | Membaca dasbor dan indikator rumah sakit | [Bab 12](12-u03-sistem-informasi.md) |
 | Arti BOR, ALOS, BTO, TOI dengan contoh hitungan | [Bab 12.3](12-u03-sistem-informasi.md#123-memahami-indikator-penjelasan-sederhana) |
 | Membuat laporan bulanan dan mengekspornya ke Excel/PDF | [Bab 12.5](12-u03-sistem-informasi.md#125-menyimpan-laporan-draf-lalu-final) |
+| Mengumpulkan hasil praktik + refleksi | [Bab 6.6](06-mahasiswa.md#66-menulis-refleksi--mengumpulkan-hasil) |
+| Melihat nilai dan umpan balik dosen | [Bab 6.8](06-mahasiswa.md#68-melihat-nilai) |
+| Menutup sesi praktikum | [Bab 5.7](05-dosen.md#57-menutup-sesi) |
+| Menilai hasil kerja kelompok dengan rubrik | [Bab 5.9](05-dosen.md#59-menilai-dengan-rubrik) |
+| Mengunduh rekap nilai ke Excel / PDF | [Bab 5.10](05-dosen.md#510-rekap-nilai--unduh) |
 | Mencoba seluruh alur dari awal sampai akhir | [Bab 13](13-latihan-lengkap.md) |
 | Tombol yang saya cari tidak muncul | [Bab 14](14-faq.md) |
 

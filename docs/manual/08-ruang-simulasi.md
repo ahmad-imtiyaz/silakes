@@ -112,4 +112,26 @@ Rinciannya di [Bab 12.0](12-u03-sistem-informasi.md#120-data-untuk-latihan-paket
 > sebagai `SIM-000007`. Bila petugas loket membuat pasien baru dengan nama dan tanggal lahir yang
 > sama, sistem memperingatkan calon duplikasi.
 
+## 8.6 Mode baca
+
+Kadang ruang simulasi hanya bisa **dilihat**, tidak bisa diubah. Tandanya ada chip abu-abu
+**Mode baca · (alasan)** di kanan atas, dan label **Mode baca** di bawah *Bertugas sebagai*.
+
+![Ruang simulasi mode baca](img/100-simulasi-mode-baca.jpg)
+
+| Alasan yang tampil | Kapan |
+|---|---|
+| **Hasil kerja sudah dikumpulkan** | Kelompok sudah menekan **Kumpulkan hasil** ([Bab 6.6](06-mahasiswa.md#66-menulis-refleksi--mengumpulkan-hasil)) |
+| **Hasil kerja sudah dinilai** | Dosen sudah menyimpan nilai |
+| **Sesi tidak sedang berjalan** | Sesi belum dibuka atau sudah ditutup |
+
+Di mode baca:
+
+- Menu **sesuai peranmu tetap tampil**, jadi kamu bisa melihat lagi data dan laporan yang sudah dibuat.
+- Semua tindakan yang mengubah data ditolak dengan pesan *"Mode baca tidak berhak …"*.
+- Aturan kerahasiaan tetap berlaku: Petugas Loket tetap **tidak bisa** membuka isi klinis RME.
+
+> ℹ️ Dosen yang membuka lewat **Pantau** memakai mode berbeda: **Dosen pengampu (mode baca)**, yang
+> bisa melihat semua menu.
+
 [← Bab 7](07-laboran.md) · [Daftar isi](README.md) · [Bab 9 →](09-u01-pelayanan.md)

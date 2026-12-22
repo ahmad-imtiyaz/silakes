@@ -19,7 +19,7 @@ semua datanya buatan.
 | Pilar | Isi | Status sekarang |
 |---|---|---|
 | **A. Simulasi praktik** | Aplikasi praktik (mini-SIMRS & mini-SIMPUS) dengan rumah sakit dan Puskesmas fiktif. Data antarmodul saling tersambung | U-01, U-02, U-03 (dasbor & laporan), dan U-05B (tagihan & kasir) **sudah bisa dipakai** |
-| **B. Pembelajaran praktikum** | Kelas, skenario, sesi praktikum, presensi, peran simulasi, penilaian | Sesi praktikum, presensi, peran, reset **sudah ada**. Pembuatan kelas/skenario & penilaian **menyusul** |
+| **B. Pembelajaran praktikum** | Kelas, skenario, sesi praktikum, presensi, peran simulasi, penilaian | Sesi praktikum, presensi, peran, reset, pengumpulan, **penilaian rubrik**, rekap nilai **sudah ada**. Pembuatan kelas/skenario/rubrik sendiri **menyusul** |
 | **C. Pengelolaan lab** | Jadwal/booking ruang, inventaris alat, peminjaman, logbook, checklist | **Menyusul** (beranda laboran sudah ada) |
 
 ## 1.3 Unit praktik (modul simulasi)
@@ -46,8 +46,8 @@ Menentukan **halaman** apa yang bisa dibuka setelah login.
 | Peran aplikasi | Contoh pekerjaan di SILAKES |
 |---|---|
 | **Kepala Lab** | Membuat dan mengelola akun pengguna, melihat ringkasan lab |
-| **Dosen** | Menyiapkan dan membuka sesi praktikum, membagi peran simulasi, memantau, me-reset |
-| **Mahasiswa** | Presensi, masuk ruang simulasi, mengerjakan praktik |
+| **Dosen** | Menyiapkan, membuka, dan menutup sesi praktikum, membagi peran simulasi, memantau, me-reset, menilai dengan rubrik, mengunduh rekap nilai |
+| **Mahasiswa** | Presensi, masuk ruang simulasi, mengerjakan praktik, menulis refleksi, mengumpulkan hasil, melihat nilai |
 | **Laboran** | Mengelola lab (jadwal, alat, checklist), fitur menyusul |
 
 Satu akun boleh punya lebih dari satu peran aplikasi. Contoh: akun Kepala Lab demo juga Dosen.

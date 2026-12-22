@@ -12,6 +12,7 @@ web. Semua contoh memakai akun demo ([Bab 2.4](02-menyalakan-web.md#24-akun-demo
 | [C](#latihan-c-rekam-medis-saja-dari-kunjungan-riwayat) | Rekam medis saja, dari kunjungan riwayat | ± 10 menit |
 | [D](#latihan-d-kasir-saja-dari-kunjungan-riwayat) | Kasir saja: tunai, penjamin, bayar sebagian, koreksi | ± 10 menit |
 | [E](#latihan-e-membaca-dasbor-dan-menyusun-laporan-u-03) | U-03: membaca dasbor, menelusuri data sumber, menyusun & mengekspor laporan final | ± 20 menit |
+| [F](#latihan-f-mengumpulkan-hasil-dan-menilai-dengan-rubrik) | Mahasiswa mencentang langkah, menulis refleksi, mengumpulkan. Dosen menilai dengan rubrik, mengunduh rekap nilai | ± 15 menit |
 
 ---
 
@@ -204,5 +205,52 @@ Data**, **Analis**, dan **Pimpinan** → **Simpan peran**.
 | E2 | Rekap **Kelengkapan RME**: unit mana yang paling sering belum lengkap saat cek pertama? Lihat tab **Kelengkapan RME** di Data Sumber untuk contohnya | Bisa menyebut unitnya dan satu contoh kunjungan |
 | E3 | Ganti periode ke **7 hari terakhir**. Apa yang berubah pada BOR dan BTO? Kenapa BTO jadi jauh lebih kecil? | BTO dihitung per periode, jadi periode pendek membuat BTO kecil. Bandingkan dengan acuan per tahun secara hati-hati |
 | E4 | Sebagai Pimpinan, ketik sendiri alamat `…/sim-data/sumber` di browser | Muncul **Akses ditolak** |
+
+---
+
+## Latihan F: mengumpulkan hasil dan menilai dengan rubrik
+
+Lanjutan Latihan E (sesi **Kelas 4B**, **Kelompok 1**). Butuh dua jendela: mahasiswa di jendela biasa,
+dosen di jendela penyamaran (`Ctrl + Shift + N`).
+
+**Bagian 1 · Mahasiswa (Nadine, NIM `9926010021`)**
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 1 | **Praktikum** → buka sesi Kelas 4B. Di **Langkah praktik**, klik setiap langkah yang sudah kamu kerjakan di Latihan E | Langkah berubah hijau, *Dicentang Nadine Mulyani · jam*. Bilah kemajuan menjadi **7/7 selesai** |
+| 2 | Klik kartu **Rubrik penilaian** dan baca kriteria serta bobotnya | Tampil 4 kriteria (30/30/20/20) dengan deskriptor skor 1–4 |
+| 3 | Tulis **Refleksi kelompok** (minimal 20 karakter) → **Simpan draf** | Notifikasi *Draf refleksi tersimpan* |
+| 4 | **Kumpulkan hasil** → baca jendela konfirmasi → **Ya, kumpulkan** | Chip **Dikumpulkan**, kotak **Menunggu penilaian dosen**. Checklist dan refleksi terkunci |
+| 5 | Klik **Lihat ruang simulasi (mode baca)** → **Rekap & Indikator** | Chip **Mode baca · Hasil kerja sudah dikumpulkan**. Tombol **Simpan sebagai laporan** tidak ada |
+
+**Bagian 2 · Dosen (`dosen3@silakes.test`)**
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 6 | **Penilaian** → tab **Perlu dinilai** | Baris **Kelompok 1** berstatus **Dikumpulkan** |
+| 7 | Klik **Nilai**. Periksa kartu **Hasil kerja**, **Langkah praktik**, dan **Kontribusi anggota** | **Laporan final (U-03)** minimal 1, langkah **7/7**, Nadine punya jumlah tindakan terbanyak |
+| 8 | Pilih skor **3, 2, 4, 4** untuk keempat kriteria | Kotak **Nilai akhir** menunjukkan **77,5** |
+| 9 | Tulis umpan balik → **Simpan & kirim nilai** | Notifikasi *Nilai 77,5 tersimpan…*. Chip menjadi **Dinilai**, tombol berubah menjadi **Perbarui nilai** |
+| 10 | Klik **Rekap nilai sesi ini** → **Unduh** → **Excel (.xlsx)**. Buka berkasnya | Lima anggota Kelompok 1 bernilai **77,5**. Mahasiswa kelompok lain bertulisan *Dikerjakan* |
+
+**Bagian 3 · Mahasiswa lagi**
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 11 | Muat ulang halaman sesi | Kartu **Hasil kerja & refleksi** menampilkan **Nilai Anda 77,5** dan umpan balik dosen |
+| 12 | Klik menu **Nilai** | Rincian rubrik: 3/4, 2/4, 4/4, 4/4 beserta deskriptornya |
+
+**Tantangan tambahan (opsional):**
+
+| # | Lakukan | Yang diharapkan |
+|---|---|---|
+| F1 | *(Lakukan sebelum langkah 8)* Dosen klik **Kembalikan**, tulis *"Ekspor laporan ke Excel dulu"* → **Kembalikan** | Di halaman Nadine muncul kotak kuning **Dikembalikan dosen untuk diperbaiki** dan ruang simulasi bisa diedit lagi. Kumpulkan ulang |
+| F2 | Dosen buka lagi lembar penilaian → centang **Sesuaikan nilai per anggota** → isi **Darijan Wacana** nilai `65`, alasan *Tidak hadir sampai akhir sesi* → **Perbarui nilai**. Lalu masuk sebagai Darijan (NIM `9926010025`) → **Nilai** | Darijan melihat **65** dan kotak **Nilai disesuaikan untuk Anda**. Nadine tetap 77,5 dan tidak melihat kotak itu. Di rekap, Darijan bertulisan oranye *disesuaikan* |
+| F3 | Dosen ubah semua skor menjadi 4 → **Perbarui nilai** | Nilai akhir **100**. Rekap ikut berubah |
+| F4 | Dosen buka **Sesi Praktikum** → **Kelola** → klik **Reset** di Kelompok 1 | Ditolak: *sudah dinilai sehingga tidak bisa di-reset* |
+| F5 | *(Paling akhir, tidak bisa dibatalkan)* Dosen klik **Tutup sesi** → **Tutup sesi** | Kelompok 2–4 ikut **Dikumpulkan** otomatis. Status sesi **Ditutup**. Setelah semua kelompok dinilai, status menjadi **Dinilai** |
+
+> ⚠️ Setelah F5, sesi Kelas 4B tidak bisa dibuka lagi. Untuk mengulang data demo dari nol:
+> `php artisan migrate:fresh --seed` ([Bab 2](02-menyalakan-web.md); ⚠️ menghapus seluruh isi database lokal).
 
 [← Bab 12](12-u03-sistem-informasi.md) · [Daftar isi](README.md) · [Bab 14 →](14-faq.md)
