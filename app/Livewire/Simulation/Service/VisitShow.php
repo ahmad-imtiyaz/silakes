@@ -75,7 +75,7 @@ class VisitShow extends Component
                 'patient', 'serviceUnit', 'doctor', 'payer',
                 'services' => fn ($q) => $q->with('serviceType')->orderBy('performed_at')->orderBy('id'),
                 'ancillaryOrders' => fn ($q) => $q->with(['serviceUnit', 'serviceType'])->latest('requested_at'),
-                'transfers', 'referrals', 'admission.occupancies.bed.ward', 'medicalRecord',
+                'transfers', 'referrals', 'admission.occupancies.bed.ward', 'medicalRecord', 'bill',
             ])
             ->findOrFail($this->visitId);
     }
@@ -219,6 +219,8 @@ class VisitShow extends Component
                 'transfer' => $inService && $visit->visit_type === VisitType::Outpatient && $this->allows(SimAbility::ServeVisit),
                 // U-01 → U-02: kunjungan yang sudah dilayani membuka RME.
                 'record' => in_array($visit->status, [VisitStatus::InService, VisitStatus::Done], true) && $this->allows(SimAbility::ViewClinicalContent),
+                // U-01 → U-05B: kunjungan selesai menjadi tagihan.
+                'bill' => $visit->status === VisitStatus::Done && ($this->allows(SimAbility::ManageBilling) || $this->allows(SimAbility::RecordPayment)),
             ],
             'total' => $visit->services->where('status', '!=', VisitServiceStatus::Cancelled)->sum(fn ($s) => (float) $s->amount),
         ]);

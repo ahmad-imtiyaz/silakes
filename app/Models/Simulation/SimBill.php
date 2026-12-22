@@ -61,4 +61,12 @@ class SimBill extends Model
     {
         return $this->hasMany(SimPayment::class);
     }
+
+    /**
+     * Sisa tagihan = total − sudah dibayar.
+     */
+    public function balance(): float
+    {
+        return round((float) $this->total_amount - (float) $this->paid_amount, 2);
+    }
 }

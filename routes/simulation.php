@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\SimPrintController;
 use App\Http\Controllers\SimRoleController;
+use App\Livewire\Simulation\Billing\BillIndex;
+use App\Livewire\Simulation\Billing\BillShow;
+use App\Livewire\Simulation\Billing\CashSummary;
 use App\Livewire\Simulation\Home;
 use App\Livewire\Simulation\Records\PatientIndex;
 use App\Livewire\Simulation\Records\Privacy;
@@ -33,4 +37,11 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::livewire('rekam-medis/rme', Worklist::class)->name('records');
     Route::livewire('rekam-medis/rme/{visit}', RecordShow::class)->name('records.show')->whereNumber('visit');
     Route::livewire('rekam-medis/kerahasiaan', Privacy::class)->name('records.privacy');
+
+    // U-05B Tagihan & Kasir
+    Route::livewire('keuangan/tagihan', BillIndex::class)->name('billing');
+    Route::livewire('keuangan/tagihan/{bill}', BillShow::class)->name('billing.show')->whereNumber('bill');
+    Route::livewire('keuangan/rekap-kas', CashSummary::class)->name('billing.cash');
+    Route::get('keuangan/kuitansi/{payment}', [SimPrintController::class, 'receipt'])->name('billing.receipt')->whereNumber('payment');
+    Route::get('keuangan/rekap-kas/cetak', [SimPrintController::class, 'cashSummary'])->name('billing.cash.print');
 });

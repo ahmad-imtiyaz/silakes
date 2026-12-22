@@ -5,6 +5,10 @@
             @if ($can['record'])
                 <flux:button variant="outline" icon="document-text" :href="route('sim.records.show', [$workspace, $visit->id])" wire:navigate>{{ $visit->medicalRecord ? 'Buka RME' : 'Isi RME' }}</flux:button>
             @endif
+            @if ($can['bill'])
+                <flux:button variant="outline" icon="banknotes" wire:navigate
+                    :href="$visit->bill ? route('sim.billing.show', [$workspace, $visit->bill->id]) : route('sim.billing', [$workspace, 'tab' => 'siap', 'cari' => $visit->visit_number])">{{ $visit->bill ? 'Buka tagihan' : 'Buat tagihan' }}</flux:button>
+            @endif
             @if ($can['admit'])
                 <flux:button variant="outline" icon="home-modern" :href="route('sim.inpatient', [$workspace, 'kunjungan' => $visit->id])" wire:navigate>Rawat inap</flux:button>
             @endif

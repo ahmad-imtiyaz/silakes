@@ -28,7 +28,7 @@ function recordFile(string $rm): SimRecordFile
 
 function finalRecord(): SimMedicalRecord
 {
-    return SimMedicalRecord::query()->where('status', MedicalRecordStatus::Final)->sole();
+    return SimMedicalRecord::query()->where('status', MedicalRecordStatus::Final)->whereRelation('visit.patient', 'rm_number', 'SIM-000004')->sole();
 }
 
 describe('berkas fisik dan tracer', function () {

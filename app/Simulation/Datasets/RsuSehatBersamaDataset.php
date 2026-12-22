@@ -169,6 +169,14 @@ class RsuSehatBersamaDataset
                     'services' => ['REG', 'IGD-TRIASE', 'ADM-RI', 'KMR class_3 x 3 hari'],
                     'total' => 650000,
                 ],
+                // Total tagihan kunjungan riwayat (layanan × tarif yang berlaku).
+                'history_bills' => [
+                    'SIM-000001' => 100000,
+                    'SIM-000002' => 190000,
+                    'SIM-000003' => 650000,
+                    'SIM-000004' => 210000,
+                    'SIM-000013' => 175000,
+                ],
             ],
         ];
     }
@@ -254,6 +262,7 @@ class RsuSehatBersamaDataset
                 // Draf lengkap: siap dicek kelengkapan, dikode, diverifikasi, lalu difinalisasi.
                 'rm_number' => 'SIM-000001', 'unit' => 'POLI-UMUM', 'doctor' => 'PGW-001', 'payer' => 'JKN',
                 'visit_type' => 'outpatient', 'days_ago' => 6,
+                'services' => ['REG', 'KONS-UMUM'],
                 'record' => [
                     'status' => 'draft',
                     'form' => [
@@ -272,6 +281,7 @@ class RsuSehatBersamaDataset
                 'rm_number' => 'SIM-000003', 'unit' => 'IGD', 'doctor' => 'PGW-005', 'payer' => 'JKN',
                 'visit_type' => 'inpatient', 'days_ago' => 5,
                 'admission' => ['bed' => 'MLT-04', 'days' => 3, 'discharge_status' => 'recovered'],
+                'services' => ['REG', 'IGD-TRIASE', 'ADM-RI', ['code' => 'KMR', 'qty' => 3, 'bed_class' => 'class_3']],
                 'record' => [
                     'status' => 'draft',
                     'form' => [
@@ -290,6 +300,7 @@ class RsuSehatBersamaDataset
                 // Sudah final: untuk latihan koreksi lewat adendum dan permintaan salinan.
                 'rm_number' => 'SIM-000004', 'unit' => 'POLI-PD', 'doctor' => 'PGW-004', 'payer' => 'ASR',
                 'visit_type' => 'outpatient', 'days_ago' => 10,
+                'services' => ['REG', 'KONS-SPES', 'LAB-GDS'],
                 'record' => [
                     'status' => 'final',
                     'form' => [
@@ -311,12 +322,34 @@ class RsuSehatBersamaDataset
                 // Draf yang belum selesai diisi: latihan Petugas Pelayanan melengkapi formulir.
                 'rm_number' => 'SIM-000013', 'unit' => 'POLI-ANAK', 'doctor' => 'PGW-003', 'payer' => 'JKN',
                 'visit_type' => 'outpatient', 'days_ago' => 2,
+                'services' => ['REG', 'KONS-SPES'],
                 'record' => [
                     'status' => 'draft',
                     'form' => [
                         'complaint' => 'Diare sejak pagi (fiktif).',
                         'provider_name' => 'dr. Bayu Saputra, Sp.A (fiktif)',
                         'signed' => false,
+                    ],
+                ],
+            ],
+            [
+                // Pasien Umum (bayar sendiri): latihan kasir menerima pembayaran tunai/non-tunai.
+                'rm_number' => 'SIM-000002', 'unit' => 'POLI-UMUM', 'doctor' => 'PGW-002', 'payer' => 'UMUM',
+                'visit_type' => 'outpatient', 'days_ago' => 1,
+                'services' => ['REG', 'KONS-UMUM', 'LAB-DL'],
+                'record' => [
+                    'status' => 'final',
+                    'form' => [
+                        'complaint' => 'Batuk berdahak dan demam ringan 3 hari (fiktif).',
+                        'examination' => 'Keadaan umum baik (teks latihan).',
+                        'diagnosis_text' => 'Infeksi saluran pernapasan atas (teks latihan).',
+                        'procedure_text' => 'Pemeriksaan fisik umum; pemeriksaan darah lengkap.',
+                        'plan' => 'Edukasi minum cukup; kontrol bila keluhan menetap (teks latihan).',
+                        'provider_name' => 'dr. Ratna Kusuma (fiktif)',
+                        'signed' => true,
+                    ],
+                    'codes' => [
+                        ['code' => 'J06.9', 'primary' => true],
                     ],
                 ],
             ],

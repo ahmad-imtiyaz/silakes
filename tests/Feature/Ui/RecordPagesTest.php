@@ -180,7 +180,7 @@ it('menampilkan daftar RME dan indeks berkas, lalu meminjamkan berkas', function
 
 it('mencatat, menyetujui, lalu menyerahkan salinan RME dari halaman kerahasiaan', function () {
     actAs($this->ws, SimRole::MedicalRecords);
-    $recordId = inWorkspace($this->ws, fn () => SimMedicalRecord::query()->where('status', MedicalRecordStatus::Final)->sole()->id);
+    $recordId = inWorkspace($this->ws, fn () => SimMedicalRecord::query()->where('status', MedicalRecordStatus::Final)->whereRelation('visit.patient', 'rm_number', 'SIM-000004')->sole()->id);
 
     $page = Livewire::actingAs($this->student)->test(Privacy::class, ['workspace' => $this->ws])
         ->call('openRequest')

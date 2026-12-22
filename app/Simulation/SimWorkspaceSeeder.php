@@ -3,6 +3,7 @@
 namespace App\Simulation;
 
 use App\Enums\AdmissionEntrySource;
+use App\Enums\BedClass;
 use App\Enums\BedStatus;
 use App\Enums\MedicalRecordStatus;
 use App\Enums\RecordFileStatus;
@@ -27,6 +28,7 @@ use App\Models\Simulation\SimTariff;
 use App\Models\Simulation\SimVisit;
 use App\Models\Simulation\SimWard;
 use App\Models\SimWorkspace;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -41,6 +43,7 @@ class SimWorkspaceSeeder
     public function __construct(
         private CurrentWorkspace $current,
         private SimNumberGenerator $numbers,
+        private VisitServiceRecorder $services,
     ) {}
 
     public function seed(SimWorkspace $workspace, SimDataset $dataset): void
@@ -208,6 +211,8 @@ class SimWorkspaceSeeder
             ]);
         }
 
+        $this->copyHistoryServices($visit, $row['services'] ?? [], $registeredAt, $finishedAt);
+
         $record = $row['record'];
         $status = MedicalRecordStatus::from($record['status']);
         $closedAt = $finishedAt->copy()->addDay();
@@ -241,6 +246,33 @@ class SimWorkspaceSeeder
         }
 
         $patient->recordFile()->update(['last_activity_at' => $finishedAt]);
+    }
+
+    /**
+     * Layanan kunjungan riwayat (sumber tagihan U-05B), dengan harga dibekukan dari tarif
+     * yang berlaku saat layanan diberikan. Biaya kamar dicatat saat pasien pulang.
+     *
+     * @param  list<string|array{code: string, qty?: int|float, bed_class?: string}>  $services
+     */
+    private function copyHistoryServices(SimVisit $visit, array $services, CarbonInterface $registeredAt, CarbonInterface $finishedAt): void
+    {
+        foreach ($services as $index => $service) {
+            $code = is_array($service) ? $service['code'] : $service;
+            $type = SimServiceType::query()->where('code', $code)->first();
+
+            if ($type === null) {
+                continue; // kode layanan tidak ada di paket: lewati, jangan gagalkan sesi
+            }
+
+            $this->services->record(
+                $visit,
+                $type,
+                is_array($service) ? (float) ($service['qty'] ?? 1) : 1,
+                is_array($service) && isset($service['bed_class']) ? BedClass::from($service['bed_class']) : null,
+                null,
+                $code === ServiceCodes::ROOM ? $finishedAt : $registeredAt->copy()->addMinutes(20 + $index * 5),
+            );
+        }
     }
 
     /**
