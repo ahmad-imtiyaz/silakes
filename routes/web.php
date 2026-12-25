@@ -16,6 +16,8 @@ use App\Livewire\Lecturer\Grading\GradeRecapPage;
 use App\Livewire\Lecturer\Grading\GradingIndex;
 use App\Livewire\Lecturer\Grading\GradingShow;
 use App\Livewire\Lecturer\Home as LecturerHome;
+use App\Livewire\Lecturer\Rubrics\RubricEditor;
+use App\Livewire\Lecturer\Rubrics\RubricIndex;
 use App\Livewire\Lecturer\Scenarios\ScenarioIndex;
 use App\Livewire\Lecturer\Scenarios\ScenarioShow;
 use App\Livewire\Lecturer\Scenarios\ScenarioWizard;
@@ -54,6 +56,9 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('skenario/buat', ScenarioWizard::class)->name('scenarios.create');
         Route::livewire('skenario/{scenario}', ScenarioShow::class)->whereNumber('scenario')->name('scenarios.show');
         Route::livewire('skenario/{scenario}/ubah', ScenarioWizard::class)->whereNumber('scenario')->name('scenarios.edit');
+        Route::livewire('rubrik', RubricIndex::class)->name('rubrics.index');
+        Route::livewire('rubrik/buat', RubricEditor::class)->name('rubrics.create');
+        Route::livewire('rubrik/{rubric}/ubah', RubricEditor::class)->whereNumber('rubric')->name('rubrics.edit');
         Route::livewire('penilaian', GradingIndex::class)->name('grading.index');
         Route::livewire('penilaian/{submission}', GradingShow::class)->whereNumber('submission')->name('grading.show');
         Route::livewire('penilaian/rekap/{session}', GradeRecapPage::class)->name('grading.recap');

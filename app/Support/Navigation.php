@@ -26,6 +26,7 @@ final class Navigation
                 ['label' => 'Kelas', 'route' => 'lecturer.classes.index', 'icon' => 'user-group', 'active' => 'lecturer.classes.*'],
                 ['label' => 'Sesi Praktikum', 'route' => 'lecturer.sessions.index', 'icon' => 'calendar-days', 'active' => 'lecturer.sessions.*'],
                 ['label' => 'Skenario', 'route' => 'lecturer.scenarios.index', 'icon' => 'document-text', 'active' => 'lecturer.scenarios.*'],
+                ['label' => 'Templat Rubrik', 'route' => 'lecturer.rubrics.index', 'icon' => 'clipboard-document-list', 'active' => 'lecturer.rubrics.*'],
                 ['label' => 'Penilaian', 'route' => 'lecturer.grading.index', 'icon' => 'clipboard-document-check', 'active' => 'lecturer.grading.*'],
                 ['label' => 'Data Induk', 'route' => 'lecturer.academic', 'icon' => 'circle-stack', 'active' => 'lecturer.academic'],
             ],

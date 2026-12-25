@@ -3,6 +3,7 @@
 namespace App\Grading;
 
 use App\Models\Rubric;
+use App\Models\RubricCriterion;
 use App\Models\User;
 
 /**
@@ -28,6 +29,34 @@ final class RubricCopier
         }
 
         return $copy;
+    }
+
+    /**
+     * Isi rubrik dalam bentuk isian form (dipakai editor rubrik di wizard dan halaman templat).
+     *
+     * @return list<array{name: string, weight: int, levels: array<int, string>}>
+     */
+    public static function toForm(Rubric $rubric): array
+    {
+        $rubric->loadMissing('criteria.levels');
+
+        return array_values($rubric->criteria->sortBy('position')->map(fn (RubricCriterion $criterion) => [
+            'name' => $criterion->name,
+            'weight' => (int) $criterion->weight,
+            'levels' => collect(range(1, self::SCALE))
+                ->mapWithKeys(fn (int $score) => [$score => (string) $criterion->levels->firstWhere('score', $score)?->descriptor])
+                ->all(),
+        ])->all());
+    }
+
+    /**
+     * Baris kriteria kosong untuk form.
+     *
+     * @return array{name: string, weight: int, levels: array<int, string>}
+     */
+    public static function blankCriterion(): array
+    {
+        return ['name' => '', 'weight' => 0, 'levels' => array_fill_keys(range(1, self::SCALE), '')];
     }
 
     /**

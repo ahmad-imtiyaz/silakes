@@ -25,7 +25,6 @@ use App\Models\PracticumClass;
 use App\Models\PracticumSession;
 use App\Models\Room;
 use App\Models\Rubric;
-use App\Models\RubricCriterion;
 use App\Models\Scenario;
 use App\Models\ScenarioAttachment;
 use App\Models\ScenarioStep;
@@ -376,7 +375,7 @@ class ScenarioWizard extends Component
 
     public function addCriterion(): void
     {
-        $this->criteria[] = ['name' => '', 'weight' => 0, 'levels' => array_fill_keys(range(1, RubricCopier::SCALE), '')];
+        $this->criteria[] = RubricCopier::blankCriterion();
         $this->dirty = true;
     }
 
@@ -612,17 +611,11 @@ class ScenarioWizard extends Component
     }
 
     /**
-     * @return array<int, array{name: string, weight: int, levels: array<int, string>}>
+     * @return list<array{name: string, weight: int, levels: array<int, string>}>
      */
     private function criteriaFrom(Rubric $rubric): array
     {
-        return $rubric->criteria->sortBy('position')->map(fn (RubricCriterion $criterion) => [
-            'name' => $criterion->name,
-            'weight' => (int) $criterion->weight,
-            'levels' => collect(range(1, RubricCopier::SCALE))
-                ->mapWithKeys(fn (int $score) => [$score => (string) $criterion->levels->firstWhere('score', $score)?->descriptor])
-                ->all(),
-        ])->values()->all();
+        return RubricCopier::toForm($rubric);
     }
 
     private function defaultEnd(): string
