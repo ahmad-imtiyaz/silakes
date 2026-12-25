@@ -48,18 +48,18 @@ class ClassOverview extends Component
     public function render(): View
     {
         $classes = PracticumClass::query()
+            ->select('practicum_classes.*')
             ->with(['course', 'academicTerm', 'lecturer:id,name'])
             ->withCount(['students', 'groups', 'sessions'])
-            ->when($this->term !== 'semua', fn (Builder $q) => $q->where('academic_term_id', (int) $this->term))
+            ->when($this->term !== 'semua', fn (Builder $q) => $q->where('practicum_classes.academic_term_id', (int) $this->term))
             ->when(trim($this->search) !== '', function (Builder $q) {
                 $term = '%'.trim($this->search).'%';
-                $q->where(fn (Builder $w) => $w->where('name', 'like', $term)
+                $q->where(fn (Builder $w) => $w->where('practicum_classes.name', 'like', $term)
                     ->orWhereHas('course', fn (Builder $c) => $c->where('code', 'like', $term)->orWhere('name', 'like', $term))
                     ->orWhereHas('lecturer', fn (Builder $l) => $l->where('name', 'like', $term)));
             })
             ->join('courses', 'courses.id', '=', 'practicum_classes.course_id')
             ->orderBy('courses.code')->orderBy('practicum_classes.name')
-            ->select('practicum_classes.*')
             ->paginate(20);
 
         return view('livewire.admin.classes.class-overview', [

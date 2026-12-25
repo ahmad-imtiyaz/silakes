@@ -15,14 +15,14 @@
         <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
             <x-ui.card padding="p-5">
                 <h2 class="font-bold text-ink">Periksa sebelum simpan</h2>
-                <ul class="mt-3 space-y-2 text-sm">
+                <ul class="mt-3 space-y-2 text-sm text-ink-2">
                     <li class="flex items-center gap-2">
                         @if (trim($name) !== '')<flux:icon.check-circle variant="mini" class="text-success" />@else<flux:icon.minus-circle variant="mini" class="text-muted" />@endif
                         Nama templat diisi
                     </li>
                     <li class="flex items-center gap-2">
                         @if ($weightTotal === 100)<flux:icon.check-circle variant="mini" class="text-success" />@else<flux:icon.minus-circle variant="mini" class="text-muted" />@endif
-                        Total bobot 100% <span class="text-muted">(sekarang {{ $weightTotal }}%)</span>
+                        <span>Total bobot 100% <span class="text-muted">(sekarang {{ $weightTotal }}%)</span></span>
                     </li>
                     <li class="flex items-center gap-2">
                         <flux:icon.information-circle variant="mini" class="text-primary-500" />

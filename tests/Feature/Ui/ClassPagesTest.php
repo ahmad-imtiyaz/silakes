@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Admin\Classes\ClassOverview;
 use App\Livewire\Lecturer\Classes\ClassIndex;
 use App\Livewire\Lecturer\Classes\ClassShow;
 use App\Models\AcademicTerm;
@@ -72,6 +73,14 @@ it('kepala lab melihat semua kelas dalam mode lihat dan tidak bisa mengubah', fu
     $student = User::factory()->mahasiswa()->create();
 
     $this->actingAs($head)->get(route('admin.classes.index'))->assertOk()->assertSee('Dosen Pengampu')->assertSee('ADK-202');
+
+    // Jumlah mahasiswa/kelompok terhitung, dan pencarian nama rombel tidak ambigu meski tabel mata kuliah ikut di-join.
+    $this->class->students()->attach(User::factory()->mahasiswa()->count(3)->create());
+    $this->class->groups()->create(['name' => 'Kelompok 1']);
+    $overview = Livewire::actingAs($head)->test(ClassOverview::class);
+    $row = $overview->viewData('classes')->first();
+    expect($row->students_count)->toBe(3)->and($row->groups_count)->toBe(1);
+    $overview->set('search', '4A')->assertSee('Dosen Pengampu')->set('search', 'Pengampu')->assertSee('ADK-202')->set('search', 'zzz')->assertDontSee('Dosen Pengampu');
     $this->actingAs($head)->get(route('admin.classes.show', $this->class))->assertOk()->assertSee('Mode lihat')->assertDontSee('Tempel daftar NIM');
 
     Livewire::actingAs($head)->test(ClassShow::class, ['practicumClass' => $this->class])
