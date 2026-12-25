@@ -10,6 +10,7 @@ use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
 use App\Exceptions\DuplicatePatientException;
 use App\Livewire\Concerns\InteractsWithSimulation;
+use App\Models\Simulation\SimDoctorSchedule;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimPayer;
@@ -17,6 +18,7 @@ use App\Models\Simulation\SimServiceUnit;
 use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
 use App\Simulation\CurrentWorkspace;
+use App\Simulation\DoctorSchedules;
 use App\Simulation\SimGate;
 use Flux\Flux;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -33,6 +35,7 @@ use Livewire\Component;
  * @property-read ?SimPatient $patient
  * @property-read Collection<int, SimServiceUnit> $units
  * @property-read Collection<int, SimEmployee> $doctors
+ * @property-read ?Collection<int, SimDoctorSchedule> $schedules
  * @property-read Collection<int, SimPayer> $payers
  * @property-read ?SimVisit $lastVisit
  */
@@ -52,6 +55,9 @@ class Registration extends Component
     public string $payerId = '';
 
     public string $doctorId = '';
+
+    /** Jadwal praktik yang dipilih (poli yang memakai jadwal). */
+    public string $scheduleId = '';
 
     /** @var array<string, mixed> Formulir pasien baru. */
     public array $form = [];
@@ -144,6 +150,28 @@ class Registration extends Component
     }
 
     /**
+     * Jadwal praktik poli terpilih untuk HARI INI, atau null bila tujuan bukan poli berjadwal (IGD, paket lama).
+     *
+     * @return ?Collection<int, SimDoctorSchedule>
+     */
+    #[Computed]
+    public function schedules(): ?Collection
+    {
+        if ($this->unitId === '') {
+            return null;
+        }
+
+        $unit = $this->units->firstWhere('id', (int) $this->unitId);
+        $schedules = app(DoctorSchedules::class);
+
+        if ($unit === null || $unit->type !== ServiceUnitType::OutpatientClinic || ! $schedules->hasSchedules($unit)) {
+            return null;
+        }
+
+        return $schedules->forDay($unit, now());
+    }
+
+    /**
      * @return Collection<int, SimPayer>
      */
     #[Computed]
@@ -159,16 +187,41 @@ class Registration extends Component
         $this->payerId = (string) ($patient->default_payer_id ?? $this->payers->first()->id ?? '');
         $this->unitId = '';
         $this->doctorId = '';
+        $this->scheduleId = '';
     }
 
     public function clearPatient(): void
     {
-        $this->reset('patientId', 'unitId', 'doctorId', 'payerId');
+        $this->reset('patientId', 'unitId', 'doctorId', 'scheduleId', 'payerId');
     }
 
     public function updatedUnitId(): void
     {
+        unset($this->schedules);
+
+        if ($this->schedules !== null) {
+            // Usulkan jadwal yang sedang praktik (atau yang akan mulai) dan masih ada kuotanya.
+            $suggested = app(DoctorSchedules::class)->suggest($this->schedules, now());
+            $this->scheduleId = (string) ($suggested->id ?? '');
+            $this->doctorId = (string) ($suggested->sim_employee_id ?? '');
+
+            return;
+        }
+
+        $this->scheduleId = '';
         $this->doctorId = (string) ($this->doctors->first()->id ?? '');
+    }
+
+    public function selectSchedule(int $id): void
+    {
+        $schedule = $this->schedules?->firstWhere('id', $id);
+        if ($schedule === null || DoctorSchedules::isFull($schedule)) {
+            return;
+        }
+
+        $this->scheduleId = (string) $schedule->id;
+        $this->doctorId = (string) $schedule->sim_employee_id;
+        $this->resetErrorBag('scheduleId');
     }
 
     public function registerVisit(RegisterVisit $register): void
@@ -177,13 +230,19 @@ class Registration extends Component
             'unitId' => ['required', 'integer'],
             'payerId' => ['required', 'integer'],
             'doctorId' => ['nullable', 'integer'],
-        ], attributes: ['unitId' => 'tujuan', 'payerId' => 'penjamin', 'doctorId' => 'dokter']);
+            'scheduleId' => [$this->schedules !== null ? 'required' : 'nullable', 'integer'],
+        ], [
+            'scheduleId.required' => $this->schedules?->isEmpty() ? 'Poli ini tidak membuka praktik hari ini. Pilih poli lain.' : 'Pilih jadwal dokter yang praktik hari ini.',
+        ], attributes: ['unitId' => 'tujuan', 'payerId' => 'penjamin', 'doctorId' => 'dokter', 'scheduleId' => 'jadwal dokter']);
+
+        $schedule = $this->scheduleId !== '' && $this->schedules !== null ? SimDoctorSchedule::query()->findOrFail($this->scheduleId) : null;
 
         $visit = $this->attempt(fn () => $register->handle(
             SimPatient::query()->findOrFail($this->patientId),
             SimServiceUnit::query()->findOrFail($this->unitId),
             SimPayer::query()->findOrFail($this->payerId),
-            $this->doctorId !== '' ? SimEmployee::query()->findOrFail($this->doctorId) : null,
+            $schedule === null && $this->doctorId !== '' ? SimEmployee::query()->findOrFail($this->doctorId) : null,
+            $schedule,
         ));
 
         if ($visit !== null) {

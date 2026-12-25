@@ -7,10 +7,12 @@ use App\Enums\ServiceUnitType;
 use App\Enums\SimAbility;
 use App\Enums\VisitStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Models\Simulation\SimDoctorSchedule;
 use App\Models\Simulation\SimQueueTicket;
 use App\Models\Simulation\SimServiceUnit;
 use App\Models\Simulation\SimVisit;
 use App\Models\Simulation\SimVisitTransfer;
+use App\Simulation\DoctorSchedules;
 use App\Simulation\SimContext;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 class TransferVisitUnit
 {
-    public function __construct(private SimContext $sim) {}
+    public function __construct(private SimContext $sim, private DoctorSchedules $schedules) {}
 
     public function handle(SimVisit $visit, SimServiceUnit $toUnit, ?string $reason = null): SimVisitTransfer
     {
@@ -41,6 +43,10 @@ class TransferVisitUnit
         return DB::transaction(function () use ($visit, $toUnit, $reason) {
             $now = now();
 
+            // Poli tujuan berjadwal: pasien dialihkan ke dokter yang praktik hari ini (kuota tetap dijaga).
+            SimDoctorSchedule::query()->where('sim_service_unit_id', $toUnit->id)->lockForUpdate()->get(['id']);
+            $schedule = $this->schedules->resolve($toUnit, null, null, $now);
+
             $transfer = SimVisitTransfer::query()->create([
                 'sim_visit_id' => $visit->id,
                 'from_unit_id' => $visit->sim_service_unit_id,
@@ -61,7 +67,12 @@ class TransferVisitUnit
                 'status' => QueueStatus::Waiting,
             ]);
 
-            $visit->update(['sim_service_unit_id' => $toUnit->id, 'doctor_id' => null, 'status' => VisitStatus::Waiting]);
+            $visit->update([
+                'sim_service_unit_id' => $toUnit->id,
+                'doctor_id' => $schedule?->sim_employee_id,
+                'sim_doctor_schedule_id' => $schedule?->id,
+                'status' => VisitStatus::Waiting,
+            ]);
 
             $this->sim->activity->log('visit_transferred', "Kunjungan {$visit->visit_number} dialihkan ke {$toUnit->name}", $transfer, reason: $reason);
 

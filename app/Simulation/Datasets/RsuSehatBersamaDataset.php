@@ -69,6 +69,15 @@ class RsuSehatBersamaDataset
                 ['facility' => 'RSSB', 'unit' => 'KASIR', 'employee_number' => 'PGW-009', 'name' => 'Rudi Hartono (fiktif)', 'profession' => 'Administrasi keuangan', 'position' => 'Kasir'],
                 ['facility' => 'RSSB', 'unit' => 'LAB', 'employee_number' => 'PGW-010', 'name' => 'Maya Anggraini (fiktif)', 'profession' => 'Analis laboratorium', 'position' => 'Petugas Laboratorium'],
             ],
+            // Jadwal praktik (hari: 1 = Senin … 7 = Minggu). Poli Umum buka setiap hari agar praktikum selalu bisa berjalan.
+            'doctor_schedules' => [
+                ['doctor' => 'PGW-001', 'unit' => 'POLI-UMUM', 'days' => [1, 2, 3, 4, 5, 6], 'start' => '07:00', 'end' => '14:00', 'quota' => 30],
+                ['doctor' => 'PGW-002', 'unit' => 'POLI-UMUM', 'days' => [1, 2, 3, 4, 5, 6, 7], 'start' => '14:00', 'end' => '21:00', 'quota' => 30],
+                ['doctor' => 'PGW-003', 'unit' => 'POLI-ANAK', 'days' => [1, 3, 5], 'start' => '08:00', 'end' => '12:00', 'quota' => 20],
+                ['doctor' => 'PGW-003', 'unit' => 'POLI-ANAK', 'days' => [2, 4, 6], 'start' => '13:00', 'end' => '16:00', 'quota' => 20],
+                ['doctor' => 'PGW-004', 'unit' => 'POLI-PD', 'days' => [1, 2, 3, 4, 5], 'start' => '09:00', 'end' => '13:00', 'quota' => 20],
+                ['doctor' => 'PGW-004', 'unit' => 'POLI-PD', 'days' => [6], 'start' => '09:00', 'end' => '12:00', 'quota' => 15],
+            ],
             'payers' => [
                 ['code' => 'UMUM', 'name' => 'Umum (bayar sendiri)', 'type' => 'self_pay'],
                 ['code' => 'JKN', 'name' => 'JKN (tiruan)', 'type' => 'jkn_mock'],

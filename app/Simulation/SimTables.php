@@ -30,6 +30,7 @@ final class SimTables
             'sim_payers',
             'sim_service_types',
             'sim_tariffs',
+            'sim_doctor_schedules',
             // U-01 Pelayanan
             'sim_patients',
             'sim_visits',

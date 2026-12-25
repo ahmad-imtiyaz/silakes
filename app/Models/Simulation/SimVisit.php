@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * Satu kunjungan; selalu bernomor baru. Penghubung semua modul.
  */
-#[Fillable(['sim_workspace_id', 'visit_number', 'sim_patient_id', 'sim_facility_id', 'sim_service_unit_id', 'doctor_id', 'sim_payer_id', 'visit_type', 'status', 'registered_at', 'called_at', 'started_at', 'finished_at', 'cancelled_at', 'cancel_reason'])]
+#[Fillable(['sim_workspace_id', 'visit_number', 'sim_patient_id', 'sim_facility_id', 'sim_service_unit_id', 'doctor_id', 'sim_doctor_schedule_id', 'sim_payer_id', 'visit_type', 'status', 'registered_at', 'called_at', 'started_at', 'finished_at', 'cancelled_at', 'cancel_reason'])]
 class SimVisit extends Model
 {
     use BelongsToWorkspace;
@@ -65,6 +65,16 @@ class SimVisit extends Model
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(SimEmployee::class, 'doctor_id');
+    }
+
+    /**
+     * Jadwal praktik yang dipilih saat pendaftaran rawat jalan (null untuk IGD/poli tanpa jadwal).
+     *
+     * @return BelongsTo<SimDoctorSchedule, $this>
+     */
+    public function doctorSchedule(): BelongsTo
+    {
+        return $this->belongsTo(SimDoctorSchedule::class, 'sim_doctor_schedule_id');
     }
 
     /**

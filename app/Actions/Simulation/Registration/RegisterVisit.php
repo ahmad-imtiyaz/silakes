@@ -8,12 +8,14 @@ use App\Enums\SimAbility;
 use App\Enums\VisitStatus;
 use App\Enums\VisitType;
 use App\Exceptions\BusinessRuleException;
+use App\Models\Simulation\SimDoctorSchedule;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimPayer;
 use App\Models\Simulation\SimQueueTicket;
 use App\Models\Simulation\SimServiceUnit;
 use App\Models\Simulation\SimVisit;
+use App\Simulation\DoctorSchedules;
 use App\Simulation\ServiceCodes;
 use App\Simulation\SimContext;
 use App\Simulation\VisitServiceRecorder;
@@ -22,15 +24,16 @@ use Illuminate\Support\Facades\DB;
 /**
  * Mendaftarkan kunjungan rawat jalan / IGD. Pasien lama tetap memakai No. RM lama,
  * kunjungannya selalu mendapat No. kunjungan baru. Poli mendapat nomor antrean.
+ * Poli yang memiliki jadwal praktik memakai jadwal dokter hari ini (lihat DoctorSchedules).
  */
 class RegisterVisit
 {
-    public function __construct(private SimContext $sim, private VisitServiceRecorder $services) {}
+    public function __construct(private SimContext $sim, private VisitServiceRecorder $services, private DoctorSchedules $schedules) {}
 
-    public function handle(SimPatient $patient, SimServiceUnit $unit, SimPayer $payer, ?SimEmployee $doctor = null): SimVisit
+    public function handle(SimPatient $patient, SimServiceUnit $unit, SimPayer $payer, ?SimEmployee $doctor = null, ?SimDoctorSchedule $schedule = null): SimVisit
     {
         $this->sim->authorize(SimAbility::RegisterVisit);
-        $this->sim->assertInWorkspace(...array_filter([$patient, $unit, $payer, $doctor]));
+        $this->sim->assertInWorkspace(...array_filter([$patient, $unit, $payer, $doctor, $schedule]));
 
         $visitType = match ($unit->type) {
             ServiceUnitType::OutpatientClinic => VisitType::Outpatient,
@@ -55,7 +58,16 @@ class RegisterVisit
             throw new BusinessRuleException("Pasien masih memiliki kunjungan aktif di {$unit->name} ({$active->visit_number}).");
         }
 
-        return DB::transaction(function () use ($patient, $unit, $payer, $doctor, $visitType) {
+        return DB::transaction(function () use ($patient, $unit, $payer, $doctor, $schedule, $visitType) {
+            if ($visitType === VisitType::Outpatient) {
+                // Kunci jadwal poli ini selama transaksi agar dua petugas tidak melampaui kuota bersamaan.
+                SimDoctorSchedule::query()->where('sim_service_unit_id', $unit->id)->lockForUpdate()->get(['id']);
+                $schedule = $this->schedules->resolve($unit, $doctor, $schedule, now());
+                $doctor = $schedule->doctor ?? $doctor;
+            } else {
+                $schedule = null;
+            }
+
             $now = now();
             $workspace = $this->sim->workspace();
 
@@ -65,6 +77,7 @@ class RegisterVisit
                 'sim_facility_id' => $unit->sim_facility_id,
                 'sim_service_unit_id' => $unit->id,
                 'doctor_id' => $doctor?->id,
+                'sim_doctor_schedule_id' => $schedule?->id,
                 'sim_payer_id' => $payer->id,
                 'visit_type' => $visitType,
                 'status' => VisitStatus::Waiting,

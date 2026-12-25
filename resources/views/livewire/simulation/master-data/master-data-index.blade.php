@@ -1,5 +1,5 @@
 <div>
-    <x-ui.page-header title="Data induk" description="Data acuan bersama untuk semua transaksi di fasilitas ini: unit layanan, bangsal, pegawai, penjamin, tarif, dan kode latihan. Semuanya fiktif dan berasal dari paket data skenario." />
+    <x-ui.page-header title="Data induk" description="Data acuan bersama untuk semua transaksi di fasilitas ini: unit layanan, bangsal, pegawai, jadwal dokter, penjamin, tarif, dan kode latihan. Semuanya fiktif dan berasal dari paket data skenario." />
 
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex flex-wrap rounded-xl border border-line bg-white p-1" role="tablist" aria-label="Jenis data induk">
@@ -130,6 +130,53 @@
                 </div>
             </x-ui.card>
             <p class="mt-3 text-xs text-muted">Pengelolaan pegawai (jadwal, cuti, beban kerja) tersedia di modul SDM pada tahap berikutnya.</p>
+            @break
+
+        @case('jadwal')
+            @php($today = now()->dayOfWeekIso)
+            @php($rows = $this->schedules->groupBy(fn ($s) => $s->sim_service_unit_id.'-'.$s->sim_employee_id))
+            <x-ui.card padding="p-0" class="overflow-hidden">
+                <div class="px-5 pt-5">
+                    <h2 class="text-lg font-extrabold text-primary-900">Jadwal praktik dokter</h2>
+                    <p class="text-xs text-muted">Dipakai petugas loket saat mendaftarkan pasien rawat jalan: hanya dokter yang praktik hari ini yang bisa dipilih, dan kuota per hari dijaga. IGD buka 24 jam tanpa jadwal.</p>
+                </div>
+                <div class="mt-3 overflow-x-auto">
+                    <table class="w-full min-w-[900px] text-left text-sm">
+                        <thead class="bg-surface text-xs uppercase tracking-wide text-muted">
+                            <tr>
+                                <th class="px-5 py-2.5">Poli</th>
+                                <th class="px-5 py-2.5">Dokter</th>
+                                @foreach (\App\Models\Simulation\SimDoctorSchedule::DAYS as $num => $day)
+                                    <th @class(['px-3 py-2.5 text-center', 'bg-primary-50 text-primary-700' => $num === $today])>{{ $day }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @forelse ($rows as $key => $items)
+                                @php($first = $items->first())
+                                <tr wire:key="sched-{{ $key }}">
+                                    <td class="px-5 py-2.5 text-ink-2">{{ $first->serviceUnit->name }}</td>
+                                    <td class="px-5 py-2.5 font-medium text-ink">{{ $first->doctor->name }}</td>
+                                    @foreach (\App\Models\Simulation\SimDoctorSchedule::DAYS as $num => $day)
+                                        @php($slot = $items->where('day_of_week', $num))
+                                        <td @class(['px-3 py-2.5 text-center text-xs', 'bg-primary-50/60' => $num === $today])>
+                                            @forelse ($slot as $s)
+                                                <span class="block whitespace-nowrap font-mono text-ink">{{ $s->timeRange() }}</span>
+                                                <span class="block text-muted">kuota {{ $s->quota ?? '∞' }}</span>
+                                            @empty
+                                                <span class="text-muted" aria-label="Tidak praktik">–</span>
+                                            @endforelse
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @empty
+                                <tr><td colspan="9"><x-ui.empty-state title="Belum ada jadwal dokter" description="Paket data ini tidak memuat jadwal praktik, jadi dokter dipilih langsung dari daftar dokter poli saat pendaftaran." /></td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </x-ui.card>
+            <p class="mt-3 text-xs text-muted">Kolom berwarna adalah hari ini. Jam praktik hanya keterangan; praktikum tetap bisa berjalan di luar jam tersebut.</p>
             @break
 
         @case('penjamin')

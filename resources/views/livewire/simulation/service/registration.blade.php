@@ -72,11 +72,52 @@
                                 <flux:select.option :value="$unit->id">{{ $unit->name }}</flux:select.option>
                             @endforeach
                         </flux:select>
-                        <flux:select wire:model="doctorId" label="Dokter (fiktif)" placeholder="{{ $unitId ? 'Pilih dokter' : 'Pilih tujuan dulu' }}" :disabled="! $unitId">
-                            @foreach ($this->doctors as $doctor)
-                                <flux:select.option :value="$doctor->id">{{ $doctor->name }}</flux:select.option>
-                            @endforeach
-                        </flux:select>
+                        @if ($this->schedules === null)
+                            <flux:select wire:model="doctorId" label="Dokter (fiktif)" placeholder="{{ $unitId ? 'Pilih dokter' : 'Pilih tujuan dulu' }}" :disabled="! $unitId">
+                                @foreach ($this->doctors as $doctor)
+                                    <flux:select.option :value="$doctor->id">{{ $doctor->name }}</flux:select.option>
+                                @endforeach
+                            </flux:select>
+                        @else
+                            {{-- Poli berjadwal: pilih dokter dari jadwal praktik hari ini --}}
+                            <fieldset class="sm:col-span-2" wire:key="schedules-{{ $unitId }}">
+                                <legend class="text-sm font-medium text-ink">Jadwal dokter hari ini <span class="font-normal text-muted">({{ \App\Models\Simulation\SimDoctorSchedule::DAYS[now()->dayOfWeekIso] }}, {{ now()->translatedFormat('d M Y') }})</span></legend>
+                                @if ($this->schedules->isEmpty())
+                                    <div class="mt-2 flex items-start gap-3 rounded-xl border border-warning/40 bg-warning-bg p-3 text-sm text-warning-text" role="status">
+                                        <flux:icon.calendar-days class="mt-0.5 size-5 shrink-0" />
+                                        <p>Poli ini tidak membuka praktik hari ini. Arahkan pasien ke poli lain, atau lihat jadwal lengkap di menu <span class="font-semibold">Data induk → Jadwal Dokter</span>.</p>
+                                    </div>
+                                @else
+                                    <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                                        @foreach ($this->schedules as $schedule)
+                                            @php($full = \App\Simulation\DoctorSchedules::isFull($schedule))
+                                            @php($state = $schedule->statusAt(now()))
+                                            @php($picked = (string) $schedule->id === $scheduleId)
+                                            <button type="button" wire:click="selectSchedule({{ $schedule->id }})" wire:key="sch-{{ $schedule->id }}" @disabled($full) aria-pressed="{{ $picked ? 'true' : 'false' }}"
+                                                @class([
+                                                    'min-h-9 rounded-xl border p-3 text-left transition',
+                                                    'border-primary bg-primary-50 ring-2 ring-primary-200' => $picked,
+                                                    'border-line bg-white hover:border-primary-200' => ! $picked && ! $full,
+                                                    'cursor-not-allowed border-line bg-surface opacity-70' => $full,
+                                                ])>
+                                                <span class="flex items-start justify-between gap-2">
+                                                    <span class="text-sm font-semibold text-ink">{{ $schedule->doctor?->name }}</span>
+                                                    @if ($picked)
+                                                        <flux:icon.check-circle variant="solid" class="size-5 shrink-0 text-primary" />
+                                                    @endif
+                                                </span>
+                                                <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-2">
+                                                    <span class="inline-flex items-center gap-1"><flux:icon.clock class="size-3.5" /> {{ $schedule->timeRange() }}</span>
+                                                    <span>Kuota {{ $schedule->used }}/{{ $schedule->quota ?? '∞' }}</span>
+                                                    <x-ui.chip :tone="$full ? 'danger' : $state['tone']">{{ $full ? 'Kuota penuh' : $state['label'] }}</x-ui.chip>
+                                                </span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                <flux:error name="scheduleId" />
+                            </fieldset>
+                        @endif
                         <flux:select wire:model="payerId" label="Penjamin kunjungan ini">
                             @foreach ($this->payers as $payer)
                                 <flux:select.option :value="$payer->id">{{ $payer->name }}</flux:select.option>

@@ -8,6 +8,7 @@ use App\Enums\ReferenceCodeSystem;
 use App\Enums\SimAbility;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\ReferenceCode;
+use App\Models\Simulation\SimDoctorSchedule;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimFacility;
 use App\Models\Simulation\SimPayer;
@@ -33,6 +34,7 @@ use Livewire\WithPagination;
  * @property-read Collection<int, SimServiceUnit> $units
  * @property-read Collection<int, SimWard> $wards
  * @property-read Collection<int, SimEmployee> $employees
+ * @property-read Collection<int, SimDoctorSchedule> $schedules
  * @property-read Collection<int, SimPayer> $payers
  * @property-read Collection<int, SimServiceType> $serviceTypes
  * @property-read LengthAwarePaginator<int, ReferenceCode> $codes
@@ -47,6 +49,7 @@ class MasterDataIndex extends Component
         'unit' => 'Fasilitas & Unit',
         'bangsal' => 'Bangsal & Tempat Tidur',
         'pegawai' => 'Pegawai',
+        'jadwal' => 'Jadwal Dokter',
         'penjamin' => 'Penjamin',
         'tarif' => 'Layanan & Tarif',
         'kode' => 'Kode Latihan',
@@ -126,6 +129,19 @@ class MasterDataIndex extends Component
                 ->orWhere('profession', 'like', "%{$term}%")
                 ->orWhere('position', 'like', "%{$term}%")))
             ->orderBy('employee_number')->get();
+    }
+
+    /**
+     * Jadwal praktik dokter, urut poli → dokter → hari → jam.
+     *
+     * @return Collection<int, SimDoctorSchedule>
+     */
+    #[Computed]
+    public function schedules(): Collection
+    {
+        return SimDoctorSchedule::query()->with(['doctor', 'serviceUnit'])->get()
+            ->sortBy(fn (SimDoctorSchedule $s) => sprintf('%s|%s|%d|%s', $s->serviceUnit->name, $s->doctor->name, $s->day_of_week, $s->starts_at))
+            ->values();
     }
 
     /**

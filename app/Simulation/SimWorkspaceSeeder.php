@@ -15,6 +15,7 @@ use App\Models\SimDataset;
 use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimBed;
 use App\Models\Simulation\SimBedOccupancy;
+use App\Models\Simulation\SimDoctorSchedule;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimFacility;
 use App\Models\Simulation\SimMedicalRecord;
@@ -104,6 +105,20 @@ class SimWorkspaceSeeder
                 'sim_facility_id' => $facilities[$row['facility']],
                 'sim_service_unit_id' => isset($row['unit']) ? $units[$row['unit']] : null,
             ])->id;
+        }
+
+        // Jadwal praktik dokter: satu baris paket bisa berlaku untuk beberapa hari ('days': 1 = Senin … 7 = Minggu).
+        foreach ($this->rows($payload, 'doctor_schedules') as $row) {
+            foreach ((array) $row['days'] as $day) {
+                SimDoctorSchedule::query()->create([
+                    'sim_employee_id' => $employees[$row['doctor']],
+                    'sim_service_unit_id' => $units[$row['unit']],
+                    'day_of_week' => (int) $day,
+                    'starts_at' => $row['start'],
+                    'ends_at' => $row['end'],
+                    'quota' => $row['quota'] ?? null,
+                ]);
+            }
         }
 
         $payers = [];
