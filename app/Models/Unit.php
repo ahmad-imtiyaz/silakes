@@ -17,6 +17,22 @@ class Unit extends Model
     use SoftDeletes;
 
     /**
+     * Pilihan warna penanda unit (dari token desain, kontras cukup untuk titik/aksen).
+     *
+     * @var array<string, string>
+     */
+    public const PALETTE = [
+        '#6D3FD8' => 'Ungu',
+        '#462494' => 'Ungu tua',
+        '#8B5CF0' => 'Ungu muda',
+        '#0E8F8A' => 'Teal',
+        '#0B7BC4' => 'Biru',
+        '#0F9F5F' => 'Hijau',
+        '#B45309' => 'Cokelat',
+        '#D92D20' => 'Merah',
+    ];
+
+    /**
      * @return BelongsToMany<Course, $this>
      */
     public function courses(): BelongsToMany

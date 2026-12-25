@@ -27,14 +27,17 @@ final class Navigation
                 ['label' => 'Sesi Praktikum', 'route' => 'lecturer.sessions.index', 'icon' => 'calendar-days', 'active' => 'lecturer.sessions.*'],
                 ['label' => 'Skenario', 'route' => 'lecturer.scenarios.index', 'icon' => 'document-text', 'active' => 'lecturer.scenarios.*'],
                 ['label' => 'Penilaian', 'route' => 'lecturer.grading.index', 'icon' => 'clipboard-document-check', 'active' => 'lecturer.grading.*'],
+                ['label' => 'Data Induk', 'route' => 'lecturer.academic', 'icon' => 'circle-stack', 'active' => 'lecturer.academic'],
             ],
             AppRole::Laboran => [
                 ['label' => 'Beranda', 'route' => 'lab.home', 'icon' => 'home', 'active' => 'lab.home'],
+                ['label' => 'Data Induk', 'route' => 'lab.academic', 'icon' => 'circle-stack', 'active' => 'lab.academic'],
             ],
             AppRole::KepalaLab => [
                 ['label' => 'Beranda', 'route' => 'admin.home', 'icon' => 'home', 'active' => 'admin.home'],
                 ['label' => 'Pengguna', 'route' => 'admin.users.index', 'icon' => 'users', 'active' => 'admin.users.*'],
                 ['label' => 'Kelas', 'route' => 'admin.classes.index', 'icon' => 'user-group', 'active' => 'admin.classes.*'],
+                ['label' => 'Data Induk', 'route' => 'admin.academic', 'icon' => 'circle-stack', 'active' => 'admin.academic'],
             ],
         };
     }

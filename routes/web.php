@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\UserImportTemplateController;
 use App\Http\Controllers\GradeRecapController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScenarioAttachmentController;
+use App\Livewire\Academic\AcademicData;
 use App\Livewire\Admin\Classes\ClassOverview;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Users\UserImport;
@@ -29,7 +30,9 @@ use Illuminate\Support\Facades\Route;
 // Halaman publik (Langkah 12) belum dibuat: sementara langsung ke login/beranda.
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'))->name('home');
 
-Route::middleware('auth')->group(function () {
+$academicTabs = array_keys(AcademicData::TABS);
+
+Route::middleware('auth')->group(function () use ($academicTabs) {
     Route::get('dashboard', [RoleController::class, 'home'])->name('dashboard');
     Route::get('lampiran-skenario/{attachment}', ScenarioAttachmentController::class)->name('scenarios.attachment');
     Route::post('peran/{role}', [RoleController::class, 'switch'])->name('role.switch');
@@ -41,7 +44,7 @@ Route::middleware('auth')->group(function () {
         Route::livewire('nilai', StudentGrades::class)->name('grades');
     });
 
-    Route::middleware('app.role:dosen')->prefix('dosen')->name('lecturer.')->group(function () {
+    Route::middleware('app.role:dosen')->prefix('dosen')->name('lecturer.')->group(function () use ($academicTabs) {
         Route::livewire('/', LecturerHome::class)->name('home');
         Route::livewire('kelas', ClassIndex::class)->name('classes.index');
         Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
@@ -56,19 +59,22 @@ Route::middleware('auth')->group(function () {
         Route::livewire('penilaian/rekap/{session}', GradeRecapPage::class)->name('grading.recap');
         Route::get('penilaian/rekap/{session}/ekspor/{format}', [GradeRecapController::class, 'export'])->whereIn('format', ['xlsx', 'csv'])->name('grading.export');
         Route::get('penilaian/rekap/{session}/cetak', [GradeRecapController::class, 'print'])->name('grading.print');
+        Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
     });
 
-    Route::middleware('app.role:laboran')->prefix('lab')->name('lab.')->group(function () {
+    Route::middleware('app.role:laboran')->prefix('lab')->name('lab.')->group(function () use ($academicTabs) {
         Route::livewire('/', LabHome::class)->name('home');
+        Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
     });
 
-    Route::middleware('app.role:kepala_lab')->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('app.role:kepala_lab')->prefix('admin')->name('admin.')->group(function () use ($academicTabs) {
         Route::livewire('/', AdminHome::class)->name('home');
         Route::livewire('kelas', ClassOverview::class)->name('classes.index');
         Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
         Route::livewire('pengguna', UserIndex::class)->name('users.index');
         Route::livewire('pengguna/impor', UserImport::class)->name('users.import');
         Route::get('pengguna/template-impor', UserImportTemplateController::class)->name('users.template');
+        Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
     });
 
     require __DIR__.'/simulation.php';

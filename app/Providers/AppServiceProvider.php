@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\AppRole;
 use App\Models\Booking;
 use App\Models\PracticumGroup;
 use App\Models\PracticumSession;
@@ -11,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -32,6 +34,19 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureMorphMap();
+        $this->configureGates();
+    }
+
+    /**
+     * Data induk akademik (unit, mata kuliah, CPMK, semester, ruang): Kepala Lab mengelola,
+     * dosen dan laboran melihat (AGENT.md §4.1).
+     */
+    protected function configureGates(): void
+    {
+        Gate::define('manage-academic-data', fn (User $user): bool => $user->hasRole(AppRole::KepalaLab->value));
+        Gate::define('view-academic-data', fn (User $user): bool => $user->hasAnyRole([
+            AppRole::KepalaLab->value, AppRole::Dosen->value, AppRole::Laboran->value,
+        ]));
     }
 
     /**

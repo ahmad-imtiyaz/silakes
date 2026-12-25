@@ -34,7 +34,8 @@ class Booking extends Model
      */
     public function room(): BelongsTo
     {
-        return $this->belongsTo(Room::class, 'room_id');
+        // Ruang yang dihapus tetap tampil di riwayat.
+        return $this->belongsTo(Room::class, 'room_id')->withTrashed();
     }
 
     /**
