@@ -88,6 +88,7 @@ class InventorySeeder extends Seeder
             foreach ($unitItems as $index => [$name, $quantity, $function]) {
                 $code = str_replace('-', '', $unitCode).'-'.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT);
                 $isComputer = str_starts_with($name, 'Komputer');
+                $loanable = preg_match('/^(Meja|Kursi|Tempat tidur|Filling|Rak|Papan|Whiteboard|Server|Map|Formulir|Kartu stok|Label|Sistem antrean|Aplikasi|Dokumen|Register|Template|Paket)/', $name) !== 1;
 
                 InventoryItem::query()->updateOrCreate(['code' => $code], [
                     'name' => $name,
@@ -96,6 +97,7 @@ class InventorySeeder extends Seeder
                     'room_id' => $isComputer ? $computerRoom : $practiceRoom,
                     'quantity' => $quantity,
                     'condition' => ItemCondition::Good,
+                    'is_loanable' => $loanable,
                     'funding_source' => 'Usulan pengadaan Prodi (Bab IV)',
                     'qr_label' => $code,
                 ]);

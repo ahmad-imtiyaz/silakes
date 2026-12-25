@@ -13,10 +13,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * Alat lab (Lampiran 2).
  */
-#[Fillable(['code', 'name', 'specification', 'brand', 'unit_id', 'room_id', 'quantity', 'condition', 'pic_id', 'acquired_on', 'funding_source', 'qr_label', 'photo_path'])]
+#[Fillable(['code', 'name', 'specification', 'brand', 'unit_id', 'room_id', 'quantity', 'condition', 'is_loanable', 'pic_id', 'acquired_on', 'funding_source', 'qr_label', 'photo_path'])]
 class InventoryItem extends Model
 {
     use SoftDeletes;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['is_loanable' => true];
 
     /**
      * @return array<string, string>
@@ -26,6 +31,7 @@ class InventoryItem extends Model
         return [
             'quantity' => 'integer',
             'condition' => ItemCondition::class,
+            'is_loanable' => 'boolean',
             'acquired_on' => 'date',
         ];
     }
@@ -84,5 +90,21 @@ class InventoryItem extends Model
     public function maintenanceLogs(): HasMany
     {
         return $this->hasMany(MaintenanceLog::class);
+    }
+
+    /**
+     * @return HasMany<Loan, $this>
+     */
+    public function loans(): HasMany
+    {
+        return $this->hasMany(Loan::class);
+    }
+
+    /**
+     * Alat rusak berat atau sedang diperbaiki tidak bisa dipinjam.
+     */
+    public function canBeLent(): bool
+    {
+        return $this->is_loanable && ! in_array($this->condition, [ItemCondition::MajorDamage, ItemCondition::InService], true);
     }
 }

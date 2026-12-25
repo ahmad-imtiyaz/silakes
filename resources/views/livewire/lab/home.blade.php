@@ -13,12 +13,14 @@
     @php
         $todos = array_filter([
             $pendingBookings > 0 ? ['route' => route('lab.schedule', ['tab' => 'daftar']), 'icon' => 'inbox-arrow-down', 'title' => $pendingBookings.' permintaan pemakaian ruang menunggu persetujuan', 'text' => 'Periksa bentrok dan kapasitas, lalu setujui atau tolak.'] : null,
+            $pendingLoans > 0 ? ['route' => route('lab.loans'), 'icon' => 'hand-raised', 'title' => $pendingLoans.' permintaan pinjam alat menunggu', 'text' => 'Periksa stok, lalu setujui atau tolak.'] : null,
+            $overdueLoans > 0 ? ['route' => route('lab.loans', ['tab' => 'dipinjam']), 'icon' => 'clock', 'title' => $overdueLoans.' peminjaman terlambat dikembalikan', 'text' => 'Hubungi peminjam agar segera mengembalikan alat.'] : null,
             $openDamages > 0 ? ['route' => route('lab.damage'), 'icon' => 'exclamation-triangle', 'title' => $openDamages.' laporan kerusakan perlu ditangani', 'text' => 'Periksa alatnya, perbaiki, lalu tandai selesai.'] : null,
             $dueMaintenance > 0 ? ['route' => route('lab.maintenance'), 'icon' => 'wrench-screwdriver', 'title' => $dueMaintenance.' pemeliharaan jatuh tempo dalam 14 hari', 'text' => 'Laksanakan sesuai rencana, lalu catat hasilnya.'] : null,
         ]);
     @endphp
     @if ($todos !== [])
-        <div @class(['mb-8 grid gap-3', 'lg:grid-cols-2' => count($todos) === 2, 'lg:grid-cols-3' => count($todos) === 3])>
+        <div @class(['mb-8 grid gap-3', 'lg:grid-cols-2' => count($todos) >= 2, 'xl:grid-cols-3' => count($todos) >= 3])>
             @foreach ($todos as $todo)
                 <a href="{{ $todo['route'] }}" wire:navigate
                     class="flex items-center gap-4 rounded-2xl border border-warning/40 bg-warning-bg/70 p-4 transition duration-150 hover:bg-warning-bg">

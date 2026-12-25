@@ -69,9 +69,27 @@
                     <div><dt class="text-xs text-muted">Lokasi</dt><dd class="text-ink">{{ $item->room?->name ?? 'Belum ditentukan' }}</dd></div>
                     <div><dt class="text-xs text-muted">Penanggung jawab</dt><dd class="text-ink">{{ $item->pic?->name ?? 'Belum ditentukan' }}</dd></div>
                     <div><dt class="text-xs text-muted">Tanggal perolehan</dt><dd class="text-ink">{{ $item->acquired_on?->translatedFormat('d M Y') ?? '–' }}</dd></div>
-                    <div class="sm:col-span-2"><dt class="text-xs text-muted">Sumber dana</dt><dd class="text-ink">{{ $item->funding_source ?: '–' }}</dd></div>
+                    <div><dt class="text-xs text-muted">Sumber dana</dt><dd class="text-ink">{{ $item->funding_source ?: '–' }}</dd></div>
+                    <div><dt class="text-xs text-muted">Peminjaman</dt><dd class="text-ink">{{ $item->is_loanable ? ($item->canBeLent() ? $availableNow.' dari '.$item->quantity.' unit tersedia sekarang' : 'Belum bisa dipinjam ('.$item->condition->label().')') : 'Tidak dipinjamkan' }}</dd></div>
                 </dl>
             </x-ui.card>
+
+            @if ($activeLoans->isNotEmpty())
+                <x-ui.card>
+                    <div class="mb-3 flex items-center justify-between gap-2">
+                        <h2 class="font-bold text-ink">Peminjaman berjalan</h2>
+                        <a href="{{ route($routePrefix === 'lab.inventory' ? 'lab.loans' : 'admin.loans', ['cari' => $item->code, 'tab' => 'semua']) }}" wire:navigate class="text-xs font-semibold text-primary hover:text-primary-700">Buka Peminjaman</a>
+                    </div>
+                    @foreach ($activeLoans as $loan)
+                        <div wire:key="al-{{ $loan->id }}" class="flex flex-wrap items-center gap-2 border-b border-line py-2 text-sm last:border-0">
+                            <x-ui.chip :tone="$loan->status->color()" dot>{{ $loan->status->label() }}</x-ui.chip>
+                            @if ($loan->isOverdue())<x-ui.chip tone="danger">Terlambat</x-ui.chip>@endif
+                            <span class="text-ink">{{ $loan->borrower->name }} · {{ $loan->quantity }} unit</span>
+                            <span class="ml-auto text-xs text-muted">{{ $loan->starts_at->translatedFormat('d M H:i') }} → {{ $loan->due_at->translatedFormat('d M H:i') }}</span>
+                        </div>
+                    @endforeach
+                </x-ui.card>
+            @endif
 
             <div class="grid gap-6 xl:grid-cols-2">
                 <x-ui.card>

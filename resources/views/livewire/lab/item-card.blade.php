@@ -30,6 +30,9 @@
                 @if ($canReport)
                     <flux:button variant="primary" icon="exclamation-triangle" wire:click="openDamageForm({{ $item->id }})">Laporkan kerusakan</flux:button>
                 @endif
+                @if ($loanRoute)
+                    <flux:button variant="outline" icon="hand-raised" :href="$loanRoute" wire:navigate>Pinjam alat ini</flux:button>
+                @endif
                 @if ($manageRoute)
                     <flux:button variant="outline" icon="arrow-top-right-on-square" :href="$manageRoute" wire:navigate>Buka di inventaris</flux:button>
                 @endif

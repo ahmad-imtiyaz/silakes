@@ -8,6 +8,7 @@ use App\Enums\BookingStatus;
 use App\Enums\DamageSeverity;
 use App\Enums\DamageStatus;
 use App\Enums\ItemCondition;
+use App\Enums\LoanStatus;
 use App\Enums\MaintenanceFrequency;
 use App\Enums\MaintenanceKind;
 use App\Enums\ScenarioMode;
@@ -20,6 +21,7 @@ use App\Models\Booking;
 use App\Models\Course;
 use App\Models\DamageReport;
 use App\Models\InventoryItem;
+use App\Models\Loan;
 use App\Models\MaintenanceLog;
 use App\Models\MaintenancePlan;
 use App\Models\PracticumClass;
@@ -231,6 +233,7 @@ class DemoSeeder extends Seeder
 
         $this->seedBookings($term);
         $this->seedLabCare();
+        $this->seedLoans();
     }
 
     /**
@@ -439,6 +442,61 @@ class DemoSeeder extends Seeder
             if ($status === DamageStatus::InProgress) {
                 $reportItem->update(['condition' => ItemCondition::InService]);
             }
+        }
+    }
+
+    /**
+     * Contoh peminjaman alat (Langkah 11-3): menunggu, siap diambil, sedang dipinjam (satu terlambat),
+     * dikembalikan, dan ditolak. Waktu relatif sekarang.
+     */
+    public function seedLoans(): void
+    {
+        $lab = User::query()->where('email', 'laboran@silakes.test')->firstOrFail();
+        $user = fn (string $email) => User::query()->where('email', $email)->first();
+        $today = today();
+
+        $loans = [
+            ['U03-001', 'mhs02@silakes.test', 2, 'Latihan pengolahan data kelompok 3 untuk tugas Sistem Informasi Kesehatan', $today->addDay()->setTime(9, 0), $today->addDay()->setTime(12, 0), LoanStatus::Requested, null],
+            ['U01-004', 'dosen3@silakes.test', 1, 'Digitalisasi dokumen latihan rekam medis untuk paket kasus', $today->addDays(2)->setTime(10, 0), $today->addDays(4)->setTime(15, 0), LoanStatus::Approved, null],
+            ['U04-002', 'mhs03@silakes.test', 1, 'Presentasi hasil diskusi kelompok di kelas B', $today->subDay()->setTime(13, 0), $today->subDay()->setTime(16, 0), LoanStatus::Borrowed, null],
+            ['U05-006', 'dosen1@silakes.test', 4, 'Praktik perhitungan unit cost di kelas', $today->setTime(8, 0), $today->addDay()->setTime(15, 0), LoanStatus::Borrowed, null],
+            ['U03-001', 'mhs01@silakes.test', 1, 'Mengerjakan laporan praktikum U-03', $today->subDays(5)->setTime(10, 0), $today->subDays(5)->setTime(14, 0), LoanStatus::Returned, null],
+            ['U01-003', 'mhs04@silakes.test', 1, 'Cetak formulir latihan pendaftaran untuk kelompok', $today->addDays(3)->setTime(9, 0), $today->addDays(3)->setTime(11, 0), LoanStatus::Rejected, 'Printer dipakai untuk mencetak formulir ujian hari itu. Silakan ajukan hari Jumat.'],
+        ];
+
+        foreach ($loans as [$code, $email, $quantity, $purpose, $startsAt, $dueAt, $status, $note]) {
+            $item = InventoryItem::query()->where('code', $code)->first();
+            $borrower = $user($email);
+            if ($item === null || $borrower === null) {
+                continue;
+            }
+
+            $loan = Loan::query()->firstOrNew(['inventory_item_id' => $item->id, 'borrower_id' => $borrower->id, 'purpose' => $purpose]);
+            if ($loan->exists) {
+                continue;
+            }
+
+            $decided = $status !== LoanStatus::Requested;
+            $handed = in_array($status, [LoanStatus::Borrowed, LoanStatus::Returned], true);
+            $requestedAt = $startsAt->subDays(2)->min(now()->subHours(3));
+
+            $loan->forceFill([
+                'quantity' => $quantity,
+                'starts_at' => $startsAt,
+                'due_at' => $dueAt,
+                'status' => $status,
+                'decided_by' => $decided ? $lab->id : null,
+                'decided_at' => $decided ? $requestedAt->addHour() : null,
+                'decision_note' => $note,
+                'handed_over_by' => $handed ? $lab->id : null,
+                'handed_over_at' => $handed ? $startsAt : null,
+                'received_by' => $status === LoanStatus::Returned ? $lab->id : null,
+                'returned_at' => $status === LoanStatus::Returned ? $dueAt->subMinutes(20) : null,
+                'return_condition' => $status === LoanStatus::Returned ? ItemCondition::Good : null,
+                'return_note' => $status === LoanStatus::Returned ? 'Lengkap dengan charger.' : null,
+                'created_at' => $requestedAt,
+                'updated_at' => $requestedAt,
+            ])->save();
         }
     }
 }

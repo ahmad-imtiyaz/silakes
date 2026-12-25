@@ -29,7 +29,7 @@ class SaveInventoryItem
 
         $input['code'] = Str::upper(trim((string) ($input['code'] ?? '')));
 
-        /** @var array{name: string, specification?: string|null, brand?: string|null, unitId?: int|string|null, roomId?: int|string|null, quantity: int|string, condition: string, picId?: int|string|null, acquiredOn?: string|null, fundingSource?: string|null, code?: string|null} $data */
+        /** @var array{name: string, specification?: string|null, brand?: string|null, unitId?: int|string|null, roomId?: int|string|null, quantity: int|string, condition: string, isLoanable?: bool, picId?: int|string|null, acquiredOn?: string|null, fundingSource?: string|null, code?: string|null} $data */
         $data = Validator::make($input, [
             'name' => ['required', 'string', 'max:150'],
             'specification' => ['nullable', 'string', 'max:1000'],
@@ -38,6 +38,7 @@ class SaveInventoryItem
             'roomId' => ['nullable', 'integer', Rule::exists('rooms', 'id')->whereNull('deleted_at')],
             'quantity' => ['required', 'integer', 'min:1', 'max:9999'],
             'condition' => ['required', Rule::enum(ItemCondition::class)],
+            'isLoanable' => ['boolean'],
             'picId' => ['nullable', 'integer', Rule::exists('users', 'id')],
             'acquiredOn' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'fundingSource' => ['nullable', 'string', 'max:150'],
@@ -74,6 +75,7 @@ class SaveInventoryItem
             'room_id' => filled($data['roomId'] ?? null) ? (int) $data['roomId'] : null,
             'quantity' => (int) $data['quantity'],
             'condition' => $data['condition'],
+            'is_loanable' => (bool) ($data['isLoanable'] ?? true),
             'pic_id' => filled($data['picId'] ?? null) ? (int) $data['picId'] : null,
             'acquired_on' => $this->clean($data['acquiredOn'] ?? null),
             'funding_source' => $this->clean($data['fundingSource'] ?? null),

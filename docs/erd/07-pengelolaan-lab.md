@@ -1,6 +1,6 @@
 # 07 — Pengelolaan Lab, Tampilan & Jejak Aktivitas
 
-Pilar C bagian Tahap 1: **booking ruang**, **inventaris alat**, **laporan kerusakan**, **pemeliharaan berkala**, **checklist** kesiapan/penutupan, dan **logbook** otomatis. Ditambah dua tabel pendukung: **gambar tampilan** yang bisa diganti dan **jejak aktivitas**.
+Pilar C bagian Tahap 1: **booking ruang**, **inventaris alat**, **peminjaman alat**, **laporan kerusakan**, **pemeliharaan berkala**, **checklist** kesiapan/penutupan, dan **logbook** otomatis. Ditambah dua tabel pendukung: **gambar tampilan** yang bisa diganti dan **jejak aktivitas**.
 
 ```mermaid
 erDiagram
@@ -45,11 +45,32 @@ erDiagram
         bigint room_id FK
         int quantity
         enum condition "good, minor_damage, major_damage, in_service"
+        bool is_loanable "boleh dipinjam"
         bigint pic_id FK "users.id"
         date acquired_on
         string funding_source
         string qr_label
         string photo_path
+    }
+    loans {
+        bigint id PK
+        bigint inventory_item_id FK
+        bigint borrower_id FK "users.id, mahasiswa/dosen"
+        int quantity
+        string purpose
+        datetime starts_at "waktu ambil"
+        datetime due_at "batas kembali"
+        enum status "requested, approved, borrowed, returned, rejected, cancelled"
+        bigint decided_by FK "users.id"
+        datetime decided_at
+        text decision_note "alasan ditolak"
+        bigint handed_over_by FK "users.id"
+        datetime handed_over_at
+        bigint received_by FK "users.id"
+        datetime returned_at
+        enum return_condition "good, minor_damage, major_damage"
+        text return_note
+        bigint damage_report_id FK "bila kembali rusak"
     }
     damage_reports {
         bigint id PK
@@ -146,6 +167,9 @@ erDiagram
     units ||--o{ inventory_items : "milik unit"
     rooms ||--o{ inventory_items : "disimpan di"
     users ||--o{ inventory_items : "penanggung jawab"
+    inventory_items ||--o{ loans : "dipinjam"
+    users ||--o{ loans : "meminjam"
+    loans |o--o| damage_reports : "kembali rusak"
     inventory_items ||--o{ damage_reports : "dilaporkan rusak"
     users ||--o{ damage_reports : "melapor"
     inventory_items ||--o{ maintenance_plans : "dirawat berkala"
@@ -167,6 +191,7 @@ erDiagram
 |---|---|---|
 | `bookings` | Pemesanan ruang lab | Ditolak bila **bentrok** dengan sesi praktikum atau booking lain yang sudah disetujui di ruang yang sama (`starts_at < ends_at lain` **dan** `ends_at > starts_at lain`), atau peserta **melebihi kapasitas** ruang. Dosen mengajukan (menunggu), laboran/Kepala Lab memutuskan; persetujuan memeriksa ulang bentrok. Menolak wajib beralasan. Dibatalkan tidak dihapus (riwayat) |
 | `inventory_items` | Daftar alat lab (Lampiran 2) | Kode format `U03-001` (dibuat otomatis per unit, tidak dipakai ulang walau alat dihapus). Label QR menuju kartu alat `/alat/{kode}`. Foto dikompres ke lebar maks. 1600px, disimpan di disk privat |
+| `loans` | Peminjaman alat (Bab 7.3, Bab 8.1) | Mahasiswa/dosen mengajukan → laboran setujui → serahkan → terima kembali (atau tolak beralasan / dibatalkan peminjam). **Stok** = jumlah alat − yang disetujui/dipinjam di rentang waktu yang sama − unit rusak berat yang belum selesai; alat terlambat tetap dihitung keluar. Maks. 14 hari. Alat `in_service`/`major_damage` atau `is_loanable = false` tidak bisa dipinjam. Kembali rusak → otomatis jadi `damage_reports` |
 | `damage_reports` | Laporan kerusakan alat (Bab 7.3) | Semua peran boleh melapor (foto opsional). Laboran: dilaporkan → sedang ditangani → selesai (wajib tulis tindakan, kondisi alat diperbarui, otomatis jadi log perbaikan) atau ditutup beralasan. Foto kerusakan hanya untuk pelapor, laboran, Kepala Lab |
 | `maintenance_plans`, `maintenance_logs` | Pemeliharaan berkala dan buktinya (Bab 7.2) | Rencana punya jadwal berikutnya; mencatat pelaksanaan memajukan jadwal = tanggal pelaksanaan + frekuensi. Status: terlambat, ≤ 14 hari lagi, terjadwal. Log juga menampung perbaikan dari laporan kerusakan |
 | `inventory_item_scenario` | Alat yang dibutuhkan skenario | Dipakai checklist kesiapan |
@@ -174,7 +199,3 @@ erDiagram
 | `logbook_entries` | Logbook pemakaian lab (Lampiran 3) | **Dibuat otomatis** saat sesi ditutup, dan bisa juga diisi manual |
 | `site_images` | Gambar yang bisa diganti Kepala Lab | Bila slot kosong, pakai gambar bawaan di `public/images/` (`AGENT.md` §8.4) |
 | `activity_log` | Jejak aktivitas (paket `spatie/laravel-activitylog`) | Log `sim` untuk tindakan di simulasi (dengan `workspace_id` + peran simulasi di `properties`). Log `app` untuk nilai, inventaris, dan pengguna |
-
-## Menyusul di Langkah 11
-
-`loans` (peminjaman alat) dibuat di Langkah 11-3.

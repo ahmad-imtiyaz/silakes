@@ -39,6 +39,8 @@ trait InventoryForm
 
     public string $itemCondition = 'good';
 
+    public bool $itemLoanable = true;
+
     public string $itemPicId = '';
 
     public string $itemAcquiredOn = '';
@@ -60,6 +62,7 @@ trait InventoryForm
         $this->itemRoomId = (string) $item?->room_id;
         $this->itemQuantity = (string) ($item->quantity ?? 1);
         $this->itemCondition = $item->condition->value ?? ItemCondition::Good->value;
+        $this->itemLoanable = $item->is_loanable ?? true;
         $this->itemPicId = (string) $item?->pic_id;
         $this->itemAcquiredOn = (string) $item?->acquired_on?->toDateString();
         $this->itemFundingSource = (string) $item?->funding_source;
@@ -81,6 +84,7 @@ trait InventoryForm
                 'roomId' => $this->itemRoomId,
                 'quantity' => $this->itemQuantity,
                 'condition' => $this->itemCondition,
+                'isLoanable' => $this->itemLoanable,
                 'picId' => $this->itemPicId,
                 'acquiredOn' => $this->itemAcquiredOn,
                 'fundingSource' => $this->itemFundingSource,

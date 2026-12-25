@@ -16,6 +16,8 @@ use App\Livewire\Lab\Home as LabHome;
 use App\Livewire\Lab\InventoryIndex;
 use App\Livewire\Lab\InventoryShow;
 use App\Livewire\Lab\ItemCard;
+use App\Livewire\Lab\LoanIndex;
+use App\Livewire\Lab\LoanRequestPage;
 use App\Livewire\Lab\MaintenanceIndex;
 use App\Livewire\Lab\ReportDamagePage;
 use App\Livewire\Lab\RoomSchedule;
@@ -56,6 +58,7 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('praktikum', PracticumIndex::class)->name('practicum.index');
         Route::livewire('praktikum/{session}', PracticumShow::class)->name('practicum.show');
         Route::livewire('nilai', StudentGrades::class)->name('grades');
+        Route::livewire('pinjam', LoanRequestPage::class)->name('loans');
     });
 
     Route::middleware('app.role:dosen')->prefix('dosen')->name('lecturer.')->group(function () use ($academicTabs) {
@@ -78,6 +81,7 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::get('penilaian/rekap/{session}/cetak', [GradeRecapController::class, 'print'])->name('grading.print');
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
         Route::livewire('booking', RoomSchedule::class)->name('bookings');
+        Route::livewire('pinjam', LoanRequestPage::class)->name('loans');
     });
 
     Route::middleware('app.role:laboran')->prefix('lab')->name('lab.')->group(function () use ($academicTabs) {
@@ -88,6 +92,7 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('inventaris/{item}', InventoryShow::class)->whereNumber('item')->name('inventory.show');
         Route::livewire('kerusakan', DamageIndex::class)->name('damage');
         Route::livewire('pemeliharaan', MaintenanceIndex::class)->name('maintenance');
+        Route::livewire('peminjaman', LoanIndex::class)->name('loans');
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
     });
 
@@ -100,6 +105,7 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('inventaris/{item}', InventoryShow::class)->whereNumber('item')->name('inventory.show');
         Route::livewire('kerusakan', DamageIndex::class)->name('damage');
         Route::livewire('pemeliharaan', MaintenanceIndex::class)->name('maintenance');
+        Route::livewire('peminjaman', LoanIndex::class)->name('loans');
         Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
         Route::livewire('pengguna', UserIndex::class)->name('users.index');
         Route::livewire('pengguna/impor', UserImport::class)->name('users.import');

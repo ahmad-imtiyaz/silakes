@@ -43,6 +43,7 @@
             <flux:input type="date" wire:model="itemAcquiredOn" label="Tanggal perolehan (opsional)" :max="now()->toDateString()" />
             <flux:input wire:model="itemFundingSource" label="Sumber dana (opsional)" placeholder="mis. Hibah Prodi 2026" maxlength="150" />
         </div>
+        <flux:checkbox wire:model="itemLoanable" label="Boleh dipinjam (tampil di menu Pinjam Alat)" description="Matikan untuk perabot, bahan habis pakai, atau alat yang tidak boleh keluar lab." />
         <div class="flex justify-end gap-2">
             <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
             <flux:button type="submit" variant="primary">Simpan</flux:button>

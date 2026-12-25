@@ -4,10 +4,12 @@ namespace App\Livewire\Lab;
 
 use App\Actions\Lab\DeleteInventoryItem;
 use App\Actions\Lab\SetInventoryPhoto;
+use App\Enums\LoanStatus;
 use App\Livewire\Lab\Concerns\DamageForm;
 use App\Livewire\Lab\Concerns\InventoryForm;
 use App\Models\InventoryItem;
 use App\Support\LabPhoto;
+use App\Support\LoanAvailability;
 use App\Support\QrCode;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -99,6 +101,8 @@ class InventoryShow extends Component
             'plans' => $this->item->maintenancePlans()->where('is_active', true)->orderBy('next_due_on')->get(),
             'logs' => $this->item->maintenanceLogs()->latest('performed_on')->latest('id')->limit(6)->get(),
             'damageItem' => $this->damageFormItem(),
+            'activeLoans' => $this->item->loans()->with('borrower:id,name')->whereIn('status', LoanStatus::active())->orderBy('starts_at')->get(),
+            'availableNow' => LoanAvailability::now($this->item),
             ...$this->itemFormOptions(),
         ])->title("{$this->item->code} {$this->item->name}");
     }

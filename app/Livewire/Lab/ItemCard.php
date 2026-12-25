@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Lab;
 
+use App\Enums\AppRole;
 use App\Livewire\Lab\Concerns\DamageForm;
 use App\Models\DamageReport;
 use App\Models\InventoryItem;
+use App\Models\Loan;
 use App\Support\LabPhoto;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -39,6 +41,9 @@ class ItemCard extends Component
             'photoUrl' => LabPhoto::url($item->photo_path),
             'openDamages' => $item->damageReports()->open()->count(),
             'canReport' => Gate::allows('create', DamageReport::class),
+            'loanRoute' => $item->is_loanable && Gate::allows('request', Loan::class)
+                ? route(auth()->user()?->hasRole(AppRole::Dosen->value) && ! auth()->user()->hasRole(AppRole::Mahasiswa->value) ? 'lecturer.loans' : 'student.loans', ['alat' => $item->code])
+                : null,
             'damageItem' => $this->damageFormItem(),
             'manageRoute' => match (true) {
                 Gate::allows('manage', InventoryItem::class) => route('lab.inventory.show', $item),
