@@ -18,9 +18,11 @@
   | 10 Pengumpulan, penilaian rubrik, rekap nilai | ✅ | 2f |
   | 11 Lab | ✅ jadwal & booking (bentrok + kapasitas), inventaris + QR & foto, kerusakan, pemeliharaan, peminjaman, checklist kesiapan/penutupan/K3, logbook otomatis saat sesi ditutup (+ manual, paraf, cetak Lampiran 3), laporan kegiatan bulan/semester | 11-1 – 11-4 |
   | 12 Beranda peran, halaman publik (/, /unit, /unit/{kode}, /jadwal, /tata-tertib), /admin/tampilan (unggah gambar per slot) | ✅ | F, 12-1, 12-2 |
+- **Beranda publik hidup (26 Des 2026):** diorama 3D interaktif di hero (`resources/js/hero-scene.js`, Three.js, dimuat terpisah hanya di beranda layar ≥768px dengan WebGL; selain itu tampil gambar pengganti), efek muncul saat scroll, angka berhitung, garis alur tergambar, kartu miring mengikuti kursor (`resources/js/motion.js`, atribut `data-reveal`, `data-count-to`, `data-draw`, `data-tilt`, `data-parallax`). Semua menghormati `prefers-reduced-motion`.
+- **Manual book (`docs/manual`) tidak lagi diperbarui per langkah** (keputusan user 26 Des 2026): diperbarui sekaligus di akhir. Tetap catat perubahan penting di §0 ini agar mudah dirangkum nanti.
 - **Langkah berikutnya:** Tahap 2 (§10). Usulan urutan: U-03 impor/validasi/kamus data → U-05C logistik → U-05B lanjutan → U-05A SDM → U-06 Puskesmas → pantau sesi langsung → cadangan & pemulihan. Konfirmasi urutan ke user dulu.
 - **Celah kecil yang tercatat:** jadwal praktik dokter di pendaftaran U-01 belum ada; umpan balik otomatis dari `expected_results`/jebakan (TrapChecker) belum ada (rencana Tahap 3); unggah dokumen penerimaan/berita acara pemeriksaan fungsi alat (Panduan 7.1) belum ada.
-- **Rincian status per menu dokumen acuan** ada di `docs/manual/16-kesesuaian-dokumen.md`; riwayat & rencana di `docs/manual/15-riwayat-pembaruan.md`. Perbarui keduanya + tabel di atas setiap selesai satu langkah.
+- **Rincian status per menu dokumen acuan** ada di `docs/manual/16-kesesuaian-dokumen.md`; riwayat & rencana di `docs/manual/15-riwayat-pembaruan.md`. Perbarui tabel di atas setiap selesai satu langkah; kedua berkas manual itu diperbarui sekaligus di akhir (lihat catatan manual book di bawah).
 - **Sumber acuan dan cakupannya:**
   | Dokumen | Dipakai untuk | Di repo? |
   |---|---|---|
@@ -103,6 +105,7 @@ Manajemen Rumah Sakit → U-01, U-04, U-05 · Administrasi Pelayanan Kesehatan �
 | Audit trail | `spatie/laravel-activitylog` (log `sim` untuk simulasi, log `app` untuk nilai & inventaris) |
 | PDF | `barryvdh/laravel-dompdf` |
 | Excel/CSV | `maatwebsite/excel` (atau `openspout/openspout` bila lebih ringan) |
+| Animasi halaman publik | `three` (Three.js vanilla, bukan React) untuk diorama 3D hero beranda + modul `motion.js` sendiri (IntersectionObserver, tanpa pustaka animasi) |
 | Grafik | Komponen Blade HTML/CSS sendiri (`x-chart.bars`, `x-chart.columns`, `x-chart.segmented`): ringan, ikut tercetak, warna dari token. Chart.js hanya bila nanti butuh grafik interaktif yang rumit |
 | Backup | `spatie/laravel-backup` (Tahap 2) |
 | Test | Pest |

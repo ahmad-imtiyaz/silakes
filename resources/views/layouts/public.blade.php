@@ -11,11 +11,21 @@
 <html lang="id" class="scroll-smooth">
     <head>
         @include('partials.head')
+        {{-- Efek gerak (resources/js/motion.js): sembunyikan konten [data-reveal] sejak awal agar tidak berkedip,
+             kecuali pengguna memilih "kurangi gerakan". Bila skrip gagal dimuat, semua konten ditampilkan setelah 2,5 detik. --}}
+        <script>
+            (function () {
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                var root = document.documentElement;
+                root.classList.add('motion-ok');
+                setTimeout(function () { if (!window.__silakesMotionReady) root.classList.remove('motion-ok'); }, 2500);
+            })();
+        </script>
     </head>
     <body class="min-h-screen bg-white text-ink" x-data="{ menuOpen: false }">
         <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">Lewati ke konten</a>
 
-        <header class="sticky top-0 z-40 border-b border-line/80 bg-white/90 backdrop-blur">
+        <header data-header class="sticky top-0 z-40 border-b border-line/80 bg-white/85 backdrop-blur">
             <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5" aria-label="Menu utama">
                 <a href="{{ route('home') }}" class="flex items-center gap-3" wire:navigate>
                     <img src="{{ asset('images/logo-silakes.svg') }}" alt="" class="size-9" width="36" height="36">
@@ -39,11 +49,11 @@
 
                 <div class="flex items-center gap-2">
                     @auth
-                        <a href="{{ route('dashboard') }}" class="hidden h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-700 sm:inline-flex">
+                        <a href="{{ route('dashboard') }}" class="btn-shine hidden h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-700 sm:inline-flex">
                             Buka dasbor <flux:icon.arrow-right variant="micro" />
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="hidden h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-700 sm:inline-flex" wire:navigate>
+                        <a href="{{ route('login') }}" class="btn-shine hidden h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-700 sm:inline-flex" wire:navigate>
                             <flux:icon.arrow-right-end-on-rectangle variant="micro" /> Masuk
                         </a>
                     @endauth
@@ -52,6 +62,10 @@
                     </button>
                 </div>
             </nav>
+
+            <div class="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 overflow-hidden" aria-hidden="true">
+                <div data-scroll-progress class="h-full bg-linear-to-r from-primary to-warning"></div>
+            </div>
 
             <div id="menu-publik" x-show="menuOpen" x-transition.opacity x-cloak class="border-t border-line bg-white px-5 py-3 md:hidden">
                 @foreach ($links as $link)

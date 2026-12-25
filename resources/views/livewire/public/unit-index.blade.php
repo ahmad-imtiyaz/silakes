@@ -13,9 +13,11 @@
             <x-ui.chip tone="gray" dot>Tahap berikutnya</x-ui.chip>
             <x-ui.chip tone="warning" dot>Ditunda</x-ui.chip>
         </div>
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="100">
             @foreach ($units as $unit)
-                @include('livewire.public._unit-card', ['unit' => $unit])
+                <div data-reveal class="flex">
+                    @include('livewire.public._unit-card', ['unit' => $unit])
+                </div>
             @endforeach
         </div>
     </section>

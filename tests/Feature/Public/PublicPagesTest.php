@@ -24,6 +24,14 @@ it('beranda publik bisa dibuka tamu dan memuat enam unit', function () {
 
     Unit::query()->get()->each(fn (Unit $unit) => $response->assertSee($unit->name));
 
+    // Diorama 3D: panggung, label gedung yang menaut ke unit, dan gambar pengganti tetap ada di HTML.
+    $response->assertSee('data-hero-scene', false)
+        ->assertSee('data-scene-poster', false)
+        ->assertSee('RSU Sehat Bersama')
+        ->assertSee('Puskesmas Sukamaju')
+        ->assertSee(route('public.unit', 'u-06'))
+        ->assertSee('data-count-to="6"', false);
+
     // Pengguna yang sudah masuk diarahkan ke dasbornya.
     $this->actingAs(User::factory()->dosen()->create())->get('/')->assertOk()->assertSee('Buka dasbor');
 });
