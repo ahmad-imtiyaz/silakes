@@ -143,8 +143,38 @@ Klik **Rincian nilai** atau menu **Nilai** di samping untuk melihat semua nilai 
 
 > 💡 Setiap anggota hanya melihat **nilainya sendiri**. Penyesuaian nilai anggota lain tidak terlihat.
 
-## 6.9 Yang belum tersedia untuk mahasiswa (menyusul)
+## 6.9 Lapor kerusakan alat
 
-Logbook dan pengajuan pinjam alat. Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
+Bila menemukan alat lab yang rusak, buka menu **Lapor Kerusakan** atau pindai **label QR** yang
+tertempel di alat dengan kamera ponsel (lalu klik **Laporkan kerusakan** di kartu alat). Caranya
+sama seperti dosen ([Bab 5.21](05-dosen.md#521-lapor-kerusakan-alat)).
+
+## 6.10 Pinjam alat
+
+Menu **Pinjam Alat** dipakai untuk meminjam alat lab, mis. untuk tugas atau latihan kelompok.
+
+![Halaman Pinjam Alat untuk mahasiswa](img/173-mhs-pinjam-alat.jpg)
+
+Alurnya tiga langkah:
+
+1. **Ajukan.** Cari alat di bagian **Alat yang bisa dipinjam**, klik **Pinjam**, lalu isi **Waktu
+   ambil**, **Batas kembali**, **Jumlah**, dan **Keperluan**. Di samping jumlah tampil berapa unit
+   yang tersedia pada waktu itu. Klik **Kirim permintaan**.
+2. **Ambil di lab.** Setelah laboran menyetujui, status berubah menjadi **Siap diambil**. Temui
+   laboran pada waktunya; status menjadi **Dipinjam**.
+3. **Kembalikan** sebelum batas kembali. Laboran memeriksa kondisinya; status menjadi **Dikembalikan**.
+
+![Formulir pengajuan pinjam alat](img/174-mhs-pinjam-form.jpg)
+
+| Aturan | Keterangan |
+|---|---|
+| Lama pinjam | Paling lama 14 hari |
+| Waktu pengajuan | Paling jauh 60 hari sebelum waktu ambil |
+| Jumlah | Tidak boleh melebihi stok tersedia pada waktu itu |
+| Pembatalan | Bisa selama status masih **Menunggu persetujuan** atau **Siap diambil** (tombol **Batalkan**) |
+| Alat rusak saat kembali | Laboran mencatatnya dan otomatis menjadi laporan kerusakan atas nama peminjam |
+
+> ⚠️ Alat berlabel **Diperbaiki** atau yang tidak boleh keluar lab (perabot, bahan habis pakai)
+> tidak bisa dipinjam.
 
 [← Bab 5](05-dosen.md) · [Daftar isi](README.md) · [Bab 7 →](07-laboran.md)

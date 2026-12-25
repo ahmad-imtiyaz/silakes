@@ -20,7 +20,7 @@ semua datanya buatan.
 |---|---|---|
 | **A. Simulasi praktik** | Aplikasi praktik (mini-SIMRS & mini-SIMPUS) dengan rumah sakit dan Puskesmas fiktif. Data antarmodul saling tersambung | U-01, U-02, U-03 (dasbor & laporan), dan U-05B (tagihan & kasir) **sudah bisa dipakai** |
 | **B. Pembelajaran praktikum** | Kelas, skenario, sesi praktikum, presensi, peran simulasi, penilaian | **Kelas & kelompok**, **wizard skenario**, **templat rubrik**, penjadwalan sesi, presensi, peran, reset, pengumpulan, **penilaian rubrik**, rekap nilai **sudah ada** |
-| **C. Pengelolaan lab** | Jadwal/booking ruang, inventaris alat, peminjaman, logbook, checklist | Data ruang + batas kapasitas 2,5 m²/orang **sudah ada**. Booking, inventaris, peminjaman, checklist, logbook **menyusul** |
+| **C. Pengelolaan lab** | Jadwal/booking ruang, inventaris alat, peminjaman, pemeliharaan, kerusakan, logbook, checklist, laporan kegiatan | **Semua sudah ada**: jadwal & pemesanan ruang (cek bentrok & kapasitas 2,5 m²/orang), inventaris + label QR & foto, peminjaman, pemeliharaan, laporan kerusakan, checklist kesiapan/penutupan/K3, logbook otomatis, laporan kegiatan. Lihat [Bab 7](07-laboran.md) |
 
 ## 1.3 Unit praktik (modul simulasi)
 
@@ -48,10 +48,10 @@ Menentukan **halaman** apa yang bisa dibuka setelah login.
 
 | Peran aplikasi | Contoh pekerjaan di SILAKES |
 |---|---|
-| **Kepala Lab** | Membuat dan mengelola akun pengguna, mengelola data induk (unit, mata kuliah & CPMK, semester, ruang), memantau semua kelas, melihat ringkasan lab |
-| **Dosen** | Membuat kelas, mengisi mahasiswa, dan membagi kelompok, menyusun skenario lewat wizard dan templat rubrik, menjadwalkannya, menyiapkan, membuka, dan menutup sesi praktikum, membagi peran simulasi, memantau, me-reset, menilai dengan rubrik, mengunduh rekap nilai |
-| **Mahasiswa** | Presensi, masuk ruang simulasi, mengerjakan praktik, menulis refleksi, mengumpulkan hasil, melihat nilai |
-| **Laboran** | Mengelola lab (jadwal, alat, checklist), fitur menyusul |
+| **Kepala Lab** | Membuat dan mengelola akun pengguna, mengelola data induk (unit, mata kuliah & CPMK, semester, ruang), memantau semua kelas, menyetujui pemakaian ruang, memantau pengelolaan lab dan mencetak laporan kegiatan |
+| **Dosen** | Membuat kelas, mengisi mahasiswa, dan membagi kelompok, menyusun skenario lewat wizard dan templat rubrik, menjadwalkannya, menyiapkan, membuka, dan menutup sesi praktikum, membagi peran simulasi, memantau, me-reset, menilai dengan rubrik, mengunduh rekap nilai, mengajukan pemakaian ruang, meminjam alat, melapor kerusakan |
+| **Mahasiswa** | Presensi, masuk ruang simulasi, mengerjakan praktik, menulis refleksi, mengumpulkan hasil, melihat nilai, meminjam alat, melapor kerusakan |
+| **Laboran** | Menyetujui pemakaian ruang, mengelola inventaris & label QR, memproses peminjaman, menangani kerusakan, mencatat pemeliharaan, mengisi checklist, memaraf logbook, mencetak laporan kegiatan |
 
 Satu akun boleh punya lebih dari satu peran aplikasi. Contoh: akun Kepala Lab demo juga Dosen.
 Gantinya lewat menu **Masuk sebagai** di kanan atas ([Bab 3](03-masuk-dan-akun.md#33-ganti-peran-masuk-sebagai)).
@@ -98,6 +98,8 @@ Daftar lengkap peran → menu ada di [Bab 8](08-ruang-simulasi.md#84-peran-simul
 | **Harga beku** | Harga layanan dikunci dari tarif yang berlaku **saat layanan diberikan**. Kalau tarif naik besok, tagihan hari ini tidak berubah |
 | **Jejak aktivitas / log akses** | Catatan siapa melakukan apa, sebagai peran apa, dan kapan |
 | **Label simulasi** | Tulisan kuning `DATA SIMULASI – BUKAN DATA PASIEN NYATA` di setiap layar dan dokumen cetak simulasi |
+| **Logbook lab** | Buku catatan pemakaian lab (Lampiran 3 Panduan): tanggal/jam, kegiatan, dosen, jumlah mahasiswa, ruang, alat, kondisi awal/akhir, paraf. Dibuat otomatis saat sesi praktikum ditutup |
+| **Checklist kesiapan / penutupan / K3** | Daftar periksa laboran sebelum kegiatan, sesudah kegiatan, dan untuk keselamatan ruang (APAR, P3K, jalur evakuasi) |
 
 ## 1.6 Format nomor dari sistem
 

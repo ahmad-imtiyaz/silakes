@@ -252,6 +252,48 @@ lalu ubah salinannya ([Bab 5.18](05-dosen.md#518-templat-rubrik)).
 **Lampiran gagal diunggah.**
 Pastikan berkas paling besar 10 MB, jenisnya PDF/Word/Excel/PowerPoint/JPG/PNG, dan lampiran belum lima.
 
+## Pengelolaan lab
+
+**Pemakaian ruang saya ditolak padahal kalendernya terlihat kosong.**
+Bisa karena (1) jumlah peserta melebihi kapasitas ruang (±2,5 m² per orang), (2) ada sesi praktikum
+atau pemesanan lain yang sudah disetujui dan beririsan meski hanya beberapa menit, atau (3) jam
+mulainya sudah lewat. Alasan penolakan dari laboran tertulis di tab **Pengajuan saya**.
+
+**Alat yang ingin saya pinjam tidak ada di menu Pinjam Alat.**
+Yang tampil hanya alat bertanda **Boleh dipinjam**. Perabot, bahan habis pakai, dan alat yang tidak
+boleh keluar lab memang disembunyikan. Alat berkondisi **Rusak berat** atau **Diperbaiki** tampil
+dengan keterangan *Belum bisa dipinjam*. Tanyakan ke laboran bila memang diperlukan.
+
+**"Hanya tersisa N unit pada waktu itu", padahal di inventaris jumlahnya lebih banyak.**
+Stok tersedia = jumlah alat − unit yang sudah disetujui/dipinjam orang lain pada waktu yang
+beririsan − unit yang dilaporkan rusak berat dan belum selesai. Coba waktu lain atau jumlah lebih kecil.
+
+**Peminjaman saya tidak bisa dibatalkan.**
+Pembatalan hanya bisa selama status **Menunggu persetujuan** atau **Siap diambil**. Bila alat sudah
+**Dipinjam**, kembalikan langsung ke laboran.
+
+**Laporan kerusakan saya tidak berubah statusnya.**
+Status berubah saat laboran menanganinya: **Dilaporkan → Sedang ditangani → Selesai** (atau **Tidak
+ditindaklanjuti** dengan alasan). Bila alat yang sama sudah dilaporkan orang lain, tidak perlu melapor lagi.
+
+**Label QR saya pindai, tapi diminta masuk akun.**
+Kartu alat hanya untuk pengguna SILAKES. Masuk dulu dengan NIM/NIDN/email, lalu kartu alat terbuka.
+
+**Tombol "Penutupan" di checklist tidak muncul.**
+Checklist penutupan baru bisa diisi setelah kegiatan dimulai. Sebelum itu tertulis *Setelah kegiatan*.
+
+**Logbook sesi praktikum tidak muncul.**
+Isian otomatis dibuat saat dosen **menutup sesi**. Sesi yang masih berjalan belum punya isian logbook.
+Pastikan juga bulan yang dipilih sesuai tanggal sesi.
+
+**Isian logbook tidak bisa diubah.**
+Isian yang sudah **diparaf** dikunci agar menjadi bukti yang sah. Bila ada kekeliruan, tambahkan
+isian manual baru dengan keterangan koreksi.
+
+**Kepala Lab tidak bisa menambah alat atau memaraf logbook.**
+Memang begitu: inventaris, peminjaman, kerusakan, pemeliharaan, checklist, dan logbook dikelola
+laboran. Kepala Lab memantau dalam **Mode lihat**, tetapi bisa menyetujui pemakaian ruang.
+
 ## Tampilan
 
 **Tampilan berantakan atau tanpa warna.**

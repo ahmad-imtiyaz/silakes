@@ -448,8 +448,8 @@ Buka dari **Penilaian** → pilih sesi → **Rekap nilai**, atau tautan **Rekap 
 
 ## 5.16 Yang belum tersedia untuk dosen (menyusul)
 
-Paket data sendiri, pantau langsung (dasbor kemajuan semua kelompok), analitik nilai per CPMK, dan
-pengajuan booking ruang di luar jadwal sesi. Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
+Paket data sendiri, pantau langsung (dasbor kemajuan semua kelompok), dan analitik nilai per CPMK.
+Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
 
 ## 5.17 Kelas & kelompok
 
@@ -559,5 +559,56 @@ Menu **Data Induk** menampilkan unit praktik, mata kuliah & CPMK, semester, dan 
 Bila ada CPMK yang perlu ditambah atau ruang yang datanya keliru, sampaikan ke Kepala Lab.
 
 ![Data induk dalam mode lihat](img/140-data-induk-lihat.jpg)
+
+## 5.20 Pemakaian Ruang
+
+Sesi praktikum yang dijadwalkan dari kelas ([Bab 5.4](#54-menjadwalkan-sesi-untuk-kelas)) otomatis
+memakai ruang. Untuk kegiatan lain, mis. penelitian, pelatihan, pengabdian, atau praktikum
+tambahan, ajukan lewat menu **Pemakaian Ruang**.
+
+![Jadwal ruang mingguan dari sisi dosen](img/167-dosen-pemakaian-ruang.jpg)
+
+1. Lihat dulu jadwal minggu itu: kotak ungu = sesi praktikum, hijau = disetujui, kuning = menunggu.
+2. Klik **Ajukan pemakaian ruang**, lalu isi **Nama kegiatan**, **Tujuan**, **Ruang**, tanggal, jam,
+   **Jumlah peserta**, dan catatan (mis. kebutuhan alat).
+3. Klik **Kirim permintaan**. Status **Menunggu** sampai laboran atau Kepala Lab memutuskan.
+
+![Formulir pengajuan pemakaian ruang](img/168-dosen-ajukan-ruang.jpg)
+
+- Permintaan langsung ditolak bila ruang sudah terpakai pada jam itu atau peserta melebihi kapasitas.
+- Tab **Pengajuan saya** menampilkan status dan alasan bila ditolak. Permintaan yang belum lewat
+  waktunya bisa **dibatalkan**.
+
+## 5.21 Lapor kerusakan alat
+
+Menemukan alat rusak? Buka menu **Lapor Kerusakan**, cari alatnya (atau pindai label QR di alat),
+lalu klik **Laporkan**.
+
+![Mencari alat yang akan dilaporkan](img/169-lapor-kerusakan.jpg)
+
+Pilih **Rusak ringan** (masih bisa dipakai) atau **Rusak berat** (tidak bisa dipakai), isi jumlah
+yang rusak dan penjelasannya, tambahkan foto bila ada, lalu **Kirim laporan**.
+
+![Formulir laporan kerusakan](img/170-lapor-kerusakan-form.jpg)
+
+Bagian **Laporan saya** menunjukkan status tindak lanjutnya: **Dilaporkan → Sedang ditangani →
+Selesai**. Bila alat yang sama sudah dilaporkan dan sedang diproses, muncul pemberitahuan agar tidak
+melapor dua kali.
+
+## 5.22 Pinjam alat
+
+Menu **Pinjam Alat** dipakai untuk meminjam alat lab, mis. untuk kuliah di kelas. Caranya sama
+seperti mahasiswa ([Bab 6.10](06-mahasiswa.md#610-pinjam-alat)).
+
+![Halaman pinjam alat untuk dosen](img/171-dosen-pinjam-alat.jpg)
+
+## 5.23 Logbook Lab
+
+Menu **Logbook Lab** menampilkan catatan pemakaian lab untuk sesi yang Anda ampu. Isian dibuat
+otomatis saat Anda **menutup sesi** ([Bab 5.12](#512-menutup-sesi)): tanggal, kegiatan, jumlah
+mahasiswa yang presensi, ruang, alat, serta kondisi awal/akhir dari checklist laboran. Laboran
+kemudian memarafnya. Klik **Cetak** untuk versi Lampiran 3.
+
+![Logbook sesi yang diampu dosen](img/172-dosen-logbook.jpg)
 
 [← Bab 4](04-kepala-lab.md) · [Daftar isi](README.md) · [Bab 6 →](06-mahasiswa.md)

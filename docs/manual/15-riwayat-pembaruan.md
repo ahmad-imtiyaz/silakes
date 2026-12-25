@@ -5,6 +5,47 @@
 Catatan fitur yang ditambahkan di setiap langkah pembangunan, dari yang terbaru. Manual ikut
 diperbarui setiap kali ada fitur baru.
 
+## 25 Des 2026: Langkah 11 (Pengelolaan lab)
+
+Langkah ini menuntaskan **pilar C (Pengelolaan lab)** sesuai Panduan Standar Minimal Lab Bab 7.3,
+Lampiran 2 (inventaris), dan Lampiran 3 (logbook). Dikerjakan dalam empat bagian:
+
+**11-1 · Jadwal & pemesanan ruang**
+- Menu **Jadwal Ruang** (laboran, Kepala Lab) dan **Pemakaian Ruang** (dosen): kalender mingguan per
+  ruang berisi sesi praktikum dan pemesanan. Dosen mengajukan, laboran/Kepala Lab menyetujui atau
+  menolak dengan alasan. Bentrok jadwal dan peserta melebihi kapasitas (±2,5 m²/orang) otomatis
+  ditolak ([Bab 7.1](07-laboran.md#71-jadwal-ruang--pemesanan), [Bab 5.20](05-dosen.md#520-pemakaian-ruang)).
+
+**11-2 · Inventaris, kerusakan, pemeliharaan**
+- Menu **Inventaris** dengan kolom Lampiran 2, kode otomatis per unit, **foto alat** (diperkecil
+  otomatis), **label QR** siap cetak, dan riwayat perubahan ([Bab 7.2](07-laboran.md#72-inventaris-alat)).
+- **Kartu alat**: terbuka saat label QR dipindai; dari sana bisa melapor kerusakan atau meminjam.
+- Menu **Lapor Kerusakan** untuk semua peran (dengan foto) dan **Kerusakan** untuk laboran: tangani,
+  tandai selesai (kondisi alat ikut diperbarui), atau tutup laporan ([Bab 7.3](07-laboran.md#73-laporan-kerusakan)).
+- Menu **Pemeliharaan**: rencana per alat (tiap bulan/3 bulan/semester/tahun), penanda jatuh tempo,
+  catat hasil, riwayat pemeliharaan & perbaikan ([Bab 7.4](07-laboran.md#74-pemeliharaan-berkala)).
+
+**11-3 · Peminjaman alat**
+- Menu **Pinjam Alat** (mahasiswa, dosen) dan **Peminjaman** (laboran): ajukan → setujui → serahkan
+  → terima kembali, dengan cek stok per waktu, batas 14 hari, penanda terlambat, dan peminjaman
+  langsung di meja laboran. Alat yang kembali rusak otomatis menjadi laporan kerusakan
+  ([Bab 7.5](07-laboran.md#75-peminjaman-alat), [Bab 6.10](06-mahasiswa.md#610-pinjam-alat)).
+
+**11-4 · Checklist, logbook, laporan kegiatan**
+- Menu **Checklist**: kesiapan & penutupan per kegiatan, **K3** per ruang. Butir yang belum terpenuhi
+  wajib diberi catatan ([Bab 7.6](07-laboran.md#76-checklist-kesiapan-penutupan-dan-k3)).
+- Menu **Logbook** (Lampiran 3): **dibuat otomatis saat sesi ditutup** (dosen, jumlah mahasiswa
+  presensi, alat skenario, kondisi awal/akhir dari checklist), bisa diisi manual dari pemesanan ruang,
+  dikunci setelah **diparaf**, dan bisa dicetak. Dosen melihat logbook sesinya di **Logbook Lab**
+  ([Bab 7.7](07-laboran.md#77-logbook-pemakaian-lab)).
+- Menu **Laporan Kegiatan**: ringkasan per bulan atau semester (praktikum, pemakaian ruang, checklist
+  & logbook, peminjaman, kerusakan, pemeliharaan) + versi cetak bertanda tangan
+  ([Bab 7.8](07-laboran.md#78-laporan-kegiatan-lab)).
+- Beranda laboran: kartu pengingat untuk semua pekerjaan yang menunggu.
+- Kepala Lab memantau semua menu lab dalam mode lihat dan ikut menyetujui pemakaian ruang
+  ([Bab 4.7](04-kepala-lab.md#47-pengelolaan-lab-memantau--menyetujui)).
+- Manual: Bab 7 ditulis ulang, **Latihan J**, tanya jawab pengelolaan lab.
+
 ## 25 Des 2026: Langkah 2i (Kelas & kelompok, data induk akademik, templat rubrik)
 
 Langkah ini menuntaskan bagian Tahap 1 untuk **data induk akademik** dan **pembelajaran praktikum**
@@ -195,8 +236,7 @@ Urutan bisa berubah sesuai kebutuhan dosen.
 
 | Langkah | Fitur | Bab manual yang akan ditambah/diperbarui |
 |---|---|---|
-| Berikutnya | **Lab** (Panduan Bab VII & Lampiran 2–3): jadwal & booking ruang (bentrok & kapasitas 2,5 m²/orang), inventaris (QR & foto), **peminjaman & pengembalian**, **pemeliharaan**, **laporan kerusakan**, checklist kesiapan/penutupan/K3, logbook otomatis, laporan kegiatan | Bab 7 |
-| | Halaman publik + **/admin/tampilan** (ganti gambar) | Bab 3, Bab 4 |
+| Berikutnya | Halaman publik (beranda, unit, jadwal, tata tertib) + **/admin/tampilan** (ganti gambar) | Bab 3, Bab 4 |
 | Tahap 2 | U-03 impor, validasi & kamus data + demo pertukaran data, U-05A SDM, U-05B lanjutan (anggaran, belanja & utang, unit cost, rekonsiliasi), U-05C Logistik, U-06 Puskesmas + mode demonstrasi Puskesmas, pantau sesi langsung, cadangan & pemulihan data | Bab baru per modul |
 | Ditunda | U-04 Mutu & Keselamatan Pasien, mutu lab | – |
 

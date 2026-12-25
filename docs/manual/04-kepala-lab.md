@@ -3,8 +3,11 @@
 [← Bab 3](03-masuk-dan-akun.md) · [Daftar isi](README.md) · [Bab 5 →](05-dosen.md)
 
 Kepala Lab mengelola **akun pengguna** dan **data induk akademik** (unit, mata kuliah & CPMK,
-semester, ruang), memantau **kelas** semua dosen, dan melihat ringkasan laboratorium. Menu:
-**Beranda**, **Pengguna**, **Kelas**, dan **Data Induk**.
+semester, ruang), memantau **kelas** semua dosen, **menyetujui pemakaian ruang**, dan memantau
+pengelolaan lab (inventaris, kerusakan, pemeliharaan, peminjaman, checklist, logbook, laporan
+kegiatan). Menu: **Beranda**, **Pengguna**, **Kelas**, **Jadwal Ruang**, **Inventaris**,
+**Peminjaman**, **Kerusakan**, **Pemeliharaan**, **Checklist**, **Logbook**, **Laporan Kegiatan**,
+dan **Data Induk**.
 
 ## 4.0 Beranda Kepala Lab
 
@@ -205,9 +208,32 @@ Klik **Tambah ruang** (atau **⋯ › Ubah**):
 - Ruang yang masih punya sesi mendatang atau pemesanan yang menunggu/disetujui tidak bisa dihapus.
   Ruang yang sudah dihapus tetap tampil namanya di riwayat sesi lama.
 
-## 4.7 Yang belum tersedia untuk Kepala Lab (menyusul)
+## 4.7 Pengelolaan lab: memantau & menyetujui
 
-Laporan lab dan **/admin/tampilan** (mengganti gambar/ilustrasi). Lihat
+Pengelolaan lab sehari-hari dikerjakan laboran ([Bab 7](07-laboran.md)). Kepala Lab membuka
+halaman yang sama untuk memantau, dengan hak berikut:
+
+| Menu | Hak Kepala Lab | Cara pakai |
+|---|---|---|
+| **Jadwal Ruang** | Lihat **dan setujui/tolak** permintaan pemakaian ruang, serta **Pesan ruang** | Sama seperti laboran, [Bab 7.1](07-laboran.md#71-jadwal-ruang--pemesanan) |
+| **Inventaris** | Lihat daftar & detail alat, **Cetak label QR** | [Bab 7.2](07-laboran.md#72-inventaris-alat) |
+| **Peminjaman**, **Kerusakan**, **Pemeliharaan** | Lihat | [Bab 7.3–7.5](07-laboran.md#73-laporan-kerusakan) |
+| **Checklist**, **Logbook** | Lihat & cetak logbook | [Bab 7.6–7.7](07-laboran.md#76-checklist-kesiapan-penutupan-dan-k3) |
+| **Laporan Kegiatan** | Lihat & cetak per bulan/semester untuk dilaporkan ke Prodi | [Bab 7.8](07-laboran.md#78-laporan-kegiatan-lab) |
+
+![Jadwal ruang dibuka Kepala Lab: bisa memeriksa dan menyetujui](img/175-admin-jadwal.jpg)
+
+Halaman yang hanya untuk dilihat memakai tanda **Mode lihat** di atasnya, dan tombol ubah tidak
+ditampilkan.
+
+![Inventaris dalam mode lihat untuk Kepala Lab](img/176-admin-inventaris.jpg)
+
+> 💡 Untuk laporan bulanan ke Prodi: buka **Laporan Kegiatan**, pilih bulan, klik **Cetak / PDF**.
+> Lampirkan juga **Logbook › Cetak** bulan yang sama.
+
+## 4.8 Yang belum tersedia untuk Kepala Lab (menyusul)
+
+**/admin/tampilan** (mengganti gambar/ilustrasi) dan halaman publik. Lihat
 [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
 
 [← Bab 3](03-masuk-dan-akun.md) · [Daftar isi](README.md) · [Bab 5 →](05-dosen.md)

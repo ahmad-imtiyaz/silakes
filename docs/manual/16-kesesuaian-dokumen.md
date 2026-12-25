@@ -22,7 +22,7 @@ Isi dokumen di bawah ditulis ulang secara ringkas, bukan dikutip.
 | ⬜ | Direncanakan. *T1* = sisa Tahap 1, *T2* = Tahap 2, *T3* = tahap pengembangan |
 | ⏸ | **Ditunda** sesuai masukan dosen (menunggu konfirmasi mitra) |
 
-> Diperbarui: **25 Des 2026, Langkah 2i**. Bab ini ikut diperbarui setiap ada fitur baru.
+> Diperbarui: **25 Des 2026, Langkah 11**. Bab ini ikut diperbarui setiap ada fitur baru.
 
 ## 16.1 Ringkasan
 
@@ -178,20 +178,20 @@ salinan keluaran untuk penilaian):
 
 | Bagian panduan | Isi singkat | Status | Di web / rencana |
 |---|---|---|---|
-| Bab III 3.2 | Ruang praktik ±2,5 m² per mahasiswa (50 m² untuk 20 orang) | 🟡 | Kapasitas ruang dibatasi luasnya di **Data Induk › Ruang** ✅ ([Bab 4.6 d](04-kepala-lab.md#d-ruang)) dan dicek saat menjadwalkan sesi ✅. Booking ruang: ⬜ T1 |
+| Bab III 3.2 | Ruang praktik ±2,5 m² per mahasiswa (50 m² untuk 20 orang) | ✅ | Kapasitas ruang dibatasi luasnya di **Data Induk › Ruang** ([Bab 4.6 d](04-kepala-lab.md#d-ruang)), dicek saat menjadwalkan sesi dan saat memesan ruang ([Bab 7.1](07-laboran.md#71-jadwal-ruang--pemesanan)) |
 | Bab V 5.1 | Pengelola: kepala lab, koordinator, laboran, dosen pengampu | ✅ | Peran aplikasi Kepala Lab, Dosen, Laboran, Mahasiswa ([Bab 1](01-pengenalan.md)) |
-| Bab VI 6.1 | Jenis layanan: praktikum, simulasi/demonstrasi, ujian praktik, penelitian, pelatihan & pengabdian | 🟡 | Praktikum, simulasi, ujian (jenis skenario *Ujian*) ✅. Penelitian/pengabdian/pelatihan sebagai tujuan booking ruang: ⬜ T1 |
-| Bab VI 6.2 | Siklus: perencanaan (CPMK, skenario, kelompok, jadwal) → persiapan (**checklist kesiapan**) → pelaksanaan (briefing, praktik, supervisi, refleksi, daftar hadir) → penutupan (**checklist penutupan/logbook**) → evaluasi (rubrik) | 🟡 | Perencanaan (CPMK di data induk, kelas & kelompok, skenario, jadwal), pelaksanaan, evaluasi rubrik ✅. Checklist kesiapan/penutupan & logbook: ⬜ T1 |
+| Bab VI 6.1 | Jenis layanan: praktikum, simulasi/demonstrasi, ujian praktik, penelitian, pelatihan & pengabdian | ✅ | Praktikum, simulasi, ujian (jenis skenario *Ujian*); penelitian, pengabdian masyarakat, pelatihan, dan praktikum tambahan sebagai tujuan pemesanan ruang ([Bab 5.20](05-dosen.md#520-pemakaian-ruang)) |
+| Bab VI 6.2 | Siklus: perencanaan (CPMK, skenario, kelompok, jadwal) → persiapan (**checklist kesiapan**) → pelaksanaan (briefing, praktik, supervisi, refleksi, daftar hadir) → penutupan (**checklist penutupan/logbook**) → evaluasi (rubrik) | ✅ | Perencanaan (CPMK di data induk, kelas & kelompok, skenario, jadwal), checklist kesiapan & penutupan ([Bab 7.6](07-laboran.md#76-checklist-kesiapan-penutupan-dan-k3)), pelaksanaan, logbook otomatis saat sesi ditutup ([Bab 7.7](07-laboran.md#77-logbook-pemakaian-lab)), evaluasi rubrik |
 | Bab VI 6.3 | Keterkaitan mata kuliah dengan unit praktik | ✅ | 12 mata kuliah + pemetaan unit + contoh CPMK, bisa dikelola Kepala Lab di **Data Induk** ([Bab 4.6 b](04-kepala-lab.md#b-mata-kuliah--cpmk)) |
 | Bab VI 6.4 | Setiap praktikum punya rubrik yang diinformasikan ke mahasiswa | ✅ | Rubrik di skenario (bisa dari **templat rubrik**, [Bab 5.18](05-dosen.md#518-templat-rubrik)), terbuka untuk mahasiswa sebelum praktik ([Bab 6](06-mahasiswa.md)) |
-| Bab VII 7.1 | Pengadaan disertai dokumen penerimaan, pemeriksaan fungsi, pencatatan inventaris, PIC, lokasi | ⬜ T1 | Bagian inventaris lab |
-| Bab VII 7.2 | Pemeliharaan berkala (sebelum/sesudah pakai, tiap semester, 2×/tahun, tiap tahun anggaran) | ⬜ T1 | Rencana & log pemeliharaan |
-| Bab VII 7.3 | SI lab minimal mencatat: inventaris, lokasi & kondisi alat, jadwal penggunaan, peminjaman/pengembalian, pengguna, pemeliharaan, kerusakan, laporan kegiatan; akun demo & data sintetis; akses berbasis peran; data latihan diarsipkan | 🟡 | Pengguna, akses berbasis peran, data sintetis, arsip ✅. Inventaris, jadwal/booking, peminjaman, pemeliharaan, kerusakan, laporan kegiatan: ⬜ T1 |
-| Bab VIII 8.1–8.2 | Risiko & sarana keselamatan (APAR, P3K, jalur evakuasi, listrik, nomor darurat) | ⬜ T1 | Checklist K3 di bagian lab |
+| Bab VII 7.1 | Pengadaan disertai dokumen penerimaan, pemeriksaan fungsi, pencatatan inventaris, PIC, lokasi | 🟡 | Pencatatan inventaris dengan kode, PIC, lokasi, tanggal perolehan, sumber dana, kondisi, foto ✅ ([Bab 7.2](07-laboran.md#72-inventaris-alat)). Unggah dokumen penerimaan/berita acara pemeriksaan fungsi: ⬜ (bisa ditambahkan bila diminta) |
+| Bab VII 7.2 | Pemeliharaan berkala (sebelum/sesudah pakai, tiap semester, 2×/tahun, tiap tahun anggaran) | ✅ | Sebelum/sesudah pakai lewat checklist kesiapan & penutupan; rencana pemeliharaan tiap bulan/3 bulan/semester/tahun anggaran dengan penanda jatuh tempo dan riwayat ([Bab 7.4](07-laboran.md#74-pemeliharaan-berkala)) |
+| Bab VII 7.3 | SI lab minimal mencatat: inventaris, lokasi & kondisi alat, jadwal penggunaan, peminjaman/pengembalian, pengguna, pemeliharaan, kerusakan, laporan kegiatan; akun demo & data sintetis; akses berbasis peran; data latihan diarsipkan | ✅ | Pengguna, akses berbasis peran, data sintetis, arsip; inventaris + lokasi & kondisi, jadwal/pemesanan ruang, peminjaman/pengembalian, pemeliharaan, kerusakan, **laporan kegiatan** per bulan/semester ([Bab 7](07-laboran.md)) |
+| Bab VIII 8.1–8.2 | Risiko & sarana keselamatan (APAR, P3K, jalur evakuasi, listrik, nomor darurat) | ✅ | **Checklist K3** per ruang dengan catatan temuan dan penanda bila lebih dari sebulan belum diperiksa ([Bab 7.6](07-laboran.md#76-checklist-kesiapan-penutupan-dan-k3)) |
 | Bab VIII 8.3 | Data fiktif, label `DATA SIMULASI – BUKAN DATA PASIEN NYATA` di dokumen simulasi, kerahasiaan | ✅ | Label di setiap layar simulasi, cetakan, dan ekspor; NIK fiktif wajib `9999` |
 | Bab VIII 8.4 | Tidak ada kegiatan klinis di luar kompetensi | ✅ | Isi klinis hanya teks latihan; web tidak memberi diagnosis/saran medis |
 | Bab IX, Lampiran 1 & 4 | Indikator monitoring, audit kelayakan, rencana tindak lanjut (mutu lab) | ⏸ | Ditunda bersama U-04 |
-| Lampiran 2 | Formulir inventaris (nama, spesifikasi/merek, jumlah, kondisi, lokasi, kode, PIC) | ⬜ T1 | Kolomnya sudah disiapkan di basis data |
-| Lampiran 3 | Logbook (tanggal/jam, mata kuliah, dosen/PIC, jumlah mahasiswa, ruang, alat, kondisi awal/akhir, paraf) | ⬜ T1 | Dibuat otomatis saat sesi ditutup, bisa diisi manual |
+| Lampiran 2 | Formulir inventaris (nama, spesifikasi/merek, jumlah, kondisi, lokasi, kode, PIC) | ✅ | Semua kolom ada di formulir alat, plus label QR untuk ditempel ([Bab 7.2](07-laboran.md#72-inventaris-alat)) |
+| Lampiran 3 | Logbook (tanggal/jam, mata kuliah, dosen/PIC, jumlah mahasiswa, ruang, alat, kondisi awal/akhir, paraf) | ✅ | Dibuat otomatis saat sesi ditutup, bisa diisi manual, diparaf laboran, dicetak format Lampiran 3 ([Bab 7.7](07-laboran.md#77-logbook-pemakaian-lab)) |
 
 [← Bab 15](15-riwayat-pembaruan.md) · [Daftar isi](README.md)

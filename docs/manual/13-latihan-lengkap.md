@@ -16,6 +16,7 @@ web. Semua contoh memakai akun demo ([Bab 2.4](02-menyalakan-web.md#24-akun-demo
 | [G](#latihan-g-menyusun-skenario-lewat-wizard-menerbitkan-dan-menjadwalkan) | Dosen menyusun skenario baru lewat wizard 6 langkah, menerbitkan, lalu menjadwalkan sesi untuk kelas | ± 15 menit |
 | [H](#latihan-h-tiket--kartu-pasien-hak-akses-tarif-indeks-kasus-dan-lampiran-rme) | Tiket antrean & kartu pasien, matriks hak akses, ubah tarif per periode, indeks kasus, lampiran RME | ± 20 menit |
 | [I](#latihan-i-data-induk-kelas--kelompok-dan-templat-rubrik) | Kepala Lab menambah semester & ruang (batas 2,5 m²/orang). Dosen membuat kelas, menempel daftar NIM, membagi kelompok, dan menyusun templat rubrik | ± 15 menit |
+| [J](#latihan-j-satu-hari-di-lab-ruang-pinjam-alat-kerusakan-checklist-logbook) | Satu hari di lab: dosen mengajukan ruang, mahasiswa meminjam alat, laboran menyetujui, menerima alat rusak, mengisi checklist K3 & logbook, lalu mencetak laporan kegiatan | ± 20 menit |
 
 ---
 
@@ -435,5 +436,68 @@ tetap seperti semula.
 | I2 | dosen1: kelas 4A → tab **Kelompok** → **⋯** pada kelompok bertanda **Dipakai 1 sesi** → **Hapus kelompok** | Ditolak: *… sudah dipakai di sesi praktikum, jadi tidak bisa dihapus agar nilainya tetap utuh. …* |
 | I3 | Kepala Lab: **Data Induk** → **Semester** → **⋯** *Genap 2026/2027* → **Hapus** | Ditolak: *Semester aktif tidak bisa dihapus. Aktifkan semester lain dulu.* |
 | I4 | dosen1: **Data Induk** | Ada tanda **Mode lihat**; tidak ada tombol tambah/ubah/hapus |
+
+## Latihan J: satu hari di lab (ruang, pinjam alat, kerusakan, checklist, logbook)
+
+Tujuan: mencoba pengelolaan lab dari empat sisi: dosen, mahasiswa, laboran, dan Kepala Lab.
+Bacaan pendukung: [Bab 7](07-laboran.md), [Bab 5.20–5.23](05-dosen.md#520-pemakaian-ruang),
+[Bab 6.9–6.10](06-mahasiswa.md#69-lapor-kerusakan-alat).
+
+**Bagian 1 · Dosen mengajukan pemakaian ruang** (masuk sebagai **dosen2@silakes.test**)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 1 | **Pemakaian Ruang** → **Ajukan pemakaian ruang**. Nama kegiatan `Pelatihan pengodean untuk asisten`, Tujuan *Pelatihan*, Ruang *Area Komputer*, tanggal **besok**, jam `13:00`–`15:00`, peserta `25` → **Kirim permintaan** | Ditolak: *Ruang Area Komputer berkapasitas 20 orang, sedangkan peserta 25 orang.* |
+| 2 | Ubah peserta menjadi `15` → **Kirim permintaan** | Tab **Pengajuan saya** berisi permintaan berstatus **Menunggu** |
+
+**Bagian 2 · Laboran memutuskan** (masuk sebagai **laboran@silakes.test**)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 3 | **Beranda** | Ada kartu kuning *… permintaan pemakaian ruang menunggu persetujuan* |
+| 4 | Klik kartu itu → pindah ke minggu besok bila perlu → **Periksa** pada *Pelatihan pengodean untuk asisten* → **Setujui** | Kotak hijau muncul di kalender besok, 13:00–15:00, kolom Area Komputer |
+
+**Bagian 3 · Mahasiswa meminjam alat** (masuk dengan NIM **9926010003**)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 5 | **Pinjam Alat** → cari `U03-001` → **Pinjam**. Biarkan waktu bawaan, jumlah `11`, keperluan `Latihan pengolahan data kelompok` → **Kirim permintaan** | Ditolak di kolom jumlah: *Jumlah alat ini hanya 10 unit.* |
+| 6 | Ubah jumlah menjadi `2` → **Kirim permintaan** | **Peminjaman saya** berisi Komputer/laptop, status **Menunggu persetujuan** |
+
+**Bagian 4 · Laboran menyerahkan dan menerima kembali** (masuk sebagai laboran)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 7 | **Peminjaman** → tab **Perlu tindakan** → **Proses** pada peminjaman langkah 6 → **Setujui & serahkan sekarang** | Peminjaman pindah ke tab **Sedang dipinjam**, status **Dipinjam** |
+| 8 | Tab **Sedang dipinjam** → **Proses** → kondisi *Rusak ringan*, catatan `lepas` → **Terima kembali** | Ditolak: *Jelaskan kerusakannya (minimal 10 huruf). …* |
+| 9 | Ganti catatan menjadi `Satu tombol keyboard lepas` → **Terima kembali** | Status **Dikembalikan** |
+| 10 | Menu **Kerusakan** | Ada laporan baru *Komputer/laptop · Ringan · 1 unit* atas nama mahasiswa tadi, status **Dilaporkan** |
+| 11 | **Tangani** → **Mulai tangani**, lalu **Tandai selesai** dengan tindakan `Tombol dipasang kembali`, kondisi *Baik* | Laporan pindah ke tab **Selesai**; di **Pemeliharaan › Riwayat** muncul baris **Perbaikan** |
+
+**Bagian 5 · Checklist, logbook, dan laporan** (masih sebagai laboran)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 12 | **Checklist** → kartu *Area Pengelola & Penyimpanan* → **Periksa K3**. Centang semua butir **kecuali satu**, kosongkan catatannya → **Simpan checklist** | Ditolak di butir itu: *Butir yang belum terpenuhi wajib diberi catatan.* |
+| 13 | **Centang semua** → **Simpan checklist** | Kartu berubah menjadi **Aman**; baris baru di **Riwayat pengisian** |
+| 14 | **Logbook** → **Tambah isian**. Tanggal **kemarin**, `09:00`–`10:00`, kegiatan `Rapat persiapan praktikum`, ruang *Area Komputer*, Dosen/PIC *Dosen Demo 2*, peserta `3` → **Simpan** | Baris baru bertanda *Isian manual* |
+| 15 | **Paraf** pada baris itu → setujui konfirmasi | Kolom Paraf berisi nama laboran; tombol ubah (pensil) hilang |
+| 16 | **Laporan Kegiatan** (bulan ini) | **Pemeriksaan K3 ruang** dan **Isian logbook (diparaf)** bertambah satu; **Peminjaman alat › Dikembalikan … dalam keadaan rusak** bertambah satu |
+| 17 | **Cetak / PDF** | Tab baru berisi laporan siap cetak dengan kolom tanda tangan Laboran & Kepala Laboratorium |
+
+**Bagian 6 · Merapikan lagi**
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 18 | Laboran: **Jadwal Ruang** → klik kotak hijau besok → **Batalkan pemesanan** → setujui konfirmasi | Pemesanan berstatus **Dibatalkan**, kalender kosong lagi |
+
+**Tantangan tambahan (opsional):**
+
+| # | Lakukan | Yang diharapkan |
+|---|---|---|
+| J1 | Mahasiswa: buka alamat `/lab/inventaris` | Halaman **akses ditolak** (403): inventaris hanya untuk laboran & Kepala Lab |
+| J2 | Kepala Lab: **Logbook** | Ada tanda **Mode lihat**, tidak ada tombol **Tambah isian** maupun **Paraf** |
+| J3 | dosen2: **Logbook Lab** | Hanya isian dengan Dosen/PIC *Dosen Demo 2* (mis. *Rapat persiapan praktikum*) yang tampil |
+| J4 | ⚠️ Lakukan paling akhir: dosen1 menutup sesi yang sedang berjalan ([Bab 5.12](05-dosen.md#512-menutup-sesi)), lalu laboran membuka **Logbook** bulan sesi itu | Ada isian *Praktikum …* bertanda **Otomatis dari sesi**, jumlah mahasiswa = jumlah yang presensi. Kembalikan data demo setelahnya ([Bab 2](02-menyalakan-web.md)) |
 
 [← Bab 12](12-u03-sistem-informasi.md) · [Daftar isi](README.md) · [Bab 14 →](14-faq.md)

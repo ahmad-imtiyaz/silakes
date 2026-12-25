@@ -5,7 +5,7 @@
 > Manual ini menjelaskan cara memakai web dari nol sampai fitur terbaru. Bacalah berurutan bila
 > baru pertama kali, atau langsung lompat lewat **Peta cepat** di bawah.
 
-**Versi manual:** 25 Des 2026 · sesuai kode sampai *Langkah 2i (Kelas & kelompok, data induk akademik, templat rubrik)*.
+**Versi manual:** 25 Des 2026 · sesuai kode sampai *Langkah 11 (Pengelolaan lab: jadwal ruang, inventaris, peminjaman, pemeliharaan, kerusakan, checklist, logbook, laporan kegiatan)*.
 Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-riwayat-pembaruan.md).
 
 ![Halaman masuk SILAKES](img/01-login.jpg)
@@ -19,16 +19,16 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | [1. Pengenalan](01-pengenalan.md) | SILAKES itu apa, tiga pilar, istilah penting, aturan data fiktif, fitur yang sudah ada | Semua (wajib dibaca dulu) |
 | [2. Menyalakan web](02-menyalakan-web.md) | Menjalankan web di komputer, akun demo, mengembalikan data demo | Pengembang / admin teknis |
 | [3. Masuk & akun](03-masuk-dan-akun.md) | Login, tampilan umum, "Masuk sebagai", ganti kata sandi, keluar | Semua |
-| [4. Kepala Lab](04-kepala-lab.md) | Beranda, membuat akun dosen/mahasiswa/laboran, impor dari Excel, **memantau kelas**, **data induk akademik** (unit, mata kuliah & CPMK, semester, ruang) | Kepala Lab |
-| [5. Dosen](05-dosen.md) | **Kelas & kelompok**, **templat rubrik**, **wizard skenario** (briefing, paket data, langkah, rubrik), terbitkan & **jadwalkan sesi**, sesi praktikum: siapkan, buka, atur peran, pantau, reset, tutup, penilaian rubrik, rekap nilai | Dosen |
-| [6. Mahasiswa](06-mahasiswa.md) | Presensi, ruang simulasi, checklist langkah, refleksi, kumpulkan hasil, nilai | Mahasiswa |
-| [7. Laboran](07-laboran.md) | Beranda laboran, data induk (lihat). Fitur lab menyusul | Laboran |
+| [4. Kepala Lab](04-kepala-lab.md) | Beranda, membuat akun dosen/mahasiswa/laboran, impor dari Excel, **memantau kelas**, **data induk akademik** (unit, mata kuliah & CPMK, semester, ruang), **menyetujui pemakaian ruang**, **memantau lab & laporan kegiatan** | Kepala Lab |
+| [5. Dosen](05-dosen.md) | **Kelas & kelompok**, **templat rubrik**, **wizard skenario** (briefing, paket data, langkah, rubrik), terbitkan & **jadwalkan sesi**, sesi praktikum: siapkan, buka, atur peran, pantau, reset, tutup, penilaian rubrik, rekap nilai, **pemakaian ruang**, **pinjam alat**, **lapor kerusakan**, **logbook sesi** | Dosen |
+| [6. Mahasiswa](06-mahasiswa.md) | Presensi, ruang simulasi, checklist langkah, refleksi, kumpulkan hasil, nilai, **pinjam alat**, **lapor kerusakan** | Mahasiswa |
+| [7. Laboran](07-laboran.md) | **Jadwal & pemesanan ruang**, **inventaris + label QR & foto**, **peminjaman**, **kerusakan**, **pemeliharaan**, **checklist kesiapan/penutupan/K3**, **logbook otomatis**, **laporan kegiatan** | Laboran (Kepala Lab: memantau) |
 | [8. Ruang simulasi](08-ruang-simulasi.md) | Cara kerja ruang simulasi, "Bertugas sebagai", peran dan menunya, mode baca, **data induk & tarif**, **matriks hak akses** | Mahasiswa & dosen |
 | [9. U-01 Pelayanan](09-u01-pelayanan.md) | Pendaftaran, **cetak tiket antrean & kartu pasien**, antrean, kunjungan, penunjang, rawat inap | Mahasiswa & dosen |
 | [10. U-02 Rekam Medis](10-u02-rekam-medis.md) | Indeks & berkas, RME, kelengkapan, kode, finalisasi, adendum, kerahasiaan, **hasil penunjang & lampiran**, **indeks kasus** | Mahasiswa & dosen |
 | [11. U-05B Tagihan & Kasir](11-u05b-tagihan-kasir.md) | Tagihan, pembayaran, kuitansi, koreksi, rekap kas, **tarif per periode** | Mahasiswa & dosen |
 | [12. U-03 Sistem Informasi](12-u03-sistem-informasi.md) | Dasbor, indikator (BOR/ALOS/BTO/TOI dll.), rekap, laporan draf/final, ekspor Excel/CSV/PDF, data sumber | Mahasiswa & dosen |
-| [13. Latihan lengkap](13-latihan-lengkap.md) | Latihan A–I langkah demi langkah: dari loket sampai lunas, masuk laporan, dinilai, menyusun skenario sendiri, tarif, indeks kasus & lampiran RME, sampai kelas, kelompok & templat rubrik | Semua (praktik) |
+| [13. Latihan lengkap](13-latihan-lengkap.md) | Latihan A–J langkah demi langkah: dari loket sampai lunas, masuk laporan, dinilai, menyusun skenario sendiri, tarif, indeks kasus & lampiran RME, kelas, kelompok & templat rubrik, sampai **satu hari di lab** (ruang, pinjam alat, checklist, logbook) | Semua (praktik) |
 | [14. Tanya jawab & masalah umum](14-faq.md) | "Kok tombolnya tidak ada?", akses ditolak, lupa sandi, dll. | Semua |
 | [15. Riwayat pembaruan](15-riwayat-pembaruan.md) | Fitur apa yang ditambahkan di tiap langkah | Semua |
 | [16. Kesesuaian dengan dokumen acuan](16-kesesuaian-dokumen.md) | Daftar periksa: setiap permintaan dokumen rancangan dosen & Panduan Standar Minimal Lab, sudah ada atau belum | Dosen, Kepala Lab, pengembang |
@@ -73,6 +73,16 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | Mengunduh rekap nilai ke Excel / PDF | [Bab 5.15](05-dosen.md#515-rekap-nilai--unduh) |
 | Mencoba seluruh alur dari awal sampai akhir | [Bab 13](13-latihan-lengkap.md) |
 | Tombol yang saya cari tidak muncul | [Bab 14](14-faq.md) |
+| Mengajukan pemakaian ruang untuk penelitian/pelatihan | [Bab 5.20](05-dosen.md#520-pemakaian-ruang) |
+| Menyetujui atau menolak pemakaian ruang | [Bab 7.1](07-laboran.md#71-jadwal-ruang--pemesanan) |
+| Meminjam alat lab | [Bab 6.10](06-mahasiswa.md#610-pinjam-alat) |
+| Melaporkan alat yang rusak | [Bab 5.21](05-dosen.md#521-lapor-kerusakan-alat) |
+| Menambah alat ke inventaris dan mencetak label QR | [Bab 7.2](07-laboran.md#72-inventaris-alat) |
+| Memproses peminjaman dan pengembalian alat | [Bab 7.5](07-laboran.md#75-peminjaman-alat) |
+| Mencatat pemeliharaan alat | [Bab 7.4](07-laboran.md#74-pemeliharaan-berkala) |
+| Mengisi checklist kesiapan, penutupan, atau K3 | [Bab 7.6](07-laboran.md#76-checklist-kesiapan-penutupan-dan-k3) |
+| Melihat atau mencetak logbook lab (Lampiran 3) | [Bab 7.7](07-laboran.md#77-logbook-pemakaian-lab) |
+| Membuat laporan kegiatan lab bulanan untuk Prodi | [Bab 7.8](07-laboran.md#78-laporan-kegiatan-lab) |
 | Mengecek apakah permintaan dokumen dosen sudah dibuat semua | [Bab 16](16-kesesuaian-dokumen.md) |
 
 ---
