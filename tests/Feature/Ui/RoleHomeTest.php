@@ -6,7 +6,6 @@ use App\Support\ActiveRole;
 
 it('mengarahkan tamu ke halaman login', function () {
     $this->get(route('dashboard'))->assertRedirect(route('login'));
-    $this->get('/')->assertRedirect(route('login'));
 });
 
 it('menolak akun yang belum punya peran', function () {

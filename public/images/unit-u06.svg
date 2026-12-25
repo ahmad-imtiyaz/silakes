@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="t"><title id="t">Ilustrasi Puskesmas, wilayah kerja, dan program kesehatan masyarakat</title>
+  <rect width="320" height="200" fill="#E3F8EE"/>
+  <circle cx="280" cy="40" r="64" fill="#C8EFDC"/><circle cx="30" cy="190" r="52" fill="#C8EFDC"/>
+  <path d="M0 168 C 60 150, 120 176, 180 160 S 290 150, 320 162 V200 H0Z" fill="#B5E6CD"/>
+  <g transform="translate(70 56)">
+    <path d="M-8 40 L70 2 L148 40 Z" fill="#067647"/>
+    <rect x="0" y="40" width="140" height="78" rx="4" fill="#FFFFFF"/>
+    <rect x="52" y="12" width="36" height="22" rx="4" fill="#FFFFFF"/>
+    <rect x="66" y="15" width="8" height="16" rx="1.5" fill="#0F9F5F"/><rect x="62" y="19" width="16" height="8" rx="1.5" fill="#0F9F5F"/>
+    <rect x="14" y="56" width="26" height="22" rx="3" fill="#B5E6CD"/><rect x="100" y="56" width="26" height="22" rx="3" fill="#B5E6CD"/>
+    <rect x="56" y="74" width="28" height="44" rx="3" fill="#0F9F5F"/>
+    <rect x="14" y="88" width="26" height="22" rx="3" fill="#B5E6CD"/><rect x="100" y="88" width="26" height="22" rx="3" fill="#B5E6CD"/>
+  </g>
+  <g transform="translate(232 70)">
+    <path d="M22 0 C10 0 0 10 0 22 C0 38 22 58 22 58 S44 38 44 22 C44 10 34 0 22 0Z" fill="#D92D20" opacity=".85"/><circle cx="22" cy="22" r="9" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(240 136)"><circle cx="12" cy="10" r="8" fill="#6D3FD8"/><path d="M0 34 c0 -12 5 -18 12 -18 s12 6 12 18z" fill="#B9A0F5"/><circle cx="34" cy="16" r="6" fill="#0E8F8A"/><path d="M25 34 c0 -9 4 -13 9 -13 s9 4 9 13z" fill="#7FCFCB"/></g>
+  <g transform="translate(24 40)"><rect width="38" height="44" rx="6" fill="#FFFFFF"/><rect x="7" y="26" width="6" height="12" rx="1" fill="#0F9F5F"/><rect x="16" y="18" width="6" height="20" rx="1" fill="#0F9F5F"/><rect x="25" y="10" width="6" height="28" rx="1" fill="#067647"/></g>
+  <path d="M200 30 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#F5A524"/>
+</svg>

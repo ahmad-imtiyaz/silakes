@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="t"><title id="t">Ilustrasi mutu dan keselamatan pasien: perisai dan daftar periksa</title>
+  <rect width="320" height="200" fill="#FDECEA"/>
+  <circle cx="30" cy="30" r="56" fill="#FADAD6"/><circle cx="296" cy="176" r="60" fill="#FADAD6"/>
+  <g transform="translate(46 30)">
+    <rect width="104" height="140" rx="12" fill="#FFFFFF"/>
+    <rect x="32" y="-8" width="40" height="18" rx="6" fill="#462494"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+      <path d="M16 32 l6 6 l12 -13" stroke="#0F9F5F"/><path d="M16 62 l6 6 l12 -13" stroke="#0F9F5F"/><path d="M16 92 l6 6 l12 -13" stroke="#0F9F5F"/>
+    </g>
+    <rect x="44" y="30" width="44" height="6" rx="3" fill="#F6C1BB"/><rect x="44" y="60" width="38" height="6" rx="3" fill="#F6C1BB"/><rect x="44" y="90" width="44" height="6" rx="3" fill="#F6C1BB"/>
+    <rect x="16" y="116" width="20" height="10" rx="3" fill="#EBE3FD"/><rect x="44" y="118" width="30" height="6" rx="3" fill="#F6C1BB"/>
+  </g>
+  <g transform="translate(168 34)">
+    <path d="M60 0 L112 18 V60 C112 96 88 120 60 132 C32 120 8 96 8 60 V18 Z" fill="#D92D20"/>
+    <path d="M60 12 L100 26 V60 C100 88 82 108 60 118 C38 108 20 88 20 60 V26 Z" fill="#FFFFFF" opacity=".18"/>
+    <path d="M38 66 l16 16 l30 -34" stroke="#FFFFFF" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(262 22)"><path d="M18 0 L36 32 H0 Z" fill="#F5A524"/><rect x="16" y="10" width="4" height="12" rx="2" fill="#2B1760"/><circle cx="18" cy="27" r="2.5" fill="#2B1760"/></g>
+  <circle cx="160" cy="180" r="5" fill="#6D3FD8" opacity=".6"/><path d="M286 100 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#D92D20" opacity=".6"/>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="t"><title id="t">Ilustrasi sarana keselamatan lab: APAR, kotak P3K, rambu evakuasi, dan tata tertib</title>
+  <circle cx="160" cy="104" r="88" fill="#F5F1FE"/>
+  <ellipse cx="160" cy="184" rx="130" ry="8" fill="#EBE3FD"/>
+  <g transform="translate(40 52)">
+    <rect x="10" y="20" width="36" height="108" rx="14" fill="#D92D20"/>
+    <rect x="16" y="56" width="24" height="30" rx="4" fill="#FFFFFF"/><rect x="20" y="62" width="16" height="4" rx="2" fill="#D92D20"/><rect x="20" y="70" width="12" height="4" rx="2" fill="#D92D20"/>
+    <rect x="20" y="6" width="16" height="16" rx="3" fill="#1B1726"/>
+    <path d="M36 12 h16 q8 0 8 10 v26" stroke="#1B1726" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(118 30)">
+    <rect width="104" height="132" rx="12" fill="#FFFFFF" stroke="#D7C8FB" stroke-width="2.5"/>
+    <rect x="34" y="-8" width="36" height="18" rx="6" fill="#462494"/>
+    <g fill="none" stroke="#6D3FD8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 34 l6 6 l12 -13"/><path d="M16 64 l6 6 l12 -13"/><path d="M16 94 l6 6 l12 -13"/></g>
+    <rect x="44" y="32" width="44" height="6" rx="3" fill="#EBE3FD"/><rect x="44" y="62" width="36" height="6" rx="3" fill="#EBE3FD"/><rect x="44" y="92" width="44" height="6" rx="3" fill="#EBE3FD"/>
+  </g>
+  <g transform="translate(234 96)">
+    <rect width="58" height="46" rx="8" fill="#0E8F8A"/><rect x="18" y="-8" width="22" height="12" rx="4" fill="none" stroke="#0B7A75" stroke-width="4"/>
+    <rect x="25" y="10" width="8" height="26" rx="2" fill="#FFFFFF"/><rect x="16" y="19" width="26" height="8" rx="2" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(236 34)">
+    <rect width="56" height="34" rx="6" fill="#0F9F5F"/>
+    <path d="M12 17 h22 m-8 -8 l8 8 l-8 8" stroke="#FFFFFF" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="40" y="8" width="8" height="18" rx="1.5" fill="#FFFFFF" opacity=".9"/>
+  </g>
+  <circle cx="30" cy="40" r="5" fill="#F5A524"/><circle cx="296" cy="170" r="4" fill="#8B5CF0"/>
+</svg>

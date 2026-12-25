@@ -10,13 +10,13 @@
                 <div class="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-white/10" aria-hidden="true"></div>
                 <div class="pointer-events-none absolute bottom-10 -left-16 size-56 rounded-full bg-primary-500/30" aria-hidden="true"></div>
 
-                <div class="relative flex items-center gap-3 text-white">
+                <a href="{{ route('home') }}" class="relative flex items-center gap-3 text-white" wire:navigate>
                     <img src="{{ asset('images/logo-silakes.svg') }}" alt="" class="size-11" width="44" height="44">
                     <div class="leading-tight">
                         <div class="font-display text-xl font-extrabold">{{ config('app.name') }}</div>
                         <div class="text-xs text-primary-200">Sistem Informasi Laboratorium Administrasi Kesehatan</div>
                     </div>
-                </div>
+                </a>
 
                 <div class="relative">
                     <x-ui.image name="login" alt="Ilustrasi petugas administrasi kesehatan bekerja di depan komputer" eager class="mx-auto w-full max-w-md" width="480" height="400" />
@@ -36,6 +36,9 @@
                 <div class="card w-full max-w-md p-8">
                     {{ $slot }}
                 </div>
+                <a href="{{ route('home') }}" class="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-700" wire:navigate>
+                    <flux:icon.arrow-left variant="micro" /> Kembali ke beranda
+                </a>
             </div>
         </div>
 

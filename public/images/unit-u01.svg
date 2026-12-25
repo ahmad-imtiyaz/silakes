@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="t"><title id="t">Ilustrasi loket pendaftaran pasien dan antrean</title>
+  <rect width="320" height="200" fill="#F5F1FE"/>
+  <circle cx="270" cy="30" r="60" fill="#EBE3FD"/><circle cx="30" cy="190" r="50" fill="#EBE3FD"/>
+  <rect x="200" y="28" width="92" height="52" rx="10" fill="#2B1760"/>
+  <rect x="210" y="38" width="40" height="8" rx="4" fill="#B9A0F5"/>
+  <text x="246" y="72" text-anchor="middle" font-family="Raleway, Heebo, sans-serif" font-size="22" font-weight="800" fill="#F5A524">A07</text>
+  <circle cx="120" cy="76" r="18" fill="#FFFFFF"/><path d="M102 74 a18 18 0 0 1 36 -2 c-8 -6 -22 -7 -36 2z" fill="#2B1760"/>
+  <path d="M92 138 c0 -28 12 -42 28 -42 s28 14 28 42z" fill="#6D3FD8"/>
+  <rect x="40" y="124" width="200" height="56" rx="10" fill="#FFFFFF"/>
+  <rect x="40" y="124" width="200" height="12" rx="6" fill="#8B5CF0"/>
+  <rect x="58" y="148" width="74" height="7" rx="3.5" fill="#EBE3FD"/><rect x="58" y="162" width="52" height="7" rx="3.5" fill="#EBE3FD"/>
+  <rect x="172" y="142" width="50" height="30" rx="6" fill="#462494"/><rect x="178" y="148" width="38" height="18" rx="3" fill="#B9A0F5"/>
+  <g transform="translate(252 112)"><rect width="44" height="66" rx="8" fill="#FFFFFF" stroke="#D7C8FB" stroke-width="2"/><rect x="8" y="10" width="28" height="6" rx="3" fill="#6D3FD8"/><rect x="8" y="22" width="20" height="4" rx="2" fill="#D7C8FB"/><rect x="8" y="30" width="24" height="4" rx="2" fill="#D7C8FB"/><rect x="8" y="46" width="28" height="12" rx="6" fill="#F5A524"/></g>
+  <path d="M30 60 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z" fill="#F5A524"/><circle cx="170" cy="40" r="5" fill="#B9A0F5"/>
+</svg>

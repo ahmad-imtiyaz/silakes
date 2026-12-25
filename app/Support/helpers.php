@@ -1,8 +1,6 @@
 <?php
 
-use App\Models\SiteImage;
-use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\Storage;
+use App\Support\SiteImages;
 
 if (! function_exists('site_image')) {
     /**
@@ -11,17 +9,7 @@ if (! function_exists('site_image')) {
      */
     function site_image(string $slot): string
     {
-        $uploaded = once(function (): array {
-            try {
-                return SiteImage::query()->pluck('path', 'slot')->all();
-            } catch (QueryException) {
-                return [];
-            }
-        });
-
-        return isset($uploaded[$slot])
-            ? Storage::disk('public')->url($uploaded[$slot])
-            : asset("images/{$slot}.svg");
+        return SiteImages::url($slot);
     }
 }
 

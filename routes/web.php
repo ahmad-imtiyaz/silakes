@@ -7,6 +7,7 @@ use App\Http\Controllers\LabPhotoController;
 use App\Http\Controllers\LabPrintController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScenarioAttachmentController;
+use App\Http\Controllers\SiteImageController;
 use App\Livewire\Academic\AcademicData;
 use App\Livewire\Admin\Classes\ClassOverview;
 use App\Livewire\Admin\Home as AdminHome;
@@ -38,14 +39,24 @@ use App\Livewire\Lecturer\Scenarios\ScenarioShow;
 use App\Livewire\Lecturer\Scenarios\ScenarioWizard;
 use App\Livewire\Lecturer\SessionIndex;
 use App\Livewire\Lecturer\SessionShow;
+use App\Livewire\Public\Home as PublicHome;
+use App\Livewire\Public\Rules;
+use App\Livewire\Public\Schedule as PublicSchedule;
+use App\Livewire\Public\UnitIndex;
+use App\Livewire\Public\UnitShow;
 use App\Livewire\Student\Grades as StudentGrades;
 use App\Livewire\Student\Home as StudentHome;
 use App\Livewire\Student\PracticumIndex;
 use App\Livewire\Student\PracticumShow;
 use Illuminate\Support\Facades\Route;
 
-// Halaman publik (Langkah 12) belum dibuat: sementara langsung ke login/beranda.
-Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'))->name('home');
+// Halaman publik (AGENT.md §6): bisa dibuka tanpa masuk akun.
+Route::livewire('/', PublicHome::class)->name('home');
+Route::livewire('unit', UnitIndex::class)->name('public.units');
+Route::livewire('unit/{code}', UnitShow::class)->where('code', 'u-0[1-6]|U-0[1-6]')->name('public.unit');
+Route::livewire('jadwal', PublicSchedule::class)->name('public.schedule');
+Route::livewire('tata-tertib', Rules::class)->name('public.rules');
+Route::get('gambar/{file}', SiteImageController::class)->where('file', '[A-Za-z0-9\-]+\.(jpg|png)')->name('site-image');
 
 $academicTabs = array_keys(AcademicData::TABS);
 
