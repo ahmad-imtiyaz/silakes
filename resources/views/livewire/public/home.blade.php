@@ -1,4 +1,5 @@
 @php
+    $hasPhoto = \App\Support\SiteImages::available('hero-foto');
     $rasterHero = \App\Support\SiteImages::isRaster('hero-beranda');
     $shine = '--shine: color-mix(in srgb, var(--color-primary) 16%, transparent)';
     $sceneLabels = [
@@ -11,11 +12,16 @@
     ];
 @endphp
 <div>
-    {{-- Hero: gradasi ungu + pola titik + diorama 3D interaktif (gambar pengganti bila 3D tidak tersedia) --}}
+    {{-- Hero: foto latar + gradasi ungu + diorama 3D interaktif (gambar pengganti hanya bila 3D tidak bisa dimuat) --}}
     <section class="relative isolate overflow-hidden bg-primary-900 text-white">
-        <div class="absolute inset-0 -z-10 bg-linear-to-br from-primary-900 via-primary-800 to-primary" aria-hidden="true"></div>
-        {{-- Cahaya lembut di belakang diorama agar miniatur tampak "berdiri" di panggung. --}}
-        <div class="pointer-events-none absolute top-[6%] right-[8%] -z-10 hidden size-[34rem] rounded-full bg-primary-300/20 blur-3xl lg:block" data-parallax="0.1" aria-hidden="true"></div>
+        @if ($hasPhoto)
+            <div class="absolute inset-0 -z-20" data-parallax="0.25" aria-hidden="true">
+                <img src="{{ \App\Support\SiteImages::url('hero-foto') }}" alt="" class="size-full scale-110 object-cover" width="1500" height="640">
+            </div>
+            <div class="absolute inset-0 -z-10 bg-linear-to-r from-primary-900 via-primary-900/90 to-primary-800/75" aria-hidden="true"></div>
+        @else
+            <div class="absolute inset-0 -z-10 bg-linear-to-br from-primary-900 via-primary-800 to-primary" aria-hidden="true"></div>
+        @endif
         <svg class="pointer-events-none absolute inset-0 -z-10 size-full opacity-[.15]" aria-hidden="true">
             <defs><pattern id="titik" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#fff"/></pattern></defs>
             <rect width="100%" height="100%" fill="url(#titik)"/>
@@ -57,16 +63,17 @@
                      role="group" aria-label="Diorama 3D RSU Sehat Bersama, Puskesmas Sukamaju, dan papan dasbor laporan. Seret untuk memutar, klik gedung untuk membuka halaman unitnya.">
                     <div class="pointer-events-none absolute inset-x-10 bottom-6 h-20 rounded-[50%] bg-primary-900/60 blur-2xl" aria-hidden="true"></div>
 
-                    {{-- Gambar pengganti: tampil di layar sempit, saat 3D dimuat, atau bila WebGL tidak tersedia. --}}
+                    {{-- Gambar pengganti: disembunyikan selama 3D dimuat (CSS .js), tampil hanya bila 3D tidak bisa
+                         dimuat (kelas .no-3d dari app.js) atau JavaScript mati. Dimuat malas agar tidak diunduh percuma. --}}
                     <div data-scene-poster class="absolute inset-0 grid place-items-center">
                         @if ($rasterHero)
                             <div class="pointer-events-none absolute top-2 right-2 size-20 rotate-12 rounded-3xl bg-warning/90" aria-hidden="true"></div>
                             <div class="pointer-events-none absolute bottom-4 left-0 size-24 rounded-full border-[10px] border-teal/60" aria-hidden="true"></div>
                             <div class="relative w-[92%] rotate-1 overflow-hidden rounded-[2rem] bg-white p-2 shadow-2xl shadow-primary-900/50 ring-1 ring-white/40">
-                                <x-ui.image name="hero-beranda" alt="Ilustrasi suasana lab: petugas loket, rekam medis, dan dasbor bekerja bersama" eager class="aspect-[4/3] w-full rounded-[1.6rem] object-cover" width="560" height="420" />
+                                <x-ui.image name="hero-beranda" alt="Ilustrasi suasana lab: petugas loket, rekam medis, dan dasbor bekerja bersama" class="aspect-[4/3] w-full rounded-[1.6rem] object-cover" width="560" height="420" />
                             </div>
                         @else
-                            <x-ui.image name="hero-beranda" alt="Ilustrasi alur praktik: loket pendaftaran, dasbor, rekam medis, dan kuitansi" eager class="relative w-full" width="560" height="440" />
+                            <x-ui.image name="hero-beranda" alt="Ilustrasi alur praktik: loket pendaftaran, dasbor, rekam medis, dan kuitansi" class="relative w-full" width="560" height="440" />
                         @endif
                     </div>
 

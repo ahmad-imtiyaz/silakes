@@ -15,8 +15,9 @@
              kecuali pengguna memilih "kurangi gerakan". Bila skrip gagal dimuat, semua konten ditampilkan setelah 2,5 detik. --}}
         <script>
             (function () {
-                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                 var root = document.documentElement;
+                root.classList.add('js');
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                 root.classList.add('motion-ok');
                 setTimeout(function () { if (!window.__silakesMotionReady) root.classList.remove('motion-ok'); }, 2500);
             })();

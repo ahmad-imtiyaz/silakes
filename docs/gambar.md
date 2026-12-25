@@ -25,7 +25,8 @@ Jadi ada dua cara mengganti gambar tanpa mengubah kode:
 
 | Slot | Dipakai di | Ukuran rekomendasi | Bawaan |
 |---|---|---|---|
-| `hero-beranda` | Kartu di ajakan bawah beranda; juga pengganti diorama 3D di hero saat 3D sedang dimuat atau peramban tidak mendukung WebGL | 960×720 (4:3) | JPG + SVG cadangan |
+| `hero-foto` | Latar hero beranda publik, di bawah lapisan gradasi ungu | 1500×640, mendatar | JPG |
+| `hero-beranda` | Kartu di ajakan bawah beranda; juga pengganti diorama 3D di hero bila 3D tidak bisa dimuat (peramban tanpa WebGL atau mode hemat data) | 960×720 (4:3) | JPG + SVG cadangan |
 | `unit-u01` … `unit-u06` | Kartu unit di beranda, /unit, dan halaman /unit/{kode} | 1200×750 (16:10) | JPG + SVG cadangan |
 | `tata-tertib` | Kepala halaman Tata Tertib | 960×600 (16:10) | JPG + SVG cadangan |
 

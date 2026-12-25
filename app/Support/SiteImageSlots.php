@@ -13,7 +13,8 @@ final class SiteImageSlots
      * @var array<string, array{group: string, label: string, used: string, size: string, default: bool, photo: bool}>
      */
     public const ALL = [
-        'hero-beranda' => ['group' => 'Halaman publik', 'label' => 'Ilustrasi beranda', 'used' => 'Kartu di ajakan bawah beranda, dan pengganti diorama 3D hero saat 3D belum/tidak bisa dimuat', 'size' => '960×720 (4:3)', 'default' => true, 'photo' => false],
+        'hero-foto' => ['group' => 'Halaman publik', 'label' => 'Foto latar beranda', 'used' => 'Latar hero beranda publik, tertutup lapisan gradasi ungu di sisi kiri agar teks tetap terbaca', 'size' => '1500×640, mendatar', 'default' => true, 'photo' => true],
+        'hero-beranda' => ['group' => 'Halaman publik', 'label' => 'Ilustrasi beranda', 'used' => 'Kartu di ajakan bawah beranda, dan pengganti diorama 3D hero bila 3D tidak bisa dimuat', 'size' => '960×720 (4:3)', 'default' => true, 'photo' => false],
         'unit-u01' => ['group' => 'Halaman publik', 'label' => 'Unit U-01 Administrasi Pelayanan', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
         'unit-u02' => ['group' => 'Halaman publik', 'label' => 'Unit U-02 Rekam Medis', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
         'unit-u03' => ['group' => 'Halaman publik', 'label' => 'Unit U-03 Sistem Informasi', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],

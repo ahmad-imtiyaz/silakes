@@ -31,7 +31,7 @@ it('beranda publik bisa dibuka tamu dan memuat enam unit', function () {
         ->assertSee('Puskesmas Sukamaju')
         ->assertSee(route('public.unit', 'u-06'))
         ->assertSee('data-count-to="6"', false)
-        ->assertDontSee('hero-foto');
+        ->assertSee('images/hero-foto.jpg', false);
 
     // Pengguna yang sudah masuk diarahkan ke dasbornya.
     $this->actingAs(User::factory()->dosen()->create())->get('/')->assertOk()->assertSee('Buka dasbor');

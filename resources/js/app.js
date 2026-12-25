@@ -18,16 +18,24 @@ function supportsWebGL() {
 
 function mountHero() {
     const stage = document.querySelector('[data-hero-scene]');
-    if (!stage || stage.dataset.mounted || navigator.connection?.saveData || !supportsWebGL()) return;
+    if (!stage || stage.dataset.mounted) return;
     stage.dataset.mounted = '1';
+
+    // Tanpa 3D: tampilkan gambar pengganti (lihat CSS .no-3d).
+    const fallback = () => stage.classList.add('no-3d');
+    if (navigator.connection?.saveData || !supportsWebGL()) {
+        fallback();
+        return;
+    }
 
     const start = () =>
         import('./hero-scene')
             .then(({ mountHeroScene }) => {
                 if (!document.body.contains(stage)) return;
                 heroScene = mountHeroScene(stage);
+                if (!heroScene) fallback();
             })
-            .catch(() => delete stage.dataset.mounted);
+            .catch(fallback);
 
     'requestIdleCallback' in window ? window.requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 200);
 }
