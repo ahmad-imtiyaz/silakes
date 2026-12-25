@@ -74,6 +74,56 @@
                 </dl>
             </x-ui.card>
 
+            {{-- Panduan Bab VII 7.1: pengadaan disertai dokumen penerimaan dan pemeriksaan fungsi --}}
+            <x-ui.card>
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1 basis-64">
+                        <h2 class="font-bold text-ink">Dokumen pengadaan</h2>
+                        <p class="mt-0.5 text-xs text-muted">Panduan Bab VII 7.1: setiap pengadaan disertai dokumen penerimaan dan berita acara pemeriksaan fungsi alat.</p>
+                    </div>
+                    @if ($canManage)
+                        <flux:button size="sm" variant="outline" icon="arrow-up-tray" wire:click="openDocumentForm">Unggah dokumen</flux:button>
+                    @endif
+                </div>
+
+                <div class="mt-3 flex flex-wrap gap-2">
+                    @foreach (\App\Enums\InventoryDocumentType::required() as $type)
+                        @php($has = ! in_array($type, $missingDocuments, true))
+                        <x-ui.chip :tone="$has ? 'success' : 'warning'" dot>{{ $type->shortLabel() }}: {{ $has ? 'ada' : 'belum ada' }}</x-ui.chip>
+                    @endforeach
+                </div>
+
+                @if ($documents->isEmpty())
+                    <div class="mt-3 flex items-center gap-3 rounded-xl border border-dashed border-line bg-surface px-4 py-3 text-sm text-ink-2">
+                        <flux:icon.document-text class="size-6 shrink-0 text-primary-300" />
+                        <p>Belum ada dokumen. {{ $canManage ? 'Unggah hasil pindaian dokumen penerimaan dan berita acara pemeriksaan fungsi (PDF/JPG/PNG, maks. 5 MB).' : 'Laboran mengunggah dokumen penerimaan dan pemeriksaan fungsi di sini.' }}</p>
+                    </div>
+                @else
+                    <ul class="mt-3 divide-y divide-line">
+                        @foreach ($documents as $document)
+                            <li wire:key="doc-{{ $document->id }}" class="flex flex-wrap items-center gap-3 py-2.5">
+                                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-600">
+                                    @if ($document->isImage())<flux:icon.photo variant="mini" />@else<flux:icon.document-text variant="mini" />@endif
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <a href="{{ route('inventory.documents.show', $document) }}" target="_blank" class="font-semibold text-ink hover:text-primary-700">{{ $document->title }}</a>
+                                    <p class="text-xs text-muted">
+                                        <x-ui.chip :tone="$document->type->color()" class="mr-1">{{ $document->type->shortLabel() }}</x-ui.chip>
+                                        {{ collect([$document->document_number ? 'No. '.$document->document_number : null, $document->document_date?->translatedFormat('d M Y'), $document->sizeLabel(), 'diunggah '.($document->uploader?->name ?? '–')])->filter()->implode(' · ') }}
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <flux:button size="xs" variant="ghost" icon="arrow-top-right-on-square" :href="route('inventory.documents.show', $document)" target="_blank">Buka</flux:button>
+                                    @if ($canManage)
+                                        <flux:button size="xs" variant="ghost" icon="trash" wire:click="confirmRemoveDocument({{ $document->id }})" aria-label="Hapus dokumen {{ $document->title }}" />
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </x-ui.card>
+
             @if ($activeLoans->isNotEmpty())
                 <x-ui.card>
                     <div class="mb-3 flex items-center justify-between gap-2">
@@ -155,6 +205,50 @@
 
     @if ($canManage)
         @include('livewire.lab._item-form')
+
+        <flux:modal name="document-form" class="w-full max-w-lg">
+            <form wire:submit="addDocument" class="space-y-4">
+                <div>
+                    <flux:heading size="lg">Unggah dokumen pengadaan</flux:heading>
+                    <flux:text class="mt-1">{{ $item->code }} · {{ $item->name }}. Berkas PDF, JPG, atau PNG, paling besar 5 MB. Hanya laboran dan Kepala Lab yang bisa membukanya.</flux:text>
+                </div>
+                <flux:select wire:model="docType" label="Jenis dokumen">
+                    @foreach (\App\Enums\InventoryDocumentType::cases() as $type)
+                        <flux:select.option :value="$type->value">{{ $type->label() }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+                <flux:input wire:model="docTitle" label="Judul dokumen" placeholder="mis. BAST pengadaan komputer 2026" />
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <flux:input wire:model="docNumber" label="Nomor dokumen (opsional)" placeholder="mis. 012/BAST/LAB/2026" />
+                    <flux:input wire:model="docDate" type="date" label="Tanggal dokumen (opsional)" max="{{ now()->toDateString() }}" />
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-ink" for="doc-file">Berkas</label>
+                    <input id="doc-file" type="file" wire:model="docFile" accept="application/pdf,image/jpeg,image/png"
+                        class="mt-1.5 block w-full rounded-lg border border-line bg-white text-sm text-ink-2 file:mr-3 file:min-h-9 file:border-0 file:bg-primary-50 file:px-3 file:font-semibold file:text-primary-700">
+                    <span wire:loading wire:target="docFile" class="mt-1 block text-xs text-muted">Mengunggah berkas…</span>
+                    <flux:error name="docFile" />
+                </div>
+                <div class="flex justify-end gap-2">
+                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary" icon="arrow-up-tray" wire:loading.attr="disabled" wire:target="docFile,addDocument">Simpan dokumen</flux:button>
+                </div>
+            </form>
+        </flux:modal>
+
+        <flux:modal name="document-remove" class="w-full max-w-md">
+            <form wire:submit="removeDocument" class="space-y-4">
+                <div>
+                    <flux:heading size="lg">Hapus dokumen?</flux:heading>
+                    <flux:text class="mt-1">Berkas dihapus dari penyimpanan. Alasan penghapusan tercatat di riwayat perubahan alat.</flux:text>
+                </div>
+                <flux:input wire:model="documentReason" label="Alasan" placeholder="mis. salah unggah, berkas milik alat lain" />
+                <div class="flex justify-end gap-2">
+                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="danger" icon="trash">Hapus dokumen</flux:button>
+                </div>
+            </form>
+        </flux:modal>
     @endif
     @include('livewire.lab._damage-form')
 </div>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UserImportTemplateController;
 use App\Http\Controllers\GradeRecapController;
+use App\Http\Controllers\InventoryDocumentController;
 use App\Http\Controllers\InventoryLabelController;
 use App\Http\Controllers\LabPhotoController;
 use App\Http\Controllers\LabPrintController;
@@ -67,6 +68,7 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
     Route::post('peran/{role}', [RoleController::class, 'switch'])->name('role.switch');
     Route::livewire('alat/{code}', ItemCard::class)->name('items.show');
     Route::livewire('lapor-kerusakan', ReportDamagePage::class)->name('damage.report');
+    Route::get('dokumen-alat/{document}', InventoryDocumentController::class)->whereNumber('document')->name('inventory.documents.show');
     Route::get('foto-lab/{path}', LabPhotoController::class)->where('path', '[A-Za-z0-9/_\-]+\.jpg')->name('lab-photo');
 
     Route::middleware('app.role:mahasiswa')->prefix('mahasiswa')->name('student.')->group(function () {

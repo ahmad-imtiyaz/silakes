@@ -93,6 +93,14 @@ class InventoryItem extends Model
     }
 
     /**
+     * @return HasMany<InventoryDocument, $this>
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(InventoryDocument::class);
+    }
+
+    /**
      * @return HasMany<Loan, $this>
      */
     public function loans(): HasMany
