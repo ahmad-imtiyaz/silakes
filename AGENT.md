@@ -5,8 +5,8 @@
 
 ## 0. Status proyek
 
-- **Tahap saat ini: MEMBANGUN TAHAP 1** (ERD sudah disepakati). Kerjakan step by step: rancangan → backend → frontend → manual book (lihat §10), commit & push per sub-langkah.
-- **Progres per 25 Des 2026** (Tahap 1 ±96%, keseluruhan ±48%). Nama langkah mengikuti judul commit ("Langkah 2h-3: …"):
+- **Tahap saat ini: TAHAP 1 SELESAI (25 Des 2026), berikutnya TAHAP 2.** Kerjakan step by step: rancangan → backend → frontend → manual book (lihat §10), commit & push per sub-langkah.
+- **Progres per 25 Des 2026** (Tahap 1 100%, keseluruhan ±50%). Nama langkah mengikuti judul commit ("Langkah 2h-3: …"):
   | §10 Tahap 1 | Status | Langkah |
   |---|---|---|
   | 1 Fondasi | ✅ | 1, F |
@@ -17,8 +17,8 @@
   | 6 U-01, 7 U-02, 8 U-05B tagihan & kasir, 9 U-03 rekap/dasbor/laporan | ✅ (+ kartu pasien, tiket antrean, matriks hak akses, indeks kasus, lampiran RME) | 2b–2e, 2h |
   | 10 Pengumpulan, penilaian rubrik, rekap nilai | ✅ | 2f |
   | 11 Lab | ✅ jadwal & booking (bentrok + kapasitas), inventaris + QR & foto, kerusakan, pemeliharaan, peminjaman, checklist kesiapan/penutupan/K3, logbook otomatis saat sesi ditutup (+ manual, paraf, cetak Lampiran 3), laporan kegiatan bulan/semester | 11-1 – 11-4 |
-  | 12 Beranda peran ✅; halaman publik + /admin/tampilan ⬜ | 🟡 | F |
-- **Langkah berikutnya (urut):** (a) halaman publik (/, /unit/{code}, /jadwal, /tata-tertib) + /admin/tampilan (upload gambar slot `site_images`) → Tahap 1 selesai; lalu (b) Tahap 2.
+  | 12 Beranda peran, halaman publik (/, /unit, /unit/{kode}, /jadwal, /tata-tertib), /admin/tampilan (unggah gambar per slot) | ✅ | F, 12-1, 12-2 |
+- **Langkah berikutnya:** Tahap 2 (§10). Usulan urutan: U-03 impor/validasi/kamus data → U-05C logistik → U-05B lanjutan → U-05A SDM → U-06 Puskesmas → pantau sesi langsung → cadangan & pemulihan. Konfirmasi urutan ke user dulu.
 - **Celah kecil yang tercatat:** jadwal praktik dokter di pendaftaran U-01 belum ada; umpan balik otomatis dari `expected_results`/jebakan (TrapChecker) belum ada (rencana Tahap 3); unggah dokumen penerimaan/berita acara pemeriksaan fungsi alat (Panduan 7.1) belum ada.
 - **Rincian status per menu dokumen acuan** ada di `docs/manual/16-kesesuaian-dokumen.md`; riwayat & rencana di `docs/manual/15-riwayat-pembaruan.md`. Perbarui keduanya + tabel di atas setiap selesai satu langkah.
 - **Sumber acuan dan cakupannya:**
@@ -305,8 +305,8 @@ Gradient hero: `#2B1760 → #6D3FD8`. Bayangan kartu lembut bernuansa ungu: `0 8
 - Jangan berlebihan: maksimal satu ilustrasi besar per layar kerja; tabel transaksi tetap bersih dan padat.
 
 ### 8.4 Gambar & ilustrasi (sementara buatan sendiri, nanti diganti dosen)
-- Semua gambar bawaan **dibuat sendiri** sebagai **SVG orisinal** bergaya flat memakai palet §8.1, disimpan di `public/images/` dengan nama slot tetap. Contoh: `hero-beranda.svg`, `login.svg`, `unit-u01.svg`…`unit-u06.svg`, `fasilitas-rs.svg`, `fasilitas-puskesmas.svg`, `logo-rs-simulasi.svg`, `logo-puskesmas-simulasi.svg`, `sambutan-{peran}.svg`, `kosong-*.svg`, `error-403.svg`/`404`/`500`, `avatar-default.svg`.
-- Panggil gambar lewat helper `site_image('slot')` / komponen `<x-ui.image slot="..."/>` yang membaca `site_images` dulu, lalu jatuh ke bawaan. Dengan begitu, mengganti gambar cukup lewat **/admin/tampilan** (upload) atau menimpa file dengan nama yang sama, tanpa mengubah kode.
+- Semua gambar bawaan **dibuat sendiri** sebagai **SVG orisinal** bergaya flat memakai palet §8.1, disimpan di `public/images/` dengan nama slot tetap. Sejak Langkah 12, slot halaman publik (`hero-foto`, `hero-beranda`, `unit-u01`…`unit-u06`, `tata-tertib`) juga punya **ilustrasi raster `{slot}.jpg` buatan tim** (dibangkitkan AI oleh user, tanpa logo/orang nyata) yang dipakai lebih dulu daripada SVG. Contoh: `hero-beranda.svg`, `login.svg`, `unit-u01.svg`…`unit-u06.svg`, `fasilitas-rs.svg`, `fasilitas-puskesmas.svg`, `logo-rs-simulasi.svg`, `logo-puskesmas-simulasi.svg`, `sambutan-{peran}.svg`, `kosong-*.svg`, `error-403.svg`/`404`/`500`, `avatar-default.svg`.
+- Panggil gambar lewat helper `site_image('slot')` / komponen `<x-ui.image name="..."/>` (`App\Support\SiteImages`) yang membaca `site_images` dulu, lalu `{slot}.jpg`, lalu `{slot}.svg`. Daftar slot yang bisa diunggah: `App\Support\SiteImageSlots`. Dengan begitu, mengganti gambar cukup lewat **/admin/tampilan** (upload) atau menimpa file dengan nama yang sama, tanpa mengubah kode.
 - Daftar slot + ukuran rekomendasi dicatat di `docs/gambar.md` agar dosen tahu gambar apa yang bisa diganti.
 - Semua `<img>` wajib punya `alt` Bahasa Indonesia, `loading="lazy"` (kecuali hero), dan ukuran tetap agar tidak bergeser. Foto unggahan dikonversi/dikompres (maks. lebar 1600px).
 - **Dilarang**: gambar dari internet tanpa lisensi jelas, foto pasien/orang nyata tanpa izin, logo BPJS/Kemenkes/SATUSEHAT, dan logo universitas sebelum disetujui Prodi.
@@ -386,7 +386,7 @@ Cara kerja tiap langkah: **rancangan → backend (migrasi → model/enum/policy 
 - [x] Warna dasar ungu sesuai warna fakultas, palet §8.1 (22 Des 2026; ganti bila fakultas memberi kode resmi)
 - [x] U-04 dan mutu lab ditunda (22 Des 2026)
 - [x] Tahap 1 = alur satu pasien U-01 → U-02 → tagihan U-05B → laporan U-03
-- [x] Tampilan memakai ilustrasi; gambar sementara buatan sendiri, bisa diganti lewat /admin/tampilan
+- [x] Tampilan memakai ilustrasi; gambar bawaan buatan tim (SVG + ilustrasi raster), bisa diganti lewat /admin/tampilan (selesai Langkah 12)
 
 **Masih terbuka**
 - [ ] Nama final aplikasi (sementara: SILAKES)
