@@ -18,7 +18,7 @@
         </div>
         @if (! empty($image))
             <div class="hidden shrink-0 overflow-hidden rounded-3xl bg-white/95 p-2 shadow-2xl shadow-primary-900/40 ring-1 ring-white/30 md:block">
-                <x-ui.image :name="$image" :alt="$imageAlt ?? ''" eager class="h-40 w-64 rounded-2xl object-cover" width="256" height="160" />
+                <x-ui.image :name="$image" :alt="$imageAlt ?? ''" eager class="h-[180px] w-72 rounded-2xl object-cover" width="288" height="180" />
             </div>
         @endif
     </div>

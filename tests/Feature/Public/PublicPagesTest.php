@@ -82,11 +82,15 @@ it('tata tertib memuat label simulasi dan nomor darurat', function () {
         ->assertSee('Batas kegiatan klinis');
 });
 
-it('gambar slot memakai unggahan bila ada, bila tidak memakai bawaan', function () {
+it('gambar slot memakai unggahan bila ada, lalu foto bawaan, lalu SVG cadangan', function () {
     Storage::fake('local');
 
-    expect(site_image('unit-u01'))->toBe(asset('images/unit-u01.svg'))
-        ->and(SiteImages::has('hero-foto'))->toBeFalse();
+    expect(site_image('unit-u01'))->toBe(asset('images/unit-u01.jpg'))
+        ->and(site_image('login'))->toBe(asset('images/login.svg'))
+        ->and(SiteImages::has('hero-foto'))->toBeFalse()
+        ->and(SiteImages::available('hero-foto'))->toBeTrue()
+        ->and(SiteImages::isRaster('unit-u01'))->toBeTrue()
+        ->and(SiteImages::isRaster('login'))->toBeFalse();
 
     Storage::disk('local')->put('site-images/abc-123.jpg', 'isi');
     SiteImage::query()->create(['slot' => 'unit-u01', 'path' => 'site-images/abc-123.jpg', 'alt_text' => 'Foto meja loket lab']);

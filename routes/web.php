@@ -9,6 +9,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScenarioAttachmentController;
 use App\Http\Controllers\SiteImageController;
 use App\Livewire\Academic\AcademicData;
+use App\Livewire\Admin\Appearance;
 use App\Livewire\Admin\Classes\ClassOverview;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Users\UserImport;
@@ -138,6 +139,7 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('pengguna/impor', UserImport::class)->name('users.import');
         Route::get('pengguna/template-impor', UserImportTemplateController::class)->name('users.template');
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
+        Route::livewire('tampilan', Appearance::class)->name('appearance');
     });
 
     require __DIR__.'/simulation.php';

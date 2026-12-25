@@ -61,6 +61,7 @@ final class Navigation
                 ['label' => 'Logbook', 'route' => 'admin.logbook', 'icon' => 'book-open', 'active' => 'admin.logbook'],
                 ['label' => 'Laporan Kegiatan', 'route' => 'admin.report', 'icon' => 'document-chart-bar', 'active' => 'admin.report'],
                 ['label' => 'Data Induk', 'route' => 'admin.academic', 'icon' => 'circle-stack', 'active' => 'admin.academic'],
+                ['label' => 'Tampilan', 'route' => 'admin.appearance', 'icon' => 'photo', 'active' => 'admin.appearance'],
             ],
         };
     }

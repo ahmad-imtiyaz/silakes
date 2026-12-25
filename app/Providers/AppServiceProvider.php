@@ -48,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-academic-data', fn (User $user): bool => $user->hasAnyRole([
             AppRole::KepalaLab->value, AppRole::Dosen->value, AppRole::Laboran->value,
         ]));
+        Gate::define('manage-site-images', fn (User $user): bool => $user->hasRole(AppRole::KepalaLab->value));
         Gate::define('view-lab-report', fn (User $user): bool => $user->hasAnyRole([AppRole::KepalaLab->value, AppRole::Laboran->value]));
     }
 

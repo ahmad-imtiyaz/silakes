@@ -7,8 +7,9 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Once;
 
 /**
- * Pembaca slot gambar (AGENT.md §8.4): unggahan Kepala Lab di tabel site_images dipakai lebih dulu,
- * bila kosong pakai gambar bawaan public/images/{slot}.svg.
+ * Pembaca slot gambar (AGENT.md §8.4). Urutannya: unggahan Kepala Lab (tabel site_images),
+ * lalu gambar bawaan public/images/{slot}.jpg (ilustrasi raster tim), lalu ilustrasi SVG cadangan
+ * public/images/{slot}.svg.
  */
 final class SiteImages
 {
@@ -16,19 +17,56 @@ final class SiteImages
     {
         $uploaded = self::uploaded()[$slot] ?? null;
 
-        return $uploaded !== null
-            ? route('site-image', ['file' => basename($uploaded['path'])])
-            : asset("images/{$slot}.svg");
+        if ($uploaded !== null) {
+            return route('site-image', ['file' => basename($uploaded['path'])]);
+        }
+
+        return asset('images/'.(self::defaultFile($slot) ?? "{$slot}.svg"));
     }
 
+    /**
+     * Apakah slot punya gambar unggahan Kepala Lab.
+     */
     public static function has(string $slot): bool
     {
         return isset(self::uploaded()[$slot]);
     }
 
+    /**
+     * Apakah slot punya gambar apa pun (unggahan atau bawaan).
+     */
+    public static function available(string $slot): bool
+    {
+        return self::has($slot) || self::defaultFile($slot) !== null;
+    }
+
+    /**
+     * Apakah gambar yang dipakai berupa foto/raster (bukan SVG berlatar transparan).
+     */
+    public static function isRaster(string $slot): bool
+    {
+        return self::has($slot) || str_ends_with(self::defaultFile($slot) ?? '', '.jpg');
+    }
+
     public static function alt(string $slot, string $fallback): string
     {
         return self::uploaded()[$slot]['alt'] ?? $fallback;
+    }
+
+    /**
+     * Nama berkas bawaan yang ada untuk slot: {slot}.jpg lebih dulu, lalu {slot}.svg.
+     */
+    private static function defaultFile(string $slot): ?string
+    {
+        return once(function () use ($slot): ?string {
+            foreach (['jpg', 'svg'] as $extension) {
+                if (is_file(public_path("images/{$slot}.{$extension}"))) {
+                    return "{$slot}.{$extension}";
+                }
+            }
+
+            return null;
+        });
     }
 
     /**

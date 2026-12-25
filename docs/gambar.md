@@ -1,33 +1,57 @@
 # Daftar gambar yang bisa diganti
 
-Semua gambar bawaan adalah **SVG buatan sendiri** (gaya flat, palet ungu AGENT.md §8.1) di `public/images/`.
-Gambar dipanggil lewat slot, bukan nama file langsung:
+Gambar dipanggil lewat **slot**, bukan nama file langsung:
 
 ```blade
 <x-ui.image name="login" alt="..." />   {{-- atau site_image('login') --}}
 ```
 
-`site_image()` mencari unggahan di tabel `site_images` lebih dulu. Bila tidak ada, ia memakai `public/images/{slot}.svg`.
+`site_image()` mencari gambar dengan urutan berikut:
+
+1. **Unggahan Kepala Lab** di tabel `site_images` (lewat **/admin/tampilan**). Berkasnya disimpan di disk privat
+   `storage/app/private/site-images/` dan disajikan lewat `/gambar/{file}`.
+2. **Gambar bawaan raster** `public/images/{slot}.jpg`: ilustrasi bergaya flat ungu yang dibuat tim proyek
+   (dibangkitkan dengan AI dari rancangan tim, tanpa logo dan tanpa orang nyata).
+3. **Ilustrasi SVG cadangan** `public/images/{slot}.svg`, buatan sendiri dengan palet AGENT.md §8.1.
+
 Jadi ada dua cara mengganti gambar tanpa mengubah kode:
 
-1. **Timpa file** di `public/images/` dengan nama yang sama (boleh SVG; untuk PNG/JPG tunggu halaman /admin/tampilan).
-2. **Unggah lewat /admin/tampilan** (Langkah 12, belum dibuat).
+1. **Unggah lewat /admin/tampilan** (cara yang disarankan). Format JPG, PNG, atau WebP, maks. 5 MB. Gambar diperkecil
+   otomatis ke lebar 1600px dan EXIF dibuang. Slot foto disimpan sebagai JPEG; slot ilustrasi berlatar transparan
+   disimpan sebagai PNG. SVG tidak diterima (bisa memuat skrip). Tombol **Bawaan** mengembalikan gambar semula.
+2. **Timpa file** di `public/images/` dengan nama yang sama (perlu akses ke kode/server).
+
+## Halaman publik
+
+| Slot | Dipakai di | Ukuran rekomendasi | Bawaan |
+|---|---|---|---|
+| `hero-foto` | Latar hero beranda publik, di bawah lapisan gradasi ungu | 1500×640, mendatar | JPG |
+| `hero-beranda` | Gambar kanan hero beranda (tampil sebagai kartu bila berupa foto) | 960×720 (4:3) | JPG + SVG cadangan |
+| `unit-u01` … `unit-u06` | Kartu unit di beranda, /unit, dan halaman /unit/{kode} | 1200×750 (16:10) | JPG + SVG cadangan |
+| `tata-tertib` | Kepala halaman Tata Tertib | 960×600 (16:10) | JPG + SVG cadangan |
+
+## Masuk, beranda peran, dan ruang simulasi
 
 | Slot | Dipakai di | Ukuran rekomendasi | Catatan |
 |---|---|---|---|
-| `logo-silakes` | Sidebar, login, favicon | 64×64 (persegi) | Ikon aplikasi, latar transparan |
-| `login` | Panel kiri halaman login | 480×400 | Ilustrasi suasana kerja administrasi kesehatan |
-| `sambutan-mahasiswa` | Banner beranda mahasiswa | 240×160 | Latar transparan (tampil di atas gradien ungu) |
+| `logo-silakes` | Sidebar, login, favicon | 64×64 (persegi) | Ikon aplikasi, latar transparan. Belum bisa diganti lewat /admin/tampilan |
+| `login` | Panel kiri halaman login | 480×400 | Latar transparan (tampil di atas gradasi ungu) |
+| `sambutan-mahasiswa` | Banner beranda mahasiswa | 240×160 | Latar transparan |
 | `sambutan-dosen` | Banner beranda dosen | 240×160 | idem |
 | `sambutan-laboran` | Banner beranda laboran | 240×160 | idem |
 | `sambutan-kepala_lab` | Banner beranda kepala lab | 240×160 | idem |
 | `fasilitas-rs` | Beranda ruang simulasi | 228×128 | Gedung rumah sakit fiktif, latar transparan |
 | `logo-rs-simulasi` | Sidebar ruang simulasi | 44×44 (persegi) | Logo RS fiktif "RSU Sehat Bersama" |
+
+## Keadaan kosong dan lainnya
+
+| Slot | Dipakai di | Ukuran rekomendasi | Catatan |
+|---|---|---|---|
 | `kosong-data` | State kosong umum | 192×128 | Ilustrasi berkas kosong |
 | `kosong-antrean` | State kosong antrean/kunjungan | 192×128 | Ilustrasi kursi tunggu |
 | `kosong-nilai` | State kosong penilaian, nilai & templat rubrik | 192×128 | Ilustrasi papan nilai |
 | `kosong-kelas` | State kosong kelas, anggota & kelompok | 192×128 | Ilustrasi papan kelas + kelompok mahasiswa |
-| `kosong-jadwal` | State kosong jadwal & pemesanan ruang | 192×128 | Ilustrasi kalender + jam |
+| `kosong-jadwal` | State kosong jadwal, pemesanan, checklist, logbook | 192×128 | Ilustrasi kalender + jam |
 | `kosong-alat` | State kosong inventaris, kerusakan, pemeliharaan; foto alat bawaan | 192×128 | Ilustrasi meja dengan komputer, printer, dan label QR |
 | `kosong-skenario` | State kosong daftar skenario | 192×128 | Ilustrasi lembar skenario + tanda tambah |
 | `skenario-wizard` | Panel samping wizard skenario | 280×160 | Ilustrasi dosen menyusun langkah praktik |
@@ -35,8 +59,9 @@ Jadi ada dua cara mengganti gambar tanpa mengubah kode:
 | `error-403` | Halaman akses ditolak (403, 419) | 260×176 | |
 | `error-404` | Halaman tidak ditemukan (404, 500) | 260×176 | |
 
-Slot yang direncanakan (belum ada filenya; halaman terkait belum dibuat): `hero-beranda`, `unit-u01` … `unit-u06`,
+Daftar slot yang bisa diunggah ada di `app/Support/SiteImageSlots.php`. Slot yang direncanakan untuk Tahap 2:
 `fasilitas-puskesmas`, `logo-puskesmas-simulasi`, `avatar-default`.
 
 **Aturan** (AGENT.md §8.4): jangan memakai gambar internet tanpa lisensi jelas, foto pasien/orang nyata tanpa izin,
-logo BPJS/Kemenkes/SATUSEHAT, atau logo universitas sebelum disetujui Prodi. Setiap gambar wajib punya teks `alt` berbahasa Indonesia.
+logo BPJS/Kemenkes/SATUSEHAT, atau logo universitas sebelum disetujui Prodi. Setiap gambar wajib punya teks `alt`
+berbahasa Indonesia; di /admin/tampilan teks ini wajib diisi saat mengunggah.

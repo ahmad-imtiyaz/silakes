@@ -4,7 +4,8 @@ namespace App\Support;
 
 /**
  * Daftar slot gambar yang bisa diganti Kepala Lab lewat /admin/tampilan (AGENT.md §8.4, docs/gambar.md).
- * `default` = berkas bawaan di public/images ({slot}.svg); null bila slot hanya terisi lewat unggahan.
+ * `default` = ada berkas bawaan di public/images ({slot}.jpg atau {slot}.svg).
+ * `photo` = unggahan disimpan sebagai JPEG; bila false disimpan PNG agar latar transparan tetap.
  */
 final class SiteImageSlots
 {
@@ -12,15 +13,15 @@ final class SiteImageSlots
      * @var array<string, array{group: string, label: string, used: string, size: string, default: bool, photo: bool}>
      */
     public const ALL = [
-        'hero-foto' => ['group' => 'Halaman publik', 'label' => 'Foto latar beranda', 'used' => 'Latar hero beranda publik, di bawah lapisan gradasi ungu. Kosongkan untuk gradasi polos', 'size' => '1920×900, mendatar', 'default' => false, 'photo' => true],
-        'hero-beranda' => ['group' => 'Halaman publik', 'label' => 'Ilustrasi beranda', 'used' => 'Gambar di kanan hero beranda publik', 'size' => '560×440, latar transparan', 'default' => true, 'photo' => false],
+        'hero-foto' => ['group' => 'Halaman publik', 'label' => 'Foto latar beranda', 'used' => 'Latar hero beranda publik, tertutup lapisan gradasi ungu di sisi kiri agar teks tetap terbaca', 'size' => '1500×640, mendatar', 'default' => true, 'photo' => true],
+        'hero-beranda' => ['group' => 'Halaman publik', 'label' => 'Ilustrasi beranda', 'used' => 'Gambar di kanan hero beranda publik', 'size' => '960×720 (4:3)', 'default' => true, 'photo' => false],
         'unit-u01' => ['group' => 'Halaman publik', 'label' => 'Unit U-01 Administrasi Pelayanan', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
         'unit-u02' => ['group' => 'Halaman publik', 'label' => 'Unit U-02 Rekam Medis', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
         'unit-u03' => ['group' => 'Halaman publik', 'label' => 'Unit U-03 Sistem Informasi', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
         'unit-u04' => ['group' => 'Halaman publik', 'label' => 'Unit U-04 Mutu & Keselamatan Pasien', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
         'unit-u05' => ['group' => 'Halaman publik', 'label' => 'Unit U-05 SDM, Keuangan & Logistik', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
         'unit-u06' => ['group' => 'Halaman publik', 'label' => 'Unit U-06 Puskesmas & Program', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
-        'tata-tertib' => ['group' => 'Halaman publik', 'label' => 'Ilustrasi tata tertib', 'used' => 'Kepala halaman Tata Tertib', 'size' => '640×400', 'default' => true, 'photo' => true],
+        'tata-tertib' => ['group' => 'Halaman publik', 'label' => 'Ilustrasi tata tertib', 'used' => 'Kepala halaman Tata Tertib', 'size' => '960×600 (16:10)', 'default' => true, 'photo' => true],
         'login' => ['group' => 'Masuk & beranda peran', 'label' => 'Ilustrasi halaman masuk', 'used' => 'Panel kiri halaman login', 'size' => '480×400, latar transparan', 'default' => true, 'photo' => false],
         'sambutan-kepala_lab' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan Kepala Lab', 'used' => 'Banner beranda Kepala Lab', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
         'sambutan-dosen' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan dosen', 'used' => 'Banner beranda dosen', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],

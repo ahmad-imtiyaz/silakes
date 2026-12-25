@@ -1,10 +1,13 @@
-@php($hasPhoto = \App\Support\SiteImages::has('hero-foto'))
+@php
+    $hasPhoto = \App\Support\SiteImages::available('hero-foto');
+    $rasterHero = \App\Support\SiteImages::isRaster('hero-beranda');
+@endphp
 <div>
     {{-- Hero: foto latar opsional + gradasi ungu + ornamen SVG --}}
     <section class="relative isolate overflow-hidden bg-primary-900 text-white">
         @if ($hasPhoto)
-            <img src="{{ \App\Support\SiteImages::url('hero-foto') }}" alt="" class="absolute inset-0 -z-20 size-full object-cover" width="1920" height="900">
-            <div class="absolute inset-0 -z-10 bg-linear-to-r from-primary-900 via-primary-900/85 to-primary-800/40" aria-hidden="true"></div>
+            <img src="{{ \App\Support\SiteImages::url('hero-foto') }}" alt="" class="absolute inset-0 -z-20 size-full object-cover" width="1500" height="640">
+            <div class="absolute inset-0 -z-10 bg-linear-to-r from-primary-900 via-primary-900/90 to-primary-800/65" aria-hidden="true"></div>
         @else
             <div class="absolute inset-0 -z-10 bg-linear-to-br from-primary-900 via-primary-800 to-primary" aria-hidden="true"></div>
         @endif
@@ -43,8 +46,20 @@
                 </ul>
             </div>
             <div class="relative">
-                <div class="pointer-events-none absolute inset-6 rounded-[2.5rem] bg-white/5 ring-1 ring-white/10" aria-hidden="true"></div>
-                <x-ui.image name="hero-beranda" alt="Ilustrasi alur praktik: loket pendaftaran, dasbor, rekam medis, dan kuitansi" eager class="relative mx-auto w-full max-w-lg" width="560" height="440" />
+                @if ($rasterHero)
+                    {{-- Ilustrasi raster berlatar terang: tampil sebagai kartu miring dengan ornamen. --}}
+                    <div class="pointer-events-none absolute -top-5 -right-3 size-24 rounded-3xl bg-warning/90 rotate-12" aria-hidden="true"></div>
+                    <div class="pointer-events-none absolute -bottom-6 -left-5 size-28 rounded-full border-[10px] border-teal/60" aria-hidden="true"></div>
+                    <div class="relative mx-auto max-w-lg rotate-1 overflow-hidden rounded-[2rem] bg-white p-2 shadow-2xl shadow-primary-900/50 ring-1 ring-white/40 transition duration-300 hover:rotate-0 motion-reduce:transition-none">
+                        <x-ui.image name="hero-beranda" alt="Ilustrasi suasana lab: petugas loket, rekam medis, dan dasbor bekerja bersama" eager class="aspect-[4/3] w-full rounded-[1.6rem] object-cover" width="560" height="420" />
+                    </div>
+                    <div class="absolute -bottom-5 left-6 flex items-center gap-2 rounded-2xl bg-white px-3 py-2 text-xs font-semibold text-ink shadow-lg">
+                        <span class="grid size-7 place-items-center rounded-lg bg-success-bg text-success-text"><flux:icon.shield-check variant="micro" /></span> Data simulasi, aman untuk latihan
+                    </div>
+                @else
+                    <div class="pointer-events-none absolute inset-6 rounded-[2.5rem] bg-white/5 ring-1 ring-white/10" aria-hidden="true"></div>
+                    <x-ui.image name="hero-beranda" alt="Ilustrasi alur praktik: loket pendaftaran, dasbor, rekam medis, dan kuitansi" eager class="relative mx-auto w-full max-w-lg" width="560" height="440" />
+                @endif
             </div>
         </div>
         <svg class="pointer-events-none absolute -bottom-px left-0 w-full text-white" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
