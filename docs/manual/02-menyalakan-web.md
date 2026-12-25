@@ -59,7 +59,7 @@ php artisan migrate --seed  # buat semua tabel + data dasar + data demo
    php artisan serve --port=8000
    ```
 
-3. Buka browser ke **http://localhost:8000**. Halaman masuk akan muncul.
+3. Buka browser ke **http://localhost:8000**. Beranda publik akan muncul; klik **Masuk** di kanan atas untuk login.
 
 Untuk mematikan, tekan `Ctrl + C` di terminal.
 

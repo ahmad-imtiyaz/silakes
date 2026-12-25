@@ -2,11 +2,75 @@
 
 [← Bab 2](02-menyalakan-web.md) · [Daftar isi](README.md) · [Bab 4 →](04-kepala-lab.md)
 
+## 3.0 Halaman publik (tanpa masuk)
+
+Alamat SILAKES (di laptop: `http://localhost:8000`) membuka **beranda publik**. Halaman ini bisa
+dibuka siapa saja tanpa akun, misalnya calon mahasiswa, tamu, atau dosen dari prodi lain.
+
+![Beranda publik SILAKES](img/177-beranda-publik.jpg)
+
+Menu di atas: **Beranda**, **Unit Praktik**, **Jadwal Lab**, **Tata Tertib**, dan tombol **Masuk**.
+Bila sudah masuk, tombol **Masuk** berganti menjadi **Buka dasbor**.
+
+### a. Beranda
+
+| Bagian | Isi |
+|---|---|
+| Bagian atas (hero) | Judul lab, tombol **Masuk ke SILAKES** dan **Lihat jadwal lab** |
+| Angka singkat | Jumlah unit praktik, mata kuliah terkait, jenis alat, dan ruang lab (dihitung dari data induk) |
+| **Unit praktik** | Enam kartu unit bergambar, masing-masing dengan status di aplikasi |
+| **Contoh alur** | Lima langkah "satu pasien, dari loket sampai laporan" |
+| **Tiga pilar** & **Pemakaian lab terdekat** | Isi SILAKES dan jadwal lab dua minggu ke depan |
+
+![Kartu enam unit praktik di beranda](img/178-beranda-publik-unit.jpg)
+
+Arti status pada kartu unit:
+
+| Status | Arti |
+|---|---|
+| **Siap dipakai** | Semua fitur utama unit ini sudah bisa dipraktikkan (U-01, U-02) |
+| **Sebagian siap** | Sebagian sudah bisa, sisanya menyusul di Tahap 2 (U-03, U-05) |
+| **Tahap berikutnya** | Dibangun di Tahap 2 (U-06) |
+| **Ditunda** | Menunggu konfirmasi mitra (U-04 Mutu & Keselamatan Pasien) |
+
+### b. Halaman unit
+
+Klik kartu unit (atau menu **Unit Praktik**) untuk membuka halamannya: fokus kompetensi, daftar
+**yang bisa dipraktikkan** (✓ = sudah ada, jam = menyusul), **mata kuliah terkait**, dan **alat yang
+tersedia** dari inventaris lab.
+
+![Halaman unit U-01](img/179-unit-detail.jpg)
+
+> 💡 Daftar alat ikut berubah bila laboran menambah atau memperbarui inventaris ([Bab 7.2](07-laboran.md#72-inventaris-alat)).
+> Nama penanggung jawab alat tidak ditampilkan di halaman publik.
+
+### c. Jadwal lab
+
+Menu **Jadwal Lab** menampilkan pemakaian ruang **per minggu**. Geser minggu dengan tombol **‹ ›**,
+atau klik **Minggu ini** untuk kembali.
+
+![Jadwal lab publik](img/180-jadwal-publik.jpg)
+
+- Kotak **ungu** = sesi praktikum (mata kuliah dan kelas).
+- Kotak **hijau toska** = pemakaian ruang lain yang **sudah disetujui** (penelitian, pelatihan, pengabdian).
+- Permintaan yang masih menunggu atau ditolak **tidak** tampil, dan nama pemohon tidak ditampilkan.
+- Dosen yang ingin memakai ruang yang kosong mengajukannya lewat menu **Pemakaian Ruang** ([Bab 5.20](05-dosen.md#520-pemakaian-ruang)).
+
+### d. Tata tertib
+
+Menu **Tata Tertib** berisi aturan lab dari Panduan Standar Minimal Lab: aturan umum, alur kegiatan
+praktik, **keadaan darurat** (langkah dan nomor darurat 112, 113, 119, 110), sarana keselamatan,
+etika & perlindungan data, dan batas kegiatan klinis. Pakai daftar isi di kiri untuk melompat ke bagian tertentu.
+
+![Bagian keadaan darurat di halaman tata tertib](img/181-tata-tertib.jpg)
+
+> 💡 Bacakan halaman ini saat **briefing** praktikum pertama tiap semester.
+
 ## 3.1 Masuk (login)
 
 ![Halaman masuk](img/01-login.jpg)
 
-1. Buka alamat SILAKES (di laptop: `http://localhost:8000`).
+1. Buka alamat SILAKES, lalu klik **Masuk** di kanan atas beranda (atau langsung buka `http://localhost:8000/login`).
 2. Di kolom pertama, ketik **salah satu** dari:
    - **NIM** untuk mahasiswa, contoh `9926010009`
    - **NIDN** untuk dosen, contoh `9900000001`
@@ -14,6 +78,7 @@
 3. Ketik kata sandi, lalu klik **Masuk**.
 
 Setelah masuk, web langsung membuka **beranda sesuai peran** (Kepala Lab, Dosen, Mahasiswa, atau Laboran).
+Tautan **← Kembali ke beranda** di bawah kotak masuk membawa kembali ke halaman publik.
 
 > ⚠️ **Tidak ada tombol "Daftar".** Akun hanya dibuat oleh Kepala Lab ([Bab 4](04-kepala-lab.md)),
 > agar hanya warga prodi yang bisa masuk.

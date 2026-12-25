@@ -5,6 +5,28 @@
 Catatan fitur yang ditambahkan di setiap langkah pembangunan, dari yang terbaru. Manual ikut
 diperbarui setiap kali ada fitur baru.
 
+## 25 Des 2026: Langkah 12 (Halaman publik & pengaturan tampilan) · Tahap 1 selesai
+
+Langkah terakhir **Tahap 1**. Dikerjakan dalam dua bagian:
+
+**12-1 · Halaman publik**
+- **Beranda publik** di alamat utama: hero bergradasi ungu, angka singkat, kartu enam unit praktik
+  dengan status di aplikasi, contoh alur satu pasien, tiga pilar, dan pemakaian lab terdekat
+  ([Bab 3.0](03-masuk-dan-akun.md#30-halaman-publik-tanpa-masuk)).
+- **Unit Praktik** dan halaman tiap unit: yang bisa dipraktikkan, mata kuliah terkait, dan alat dari inventaris.
+- **Jadwal Lab** mingguan: sesi praktikum dan pemakaian ruang yang disetujui, tanpa nama pemohon.
+- **Tata Tertib**: aturan umum, alur kegiatan praktik, keadaan darurat + nomor darurat, sarana
+  keselamatan, etika & data, batas kegiatan klinis (dari Panduan Standar Minimal Lab Bab 3, 6, 8).
+- Halaman masuk punya tautan **Kembali ke beranda**.
+
+**12-2 · Pengaturan tampilan**
+- Menu **Tampilan** (Kepala Lab): ganti gambar per slot dengan pratinjau, keterangan gambar wajib,
+  tombol **Bawaan** untuk mengembalikan ([Bab 4.8](04-kepala-lab.md#48-mengganti-gambar-tampilan)).
+  Gambar diperkecil otomatis, SVG ditolak, setiap penggantian tercatat.
+- **Ilustrasi baru** bergaya ungu untuk latar beranda, ilustrasi beranda, enam unit praktik, dan tata
+  tertib (dibuat tim proyek). Ilustrasi SVG lama tetap disimpan sebagai cadangan.
+- Manual: Bab 3.0 (halaman publik), Bab 4.8 (pengaturan tampilan), tanya jawab tampilan.
+
 ## 25 Des 2026: Langkah 11 (Pengelolaan lab)
 
 Langkah ini menuntaskan **pilar C (Pengelolaan lab)** sesuai Panduan Standar Minimal Lab Bab 7.3,
@@ -236,7 +258,6 @@ Urutan bisa berubah sesuai kebutuhan dosen.
 
 | Langkah | Fitur | Bab manual yang akan ditambah/diperbarui |
 |---|---|---|
-| Berikutnya | Halaman publik (beranda, unit, jadwal, tata tertib) + **/admin/tampilan** (ganti gambar) | Bab 3, Bab 4 |
 | Tahap 2 | U-03 impor, validasi & kamus data + demo pertukaran data, U-05A SDM, U-05B lanjutan (anggaran, belanja & utang, unit cost, rekonsiliasi), U-05C Logistik, U-06 Puskesmas + mode demonstrasi Puskesmas, pantau sesi langsung, cadangan & pemulihan data | Bab baru per modul |
 | Ditunda | U-04 Mutu & Keselamatan Pasien, mutu lab | – |
 

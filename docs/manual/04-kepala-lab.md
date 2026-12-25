@@ -5,9 +5,9 @@
 Kepala Lab mengelola **akun pengguna** dan **data induk akademik** (unit, mata kuliah & CPMK,
 semester, ruang), memantau **kelas** semua dosen, **menyetujui pemakaian ruang**, dan memantau
 pengelolaan lab (inventaris, kerusakan, pemeliharaan, peminjaman, checklist, logbook, laporan
-kegiatan). Menu: **Beranda**, **Pengguna**, **Kelas**, **Jadwal Ruang**, **Inventaris**,
-**Peminjaman**, **Kerusakan**, **Pemeliharaan**, **Checklist**, **Logbook**, **Laporan Kegiatan**,
-dan **Data Induk**.
+kegiatan), serta **mengganti gambar tampilan**. Menu: **Beranda**, **Pengguna**, **Kelas**,
+**Jadwal Ruang**, **Inventaris**, **Peminjaman**, **Kerusakan**, **Pemeliharaan**, **Checklist**,
+**Logbook**, **Laporan Kegiatan**, **Data Induk**, dan **Tampilan**.
 
 ## 4.0 Beranda Kepala Lab
 
@@ -231,9 +231,46 @@ ditampilkan.
 > 💡 Untuk laporan bulanan ke Prodi: buka **Laporan Kegiatan**, pilih bulan, klik **Cetak / PDF**.
 > Lampirkan juga **Logbook › Cetak** bulan yang sama.
 
-## 4.8 Yang belum tersedia untuk Kepala Lab (menyusul)
+## 4.8 Mengganti gambar tampilan
 
-**/admin/tampilan** (mengganti gambar/ilustrasi) dan halaman publik. Lihat
+Gambar di halaman publik, halaman masuk, banner sambutan, dan ruang simulasi bisa diganti tanpa
+mengubah kode, misalnya dengan foto lab sendiri atau ilustrasi pilihan Prodi. Buka menu **Tampilan**.
+
+![Halaman Pengaturan Tampilan](img/182-admin-tampilan.jpg)
+
+Gambar dikelompokkan per tempat pemakaiannya: **Halaman publik**, **Masuk & beranda peran**,
+**Ruang simulasi**, **Lainnya**, dan **Keadaan kosong**. Setiap kartu menunjukkan gambar yang sedang
+dipakai, tempat pemakaiannya, dan **saran ukuran**. Chip **Bawaan** = gambar asli SILAKES;
+**Unggahan** = gambar yang sudah diganti.
+
+**Cara mengganti:**
+
+1. Klik **Unggah** (atau **Ganti**) pada kartu gambar.
+2. Klik **Pilih berkas gambar**. Format **JPG, PNG, atau WebP**, paling besar **5 MB**. Pratinjau langsung muncul.
+3. Isi **Keterangan gambar** (teks alternatif untuk pembaca layar), misalnya `Meja loket pendaftaran di ruang praktik`. Wajib, minimal 5 huruf.
+4. Klik **Simpan**. Gambar baru langsung dipakai di semua halaman.
+
+![Jendela unggah gambar](img/183-admin-tampilan-unggah.jpg)
+
+- Gambar besar **diperkecil otomatis** ke lebar 1600 px, dan data lokasi/kamera (EXIF) dibuang.
+- Untuk gambar berlatar transparan (sambutan, login, logo RS), unggah **PNG** agar latar transparannya tetap.
+- Berkas **SVG tidak diterima** karena bisa berisi skrip.
+- Hanya ingin memperbaiki keterangan? Klik **Ganti**, kosongkan berkas, ubah keterangan, lalu **Simpan**.
+- Klik **Bawaan** untuk mengembalikan gambar asli. Berkas unggahan ikut dihapus.
+- Setiap penggantian tercatat di jejak aktivitas (siapa dan kapan).
+
+> ⚠️ **Sebelum mengunggah:** pakai foto milik sendiri atau berlisensi jelas; jangan menampilkan wajah
+> orang tanpa izin, data pribadi, atau layar berisi data; jangan memakai logo BPJS, Kemenkes,
+> SATUSEHAT, atau logo kampus sebelum disetujui Prodi.
+
+> 💡 Foto **latar beranda** tertutup gradasi ungu di sisi kiri agar teks tetap terbaca. Pilih foto
+> mendatar (sekitar 1500×640) yang bagian kanannya menarik. Daftar lengkap slot dan ukurannya ada di
+> `docs/gambar.md`.
+
+## 4.9 Yang belum tersedia untuk Kepala Lab (menyusul)
+
+Semua fitur Kepala Lab di **Tahap 1** sudah tersedia. Yang menyusul di Tahap 2: **cadangan & pemulihan
+data**, serta laporan semester untuk Prodi/Fakultas di Tahap 3. Lihat
 [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
 
 [← Bab 3](03-masuk-dan-akun.md) · [Daftar isi](README.md) · [Bab 5 →](05-dosen.md)

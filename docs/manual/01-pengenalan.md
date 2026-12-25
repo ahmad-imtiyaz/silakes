@@ -48,10 +48,13 @@ Menentukan **halaman** apa yang bisa dibuka setelah login.
 
 | Peran aplikasi | Contoh pekerjaan di SILAKES |
 |---|---|
-| **Kepala Lab** | Membuat dan mengelola akun pengguna, mengelola data induk (unit, mata kuliah & CPMK, semester, ruang), memantau semua kelas, menyetujui pemakaian ruang, memantau pengelolaan lab dan mencetak laporan kegiatan |
+| **Kepala Lab** | Membuat dan mengelola akun pengguna, mengelola data induk (unit, mata kuliah & CPMK, semester, ruang), memantau semua kelas, menyetujui pemakaian ruang, memantau pengelolaan lab dan mencetak laporan kegiatan, mengganti gambar tampilan |
 | **Dosen** | Membuat kelas, mengisi mahasiswa, dan membagi kelompok, menyusun skenario lewat wizard dan templat rubrik, menjadwalkannya, menyiapkan, membuka, dan menutup sesi praktikum, membagi peran simulasi, memantau, me-reset, menilai dengan rubrik, mengunduh rekap nilai, mengajukan pemakaian ruang, meminjam alat, melapor kerusakan |
 | **Mahasiswa** | Presensi, masuk ruang simulasi, mengerjakan praktik, menulis refleksi, mengumpulkan hasil, melihat nilai, meminjam alat, melapor kerusakan |
 | **Laboran** | Menyetujui pemakaian ruang, mengelola inventaris & label QR, memproses peminjaman, menangani kerusakan, mencatat pemeliharaan, mengisi checklist, memaraf logbook, mencetak laporan kegiatan |
+
+Tanpa akun pun, siapa saja bisa membuka **halaman publik** (beranda, unit praktik, jadwal lab, tata tertib),
+lihat [Bab 3.0](03-masuk-dan-akun.md#30-halaman-publik-tanpa-masuk).
 
 Satu akun boleh punya lebih dari satu peran aplikasi. Contoh: akun Kepala Lab demo juga Dosen.
 Gantinya lewat menu **Masuk sebagai** di kanan atas ([Bab 3](03-masuk-dan-akun.md#33-ganti-peran-masuk-sebagai)).

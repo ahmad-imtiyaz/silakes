@@ -28,7 +28,7 @@ Isi dokumen di bawah ditulis ulang secara ringkas, bukan dikutip.
 
 | Bagian | ✅ | 🟡 | ⬜ | ⏸ |
 |---|---|---|---|---|
-| Masukan dosen (pesan 22 Des) | 2 | 1 | – | – |
+| Masukan dosen (pesan 22 Des) | 3 | – | – | – |
 | Komponen bersama | 5 | 1 | 1 | – |
 | U-01 Administrasi Pelayanan | 6 | 1 | – | – |
 | U-02 Rekam Medis | 7 | – | – | – |
@@ -40,11 +40,12 @@ Isi dokumen di bawah ditulis ulang secara ringkas, bukan dikutip.
 | U-06 Puskesmas | – | – | 7 | – |
 | Hubungan antarmodul | 3 | – | 3 | – |
 | Uji penerimaan | 2 | 3 | 1 | 1 |
-| Panduan Standar Minimal Lab | 5 | 4 | 5 | 1 |
+| Panduan Standar Minimal Lab | 13 | 1 | – | 1 |
 
-Tahap 1 (alur satu pasien dari loket sampai laporan) sudah lengkap untuk **ruang simulasi rumah sakit**.
-Kelas & kelompok, data induk akademik, dan templat rubrik juga sudah ada (Langkah 2i). Sisa Tahap 1 ada di
-**pengelolaan lab** ([16.12](#1612-panduan-standar-minimal-laboratorium)) serta halaman publik dan pengaturan gambar.
+**Tahap 1 selesai** (Langkah 12, 25 Des 2026): alur satu pasien dari loket sampai laporan untuk **ruang
+simulasi rumah sakit**, kelas & kelompok, data induk akademik, templat rubrik, pengelolaan lab
+([16.12](#1612-panduan-standar-minimal-laboratorium)), halaman publik, dan pengaturan gambar. Yang belum
+adalah bagian Tahap 2 (⬜ T2), pengembangan (⬜ T3), dan yang ditunda (⏸).
 
 ## 16.2 Masukan dosen (pesan 22 Des 2026)
 
@@ -52,7 +53,7 @@ Kelas & kelompok, data induk akademik, dan templat rubrik juga sudah ada (Langka
 |---|---|---|
 | Warna dasar **ungu** sesuai warna fakultas | ✅ | Seluruh tampilan memakai palet ungu. Kode warna resmi fakultas bisa dipasang bila nanti diberikan |
 | Bagian **manajemen mutu dilewati dulu** | ✅ | U-04 dan mutu lab tidak dibangun (lihat [16.6](#166-u-04-manajemen-mutu--keselamatan-pasien)) |
-| Tampilan **tidak kaku**, pakai gambar/ilustrasi | 🟡 | Ilustrasi orisinal sudah dipakai di beranda, state kosong, ruang simulasi, dan login. Halaman **/admin/tampilan** untuk mengganti gambar sesuai keinginan dosen: ⬜ T1 |
+| Tampilan **tidak kaku**, pakai gambar/ilustrasi | ✅ | Ilustrasi di beranda publik, kartu unit, tata tertib, banner sambutan, state kosong, ruang simulasi, dan login. Kepala Lab bisa mengganti setiap gambar sesuai keinginan dosen lewat menu **Tampilan** ([Bab 4.8](04-kepala-lab.md#48-mengganti-gambar-tampilan)) |
 
 ## 16.3 Komponen bersama
 
@@ -187,7 +188,7 @@ salinan keluaran untuk penilaian):
 | Bab VII 7.1 | Pengadaan disertai dokumen penerimaan, pemeriksaan fungsi, pencatatan inventaris, PIC, lokasi | 🟡 | Pencatatan inventaris dengan kode, PIC, lokasi, tanggal perolehan, sumber dana, kondisi, foto ✅ ([Bab 7.2](07-laboran.md#72-inventaris-alat)). Unggah dokumen penerimaan/berita acara pemeriksaan fungsi: ⬜ (bisa ditambahkan bila diminta) |
 | Bab VII 7.2 | Pemeliharaan berkala (sebelum/sesudah pakai, tiap semester, 2×/tahun, tiap tahun anggaran) | ✅ | Sebelum/sesudah pakai lewat checklist kesiapan & penutupan; rencana pemeliharaan tiap bulan/3 bulan/semester/tahun anggaran dengan penanda jatuh tempo dan riwayat ([Bab 7.4](07-laboran.md#74-pemeliharaan-berkala)) |
 | Bab VII 7.3 | SI lab minimal mencatat: inventaris, lokasi & kondisi alat, jadwal penggunaan, peminjaman/pengembalian, pengguna, pemeliharaan, kerusakan, laporan kegiatan; akun demo & data sintetis; akses berbasis peran; data latihan diarsipkan | ✅ | Pengguna, akses berbasis peran, data sintetis, arsip; inventaris + lokasi & kondisi, jadwal/pemesanan ruang, peminjaman/pengembalian, pemeliharaan, kerusakan, **laporan kegiatan** per bulan/semester ([Bab 7](07-laboran.md)) |
-| Bab VIII 8.1–8.2 | Risiko & sarana keselamatan (APAR, P3K, jalur evakuasi, listrik, nomor darurat) | ✅ | **Checklist K3** per ruang dengan catatan temuan dan penanda bila lebih dari sebulan belum diperiksa ([Bab 7.6](07-laboran.md#76-checklist-kesiapan-penutupan-dan-k3)) |
+| Bab VIII 8.1–8.2 | Risiko & sarana keselamatan (APAR, P3K, jalur evakuasi, listrik, nomor darurat) | ✅ | **Checklist K3** per ruang dengan catatan temuan dan penanda bila lebih dari sebulan belum diperiksa ([Bab 7.6](07-laboran.md#76-checklist-kesiapan-penutupan-dan-k3)). Halaman publik **Tata Tertib** memuat langkah keadaan darurat, nomor darurat, dan sarana keselamatan ([Bab 3.0 d](03-masuk-dan-akun.md#d-tata-tertib)) |
 | Bab VIII 8.3 | Data fiktif, label `DATA SIMULASI – BUKAN DATA PASIEN NYATA` di dokumen simulasi, kerahasiaan | ✅ | Label di setiap layar simulasi, cetakan, dan ekspor; NIK fiktif wajib `9999` |
 | Bab VIII 8.4 | Tidak ada kegiatan klinis di luar kompetensi | ✅ | Isi klinis hanya teks latihan; web tidak memberi diagnosis/saran medis |
 | Bab IX, Lampiran 1 & 4 | Indikator monitoring, audit kelayakan, rencana tindak lanjut (mutu lab) | ⏸ | Ditunda bersama U-04 |

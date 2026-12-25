@@ -5,10 +5,10 @@
 > Manual ini menjelaskan cara memakai web dari nol sampai fitur terbaru. Bacalah berurutan bila
 > baru pertama kali, atau langsung lompat lewat **Peta cepat** di bawah.
 
-**Versi manual:** 25 Des 2026 · sesuai kode sampai *Langkah 11 (Pengelolaan lab: jadwal ruang, inventaris, peminjaman, pemeliharaan, kerusakan, checklist, logbook, laporan kegiatan)*.
+**Versi manual:** 25 Des 2026 · sesuai kode sampai *Langkah 12 (Halaman publik & pengaturan tampilan)*: **Tahap 1 selesai**.
 Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-riwayat-pembaruan.md).
 
-![Halaman masuk SILAKES](img/01-login.jpg)
+![Beranda publik SILAKES](img/177-beranda-publik.jpg)
 
 ---
 
@@ -18,8 +18,8 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 |---|---|---|
 | [1. Pengenalan](01-pengenalan.md) | SILAKES itu apa, tiga pilar, istilah penting, aturan data fiktif, fitur yang sudah ada | Semua (wajib dibaca dulu) |
 | [2. Menyalakan web](02-menyalakan-web.md) | Menjalankan web di komputer, akun demo, mengembalikan data demo | Pengembang / admin teknis |
-| [3. Masuk & akun](03-masuk-dan-akun.md) | Login, tampilan umum, "Masuk sebagai", ganti kata sandi, keluar | Semua |
-| [4. Kepala Lab](04-kepala-lab.md) | Beranda, membuat akun dosen/mahasiswa/laboran, impor dari Excel, **memantau kelas**, **data induk akademik** (unit, mata kuliah & CPMK, semester, ruang), **menyetujui pemakaian ruang**, **memantau lab & laporan kegiatan** | Kepala Lab |
+| [3. Masuk & akun](03-masuk-dan-akun.md) | **Halaman publik** (beranda, unit praktik, jadwal lab, tata tertib), login, tampilan umum, "Masuk sebagai", ganti kata sandi, keluar | Semua |
+| [4. Kepala Lab](04-kepala-lab.md) | Beranda, membuat akun dosen/mahasiswa/laboran, impor dari Excel, **memantau kelas**, **data induk akademik** (unit, mata kuliah & CPMK, semester, ruang), **menyetujui pemakaian ruang**, **memantau lab & laporan kegiatan**, **mengganti gambar tampilan** | Kepala Lab |
 | [5. Dosen](05-dosen.md) | **Kelas & kelompok**, **templat rubrik**, **wizard skenario** (briefing, paket data, langkah, rubrik), terbitkan & **jadwalkan sesi**, sesi praktikum: siapkan, buka, atur peran, pantau, reset, tutup, penilaian rubrik, rekap nilai, **pemakaian ruang**, **pinjam alat**, **lapor kerusakan**, **logbook sesi** | Dosen |
 | [6. Mahasiswa](06-mahasiswa.md) | Presensi, ruang simulasi, checklist langkah, refleksi, kumpulkan hasil, nilai, **pinjam alat**, **lapor kerusakan** | Mahasiswa |
 | [7. Laboran](07-laboran.md) | **Jadwal & pemesanan ruang**, **inventaris + label QR & foto**, **peminjaman**, **kerusakan**, **pemeliharaan**, **checklist kesiapan/penutupan/K3**, **logbook otomatis**, **laporan kegiatan** | Laboran (Kepala Lab: memantau) |
@@ -41,6 +41,7 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 |---|---|
 | Paham dulu web ini untuk apa | [Bab 1](01-pengenalan.md) |
 | Menyalakan web di laptop sendiri | [Bab 2](02-menyalakan-web.md) |
+| Melihat unit praktik, jadwal lab, atau tata tertib tanpa login | [Bab 3.0](03-masuk-dan-akun.md#30-halaman-publik-tanpa-masuk) |
 | Login pertama kali / ganti kata sandi | [Bab 3](03-masuk-dan-akun.md) |
 | Membuat akun dosen, mahasiswa, atau laboran | [Bab 4 › Tambah pengguna](04-kepala-lab.md#41-menambah-satu-pengguna) |
 | Membuat banyak akun mahasiswa sekaligus | [Bab 4 › Impor dari Excel](04-kepala-lab.md#44-impor-banyak-pengguna-dari-excel) |
@@ -83,6 +84,7 @@ Setiap ada fitur baru, manual ini ikut diperbarui. Lihat [Riwayat pembaruan](15-
 | Mengisi checklist kesiapan, penutupan, atau K3 | [Bab 7.6](07-laboran.md#76-checklist-kesiapan-penutupan-dan-k3) |
 | Melihat atau mencetak logbook lab (Lampiran 3) | [Bab 7.7](07-laboran.md#77-logbook-pemakaian-lab) |
 | Membuat laporan kegiatan lab bulanan untuk Prodi | [Bab 7.8](07-laboran.md#78-laporan-kegiatan-lab) |
+| Mengganti gambar beranda, kartu unit, atau ilustrasi lain | [Bab 4.8](04-kepala-lab.md#48-mengganti-gambar-tampilan) |
 | Mengecek apakah permintaan dokumen dosen sudah dibuat semua | [Bab 16](16-kesesuaian-dokumen.md) |
 
 ---

@@ -307,4 +307,22 @@ Tidak bisa dan tidak boleh dihilangkan.
 **Layar apa yang disarankan?**
 Komputer lab/laptop dengan lebar layar minimal 1280 px. Tablet bisa dipakai; menu samping bisa dibuka lewat tombol menu.
 
+**Bagaimana mengganti gambar di beranda atau kartu unit?**
+Masuk sebagai Kepala Lab, buka menu **Tampilan**, klik **Unggah/Ganti** pada gambarnya
+([Bab 4.8](04-kepala-lab.md#48-mengganti-gambar-tampilan)). Tidak perlu mengubah kode.
+
+**Gambar baru sudah diunggah tapi yang tampil masih yang lama.**
+Muat ulang halaman dengan `Ctrl + F5`. Bila masih sama, periksa apakah unggahan berhasil (chip **Unggahan**
+di kartu gambarnya).
+
+**Unggah SVG ditolak.**
+Memang disengaja: SVG bisa berisi skrip. Simpan gambarnya sebagai PNG (untuk latar transparan) atau JPG.
+
+**Apakah jadwal lab di halaman publik menampilkan nama pemohon?**
+Tidak. Halaman publik hanya menampilkan sesi praktikum (mata kuliah & kelas) dan pemakaian ruang yang
+sudah disetujui, tanpa nama pemohon. Permintaan yang menunggu atau ditolak tidak tampil.
+
+**Status "Ditunda" di kartu U-04 itu apa?**
+Simulasi Mutu & Keselamatan Pasien sengaja belum dibuat, menunggu konfirmasi mitra. Lihat [Bab 16.6](16-kesesuaian-dokumen.md#166-u-04-manajemen-mutu--keselamatan-pasien).
+
 [← Bab 13](13-latihan-lengkap.md) · [Daftar isi](README.md) · [Bab 15 →](15-riwayat-pembaruan.md)
