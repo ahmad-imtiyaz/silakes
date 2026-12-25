@@ -10,6 +10,18 @@
         <x-ui.stat label="Sesi minggu ini" :value="$stats['week']" icon="calendar-days" tone="sky" />
     </div>
 
+    @if ($pendingBookings > 0)
+        <a href="{{ route('lab.schedule', ['tab' => 'daftar']) }}" wire:navigate
+            class="mb-8 flex items-center gap-4 rounded-2xl border border-warning/40 bg-warning-bg/70 p-4 transition duration-150 hover:bg-warning-bg">
+            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-warning-text"><flux:icon.inbox-arrow-down class="size-5" /></span>
+            <span class="min-w-0 flex-1">
+                <span class="block font-bold text-warning-text">{{ $pendingBookings }} permintaan pemakaian ruang menunggu persetujuan</span>
+                <span class="block text-sm text-ink-2">Periksa bentrok dan kapasitas, lalu setujui atau tolak.</span>
+            </span>
+            <flux:icon.chevron-right class="text-warning-text" />
+        </a>
+    @endif
+
     <h2 class="mb-4 text-lg font-extrabold text-primary-900">Sesi mendatang</h2>
     @if ($upcoming->isEmpty())
         <x-ui.card><x-ui.empty-state title="Belum ada sesi terjadwal" description="Jadwal pemakaian ruang untuk praktikum akan tampil di sini." /></x-ui.card>

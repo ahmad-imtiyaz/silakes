@@ -28,16 +28,19 @@ final class Navigation
                 ['label' => 'Skenario', 'route' => 'lecturer.scenarios.index', 'icon' => 'document-text', 'active' => 'lecturer.scenarios.*'],
                 ['label' => 'Templat Rubrik', 'route' => 'lecturer.rubrics.index', 'icon' => 'clipboard-document-list', 'active' => 'lecturer.rubrics.*'],
                 ['label' => 'Penilaian', 'route' => 'lecturer.grading.index', 'icon' => 'clipboard-document-check', 'active' => 'lecturer.grading.*'],
+                ['label' => 'Pemakaian Ruang', 'route' => 'lecturer.bookings', 'icon' => 'building-office-2', 'active' => 'lecturer.bookings'],
                 ['label' => 'Data Induk', 'route' => 'lecturer.academic', 'icon' => 'circle-stack', 'active' => 'lecturer.academic'],
             ],
             AppRole::Laboran => [
                 ['label' => 'Beranda', 'route' => 'lab.home', 'icon' => 'home', 'active' => 'lab.home'],
+                ['label' => 'Jadwal Ruang', 'route' => 'lab.schedule', 'icon' => 'calendar-days', 'active' => 'lab.schedule'],
                 ['label' => 'Data Induk', 'route' => 'lab.academic', 'icon' => 'circle-stack', 'active' => 'lab.academic'],
             ],
             AppRole::KepalaLab => [
                 ['label' => 'Beranda', 'route' => 'admin.home', 'icon' => 'home', 'active' => 'admin.home'],
                 ['label' => 'Pengguna', 'route' => 'admin.users.index', 'icon' => 'users', 'active' => 'admin.users.*'],
                 ['label' => 'Kelas', 'route' => 'admin.classes.index', 'icon' => 'user-group', 'active' => 'admin.classes.*'],
+                ['label' => 'Jadwal Ruang', 'route' => 'admin.schedule', 'icon' => 'calendar-days', 'active' => 'admin.schedule'],
                 ['label' => 'Data Induk', 'route' => 'admin.academic', 'icon' => 'circle-stack', 'active' => 'admin.academic'],
             ],
         };

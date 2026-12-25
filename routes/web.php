@@ -10,6 +10,7 @@ use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Users\UserImport;
 use App\Livewire\Admin\Users\UserIndex;
 use App\Livewire\Lab\Home as LabHome;
+use App\Livewire\Lab\RoomSchedule;
 use App\Livewire\Lecturer\Classes\ClassIndex;
 use App\Livewire\Lecturer\Classes\ClassShow;
 use App\Livewire\Lecturer\Grading\GradeRecapPage;
@@ -65,16 +66,19 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::get('penilaian/rekap/{session}/ekspor/{format}', [GradeRecapController::class, 'export'])->whereIn('format', ['xlsx', 'csv'])->name('grading.export');
         Route::get('penilaian/rekap/{session}/cetak', [GradeRecapController::class, 'print'])->name('grading.print');
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
+        Route::livewire('booking', RoomSchedule::class)->name('bookings');
     });
 
     Route::middleware('app.role:laboran')->prefix('lab')->name('lab.')->group(function () use ($academicTabs) {
         Route::livewire('/', LabHome::class)->name('home');
+        Route::livewire('jadwal', RoomSchedule::class)->name('schedule');
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
     });
 
     Route::middleware('app.role:kepala_lab')->prefix('admin')->name('admin.')->group(function () use ($academicTabs) {
         Route::livewire('/', AdminHome::class)->name('home');
         Route::livewire('kelas', ClassOverview::class)->name('classes.index');
+        Route::livewire('jadwal', RoomSchedule::class)->name('schedule');
         Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
         Route::livewire('pengguna', UserIndex::class)->name('users.index');
         Route::livewire('pengguna/impor', UserImport::class)->name('users.import');

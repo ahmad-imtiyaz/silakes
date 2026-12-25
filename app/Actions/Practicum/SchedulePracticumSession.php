@@ -2,21 +2,19 @@
 
 namespace App\Actions\Practicum;
 
-use App\Enums\BookingStatus;
 use App\Enums\ScenarioStatus;
 use App\Enums\SessionStatus;
 use App\Exceptions\BusinessRuleException;
-use App\Models\Booking;
 use App\Models\PracticumClass;
 use App\Models\PracticumSession;
 use App\Models\Room;
 use App\Models\Scenario;
 use App\Models\User;
+use App\Support\RoomAvailability;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -68,7 +66,7 @@ class SchedulePracticumSession
 
         if ($room !== null) {
             $this->ensureRoomFits($room, $class);
-            $this->ensureRoomFree($room, $startsAt, $endsAt);
+            RoomAvailability::ensureFree($room, $startsAt, $endsAt);
         }
 
         $clash = PracticumSession::query()->where('practicum_class_id', $class->id)->overlapping($startsAt, $endsAt)->first();
@@ -99,27 +97,7 @@ class SchedulePracticumSession
         $students = (int) $class->getAttribute('students_count');
 
         if ($room->capacity > 0 && $students > $room->capacity) {
-            throw new BusinessRuleException("{$this->roomLabel($room)} berkapasitas {$room->capacity} orang, sedangkan kelas ini {$students} mahasiswa. Pilih ruang lain atau bagi kelasnya.");
+            throw new BusinessRuleException(RoomAvailability::label($room)." berkapasitas {$room->capacity} orang, sedangkan kelas ini {$students} mahasiswa. Pilih ruang lain atau bagi kelasnya.");
         }
-    }
-
-    private function ensureRoomFree(Room $room, Carbon $startsAt, Carbon $endsAt): void
-    {
-        $session = PracticumSession::query()->with('practicumClass.course')->where('room_id', $room->id)->overlapping($startsAt, $endsAt)->first();
-        if ($session !== null) {
-            throw new BusinessRuleException("{$this->roomLabel($room)} sudah dipakai {$session->practicumClass->course->code} {$session->practicumClass->name} pada {$session->starts_at->format('H:i')}–{$session->ends_at->format('H:i')}.");
-        }
-
-        $booking = Booking::query()->where('room_id', $room->id)->where('status', BookingStatus::Approved->value)
-            ->where('starts_at', '<', $endsAt)->where('ends_at', '>', $startsAt)->first();
-        if ($booking !== null) {
-            throw new BusinessRuleException("{$this->roomLabel($room)} sudah dipesan pada {$booking->starts_at->format('H:i')}–{$booking->ends_at->format('H:i')}.");
-        }
-    }
-
-    /** "Ruang Praktik Terpadu" tetap, "Area Komputer" menjadi "Ruang Area Komputer". */
-    private function roomLabel(Room $room): string
-    {
-        return Str::startsWith(Str::lower($room->name), 'ruang') ? $room->name : "Ruang {$room->name}";
     }
 }

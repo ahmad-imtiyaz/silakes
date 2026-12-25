@@ -14,6 +14,7 @@ enum BookingStatus: string
     case Pending = 'pending';
     case Approved = 'approved';
     case Rejected = 'rejected';
+    case Cancelled = 'cancelled';
 
     public function label(): string
     {
@@ -21,7 +22,18 @@ enum BookingStatus: string
             self::Pending => 'Menunggu',
             self::Approved => 'Disetujui',
             self::Rejected => 'Ditolak',
+            self::Cancelled => 'Dibatalkan',
         };
+    }
+
+    /**
+     * Status yang menahan ruang: menunggu keputusan atau sudah disetujui.
+     *
+     * @return list<string>
+     */
+    public static function active(): array
+    {
+        return [self::Pending->value, self::Approved->value];
     }
 
     /**
@@ -33,6 +45,7 @@ enum BookingStatus: string
             self::Pending => 'warning',
             self::Approved => 'success',
             self::Rejected => 'danger',
+            self::Cancelled => 'gray',
         };
     }
 }

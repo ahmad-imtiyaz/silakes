@@ -3,12 +3,15 @@
 namespace Database\Seeders;
 
 use App\Enums\AppRole;
+use App\Enums\BookingPurpose;
+use App\Enums\BookingStatus;
 use App\Enums\ScenarioMode;
 use App\Enums\ScenarioStatus;
 use App\Enums\ScenarioType;
 use App\Enums\SessionStatus;
 use App\Enums\SimRole;
 use App\Models\AcademicTerm;
+use App\Models\Booking;
 use App\Models\Course;
 use App\Models\PracticumClass;
 use App\Models\PracticumGroup;
@@ -194,22 +197,65 @@ class DemoSeeder extends Seeder
         }
 
         // Satu sesi terencana per kelas (belum dibuka, jadi belum ada workspace).
-        foreach (PracticumClass::query()->with('course')->get() as $class) {
+        // Jamnya berurutan di ruang yang sama agar tidak bentrok: 08.00, 10.00, 13.00.
+        $slots = [[8, 0], [10, 0], [13, 0]];
+        foreach (PracticumClass::query()->with('course')->orderBy('id')->get()->values() as $index => $class) {
             $scenario = Scenario::query()->where('course_id', $class->course_id)->first();
 
             if ($scenario === null) {
                 continue;
             }
 
+            [$hour, $minute] = $slots[$index % count($slots)];
+            $startsAt = $term->starts_on->addWeeks(2)->setTime($hour, $minute);
+
             PracticumSession::query()->firstOrCreate(
                 ['scenario_id' => $scenario->id, 'practicum_class_id' => $class->id],
                 [
                     'room_id' => $room->id,
-                    'starts_at' => $term->starts_on->addWeeks(2)->setTime(8, 0),
-                    'ends_at' => $term->starts_on->addWeeks(2)->setTime(9, 40),
+                    'starts_at' => $startsAt,
+                    'ends_at' => $startsAt->addMinutes(100),
                     'status' => SessionStatus::Planned,
                 ],
             );
+        }
+
+        $this->seedBookings($term);
+    }
+
+    /**
+     * Contoh pemesanan ruang di minggu sesi demo (Langkah 11-1): disetujui, menunggu (dua yang beririsan), dan ditolak.
+     */
+    public function seedBookings(AcademicTerm $term): void
+    {
+        $lab = User::query()->where('email', 'laboran@silakes.test')->firstOrFail();
+        $lecturer = fn (int $i) => User::query()->where('email', "dosen{$i}@silakes.test")->firstOrFail();
+        $integrated = Room::query()->where('name', 'Ruang Praktik Terpadu')->firstOrFail();
+        $computers = Room::query()->where('name', 'Area Komputer')->firstOrFail();
+        $week = $term->starts_on->addWeeks(2)->startOfWeek();
+
+        $bookings = [
+            ['Pengolahan data penelitian dosen', BookingPurpose::Research, $computers, $lecturer(3), 2, [13, 0], [15, 0], 6, BookingStatus::Approved, null],
+            ['Pelatihan aplikasi SIMRS untuk asisten lab', BookingPurpose::Training, $integrated, $lecturer(2), 3, [9, 0], [12, 0], 12, BookingStatus::Pending, null],
+            ['Praktikum tambahan pendaftaran pasien', BookingPurpose::Practicum, $integrated, $lecturer(1), 3, [10, 0], [11, 40], 20, BookingStatus::Pending, null],
+            ['Bakti kesehatan: simulasi pendaftaran posyandu', BookingPurpose::CommunityService, $computers, $lecturer(1), 4, [8, 0], [10, 0], 25, BookingStatus::Rejected,
+                'Peserta 25 orang melebihi kapasitas Area Komputer (20 orang). Silakan bagi menjadi dua gelombang.'],
+        ];
+
+        foreach ($bookings as [$title, $purpose, $room, $requester, $day, $start, $end, $attendees, $status, $note]) {
+            $date = $week->addDays($day);
+            Booking::query()->firstOrCreate(['title' => $title], [
+                'room_id' => $room->id,
+                'requester_id' => $requester->id,
+                'purpose' => $purpose,
+                'starts_at' => $date->setTime(...$start),
+                'ends_at' => $date->setTime(...$end),
+                'attendees' => $attendees,
+                'status' => $status,
+                'approved_by' => $status === BookingStatus::Pending ? null : $lab->id,
+                'decided_at' => $status === BookingStatus::Pending ? null : $week->subDays(3)->setTime(9, 0),
+                'decision_note' => $note,
+            ]);
         }
     }
 

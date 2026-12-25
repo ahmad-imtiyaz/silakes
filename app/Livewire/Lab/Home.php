@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Lab;
 
+use App\Enums\BookingStatus;
 use App\Enums\ItemCondition;
 use App\Enums\SessionStatus;
+use App\Models\Booking;
 use App\Models\InventoryItem;
 use App\Models\PracticumSession;
 use App\Models\Room;
@@ -23,6 +25,7 @@ class Home extends Component
                 'attention' => InventoryItem::query()->where('condition', '!=', ItemCondition::Good->value)->count(),
                 'week' => PracticumSession::query()->whereBetween('starts_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
             ],
+            'pendingBookings' => Booking::query()->where('status', BookingStatus::Pending->value)->where('starts_at', '>', now())->count(),
             'upcoming' => PracticumSession::query()
                 ->with(['scenario', 'practicumClass.course', 'room'])
                 ->whereIn('status', [SessionStatus::Planned->value, SessionStatus::Ready->value, SessionStatus::Running->value])

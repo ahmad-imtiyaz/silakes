@@ -23,12 +23,15 @@ erDiagram
         bigint id PK
         bigint room_id FK
         bigint requester_id FK "users.id"
+        string title "nama kegiatan"
         enum purpose "practicum, research, community_service, training"
         datetime starts_at
         datetime ends_at
         int attendees
-        enum status "pending, approved, rejected"
-        bigint approved_by FK "users.id"
+        enum status "pending, approved, rejected, cancelled"
+        bigint approved_by FK "users.id, yang memutuskan"
+        text decision_note "alasan ditolak"
+        datetime decided_at
         bigint practicum_session_id FK "boleh kosong"
         text notes
     }
@@ -118,7 +121,7 @@ erDiagram
 
 | Tabel | Untuk apa | Aturan penting |
 |---|---|---|
-| `bookings` | Pemesanan ruang lab | Ditolak bila **bentrok** dengan booking lain yang sudah disetujui di ruang yang sama (`starts_at < ends_at lain` **dan** `ends_at > starts_at lain`), atau peserta **melebihi kapasitas** ruang |
+| `bookings` | Pemesanan ruang lab | Ditolak bila **bentrok** dengan sesi praktikum atau booking lain yang sudah disetujui di ruang yang sama (`starts_at < ends_at lain` **dan** `ends_at > starts_at lain`), atau peserta **melebihi kapasitas** ruang. Dosen mengajukan (menunggu), laboran/Kepala Lab memutuskan; persetujuan memeriksa ulang bentrok. Menolak wajib beralasan. Dibatalkan tidak dihapus (riwayat) |
 | `inventory_items` | Daftar alat lab (Lampiran 2) | Kode format `U03-001`. Punya label QR dan foto alat |
 | `inventory_item_scenario` | Alat yang dibutuhkan skenario | Dipakai checklist kesiapan |
 | `checklist_templates`, `checklist_runs` | Checklist kesiapan, penutupan, K3 | `runnable` bisa sesi atau booking. `all_ok` = semua butir terpenuhi |
