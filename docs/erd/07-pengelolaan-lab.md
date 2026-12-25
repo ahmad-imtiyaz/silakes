@@ -1,6 +1,6 @@
 # 07 — Pengelolaan Lab, Tampilan & Jejak Aktivitas
 
-Pilar C bagian Tahap 1: **booking ruang**, **inventaris alat**, **checklist** kesiapan/penutupan, dan **logbook** otomatis. Ditambah dua tabel pendukung: **gambar tampilan** yang bisa diganti dan **jejak aktivitas**.
+Pilar C bagian Tahap 1: **booking ruang**, **inventaris alat**, **laporan kerusakan**, **pemeliharaan berkala**, **checklist** kesiapan/penutupan, dan **logbook** otomatis. Ditambah dua tabel pendukung: **gambar tampilan** yang bisa diganti dan **jejak aktivitas**.
 
 ```mermaid
 erDiagram
@@ -50,6 +50,44 @@ erDiagram
         string funding_source
         string qr_label
         string photo_path
+    }
+    damage_reports {
+        bigint id PK
+        bigint inventory_item_id FK
+        bigint reporter_id FK "users.id, semua peran boleh"
+        int quantity "unit yang rusak"
+        enum severity "minor, major"
+        text description
+        string photo_path "disk privat, dikompres"
+        enum status "reported, in_progress, resolved, dismissed"
+        bigint handled_by FK "users.id, laboran"
+        datetime handled_at
+        text resolution_note "tindakan atau alasan ditutup"
+        datetime resolved_at
+    }
+    maintenance_plans {
+        bigint id PK
+        bigint inventory_item_id FK "kosong = seluruh lab"
+        string title
+        text description
+        enum frequency "monthly, quarterly, semiannual, yearly"
+        date next_due_on
+        bigint pic_id FK "users.id"
+        bool is_active
+    }
+    maintenance_logs {
+        bigint id PK
+        bigint maintenance_plan_id FK "boleh kosong"
+        bigint inventory_item_id FK "boleh kosong"
+        bigint damage_report_id FK "perbaikan dari laporan"
+        enum kind "routine, repair"
+        date performed_on
+        string title
+        text description
+        string performer
+        enum condition_after "kondisi alat sesudahnya"
+        int cost "rupiah, boleh kosong"
+        bigint recorded_by FK "users.id"
     }
     inventory_item_scenario {
         bigint inventory_item_id FK
@@ -108,6 +146,12 @@ erDiagram
     units ||--o{ inventory_items : "milik unit"
     rooms ||--o{ inventory_items : "disimpan di"
     users ||--o{ inventory_items : "penanggung jawab"
+    inventory_items ||--o{ damage_reports : "dilaporkan rusak"
+    users ||--o{ damage_reports : "melapor"
+    inventory_items ||--o{ maintenance_plans : "dirawat berkala"
+    maintenance_plans ||--o{ maintenance_logs : "dilaksanakan"
+    inventory_items ||--o{ maintenance_logs : "riwayat rawat"
+    damage_reports ||--o| maintenance_logs : "perbaikan"
     inventory_items ||--o{ inventory_item_scenario : "dibutuhkan"
     scenarios ||--o{ inventory_item_scenario : "butuh alat"
     checklist_templates ||--o{ checklist_runs : "diisi"
@@ -122,13 +166,15 @@ erDiagram
 | Tabel | Untuk apa | Aturan penting |
 |---|---|---|
 | `bookings` | Pemesanan ruang lab | Ditolak bila **bentrok** dengan sesi praktikum atau booking lain yang sudah disetujui di ruang yang sama (`starts_at < ends_at lain` **dan** `ends_at > starts_at lain`), atau peserta **melebihi kapasitas** ruang. Dosen mengajukan (menunggu), laboran/Kepala Lab memutuskan; persetujuan memeriksa ulang bentrok. Menolak wajib beralasan. Dibatalkan tidak dihapus (riwayat) |
-| `inventory_items` | Daftar alat lab (Lampiran 2) | Kode format `U03-001`. Punya label QR dan foto alat |
+| `inventory_items` | Daftar alat lab (Lampiran 2) | Kode format `U03-001` (dibuat otomatis per unit, tidak dipakai ulang walau alat dihapus). Label QR menuju kartu alat `/alat/{kode}`. Foto dikompres ke lebar maks. 1600px, disimpan di disk privat |
+| `damage_reports` | Laporan kerusakan alat (Bab 7.3) | Semua peran boleh melapor (foto opsional). Laboran: dilaporkan → sedang ditangani → selesai (wajib tulis tindakan, kondisi alat diperbarui, otomatis jadi log perbaikan) atau ditutup beralasan. Foto kerusakan hanya untuk pelapor, laboran, Kepala Lab |
+| `maintenance_plans`, `maintenance_logs` | Pemeliharaan berkala dan buktinya (Bab 7.2) | Rencana punya jadwal berikutnya; mencatat pelaksanaan memajukan jadwal = tanggal pelaksanaan + frekuensi. Status: terlambat, ≤ 14 hari lagi, terjadwal. Log juga menampung perbaikan dari laporan kerusakan |
 | `inventory_item_scenario` | Alat yang dibutuhkan skenario | Dipakai checklist kesiapan |
 | `checklist_templates`, `checklist_runs` | Checklist kesiapan, penutupan, K3 | `runnable` bisa sesi atau booking. `all_ok` = semua butir terpenuhi |
 | `logbook_entries` | Logbook pemakaian lab (Lampiran 3) | **Dibuat otomatis** saat sesi ditutup, dan bisa juga diisi manual |
 | `site_images` | Gambar yang bisa diganti Kepala Lab | Bila slot kosong, pakai gambar bawaan di `public/images/` (`AGENT.md` §8.4) |
 | `activity_log` | Jejak aktivitas (paket `spatie/laravel-activitylog`) | Log `sim` untuk tindakan di simulasi (dengan `workspace_id` + peran simulasi di `properties`). Log `app` untuk nilai, inventaris, dan pengguna |
 
-## Belum di Tahap 1 (Tahap 2)
+## Menyusul di Langkah 11
 
-`loans` (peminjaman alat), `maintenance_plans` + `maintenance_logs` (pemeliharaan), `damage_reports` (laporan kerusakan).
+`loans` (peminjaman alat) dibuat di Langkah 11-3.

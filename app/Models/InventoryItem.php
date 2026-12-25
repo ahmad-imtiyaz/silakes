@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -59,5 +60,29 @@ class InventoryItem extends Model
     public function scenarios(): BelongsToMany
     {
         return $this->belongsToMany(Scenario::class)->withPivot('quantity_needed');
+    }
+
+    /**
+     * @return HasMany<DamageReport, $this>
+     */
+    public function damageReports(): HasMany
+    {
+        return $this->hasMany(DamageReport::class);
+    }
+
+    /**
+     * @return HasMany<MaintenancePlan, $this>
+     */
+    public function maintenancePlans(): HasMany
+    {
+        return $this->hasMany(MaintenancePlan::class);
+    }
+
+    /**
+     * @return HasMany<MaintenanceLog, $this>
+     */
+    public function maintenanceLogs(): HasMany
+    {
+        return $this->hasMany(MaintenanceLog::class);
     }
 }

@@ -5,6 +5,11 @@ namespace Database\Seeders;
 use App\Enums\AppRole;
 use App\Enums\BookingPurpose;
 use App\Enums\BookingStatus;
+use App\Enums\DamageSeverity;
+use App\Enums\DamageStatus;
+use App\Enums\ItemCondition;
+use App\Enums\MaintenanceFrequency;
+use App\Enums\MaintenanceKind;
 use App\Enums\ScenarioMode;
 use App\Enums\ScenarioStatus;
 use App\Enums\ScenarioType;
@@ -13,6 +18,10 @@ use App\Enums\SimRole;
 use App\Models\AcademicTerm;
 use App\Models\Booking;
 use App\Models\Course;
+use App\Models\DamageReport;
+use App\Models\InventoryItem;
+use App\Models\MaintenanceLog;
+use App\Models\MaintenancePlan;
 use App\Models\PracticumClass;
 use App\Models\PracticumGroup;
 use App\Models\PracticumSession;
@@ -221,6 +230,7 @@ class DemoSeeder extends Seeder
         }
 
         $this->seedBookings($term);
+        $this->seedLabCare();
     }
 
     /**
@@ -334,5 +344,101 @@ class DemoSeeder extends Seeder
         }
 
         return $copy;
+    }
+
+    /**
+     * Contoh pemeliharaan berkala (Panduan Bab 7.2) dan laporan kerusakan (Langkah 11-2). Tanggal relatif hari ini
+     * agar selalu ada yang terlambat, segera jatuh tempo, dan terjadwal.
+     */
+    public function seedLabCare(): void
+    {
+        $lab = User::query()->where('email', 'laboran@silakes.test')->firstOrFail();
+        $item = fn (string $code) => InventoryItem::query()->where('code', $code)->first();
+        $today = today();
+
+        $plans = [
+            ['Pemeliharaan perangkat komputer', 'U03-001', MaintenanceFrequency::Semiannual, 6, 'Bersihkan debu, pasang pembaruan dan antivirus, uji aplikasi simulasi di setiap komputer.'],
+            ['Pemeriksaan jaringan, router, dan UPS', 'U03-003', MaintenanceFrequency::Semiannual, -4, 'Uji koneksi tiap meja, cek baterai UPS, rapikan kabel.'],
+            ['Pemeriksaan inventaris (stok opname)', null, MaintenanceFrequency::Semiannual, 45, 'Cocokkan jumlah dan kondisi alat dengan daftar inventaris, buat berita acara.'],
+            ['Pembersihan printer dan scanner', 'U02-002', MaintenanceFrequency::Quarterly, 30, null],
+            ['Evaluasi kondisi dan kebutuhan penggantian alat', null, MaintenanceFrequency::Yearly, 120, 'Bahan usulan pengadaan tahun anggaran berikutnya.'],
+        ];
+
+        foreach ($plans as [$title, $code, $frequency, $dueInDays, $description]) {
+            $planItem = $code !== null ? $item($code) : null;
+            $plan = MaintenancePlan::query()->firstOrCreate(['title' => $title], [
+                'inventory_item_id' => $planItem?->id,
+                'description' => $description,
+                'frequency' => $frequency,
+                'next_due_on' => $today->addDays($dueInDays),
+                'pic_id' => $lab->id,
+            ]);
+
+            if ($plan->wasRecentlyCreated && $dueInDays > 0) {
+                MaintenanceLog::query()->create([
+                    'maintenance_plan_id' => $plan->id,
+                    'inventory_item_id' => $planItem?->id,
+                    'kind' => MaintenanceKind::Routine,
+                    'performed_on' => $plan->next_due_on->subMonthsNoOverflow($frequency->months()),
+                    'title' => $title,
+                    'description' => 'Terlaksana sesuai rencana, semua alat berfungsi.',
+                    'performer' => $lab->name,
+                    'condition_after' => $planItem !== null ? ItemCondition::Good : null,
+                    'recorded_by' => $lab->id,
+                ]);
+            }
+        }
+
+        $student = User::query()->whereHas('roles', fn ($q) => $q->where('name', AppRole::Mahasiswa->value))->orderBy('nim')->first();
+        $reports = [
+            ['U03-001', $student, DamageSeverity::Minor, 1, 'Laptop nomor 7 sering mati sendiri saat membuka aplikasi simulasi.', DamageStatus::Reported, 1],
+            ['U03-004', User::query()->where('email', 'dosen1@silakes.test')->first(), DamageSeverity::Major, 1, 'Proyektor tidak menampilkan gambar, lampu indikator berkedip merah.', DamageStatus::InProgress, 3],
+            ['U01-003', User::query()->where('email', 'dosen2@silakes.test')->first(), DamageSeverity::Minor, 1, 'Kertas sering macet saat mencetak formulir pendaftaran.', DamageStatus::Resolved, 12],
+        ];
+
+        foreach ($reports as [$code, $reporter, $severity, $quantity, $description, $status, $daysAgo]) {
+            $reportItem = $item($code);
+            if ($reportItem === null || $reporter === null) {
+                continue;
+            }
+
+            $report = DamageReport::query()->firstOrNew(['inventory_item_id' => $reportItem->id, 'description' => $description]);
+            if ($report->exists) {
+                continue;
+            }
+
+            $reportedAt = now()->subDays($daysAgo)->setTime(10, 15);
+            $report->forceFill([
+                'reporter_id' => $reporter->id,
+                'quantity' => $quantity,
+                'severity' => $severity,
+                'status' => $status,
+                'handled_by' => $status === DamageStatus::Reported ? null : $lab->id,
+                'handled_at' => $status === DamageStatus::Reported ? null : $reportedAt->addHours(2),
+                'resolution_note' => $status === DamageStatus::Resolved ? 'Roller penarik kertas diganti, uji cetak 20 lembar lancar.' : null,
+                'resolved_at' => $status === DamageStatus::Resolved ? $reportedAt->addDays(2) : null,
+                'created_at' => $reportedAt,
+                'updated_at' => $reportedAt,
+            ])->save();
+
+            if ($status === DamageStatus::Resolved) {
+                MaintenanceLog::query()->create([
+                    'inventory_item_id' => $reportItem->id,
+                    'damage_report_id' => $report->id,
+                    'kind' => MaintenanceKind::Repair,
+                    'performed_on' => $reportedAt->addDays(2)->startOfDay(),
+                    'title' => "Perbaikan {$reportItem->name}",
+                    'description' => $report->resolution_note,
+                    'performer' => 'Teknisi kampus',
+                    'condition_after' => ItemCondition::Good,
+                    'cost' => 85000,
+                    'recorded_by' => $lab->id,
+                ]);
+            }
+
+            if ($status === DamageStatus::InProgress) {
+                $reportItem->update(['condition' => ItemCondition::InService]);
+            }
+        }
     }
 }

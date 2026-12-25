@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\UserImportTemplateController;
 use App\Http\Controllers\GradeRecapController;
+use App\Http\Controllers\InventoryLabelController;
+use App\Http\Controllers\LabPhotoController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScenarioAttachmentController;
 use App\Livewire\Academic\AcademicData;
@@ -9,7 +11,13 @@ use App\Livewire\Admin\Classes\ClassOverview;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Users\UserImport;
 use App\Livewire\Admin\Users\UserIndex;
+use App\Livewire\Lab\DamageIndex;
 use App\Livewire\Lab\Home as LabHome;
+use App\Livewire\Lab\InventoryIndex;
+use App\Livewire\Lab\InventoryShow;
+use App\Livewire\Lab\ItemCard;
+use App\Livewire\Lab\MaintenanceIndex;
+use App\Livewire\Lab\ReportDamagePage;
 use App\Livewire\Lab\RoomSchedule;
 use App\Livewire\Lecturer\Classes\ClassIndex;
 use App\Livewire\Lecturer\Classes\ClassShow;
@@ -39,6 +47,9 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
     Route::get('dashboard', [RoleController::class, 'home'])->name('dashboard');
     Route::get('lampiran-skenario/{attachment}', ScenarioAttachmentController::class)->name('scenarios.attachment');
     Route::post('peran/{role}', [RoleController::class, 'switch'])->name('role.switch');
+    Route::livewire('alat/{code}', ItemCard::class)->name('items.show');
+    Route::livewire('lapor-kerusakan', ReportDamagePage::class)->name('damage.report');
+    Route::get('foto-lab/{path}', LabPhotoController::class)->where('path', '[A-Za-z0-9/_\-]+\.jpg')->name('lab-photo');
 
     Route::middleware('app.role:mahasiswa')->prefix('mahasiswa')->name('student.')->group(function () {
         Route::livewire('/', StudentHome::class)->name('home');
@@ -72,6 +83,11 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
     Route::middleware('app.role:laboran')->prefix('lab')->name('lab.')->group(function () use ($academicTabs) {
         Route::livewire('/', LabHome::class)->name('home');
         Route::livewire('jadwal', RoomSchedule::class)->name('schedule');
+        Route::livewire('inventaris', InventoryIndex::class)->name('inventory.index');
+        Route::get('inventaris/label', InventoryLabelController::class)->name('inventory.labels');
+        Route::livewire('inventaris/{item}', InventoryShow::class)->whereNumber('item')->name('inventory.show');
+        Route::livewire('kerusakan', DamageIndex::class)->name('damage');
+        Route::livewire('pemeliharaan', MaintenanceIndex::class)->name('maintenance');
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
     });
 
@@ -79,6 +95,11 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('/', AdminHome::class)->name('home');
         Route::livewire('kelas', ClassOverview::class)->name('classes.index');
         Route::livewire('jadwal', RoomSchedule::class)->name('schedule');
+        Route::livewire('inventaris', InventoryIndex::class)->name('inventory.index');
+        Route::get('inventaris/label', InventoryLabelController::class)->name('inventory.labels');
+        Route::livewire('inventaris/{item}', InventoryShow::class)->whereNumber('item')->name('inventory.show');
+        Route::livewire('kerusakan', DamageIndex::class)->name('damage');
+        Route::livewire('pemeliharaan', MaintenanceIndex::class)->name('maintenance');
         Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
         Route::livewire('pengguna', UserIndex::class)->name('users.index');
         Route::livewire('pengguna/impor', UserImport::class)->name('users.import');

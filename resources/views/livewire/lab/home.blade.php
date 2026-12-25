@@ -10,16 +10,27 @@
         <x-ui.stat label="Sesi minggu ini" :value="$stats['week']" icon="calendar-days" tone="sky" />
     </div>
 
-    @if ($pendingBookings > 0)
-        <a href="{{ route('lab.schedule', ['tab' => 'daftar']) }}" wire:navigate
-            class="mb-8 flex items-center gap-4 rounded-2xl border border-warning/40 bg-warning-bg/70 p-4 transition duration-150 hover:bg-warning-bg">
-            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-warning-text"><flux:icon.inbox-arrow-down class="size-5" /></span>
-            <span class="min-w-0 flex-1">
-                <span class="block font-bold text-warning-text">{{ $pendingBookings }} permintaan pemakaian ruang menunggu persetujuan</span>
-                <span class="block text-sm text-ink-2">Periksa bentrok dan kapasitas, lalu setujui atau tolak.</span>
-            </span>
-            <flux:icon.chevron-right class="text-warning-text" />
-        </a>
+    @php
+        $todos = array_filter([
+            $pendingBookings > 0 ? ['route' => route('lab.schedule', ['tab' => 'daftar']), 'icon' => 'inbox-arrow-down', 'title' => $pendingBookings.' permintaan pemakaian ruang menunggu persetujuan', 'text' => 'Periksa bentrok dan kapasitas, lalu setujui atau tolak.'] : null,
+            $openDamages > 0 ? ['route' => route('lab.damage'), 'icon' => 'exclamation-triangle', 'title' => $openDamages.' laporan kerusakan perlu ditangani', 'text' => 'Periksa alatnya, perbaiki, lalu tandai selesai.'] : null,
+            $dueMaintenance > 0 ? ['route' => route('lab.maintenance'), 'icon' => 'wrench-screwdriver', 'title' => $dueMaintenance.' pemeliharaan jatuh tempo dalam 14 hari', 'text' => 'Laksanakan sesuai rencana, lalu catat hasilnya.'] : null,
+        ]);
+    @endphp
+    @if ($todos !== [])
+        <div @class(['mb-8 grid gap-3', 'lg:grid-cols-2' => count($todos) === 2, 'lg:grid-cols-3' => count($todos) === 3])>
+            @foreach ($todos as $todo)
+                <a href="{{ $todo['route'] }}" wire:navigate
+                    class="flex items-center gap-4 rounded-2xl border border-warning/40 bg-warning-bg/70 p-4 transition duration-150 hover:bg-warning-bg">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-warning-text"><flux:icon :icon="$todo['icon']" class="size-5" /></span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block font-bold text-warning-text">{{ $todo['title'] }}</span>
+                        <span class="block text-sm text-ink-2">{{ $todo['text'] }}</span>
+                    </span>
+                    <flux:icon.chevron-right class="text-warning-text" />
+                </a>
+            @endforeach
+        </div>
     @endif
 
     <h2 class="mb-4 text-lg font-extrabold text-primary-900">Sesi mendatang</h2>

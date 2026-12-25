@@ -20,6 +20,7 @@ final class Navigation
                 ['label' => 'Beranda', 'route' => 'student.home', 'icon' => 'home', 'active' => 'student.home'],
                 ['label' => 'Praktikum', 'route' => 'student.practicum.index', 'icon' => 'beaker', 'active' => 'student.practicum.*'],
                 ['label' => 'Nilai', 'route' => 'student.grades', 'icon' => 'academic-cap', 'active' => 'student.grades'],
+                ['label' => 'Lapor Kerusakan', 'route' => 'damage.report', 'icon' => 'exclamation-triangle', 'active' => 'damage.report'],
             ],
             AppRole::Dosen => [
                 ['label' => 'Beranda', 'route' => 'lecturer.home', 'icon' => 'home', 'active' => 'lecturer.home'],
@@ -29,11 +30,15 @@ final class Navigation
                 ['label' => 'Templat Rubrik', 'route' => 'lecturer.rubrics.index', 'icon' => 'clipboard-document-list', 'active' => 'lecturer.rubrics.*'],
                 ['label' => 'Penilaian', 'route' => 'lecturer.grading.index', 'icon' => 'clipboard-document-check', 'active' => 'lecturer.grading.*'],
                 ['label' => 'Pemakaian Ruang', 'route' => 'lecturer.bookings', 'icon' => 'building-office-2', 'active' => 'lecturer.bookings'],
+                ['label' => 'Lapor Kerusakan', 'route' => 'damage.report', 'icon' => 'exclamation-triangle', 'active' => 'damage.report'],
                 ['label' => 'Data Induk', 'route' => 'lecturer.academic', 'icon' => 'circle-stack', 'active' => 'lecturer.academic'],
             ],
             AppRole::Laboran => [
                 ['label' => 'Beranda', 'route' => 'lab.home', 'icon' => 'home', 'active' => 'lab.home'],
                 ['label' => 'Jadwal Ruang', 'route' => 'lab.schedule', 'icon' => 'calendar-days', 'active' => 'lab.schedule'],
+                ['label' => 'Inventaris', 'route' => 'lab.inventory.index', 'icon' => 'computer-desktop', 'active' => 'lab.inventory.*'],
+                ['label' => 'Kerusakan', 'route' => 'lab.damage', 'icon' => 'exclamation-triangle', 'active' => 'lab.damage'],
+                ['label' => 'Pemeliharaan', 'route' => 'lab.maintenance', 'icon' => 'wrench-screwdriver', 'active' => 'lab.maintenance'],
                 ['label' => 'Data Induk', 'route' => 'lab.academic', 'icon' => 'circle-stack', 'active' => 'lab.academic'],
             ],
             AppRole::KepalaLab => [
@@ -41,6 +46,9 @@ final class Navigation
                 ['label' => 'Pengguna', 'route' => 'admin.users.index', 'icon' => 'users', 'active' => 'admin.users.*'],
                 ['label' => 'Kelas', 'route' => 'admin.classes.index', 'icon' => 'user-group', 'active' => 'admin.classes.*'],
                 ['label' => 'Jadwal Ruang', 'route' => 'admin.schedule', 'icon' => 'calendar-days', 'active' => 'admin.schedule'],
+                ['label' => 'Inventaris', 'route' => 'admin.inventory.index', 'icon' => 'computer-desktop', 'active' => 'admin.inventory.*'],
+                ['label' => 'Kerusakan', 'route' => 'admin.damage', 'icon' => 'exclamation-triangle', 'active' => 'admin.damage'],
+                ['label' => 'Pemeliharaan', 'route' => 'admin.maintenance', 'icon' => 'wrench-screwdriver', 'active' => 'admin.maintenance'],
                 ['label' => 'Data Induk', 'route' => 'admin.academic', 'icon' => 'circle-stack', 'active' => 'admin.academic'],
             ],
         };

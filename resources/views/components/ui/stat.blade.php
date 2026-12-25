@@ -7,6 +7,7 @@
         'sky' => 'bg-sky-bg text-sky',
         'warning' => 'bg-warning-bg text-warning-text',
         'success' => 'bg-success-bg text-success-text',
+        'danger' => 'bg-danger-bg text-danger-text',
     ];
 @endphp
 

@@ -27,6 +27,8 @@ Jadi ada dua cara mengganti gambar tanpa mengubah kode:
 | `kosong-antrean` | State kosong antrean/kunjungan | 192×128 | Ilustrasi kursi tunggu |
 | `kosong-nilai` | State kosong penilaian, nilai & templat rubrik | 192×128 | Ilustrasi papan nilai |
 | `kosong-kelas` | State kosong kelas, anggota & kelompok | 192×128 | Ilustrasi papan kelas + kelompok mahasiswa |
+| `kosong-jadwal` | State kosong jadwal & pemesanan ruang | 192×128 | Ilustrasi kalender + jam |
+| `kosong-alat` | State kosong inventaris, kerusakan, pemeliharaan; foto alat bawaan | 192×128 | Ilustrasi meja dengan komputer, printer, dan label QR |
 | `kosong-skenario` | State kosong daftar skenario | 192×128 | Ilustrasi lembar skenario + tanda tambah |
 | `skenario-wizard` | Panel samping wizard skenario | 280×160 | Ilustrasi dosen menyusun langkah praktik |
 | `rme-terkunci` | Isi klinis RME terkunci untuk peran tanpa hak (U-02) | 192×128 | Ilustrasi map rekam medis bergembok |

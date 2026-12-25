@@ -6,7 +6,9 @@ use App\Enums\BookingStatus;
 use App\Enums\ItemCondition;
 use App\Enums\SessionStatus;
 use App\Models\Booking;
+use App\Models\DamageReport;
 use App\Models\InventoryItem;
+use App\Models\MaintenancePlan;
 use App\Models\PracticumSession;
 use App\Models\Room;
 use Illuminate\Contracts\View\View;
@@ -26,6 +28,8 @@ class Home extends Component
                 'week' => PracticumSession::query()->whereBetween('starts_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
             ],
             'pendingBookings' => Booking::query()->where('status', BookingStatus::Pending->value)->where('starts_at', '>', now())->count(),
+            'openDamages' => DamageReport::query()->open()->count(),
+            'dueMaintenance' => MaintenancePlan::query()->where('is_active', true)->where('next_due_on', '<=', today()->addDays(MaintenancePlan::DUE_SOON_DAYS))->count(),
             'upcoming' => PracticumSession::query()
                 ->with(['scenario', 'practicumClass.course', 'room'])
                 ->whereIn('status', [SessionStatus::Planned->value, SessionStatus::Ready->value, SessionStatus::Running->value])

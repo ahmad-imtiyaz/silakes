@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-labelledby="t"><title id="t">Ilustrasi inventaris alat kosong</title>
+  <ellipse cx="120" cy="144" rx="98" ry="9" fill="#EBE3FD"/>
+  <rect x="40" y="96" width="160" height="10" rx="5" fill="#2B1760"/>
+  <rect x="52" y="106" width="8" height="34" rx="3" fill="#462494"/><rect x="180" y="106" width="8" height="34" rx="3" fill="#462494"/>
+  <rect x="58" y="36" width="72" height="50" rx="6" fill="#462494"/>
+  <rect x="64" y="42" width="60" height="36" rx="3" fill="#B9A0F5"/>
+  <path d="M72 70 l10 -12 l8 8 l6 -6 l12 14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="86" y="86" width="16" height="10" fill="#6D3FD8"/>
+  <rect x="142" y="58" width="44" height="38" rx="5" fill="#0E8F8A"/>
+  <rect x="148" y="50" width="32" height="12" rx="2" fill="#E2F5F4"/>
+  <rect x="150" y="70" width="28" height="4" rx="2" fill="#E2F5F4"/>
+  <rect x="150" y="78" width="20" height="4" rx="2" fill="#E2F5F4"/>
+  <g transform="translate(176 20)">
+    <rect width="40" height="40" rx="6" fill="#fff" stroke="#D7C8FB" stroke-width="2.5"/>
+    <rect x="7" y="7" width="10" height="10" fill="#2B1760"/><rect x="23" y="7" width="10" height="10" fill="#2B1760"/><rect x="7" y="23" width="10" height="10" fill="#2B1760"/>
+    <rect x="24" y="24" width="4" height="4" fill="#6D3FD8"/><rect x="29" y="29" width="4" height="4" fill="#6D3FD8"/><rect x="24" y="30" width="3" height="3" fill="#6D3FD8"/>
+  </g>
+  <circle cx="30" cy="56" r="6" fill="#D7C8FB"/><circle cx="214" cy="104" r="4" fill="#F5A524"/><circle cx="26" cy="120" r="4" fill="#0B7BC4" opacity=".7"/>
+</svg>
