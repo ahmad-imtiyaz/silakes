@@ -2,8 +2,8 @@ import { initMotion } from './motion';
 
 /**
  * Diorama 3D beranda dimuat terpisah (three.js ±140 KB gzip) hanya bila halaman punya [data-hero-scene]
- * dan peramban mendukung WebGL (di HP memakai versi ringan). Bila tidak, atau pengguna menyalakan
- * mode hemat data, gambar pengganti tetap tampil.
+ * dan peramban mendukung WebGL (di HP memakai versi ringan). Gambar pengganti hanya tampil bila 3D tidak
+ * bisa dimuat: tanpa WebGL, mode hemat data, gagal dimuat, atau perangkat terlalu lambat (< 24 fps).
  */
 let heroScene = null;
 
@@ -32,7 +32,14 @@ function mountHero() {
         import('./hero-scene')
             .then(({ mountHeroScene }) => {
                 if (!document.body.contains(stage)) return;
-                heroScene = mountHeroScene(stage);
+                heroScene = mountHeroScene(stage, {
+                    // Perangkat terlalu lambat: lepas 3D, tampilkan gambar.
+                    onSlow: () => {
+                        heroScene?.destroy();
+                        heroScene = null;
+                        fallback();
+                    },
+                });
                 if (!heroScene) fallback();
             })
             .catch(fallback);

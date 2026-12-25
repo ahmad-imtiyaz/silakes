@@ -7,6 +7,8 @@
  * - Layar sentuh/HP: versi ringan (tanpa bayangan, resolusi lebih rendah), tidak bisa diseret agar scroll
  *   halaman tetap lancar; ketuk gedung sekali untuk menyorot, ketuk lagi untuk membuka unitnya.
  * - Hormati prefers-reduced-motion: tanpa putar otomatis dan tanpa gerak kendaraan.
+ * - Uji kelancaran: bila perangkat hanya mampu < 24 fps, options.onSlow() dipanggil (app.js lalu
+ *   menggantinya dengan gambar ilustrasi).
  * - Berhenti menggambar saat hero tidak terlihat atau tab disembunyikan.
  * Warna dibaca dari token CSS (AGENT.md §8.1) dengan nilai cadangan.
  */
@@ -280,7 +282,7 @@ function roadShape(halfW, halfD, r) {
     return s;
 }
 
-export function mountHeroScene(stage) {
+export function mountHeroScene(stage, { onSlow } = {}) {
     const canvasHost = stage.querySelector('[data-scene-canvas]');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -608,9 +610,28 @@ export function mountHeroScene(stage) {
     let frame = null;
     let visible = true;
     let needsRender = true;
+    let destroyed = false;
     const animated = !reduceMotion;
 
+    // Uji kelancaran: lewati frame awal (kompilasi shader), lalu ukur ±1,6 detik selama animasi berjalan.
+    // Di bawah 24 fps perangkat dianggap belum kuat merender 3D dengan nyaman.
+    const perf = { warmup: 12, frames: 0, time: 0, done: !animated || typeof onSlow !== 'function' };
+    function measure(rawDt) {
+        if (perf.done) return;
+        if (perf.warmup > 0) {
+            perf.warmup--;
+            return;
+        }
+        perf.frames++;
+        perf.time += rawDt;
+        if (perf.time < 1.6) return;
+        perf.done = true;
+        const fps = perf.frames / perf.time;
+        if (fps < 24) setTimeout(() => onSlow(fps), 0);
+    }
+
     function requestRender() {
+        if (destroyed) return;
         needsRender = true;
         if (!frame && visible) frame = requestAnimationFrame(tick);
     }
@@ -673,7 +694,10 @@ export function mountHeroScene(stage) {
 
     function tick() {
         frame = null;
-        const dt = Math.min(clock.getDelta(), 0.05);
+        if (destroyed) return;
+        const rawDt = clock.getDelta();
+        const dt = Math.min(rawDt, 0.05);
+        measure(rawDt);
         if (animated) update(dt);
 
         // Angkat gedung yang disorot.
@@ -724,6 +748,7 @@ export function mountHeroScene(stage) {
 
     return {
         destroy() {
+            destroyed = true;
             cancelAnimationFrame(frame);
             resizeObserver.disconnect();
             visibility.disconnect();
