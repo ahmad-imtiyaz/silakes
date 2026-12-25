@@ -7,6 +7,7 @@ use App\Actions\Grading\ReopenSubmission;
 use App\Enums\SessionStatus;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Grading\AnswerKey;
 use App\Grading\GradeRecap;
 use App\Grading\RubricCalculator;
 use App\Grading\WorkSummary;
@@ -28,6 +29,7 @@ use Spatie\Activitylog\Models\Activity;
  * @property-read SimWorkspace $workspace
  * @property-read Collection<int, RubricCriterion> $criteria
  * @property-read WorkSummary $summary
+ * @property-read AnswerKey $answerKey
  * @property-read \Illuminate\Support\Collection<int, Activity> $activities
  * @property-read array{prev: ?int, next: ?int, position: int, total: int} $neighbors
  * @property-read ?float $liveScore
@@ -77,7 +79,7 @@ class GradingShow extends Component
     #[Computed]
     public function workspace(): SimWorkspace
     {
-        return $this->submission->workspace->load(['owner', 'memberUsers', 'session.scenario.rubric', 'session.practicumClass.course', 'roleAssignments']);
+        return $this->submission->workspace->load(['owner', 'memberUsers', 'session.scenario.rubric', 'session.scenario.dataset', 'session.practicumClass.course', 'roleAssignments']);
     }
 
     /** @return Collection<int, RubricCriterion> */
@@ -91,6 +93,13 @@ class GradingShow extends Component
     public function summary(): WorkSummary
     {
         return new WorkSummary($this->workspace);
+    }
+
+    /** Kunci jawaban paket data disandingkan dengan data kelompok (hanya untuk dosen). */
+    #[Computed]
+    public function answerKey(): AnswerKey
+    {
+        return new AnswerKey($this->workspace);
     }
 
     /** @return \Illuminate\Support\Collection<int, Activity> */

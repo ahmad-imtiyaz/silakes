@@ -42,6 +42,53 @@
                 </div>
             </x-ui.card>
 
+            @if ($this->answerKey->available())
+                @php($tally = $this->answerKey->tally())
+                <x-ui.card padding="p-0" class="overflow-hidden">
+                    <details class="group" @if ($tally['mismatch'] > 0) open @endif>
+                        <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
+                            <span class="min-w-0">
+                                <span class="flex items-center gap-2 text-base font-extrabold text-primary-900"><flux:icon.key class="size-5 text-primary-500" /> Kunci jawaban &amp; pembanding</span>
+                                <span class="mt-0.5 block text-xs text-muted">Hasil yang diharapkan dari paket data, disandingkan dengan data kelompok. Hanya terlihat dosen; nilai tetap ditentukan lewat rubrik.</span>
+                            </span>
+                            <span class="flex flex-wrap items-center gap-1.5">
+                                @foreach (\App\Grading\AnswerKey::STATUSES as $key => $meta)
+                                    @if ($tally[$key] > 0 && $key !== 'info')
+                                        <x-ui.chip :tone="$meta['tone']">{{ $tally[$key] }} {{ mb_strtolower($meta['label']) }}</x-ui.chip>
+                                    @endif
+                                @endforeach
+                                <flux:icon.chevron-down class="size-4 text-muted transition group-open:rotate-180" />
+                            </span>
+                        </summary>
+                        <ul class="divide-y divide-line border-t border-line">
+                            @foreach ($this->answerKey->checks() as $i => $check)
+                                @php($meta = \App\Grading\AnswerKey::STATUSES[$check['status']])
+                                <li wire:key="key-{{ $i }}" @class(['px-5 py-3', 'bg-danger-bg/40' => $check['status'] === 'mismatch'])>
+                                    <div class="flex items-start justify-between gap-3">
+                                        <p class="text-sm font-semibold text-ink"><span class="mr-1.5 font-mono text-xs font-normal text-muted">{{ $check['unit'] }}</span>{{ $check['title'] }}</p>
+                                        <x-ui.chip :tone="$meta['tone']" class="shrink-0">{{ $meta['label'] }}</x-ui.chip>
+                                    </div>
+                                    <dl class="mt-1.5 grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
+                                        <div><dt class="text-muted">Diharapkan</dt><dd class="text-ink-2">{{ $check['expected'] }}</dd></div>
+                                        <div><dt class="text-muted">Hasil kelompok</dt><dd class="font-medium text-ink">{{ $check['actual'] }}</dd></div>
+                                    </dl>
+                                </li>
+                            @endforeach
+                        </ul>
+                        @if ($refs = $this->answerKey->references())
+                            <div class="border-t border-line bg-surface/60 px-5 py-3 text-xs text-ink-2">
+                                <p class="font-semibold text-ink">Contoh hitungan dari paket data</p>
+                                <ul class="mt-1 space-y-0.5">
+                                    @foreach ($refs as $ref)
+                                        <li>{{ $ref['label'] }}: <span class="font-mono">{{ $ref['value'] }}</span></li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                    </details>
+                </x-ui.card>
+            @endif
+
             <div class="grid gap-6 xl:grid-cols-2">
                 @php($steps = $this->summary->steps())
                 <x-ui.card>
