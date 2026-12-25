@@ -6,6 +6,7 @@ use App\Enums\AppRole;
 use App\Models\Booking;
 use App\Models\PracticumGroup;
 use App\Models\PracticumSession;
+use App\Models\Room;
 use App\Models\User;
 use App\Simulation\CurrentWorkspace;
 use Carbon\CarbonImmutable;
@@ -47,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-academic-data', fn (User $user): bool => $user->hasAnyRole([
             AppRole::KepalaLab->value, AppRole::Dosen->value, AppRole::Laboran->value,
         ]));
+        Gate::define('view-lab-report', fn (User $user): bool => $user->hasAnyRole([AppRole::KepalaLab->value, AppRole::Laboran->value]));
     }
 
     /**
@@ -59,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
             'group' => PracticumGroup::class,
             'practicum_session' => PracticumSession::class,
             'booking' => Booking::class,
+            'room' => Room::class,
         ]);
     }
 

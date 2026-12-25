@@ -3,6 +3,7 @@
 namespace App\Livewire\Lab;
 
 use App\Enums\BookingStatus;
+use App\Enums\ChecklistType;
 use App\Enums\ItemCondition;
 use App\Enums\LoanStatus;
 use App\Enums\SessionStatus;
@@ -10,6 +11,7 @@ use App\Models\Booking;
 use App\Models\DamageReport;
 use App\Models\InventoryItem;
 use App\Models\Loan;
+use App\Models\LogbookEntry;
 use App\Models\MaintenancePlan;
 use App\Models\PracticumSession;
 use App\Models\Room;
@@ -30,6 +32,9 @@ class Home extends Component
                 'week' => PracticumSession::query()->whereBetween('starts_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
             ],
             'pendingBookings' => Booking::query()->where('status', BookingStatus::Pending->value)->where('starts_at', '>', now())->count(),
+            'uncheckedToday' => PracticumSession::query()->whereDate('starts_at', today())
+                ->whereDoesntHave('checklistRuns', fn ($q) => $q->whereHas('template', fn ($t) => $t->where('type', ChecklistType::Readiness)))->count(),
+            'unsignedLogbook' => LogbookEntry::query()->whereNull('signed_by')->where('started_at', '<', now())->count(),
             'pendingLoans' => Loan::query()->where('status', LoanStatus::Requested)->count(),
             'overdueLoans' => Loan::query()->where('status', LoanStatus::Borrowed)->where('due_at', '<', now())->count(),
             'openDamages' => DamageReport::query()->open()->count(),

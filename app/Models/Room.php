@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -48,5 +49,15 @@ class Room extends Model
     public function inventoryItems(): HasMany
     {
         return $this->hasMany(InventoryItem::class);
+    }
+
+    /**
+     * Pemeriksaan K3 ruang.
+     *
+     * @return MorphMany<ChecklistRun, $this>
+     */
+    public function checklistRuns(): MorphMany
+    {
+        return $this->morphMany(ChecklistRun::class, 'runnable');
     }
 }

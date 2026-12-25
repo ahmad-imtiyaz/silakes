@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -139,7 +140,7 @@ class Scenario extends Model
     }
 
     /**
-     * @return BelongsToMany<InventoryItem, $this>
+     * @return BelongsToMany<InventoryItem, $this, Pivot, 'pivot'>
      */
     public function inventoryItems(): BelongsToMany
     {

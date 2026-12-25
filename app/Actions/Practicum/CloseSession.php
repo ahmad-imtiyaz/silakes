@@ -5,6 +5,7 @@ namespace App\Actions\Practicum;
 use App\Enums\SessionStatus;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Lab\SessionLogbook;
 use App\Models\PracticumSession;
 use App\Models\Submission;
 use App\Models\User;
@@ -13,7 +14,8 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * Menutup sesi (running → closed). Presensi berhenti, ruang simulasi menjadi mode baca,
- * dan hasil yang belum dikumpulkan dianggap dikumpulkan agar bisa dinilai.
+ * hasil yang belum dikumpulkan dianggap dikumpulkan agar bisa dinilai, dan logbook lab
+ * (Lampiran 3) dibuat otomatis.
  */
 class CloseSession
 {
@@ -41,6 +43,7 @@ class CloseSession
             }
 
             $session->update(['status' => SessionStatus::Closed]);
+            SessionLogbook::write($session);
 
             activity('app')->event('session_closed')->causedBy($by)->performedOn($session)
                 ->withProperties(['auto_submitted' => $pending->count()])

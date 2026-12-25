@@ -12,10 +12,12 @@
 
     @php
         $todos = array_filter([
+            $uncheckedToday > 0 ? ['route' => route('lab.checklist'), 'icon' => 'clipboard-document-check', 'title' => $uncheckedToday.' sesi hari ini belum dicek kesiapannya', 'text' => 'Isi checklist kesiapan sebelum sesi dimulai.'] : null,
             $pendingBookings > 0 ? ['route' => route('lab.schedule', ['tab' => 'daftar']), 'icon' => 'inbox-arrow-down', 'title' => $pendingBookings.' permintaan pemakaian ruang menunggu persetujuan', 'text' => 'Periksa bentrok dan kapasitas, lalu setujui atau tolak.'] : null,
             $pendingLoans > 0 ? ['route' => route('lab.loans'), 'icon' => 'hand-raised', 'title' => $pendingLoans.' permintaan pinjam alat menunggu', 'text' => 'Periksa stok, lalu setujui atau tolak.'] : null,
             $overdueLoans > 0 ? ['route' => route('lab.loans', ['tab' => 'dipinjam']), 'icon' => 'clock', 'title' => $overdueLoans.' peminjaman terlambat dikembalikan', 'text' => 'Hubungi peminjam agar segera mengembalikan alat.'] : null,
             $openDamages > 0 ? ['route' => route('lab.damage'), 'icon' => 'exclamation-triangle', 'title' => $openDamages.' laporan kerusakan perlu ditangani', 'text' => 'Periksa alatnya, perbaiki, lalu tandai selesai.'] : null,
+            $unsignedLogbook > 0 ? ['route' => route('lab.logbook'), 'icon' => 'book-open', 'title' => $unsignedLogbook.' isian logbook belum diparaf', 'text' => 'Periksa kondisi awal/akhir, lalu paraf.'] : null,
             $dueMaintenance > 0 ? ['route' => route('lab.maintenance'), 'icon' => 'wrench-screwdriver', 'title' => $dueMaintenance.' pemeliharaan jatuh tempo dalam 14 hari', 'text' => 'Laksanakan sesuai rencana, lalu catat hasilnya.'] : null,
         ]);
     @endphp

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\UserImportTemplateController;
 use App\Http\Controllers\GradeRecapController;
 use App\Http\Controllers\InventoryLabelController;
 use App\Http\Controllers\LabPhotoController;
+use App\Http\Controllers\LabPrintController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScenarioAttachmentController;
 use App\Livewire\Academic\AcademicData;
@@ -11,6 +12,8 @@ use App\Livewire\Admin\Classes\ClassOverview;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Users\UserImport;
 use App\Livewire\Admin\Users\UserIndex;
+use App\Livewire\Lab\ActivityReportPage;
+use App\Livewire\Lab\ChecklistIndex;
 use App\Livewire\Lab\DamageIndex;
 use App\Livewire\Lab\Home as LabHome;
 use App\Livewire\Lab\InventoryIndex;
@@ -18,6 +21,7 @@ use App\Livewire\Lab\InventoryShow;
 use App\Livewire\Lab\ItemCard;
 use App\Livewire\Lab\LoanIndex;
 use App\Livewire\Lab\LoanRequestPage;
+use App\Livewire\Lab\LogbookIndex;
 use App\Livewire\Lab\MaintenanceIndex;
 use App\Livewire\Lab\ReportDamagePage;
 use App\Livewire\Lab\RoomSchedule;
@@ -82,6 +86,8 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
         Route::livewire('booking', RoomSchedule::class)->name('bookings');
         Route::livewire('pinjam', LoanRequestPage::class)->name('loans');
+        Route::livewire('logbook', LogbookIndex::class)->name('logbook');
+        Route::get('logbook/cetak', [LabPrintController::class, 'logbook'])->name('logbook.print');
     });
 
     Route::middleware('app.role:laboran')->prefix('lab')->name('lab.')->group(function () use ($academicTabs) {
@@ -93,6 +99,11 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('kerusakan', DamageIndex::class)->name('damage');
         Route::livewire('pemeliharaan', MaintenanceIndex::class)->name('maintenance');
         Route::livewire('peminjaman', LoanIndex::class)->name('loans');
+        Route::livewire('checklist', ChecklistIndex::class)->name('checklist');
+        Route::livewire('logbook', LogbookIndex::class)->name('logbook');
+        Route::get('logbook/cetak', [LabPrintController::class, 'logbook'])->name('logbook.print');
+        Route::livewire('laporan', ActivityReportPage::class)->name('report');
+        Route::get('laporan/cetak', [LabPrintController::class, 'report'])->name('report.print');
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
     });
 
@@ -106,6 +117,11 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('kerusakan', DamageIndex::class)->name('damage');
         Route::livewire('pemeliharaan', MaintenanceIndex::class)->name('maintenance');
         Route::livewire('peminjaman', LoanIndex::class)->name('loans');
+        Route::livewire('checklist', ChecklistIndex::class)->name('checklist');
+        Route::livewire('logbook', LogbookIndex::class)->name('logbook');
+        Route::get('logbook/cetak', [LabPrintController::class, 'logbook'])->name('logbook.print');
+        Route::livewire('laporan', ActivityReportPage::class)->name('report');
+        Route::get('laporan/cetak', [LabPrintController::class, 'report'])->name('report.print');
         Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
         Route::livewire('pengguna', UserIndex::class)->name('users.index');
         Route::livewire('pengguna/impor', UserImport::class)->name('users.import');

@@ -32,6 +32,7 @@ final class Navigation
                 ['label' => 'Penilaian', 'route' => 'lecturer.grading.index', 'icon' => 'clipboard-document-check', 'active' => 'lecturer.grading.*'],
                 ['label' => 'Pemakaian Ruang', 'route' => 'lecturer.bookings', 'icon' => 'building-office-2', 'active' => 'lecturer.bookings'],
                 ['label' => 'Pinjam Alat', 'route' => 'lecturer.loans', 'icon' => 'hand-raised', 'active' => 'lecturer.loans'],
+                ['label' => 'Logbook Lab', 'route' => 'lecturer.logbook', 'icon' => 'book-open', 'active' => 'lecturer.logbook'],
                 ['label' => 'Lapor Kerusakan', 'route' => 'damage.report', 'icon' => 'exclamation-triangle', 'active' => 'damage.report'],
                 ['label' => 'Data Induk', 'route' => 'lecturer.academic', 'icon' => 'circle-stack', 'active' => 'lecturer.academic'],
             ],
@@ -42,6 +43,9 @@ final class Navigation
                 ['label' => 'Peminjaman', 'route' => 'lab.loans', 'icon' => 'hand-raised', 'active' => 'lab.loans'],
                 ['label' => 'Kerusakan', 'route' => 'lab.damage', 'icon' => 'exclamation-triangle', 'active' => 'lab.damage'],
                 ['label' => 'Pemeliharaan', 'route' => 'lab.maintenance', 'icon' => 'wrench-screwdriver', 'active' => 'lab.maintenance'],
+                ['label' => 'Checklist', 'route' => 'lab.checklist', 'icon' => 'clipboard-document-check', 'active' => 'lab.checklist'],
+                ['label' => 'Logbook', 'route' => 'lab.logbook', 'icon' => 'book-open', 'active' => 'lab.logbook'],
+                ['label' => 'Laporan Kegiatan', 'route' => 'lab.report', 'icon' => 'document-chart-bar', 'active' => 'lab.report'],
                 ['label' => 'Data Induk', 'route' => 'lab.academic', 'icon' => 'circle-stack', 'active' => 'lab.academic'],
             ],
             AppRole::KepalaLab => [
@@ -53,6 +57,9 @@ final class Navigation
                 ['label' => 'Peminjaman', 'route' => 'admin.loans', 'icon' => 'hand-raised', 'active' => 'admin.loans'],
                 ['label' => 'Kerusakan', 'route' => 'admin.damage', 'icon' => 'exclamation-triangle', 'active' => 'admin.damage'],
                 ['label' => 'Pemeliharaan', 'route' => 'admin.maintenance', 'icon' => 'wrench-screwdriver', 'active' => 'admin.maintenance'],
+                ['label' => 'Checklist', 'route' => 'admin.checklist', 'icon' => 'clipboard-document-check', 'active' => 'admin.checklist'],
+                ['label' => 'Logbook', 'route' => 'admin.logbook', 'icon' => 'book-open', 'active' => 'admin.logbook'],
+                ['label' => 'Laporan Kegiatan', 'route' => 'admin.report', 'icon' => 'document-chart-bar', 'active' => 'admin.report'],
                 ['label' => 'Data Induk', 'route' => 'admin.academic', 'icon' => 'circle-stack', 'active' => 'admin.academic'],
             ],
         };

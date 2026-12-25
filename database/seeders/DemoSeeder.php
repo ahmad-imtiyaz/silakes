@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\AppRole;
 use App\Enums\BookingPurpose;
 use App\Enums\BookingStatus;
+use App\Enums\ChecklistType;
 use App\Enums\DamageSeverity;
 use App\Enums\DamageStatus;
 use App\Enums\ItemCondition;
@@ -18,10 +19,13 @@ use App\Enums\SessionStatus;
 use App\Enums\SimRole;
 use App\Models\AcademicTerm;
 use App\Models\Booking;
+use App\Models\ChecklistRun;
+use App\Models\ChecklistTemplate;
 use App\Models\Course;
 use App\Models\DamageReport;
 use App\Models\InventoryItem;
 use App\Models\Loan;
+use App\Models\LogbookEntry;
 use App\Models\MaintenanceLog;
 use App\Models\MaintenancePlan;
 use App\Models\PracticumClass;
@@ -234,6 +238,7 @@ class DemoSeeder extends Seeder
         $this->seedBookings($term);
         $this->seedLabCare();
         $this->seedLoans();
+        $this->seedLabRecords();
     }
 
     /**
@@ -497,6 +502,58 @@ class DemoSeeder extends Seeder
                 'created_at' => $requestedAt,
                 'updated_at' => $requestedAt,
             ])->save();
+        }
+    }
+
+    /**
+     * Contoh checklist K3 & kesiapan serta logbook manual (Langkah 11-4).
+     */
+    public function seedLabRecords(): void
+    {
+        $lab = User::query()->where('email', 'laboran@silakes.test')->firstOrFail();
+        $k3 = ChecklistTemplate::query()->where('type', ChecklistType::K3)->first();
+        $readiness = ChecklistTemplate::query()->where('type', ChecklistType::Readiness)->first();
+        $answer = fn (ChecklistTemplate $template, array $notes = []) => collect($template->items)
+            ->values()->map(fn (string $item, int $i) => ['item' => $item, 'ok' => ! isset($notes[$i]), 'note' => $notes[$i] ?? null])->all();
+
+        if ($k3 !== null && ! ChecklistRun::query()->where('checklist_template_id', $k3->id)->exists()) {
+            foreach ([['Ruang Praktik Terpadu', 10, []], ['Area Komputer', 40, [1 => 'Kotak P3K perlu diisi ulang (plester dan kasa habis)']]] as [$roomName, $daysAgo, $notes]) {
+                $room = Room::query()->where('name', $roomName)->first();
+                if ($room !== null) {
+                    $results = $answer($k3, $notes);
+                    ChecklistRun::query()->create([
+                        'checklist_template_id' => $k3->id, 'runnable_type' => 'room', 'runnable_id' => $room->id, 'run_by' => $lab->id,
+                        'results' => $results, 'all_ok' => $notes === [], 'run_at' => now()->subDays($daysAgo)->setTime(7, 30),
+                    ]);
+                }
+            }
+        }
+
+        $session = PracticumSession::query()->orderBy('starts_at')->first();
+        if ($readiness !== null && $session !== null && ! $session->checklistRuns()->exists()) {
+            ChecklistRun::query()->create([
+                'checklist_template_id' => $readiness->id, 'runnable_type' => 'practicum_session', 'runnable_id' => $session->id, 'run_by' => $lab->id,
+                'results' => $answer($readiness), 'all_ok' => true, 'run_at' => $session->starts_at->subMinutes(30),
+            ]);
+        }
+
+        $entries = [
+            [7, 9, 12, 'Ruang Praktik Terpadu', 'Pelatihan aplikasi SIMRS untuk asisten lab', 'dosen2@silakes.test', 12, 'Komputer ×2, LCD proyektor ×1', true],
+            [3, 13, 15, 'Area Komputer', 'Pengolahan data penelitian dosen', 'dosen3@silakes.test', 6, 'Komputer/laptop ×6', false],
+        ];
+        foreach ($entries as [$daysAgo, $from, $to, $roomName, $activity, $email, $count, $equipment, $signed]) {
+            $day = today()->subDays($daysAgo);
+            LogbookEntry::query()->firstOrCreate(['activity' => $activity, 'started_at' => $day->setTime($from, 0)], [
+                'ended_at' => $day->setTime($to, 0),
+                'room_id' => Room::query()->where('name', $roomName)->value('id'),
+                'pic_id' => User::query()->where('email', $email)->value('id'),
+                'student_count' => $count,
+                'equipment_used' => $equipment,
+                'condition_start' => 'Baik, semua perangkat menyala',
+                'condition_end' => 'Baik, ruang dirapikan kembali',
+                'signed_by' => $signed ? $lab->id : null,
+                'signed_at' => $signed ? $day->setTime($to, 15) : null,
+            ]);
         }
     }
 }

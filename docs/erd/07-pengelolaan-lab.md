@@ -124,7 +124,7 @@ erDiagram
     checklist_runs {
         bigint id PK
         bigint checklist_template_id FK
-        string runnable_type "session atau booking"
+        string runnable_type "practicum_session, booking, atau room (K3)"
         bigint runnable_id
         bigint run_by FK "users.id"
         json results
@@ -134,15 +134,18 @@ erDiagram
     logbook_entries {
         bigint id PK
         bigint practicum_session_id FK "boleh kosong = isian manual"
-        bigint room_id FK
+        bigint booking_id FK "isian manual dari pemesanan ruang"
+        bigint room_id FK "boleh kosong, dilengkapi laboran"
         bigint pic_id FK "users.id"
         datetime started_at
+        datetime ended_at
         text activity
         int student_count
         text equipment_used
         text condition_start
         text condition_end
-        bigint signed_by FK "users.id"
+        bigint signed_by FK "users.id = paraf laboran"
+        datetime signed_at "setelah diparaf, isian terkunci"
     }
     site_images {
         bigint id PK
@@ -182,6 +185,8 @@ erDiagram
     practicum_sessions ||--o{ checklist_runs : "sebelum/sesudah sesi"
     practicum_sessions ||--o| logbook_entries : "logbook otomatis"
     rooms ||--o{ logbook_entries : "di ruang"
+    bookings ||--o| logbook_entries : "isian manual"
+    rooms ||--o{ checklist_runs : "pemeriksaan K3"
     users ||--o{ activity_log : "pelaku"
 ```
 
@@ -195,7 +200,7 @@ erDiagram
 | `damage_reports` | Laporan kerusakan alat (Bab 7.3) | Semua peran boleh melapor (foto opsional). Laboran: dilaporkan → sedang ditangani → selesai (wajib tulis tindakan, kondisi alat diperbarui, otomatis jadi log perbaikan) atau ditutup beralasan. Foto kerusakan hanya untuk pelapor, laboran, Kepala Lab |
 | `maintenance_plans`, `maintenance_logs` | Pemeliharaan berkala dan buktinya (Bab 7.2) | Rencana punya jadwal berikutnya; mencatat pelaksanaan memajukan jadwal = tanggal pelaksanaan + frekuensi. Status: terlambat, ≤ 14 hari lagi, terjadwal. Log juga menampung perbaikan dari laporan kerusakan |
 | `inventory_item_scenario` | Alat yang dibutuhkan skenario | Dipakai checklist kesiapan |
-| `checklist_templates`, `checklist_runs` | Checklist kesiapan, penutupan, K3 | `runnable` bisa sesi atau booking. `all_ok` = semua butir terpenuhi |
-| `logbook_entries` | Logbook pemakaian lab (Lampiran 3) | **Dibuat otomatis** saat sesi ditutup, dan bisa juga diisi manual |
+| `checklist_templates`, `checklist_runs` | Checklist kesiapan, penutupan, K3 | Kesiapan & penutupan untuk sesi atau booking; K3 per ruang. `results` menyimpan butir, terpenuhi/tidak, dan catatan (wajib bila belum terpenuhi). `all_ok` = semua butir terpenuhi. Hasil terbaru mengisi kondisi awal/akhir logbook sesi |
+| `logbook_entries` | Logbook pemakaian lab (Lampiran 3) | **Dibuat otomatis** saat sesi ditutup (PIC = dosen kelas, jumlah mahasiswa = presensi, alat = kebutuhan skenario), dan bisa diisi manual (boleh dari pemesanan ruang). Setelah diparaf laboran (`signed_by`, `signed_at`) isian tidak bisa diubah |
 | `site_images` | Gambar yang bisa diganti Kepala Lab | Bila slot kosong, pakai gambar bawaan di `public/images/` (`AGENT.md` §8.4) |
 | `activity_log` | Jejak aktivitas (paket `spatie/laravel-activitylog`) | Log `sim` untuk tindakan di simulasi (dengan `workspace_id` + peran simulasi di `properties`). Log `app` untuk nilai, inventaris, dan pengguna |

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Logbook pemakaian lab (Lampiran 3).
  */
-#[Fillable(['practicum_session_id', 'room_id', 'pic_id', 'started_at', 'activity', 'student_count', 'equipment_used', 'condition_start', 'condition_end', 'signed_by'])]
+#[Fillable(['practicum_session_id', 'booking_id', 'room_id', 'pic_id', 'started_at', 'ended_at', 'activity', 'student_count', 'equipment_used', 'condition_start', 'condition_end', 'signed_by', 'signed_at'])]
 class LogbookEntry extends Model
 {
     /**
@@ -19,6 +19,8 @@ class LogbookEntry extends Model
     {
         return [
             'started_at' => 'datetime',
+            'ended_at' => 'datetime',
+            'signed_at' => 'datetime',
             'student_count' => 'integer',
         ];
     }
@@ -53,5 +55,18 @@ class LogbookEntry extends Model
     public function signer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'signed_by');
+    }
+
+    /**
+     * @return BelongsTo<Booking, $this>
+     */
+    public function booking(): BelongsTo
+    {
+        return $this->belongsTo(Booking::class);
+    }
+
+    public function isSigned(): bool
+    {
+        return $this->signed_by !== null;
     }
 }
