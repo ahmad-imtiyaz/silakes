@@ -6,20 +6,20 @@
 ## 0. Status proyek
 
 - **Tahap saat ini: MEMBANGUN TAHAP 1** (ERD sudah disepakati). Kerjakan step by step: rancangan → backend → frontend → manual book (lihat §10), commit & push per sub-langkah.
-- **Progres per 25 Des 2026** (Tahap 1 ±88%, keseluruhan ±44%). Nama langkah mengikuti judul commit ("Langkah 2h-3: …"):
+- **Progres per 25 Des 2026** (Tahap 1 ±96%, keseluruhan ±48%). Nama langkah mengikuti judul commit ("Langkah 2h-3: …"):
   | §10 Tahap 1 | Status | Langkah |
   |---|---|---|
   | 1 Fondasi | ✅ | 1, F |
   | 2 Data induk akademik | ✅ pengguna + impor Excel; /admin/data-induk (unit, MK + CPMK, semester, ruang dgn batas 2,5 m²/orang), dosen & laboran mode lihat | 1d, 2i-2 |
   | 3 Kelas, kelompok, wizard skenario, rubrik | ✅ wizard + rubrik; /dosen/kelas (tempel NIM, bagi otomatis; anggota dibekukan per workspace di `sim_workspace_members`), /admin/kelas (lihat), /dosen/rubrik (templat) | 2g, 2i-1, 2i-3 |
-  | 4 Sesi, presensi, workspace, peran, paket data, arsip-reset, jejak | ✅ (UI booking ruang ⬜, ikut langkah 11) | 2a |
+  | 4 Sesi, presensi, workspace, peran, paket data, arsip-reset, jejak | ✅ (booking ruang ✅ di langkah 11-1) | 2a, 11-1 |
   | 5 Data induk simulasi + tarif per periode | ✅ | 2h-1 |
   | 6 U-01, 7 U-02, 8 U-05B tagihan & kasir, 9 U-03 rekap/dasbor/laporan | ✅ (+ kartu pasien, tiket antrean, matriks hak akses, indeks kasus, lampiran RME) | 2b–2e, 2h |
   | 10 Pengumpulan, penilaian rubrik, rekap nilai | ✅ | 2f |
-  | 11 Lab | ⬜ | – |
+  | 11 Lab | ✅ jadwal & booking (bentrok + kapasitas), inventaris + QR & foto, kerusakan, pemeliharaan, peminjaman, checklist kesiapan/penutupan/K3, logbook otomatis saat sesi ditutup (+ manual, paraf, cetak Lampiran 3), laporan kegiatan bulan/semester | 11-1 – 11-4 |
   | 12 Beranda peran ✅; halaman publik + /admin/tampilan ⬜ | 🟡 | F |
-- **Langkah berikutnya (urut):** (a) Lab langkah 11 (booking ruang, inventaris + QR & foto, peminjaman, pemeliharaan, kerusakan, checklist, logbook otomatis, laporan kegiatan); (b) halaman publik + /admin/tampilan; lalu Tahap 2.
-- **Celah kecil yang tercatat:** jadwal praktik dokter di pendaftaran U-01 belum ada; umpan balik otomatis dari `expected_results`/jebakan (TrapChecker) belum ada (rencana Tahap 3).
+- **Langkah berikutnya (urut):** (a) halaman publik (/, /unit/{code}, /jadwal, /tata-tertib) + /admin/tampilan (upload gambar slot `site_images`) → Tahap 1 selesai; lalu (b) Tahap 2.
+- **Celah kecil yang tercatat:** jadwal praktik dokter di pendaftaran U-01 belum ada; umpan balik otomatis dari `expected_results`/jebakan (TrapChecker) belum ada (rencana Tahap 3); unggah dokumen penerimaan/berita acara pemeriksaan fungsi alat (Panduan 7.1) belum ada.
 - **Rincian status per menu dokumen acuan** ada di `docs/manual/16-kesesuaian-dokumen.md`; riwayat & rencana di `docs/manual/15-riwayat-pembaruan.md`. Perbarui keduanya + tabel di atas setiap selesai satu langkah.
 - **Sumber acuan dan cakupannya:**
   | Dokumen | Dipakai untuk | Di repo? |
