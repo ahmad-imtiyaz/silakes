@@ -25,7 +25,8 @@ Jadi ada dua cara mengganti gambar tanpa mengubah kode:
 | `logo-rs-simulasi` | Sidebar ruang simulasi | 44×44 (persegi) | Logo RS fiktif "RSU Sehat Bersama" |
 | `kosong-data` | State kosong umum | 192×128 | Ilustrasi berkas kosong |
 | `kosong-antrean` | State kosong antrean/kunjungan | 192×128 | Ilustrasi kursi tunggu |
-| `kosong-nilai` | State kosong penilaian & nilai | 192×128 | Ilustrasi papan nilai |
+| `kosong-nilai` | State kosong penilaian, nilai & templat rubrik | 192×128 | Ilustrasi papan nilai |
+| `kosong-kelas` | State kosong kelas, anggota & kelompok | 192×128 | Ilustrasi papan kelas + kelompok mahasiswa |
 | `kosong-skenario` | State kosong daftar skenario | 192×128 | Ilustrasi lembar skenario + tanda tambah |
 | `skenario-wizard` | Panel samping wizard skenario | 280×160 | Ilustrasi dosen menyusun langkah praktik |
 | `rme-terkunci` | Isi klinis RME terkunci untuk peran tanpa hak (U-02) | 192×128 | Ilustrasi map rekam medis bergembok |

@@ -2,8 +2,8 @@
 
 [← Bab 6](06-mahasiswa.md) · [Daftar isi](README.md) · [Bab 8 →](08-ruang-simulasi.md)
 
-Laboran mengelola kesiapan **ruang dan alat** laboratorium. Saat ini baru tersedia **Beranda**.
-Fitur pengelolaan lab dibangun pada langkah berikutnya.
+Laboran mengelola kesiapan **ruang dan alat** laboratorium. Saat ini tersedia **Beranda** dan
+**Data Induk** (lihat saja). Fitur pengelolaan lab dibangun pada langkah berikutnya.
 
 ## 7.0 Beranda Laboran
 
@@ -18,7 +18,14 @@ Fitur pengelolaan lab dibangun pada langkah berikutnya.
 | **Sesi minggu ini** | Jumlah sesi praktikum dalam minggu berjalan |
 | **Sesi mendatang** | Daftar sesi dengan ruang dan statusnya, untuk menyiapkan ruang lebih awal |
 
-## 7.1 Yang akan datang untuk laboran
+## 7.1 Data Induk (lihat)
+
+Menu **Data Induk** menampilkan unit praktik, mata kuliah & CPMK, semester, dan **ruang** (kapasitas,
+luas, sesi mendatang). Laboran hanya bisa melihat; perubahan dilakukan Kepala Lab
+([Bab 4.6](04-kepala-lab.md#46-data-induk-akademik)). Tampilannya sama seperti
+[Bab 5.19](05-dosen.md#519-data-induk-lihat).
+
+## 7.2 Yang akan datang untuk laboran
 
 | Fitur | Kegunaan |
 |---|---|

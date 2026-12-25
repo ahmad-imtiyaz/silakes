@@ -185,7 +185,8 @@ dan Nilai akhir bisa disalin ke format yang diminta.
 
 **Pilihan CPMK kosong: "Belum ada CPMK".**
 Mata kuliah itu belum punya CPMK di data induk. Skenario wajib menautkan minimal satu CPMK, jadi minta
-Kepala Lab menambahkannya. Data demo sudah berisi contoh CPMK untuk ke-12 mata kuliah.
+Kepala Lab menambahkannya lewat **Data Induk › Mata kuliah & CPMK › CPMK**
+([Bab 4.6 b](04-kepala-lab.md#b-mata-kuliah--cpmk)). Data demo sudah berisi contoh CPMK untuk ke-12 mata kuliah.
 
 **Unit U-04 atau U-06 tidak bisa dipilih.**
 U-04 Mutu & Keselamatan Pasien masih ditunda, U-06 Puskesmas masuk Tahap 2. Yang bisa dipilih hanya
@@ -208,15 +209,45 @@ Skenario itu sudah punya sesi. Batalkan dulu sesi yang masih **Direncanakan**; s
 disiapkan tidak bisa dibatalkan.
 
 **Di langkah Jadwal muncul "Belum ada kelas untuk mata kuliah ini".**
-Kamu belum mengampu kelas untuk mata kuliah skenario itu. Kelas dibuat oleh Kepala Lab (halaman
-kelas untuk dosen menyusul).
+Kamu belum mengampu kelas untuk mata kuliah skenario itu. Klik **Buat kelas** di kotak itu (atau menu
+**Kelas**), buat kelasnya, isi mahasiswanya, lalu kembali ke skenario ([Bab 5.17](05-dosen.md#517-kelas--kelompok)).
 
 **Jadwal ditolak karena kapasitas atau bentrok.**
 Pesannya menyebut sebabnya: ruang terlalu kecil, ruang sudah dipakai kelas lain atau dipesan pada jam
 itu, atau kelasmu sudah punya sesi di jam yang sama. Ganti ruang atau jamnya ([Bab 5.4](05-dosen.md#54-menjadwalkan-sesi-untuk-kelas)).
 
 **Siapkan sesi gagal: "Kelas belum memiliki kelompok yang berisi anggota".**
-Untuk mode kelompok, kelas harus sudah dibagi kelompok. Minta Kepala Lab membentuk kelompoknya dulu.
+Untuk mode kelompok, kelas harus sudah dibagi kelompok. Buka **Kelas** › kelasmu › tab **Kelompok** ›
+**Bagi otomatis** ([Bab 5.17 c](05-dosen.md#c-membagi-kelompok)), lalu siapkan sesinya lagi.
+
+## Kelas, kelompok & data induk
+
+**Mahasiswa yang saya cari tidak muncul saat menambah ke kelas.**
+Yang muncul hanya akun **mahasiswa aktif** yang belum masuk kelas itu. Kalau akunnya belum ada atau
+nonaktif, minta Kepala Lab membuat/mengaktifkannya di menu **Pengguna** ([Bab 4](04-kepala-lab.md)).
+Saat menempel daftar NIM, alasan tiap baris yang dilewati ditulis di ringkasan.
+
+**Mahasiswa atau kelompok tidak bisa dihapus.**
+Mahasiswa yang sudah ikut sesi, dan kelompok yang sudah punya ruang simulasi, dikunci agar presensi
+dan nilainya tetap utuh. Kelompok seperti itu boleh dikosongkan; kelompok kosong tidak ikut sesi berikutnya.
+
+**Saya memindah mahasiswa ke kelompok lain, tapi di sesi lama ia masih di kelompok lamanya.**
+Memang begitu. Susunan anggota disimpan saat sesi disiapkan, supaya nilai dan hasil kerja lama tidak
+berpindah. Perubahan kelompok berlaku untuk sesi yang disiapkan sesudahnya.
+
+**Mata kuliah atau semester kelas tidak bisa diganti.**
+Kelas itu sudah punya sesi. Nama rombel masih bisa diganti; untuk mata kuliah lain buat kelas baru.
+
+**Kapasitas ruang ditolak padahal ruangnya muat.**
+Kapasitas dibatasi luas ruang: ±2,5 m² per mahasiswa (Panduan Bab 3.2). Periksa kolom **Luas (m²)**
+di **Data Induk › Ruang**; batasnya tertulis di bawah kolom luas ([Bab 4.6 d](04-kepala-lab.md#d-ruang)).
+
+**Dosen atau laboran tidak bisa mengubah data induk.**
+Data induk dikelola Kepala Lab. Dosen dan laboran melihatnya dalam **Mode lihat**.
+
+**Templat rubrik orang lain tidak bisa saya ubah.**
+Hanya pemilik yang bisa mengubah atau menghapus templat. Klik **Salin** untuk membuat salinan milikmu,
+lalu ubah salinannya ([Bab 5.18](05-dosen.md#518-templat-rubrik)).
 
 **Lampiran gagal diunggah.**
 Pastikan berkas paling besar 10 MB, jenisnya PDF/Word/Excel/PowerPoint/JPG/PNG, dan lampiran belum lima.

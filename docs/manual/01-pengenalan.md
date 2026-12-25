@@ -19,8 +19,8 @@ semua datanya buatan.
 | Pilar | Isi | Status sekarang |
 |---|---|---|
 | **A. Simulasi praktik** | Aplikasi praktik (mini-SIMRS & mini-SIMPUS) dengan rumah sakit dan Puskesmas fiktif. Data antarmodul saling tersambung | U-01, U-02, U-03 (dasbor & laporan), dan U-05B (tagihan & kasir) **sudah bisa dipakai** |
-| **B. Pembelajaran praktikum** | Kelas, skenario, sesi praktikum, presensi, peran simulasi, penilaian | **Wizard skenario** (termasuk rubrik), penjadwalan sesi, presensi, peran, reset, pengumpulan, **penilaian rubrik**, rekap nilai **sudah ada**. Pembuatan kelas & kelompok sendiri **menyusul** |
-| **C. Pengelolaan lab** | Jadwal/booking ruang, inventaris alat, peminjaman, logbook, checklist | **Menyusul** (beranda laboran sudah ada) |
+| **B. Pembelajaran praktikum** | Kelas, skenario, sesi praktikum, presensi, peran simulasi, penilaian | **Kelas & kelompok**, **wizard skenario**, **templat rubrik**, penjadwalan sesi, presensi, peran, reset, pengumpulan, **penilaian rubrik**, rekap nilai **sudah ada** |
+| **C. Pengelolaan lab** | Jadwal/booking ruang, inventaris alat, peminjaman, logbook, checklist | Data ruang + batas kapasitas 2,5 m²/orang **sudah ada**. Booking, inventaris, peminjaman, checklist, logbook **menyusul** |
 
 ## 1.3 Unit praktik (modul simulasi)
 
@@ -48,8 +48,8 @@ Menentukan **halaman** apa yang bisa dibuka setelah login.
 
 | Peran aplikasi | Contoh pekerjaan di SILAKES |
 |---|---|
-| **Kepala Lab** | Membuat dan mengelola akun pengguna, melihat ringkasan lab |
-| **Dosen** | Menyusun skenario lewat wizard dan menjadwalkannya, menyiapkan, membuka, dan menutup sesi praktikum, membagi peran simulasi, memantau, me-reset, menilai dengan rubrik, mengunduh rekap nilai |
+| **Kepala Lab** | Membuat dan mengelola akun pengguna, mengelola data induk (unit, mata kuliah & CPMK, semester, ruang), memantau semua kelas, melihat ringkasan lab |
+| **Dosen** | Membuat kelas, mengisi mahasiswa, dan membagi kelompok, menyusun skenario lewat wizard dan templat rubrik, menjadwalkannya, menyiapkan, membuka, dan menutup sesi praktikum, membagi peran simulasi, memantau, me-reset, menilai dengan rubrik, mengunduh rekap nilai |
 | **Mahasiswa** | Presensi, masuk ruang simulasi, mengerjakan praktik, menulis refleksi, mengumpulkan hasil, melihat nilai |
 | **Laboran** | Mengelola lab (jadwal, alat, checklist), fitur menyusul |
 
@@ -84,6 +84,8 @@ Daftar lengkap peran → menu ada di [Bab 8](08-ruang-simulasi.md#84-peran-simul
 
 | Istilah | Artinya |
 |---|---|
+| **Kelas** | Satu mata kuliah + satu rombel (mis. *4A*) di satu semester, berisi mahasiswa dan kelompoknya. Dibuat oleh dosen pengampu |
+| **Data induk akademik** | Data dasar yang dipakai seluruh web: unit praktik, mata kuliah & CPMK, semester, ruang. Dikelola Kepala Lab |
 | **Sesi praktikum** | Satu pertemuan praktikum: kelas tertentu, skenario tertentu, jadwal tertentu |
 | **Skenario** | Kasus latihan dari dosen: tujuan, arahan (briefing) + lampiran, langkah praktik, paket data, peran yang dibutuhkan, rubrik. Disusun lewat **wizard**, berstatus **Draf** atau **Terbit** |
 | **Paket data** | Isi awal rumah sakit fiktif: unit layanan, dokter, tempat tidur, tarif, 20 pasien, riwayat kunjungan, isi klinis fiktif |

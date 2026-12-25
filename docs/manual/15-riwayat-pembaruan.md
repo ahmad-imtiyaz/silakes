@@ -5,6 +5,35 @@
 Catatan fitur yang ditambahkan di setiap langkah pembangunan, dari yang terbaru. Manual ikut
 diperbarui setiap kali ada fitur baru.
 
+## 25 Des 2026: Langkah 2i (Kelas & kelompok, data induk akademik, templat rubrik)
+
+Langkah ini menuntaskan bagian Tahap 1 untuk **data induk akademik** dan **pembelajaran praktikum**
+yang sebelumnya masih disiapkan lewat data awal.
+
+**Baru:**
+- Menu **Kelas** untuk dosen: buat kelas (mata kuliah + rombel + semester), tambah mahasiswa lewat
+  pencarian atau **tempel daftar NIM** dari Excel/SIAKAD, **bagi kelompok otomatis** (rata, urut nama
+  atau acak), pindah/keluarkan anggota, ganti nama dan hapus kelompok
+  ([Bab 5.17](05-dosen.md#517-kelas--kelompok)).
+- Menu **Kelas** untuk Kepala Lab: daftar semua kelas dengan saringan semester dan pencarian, halaman
+  kelas dalam mode lihat ([Bab 4.5](04-kepala-lab.md#45-memantau-kelas)).
+- Menu **Data Induk**: unit praktik, mata kuliah & CPMK, semester (satu yang aktif, tanpa tumpang
+  tindih), dan ruang dengan **batas kapasitas dari luas** (±2,5 m² per mahasiswa, Panduan Bab 3.2).
+  Kepala Lab mengelola, dosen dan laboran melihat ([Bab 4.6](04-kepala-lab.md#46-data-induk-akademik)).
+- Menu **Templat Rubrik** untuk dosen: templat saya / dari dosen lain, pratinjau, salin, ubah, hapus
+  ([Bab 5.18](05-dosen.md#518-templat-rubrik)).
+- Manual: **Latihan I**, tanya jawab kelas/kelompok/data induk.
+
+**Perubahan penting:**
+- **Susunan anggota disimpan per sesi.** Saat sesi disiapkan, anggota tiap ruang simulasi dicatat.
+  Memindah mahasiswa ke kelompok lain sesudahnya tidak memindahkan nilai atau hasil kerja lama.
+- Mahasiswa yang sudah ikut sesi dan kelompok yang sudah dipakai sesi tidak bisa dihapus. Mata kuliah
+  dan semester kelas terkunci setelah kelas punya sesi.
+- Wizard skenario: bila belum ada kelas untuk mata kuliahnya, kini ada tombol **Buat kelas**; peringatan
+  "belum ada kelompok" menautkan ke tab Kelompok. Editor kriteria rubrik dipakai bersama dengan halaman templat.
+- Beranda dosen: kartu **Kelas diampu** membuka menu Kelas; bila belum punya kelas muncul ajakan membuat kelas.
+- Ruang yang dihapus tetap tampil namanya di riwayat sesi lama.
+
 ## 23 Des 2026: Langkah 2h (Melengkapi sesuai dokumen rancangan dosen)
 
 Langkah ini memeriksa ulang seluruh isi dokumen rancangan Bu Arum dan Panduan Standar Minimal Lab,
@@ -166,9 +195,7 @@ Urutan bisa berubah sesuai kebutuhan dosen.
 
 | Langkah | Fitur | Bab manual yang akan ditambah/diperbarui |
 |---|---|---|
-| Berikutnya | Kelas & kelompok (dosen/Kepala Lab), halaman kelola templat rubrik | Bab 4, Bab 5 |
-| | Data induk akademik (unit, mata kuliah, CPMK, semester, ruang) | Bab 4 |
-| | **Lab** (Panduan Bab VII & Lampiran 2–3): jadwal & booking ruang (bentrok & kapasitas 2,5 m²/orang), inventaris (QR & foto), **peminjaman & pengembalian**, **pemeliharaan**, **laporan kerusakan**, checklist kesiapan/penutupan/K3, logbook otomatis, laporan kegiatan | Bab 7 |
+| Berikutnya | **Lab** (Panduan Bab VII & Lampiran 2–3): jadwal & booking ruang (bentrok & kapasitas 2,5 m²/orang), inventaris (QR & foto), **peminjaman & pengembalian**, **pemeliharaan**, **laporan kerusakan**, checklist kesiapan/penutupan/K3, logbook otomatis, laporan kegiatan | Bab 7 |
 | | Halaman publik + **/admin/tampilan** (ganti gambar) | Bab 3, Bab 4 |
 | Tahap 2 | U-03 impor, validasi & kamus data + demo pertukaran data, U-05A SDM, U-05B lanjutan (anggaran, belanja & utang, unit cost, rekonsiliasi), U-05C Logistik, U-06 Puskesmas + mode demonstrasi Puskesmas, pantau sesi langsung, cadangan & pemulihan data | Bab baru per modul |
 | Ditunda | U-04 Mutu & Keselamatan Pasien, mutu lab | – |

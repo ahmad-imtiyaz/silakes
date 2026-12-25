@@ -14,6 +14,8 @@ web. Semua contoh memakai akun demo ([Bab 2.4](02-menyalakan-web.md#24-akun-demo
 | [E](#latihan-e-membaca-dasbor-dan-menyusun-laporan-u-03) | U-03: membaca dasbor, menelusuri data sumber, menyusun & mengekspor laporan final | ± 20 menit |
 | [F](#latihan-f-mengumpulkan-hasil-dan-menilai-dengan-rubrik) | Mahasiswa mencentang langkah, menulis refleksi, mengumpulkan. Dosen menilai dengan rubrik, mengunduh rekap nilai | ± 15 menit |
 | [G](#latihan-g-menyusun-skenario-lewat-wizard-menerbitkan-dan-menjadwalkan) | Dosen menyusun skenario baru lewat wizard 6 langkah, menerbitkan, lalu menjadwalkan sesi untuk kelas | ± 15 menit |
+| [H](#latihan-h-tiket--kartu-pasien-hak-akses-tarif-indeks-kasus-dan-lampiran-rme) | Tiket antrean & kartu pasien, matriks hak akses, ubah tarif per periode, indeks kasus, lampiran RME | ± 20 menit |
+| [I](#latihan-i-data-induk-kelas--kelompok-dan-templat-rubrik) | Kepala Lab menambah semester & ruang (batas 2,5 m²/orang). Dosen membuat kelas, menempel daftar NIM, membagi kelompok, dan menyusun templat rubrik | ± 15 menit |
 
 ---
 
@@ -377,5 +379,61 @@ Latihan ini mencoba fitur yang menyesuaikan dokumen rancangan dosen (Langkah 2h)
 
 > 💡 Selesai berlatih? Dosen bisa mengembalikan data Kelompok 2 lewat **Reset** di halaman sesi
 > ([Bab 5.11](05-dosen.md#511-arsipkan-lalu-reset-ruang-simulasi)). Hasil latihan disimpan ke arsip lebih dulu.
+
+---
+
+## Latihan I: data induk, kelas & kelompok, dan templat rubrik
+
+Latihan ini mencoba fitur Langkah 2i. Semua data latihan dihapus lagi di bagian akhir, jadi data demo
+tetap seperti semula.
+
+**Bagian 1 · Kepala Lab menyiapkan data induk** (masuk sebagai **kepala.lab@silakes.test**)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 1 | **Data Induk** → tab **Semester** → **Tambah semester**. Nama `Ganjil 2027/2028`, Mulai `01/07/2027`, Selesai `31/01/2028` → **Simpan** | Ditolak: *Tanggalnya tumpang tindih dengan Genap 2026/2027 (01 Feb 2027 – 31 Jul 2027).* |
+| 2 | Ganti Mulai menjadi `23/08/2027` → **Simpan** | Semester baru tampil berstatus **Tidak aktif** dengan tombol **Jadikan aktif**. Semester aktif tetap *Genap 2026/2027* |
+| 3 | Tab **Ruang** → **Tambah ruang**. Nama `Ruang Diskusi`, Luas `30` | Di bawah kolom luas muncul *Menurut luasnya, ruang ini muat paling banyak **12 orang**.* |
+| 4 | Kapasitas `15` → **Simpan** | Ditolak di kolom kapasitas: *Ruang 30 m² muat paling banyak 12 mahasiswa (±2,5 m² per orang, Panduan Bab 3.2).* |
+| 5 | Ganti kapasitas menjadi `12` → **Simpan** | Kartu **Ruang Diskusi** muncul: Kapasitas 12, Luas 30 m², Sesi mendatang 0 |
+| 6 | Tab **Mata kuliah & CPMK** → **CPMK** pada baris *ADK-202* | Jendela CPMK berisi **CPMK-1** dan **CPMK-2** |
+
+**Bagian 2 · Dosen membuat kelas** (masuk sebagai **dosen1@silakes.test**)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 7 | **Kelas** → **Buat kelas**. Mata kuliah *ADK-202 · Administrasi Pelayanan Kesehatan*, Semester *Genap 2026/2027*, Nama `4C` → **Simpan** | Halaman **ADK-202 · Kelas 4C** terbuka, notifikasi *Kelas ADK-202 4C dibuat. Sekarang tambahkan mahasiswanya.* |
+| 8 | **Tempel daftar NIM**, tempel tujuh baris: `9926010021` sampai `9926010026`, lalu `9926019999` → **Tambahkan** | Ringkasan: *6 mahasiswa ditambahkan.* dan *1 dilewati:* `9926019999`: tidak ditemukan |
+| 9 | Tutup jendela. Coba **Buat kelas** lagi dengan isian yang sama (`4C`) dari menu **Kelas** | Ditolak di kolom nama: kelas kembar tidak boleh |
+| 10 | Kembali ke kelas 4C → tab **Kelompok** → **Bagi otomatis**. Anggota per kelompok `3`, **Urut nama (abjad)** → **Bagi sekarang** | Dua kelompok: **Kelompok 1** (Capa Rajasa, Danuja Safitri, Darijan Wacana) dan **Kelompok 2** (Mujur Lazuardi, Nadine Mulyani, Restu Manullang) |
+| 11 | Klik **×** di samping *Restu Manullang* | Restu pindah ke kartu **Belum berkelompok** |
+| 12 | Tab **Mahasiswa** → kolom **Kelompok** baris Restu → pilih *Kelompok 1* | Notifikasi *Restu Manullang masuk Kelompok 1.* |
+
+**Bagian 3 · Dosen menyusun templat rubrik** (masih sebagai dosen1)
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 13 | **Templat Rubrik** → tab **Dari dosen lain** → **Pratinjau** pada *Rubrik Praktik Administrasi (templat contoh)* | Tabel 4 kriteria 30/30/20/20 dengan deskriptor skor 1–4 |
+| 14 | Tutup → **Salin** | Editor terbuka berisi *Salinan Rubrik Praktik Administrasi (templat contoh)* |
+| 15 | Ganti nama menjadi `Rubrik Pendaftaran Latihan`, ubah bobot kriteria pertama menjadi `40` → **Simpan templat** | Ditolak: *Total bobot harus 100%. Sekarang 110%.* Panel **Periksa sebelum simpan** menunjukkan *(sekarang 110%)* |
+| 16 | Ubah bobot kriteria kedua menjadi `20` → **Simpan templat** | Kembali ke daftar. Tab **Templat saya** berisi *Rubrik Pendaftaran Latihan* 40/20/20/20 |
+| 17 | **Skenario** → **Buat skenario** → isi Langkah 1 seperti Latihan G langkah 2–3 (**Simpan draf & lanjut**), lalu klik langkah **Rubrik** di deretan langkah atas | Di **Mulai dari templat** ada *Rubrik Pendaftaran Latihan*. (Skenario draf ini boleh dihapus lagi dari menu Skenario) |
+
+**Bagian 4 · Merapikan lagi**
+
+| # | Lakukan | Hasil yang benar |
+|---|---|---|
+| 18 | dosen1: **Templat Rubrik** → **⋯** pada *Rubrik Pendaftaran Latihan* → **Hapus** | Templat hilang dari daftar |
+| 19 | dosen1: **Kelas** → kelas 4C → **⋯** (kanan atas) → **Hapus kelas** → setujui konfirmasi | Notifikasi *Kelas dihapus.* (bisa karena kelas belum punya sesi) |
+| 20 | Kepala Lab: **Data Induk** → **Ruang** → **⋯** *Ruang Diskusi* → **Hapus**; tab **Semester** → **⋯** *Ganjil 2027/2028* → **Hapus** | Data induk kembali seperti semula |
+
+**Tantangan tambahan (opsional):**
+
+| # | Lakukan | Yang diharapkan |
+|---|---|---|
+| I1 | dosen1: kelas **4A** → tab **Mahasiswa** → **Keluarkan** pada mahasiswa mana pun → setujui konfirmasi | Ditolak: *… sudah ikut sesi praktikum di kelas ini, jadi tidak bisa dikeluarkan agar presensi dan nilainya tetap utuh.* |
+| I2 | dosen1: kelas 4A → tab **Kelompok** → **⋯** pada kelompok bertanda **Dipakai 1 sesi** → **Hapus kelompok** | Ditolak: *… sudah dipakai di sesi praktikum, jadi tidak bisa dihapus agar nilainya tetap utuh. …* |
+| I3 | Kepala Lab: **Data Induk** → **Semester** → **⋯** *Genap 2026/2027* → **Hapus** | Ditolak: *Semester aktif tidak bisa dihapus. Aktifkan semester lain dulu.* |
+| I4 | dosen1: **Data Induk** | Ada tanda **Mode lihat**; tidak ada tombol tambah/ubah/hapus |
 
 [← Bab 12](12-u03-sistem-informasi.md) · [Daftar isi](README.md) · [Bab 14 →](14-faq.md)

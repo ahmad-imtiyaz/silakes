@@ -2,7 +2,9 @@
 
 [← Bab 3](03-masuk-dan-akun.md) · [Daftar isi](README.md) · [Bab 5 →](05-dosen.md)
 
-Kepala Lab mengelola **akun pengguna** dan melihat ringkasan laboratorium. Menu: **Beranda** dan **Pengguna**.
+Kepala Lab mengelola **akun pengguna** dan **data induk akademik** (unit, mata kuliah & CPMK,
+semester, ruang), memantau **kelas** semua dosen, dan melihat ringkasan laboratorium. Menu:
+**Beranda**, **Pengguna**, **Kelas**, dan **Data Induk**.
 
 ## 4.0 Beranda Kepala Lab
 
@@ -136,9 +138,76 @@ Klik **Pengguna › Impor dari Excel › Unduh template Excel**. Berkas `.xlsx` 
 
 Klik **Batal** untuk membatalkan dan memilih berkas lain.
 
-## 4.5 Yang belum tersedia untuk Kepala Lab (menyusul)
+## 4.5 Memantau kelas
 
-Data induk akademik (unit, mata kuliah, CPMK, semester, ruang), rekap nilai, laporan lab, dan
-**/admin/tampilan** (mengganti gambar/ilustrasi). Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
+Klik **Kelas** di menu samping. Halaman ini memuat **semua kelas** di laboratorium, dari semua dosen.
+
+![Daftar semua kelas](img/139-admin-kelas.jpg)
+
+- Saring dengan pilihan **Semester** dan kotak **Cari kelas** (kode/nama mata kuliah, rombel, atau nama dosen).
+- Kolom tabel: mata kuliah, kelas, semester, **Dosen pengampu**, jumlah mahasiswa, kelompok, dan sesi.
+- **Lihat** membuka halaman kelas dalam **Mode lihat** (daftar mahasiswa, kelompok, dan sesi tanpa
+  tombol ubah). Kelas dibuat dan diisi oleh dosen pengampu ([Bab 5.17](05-dosen.md#517-kelas--kelompok)).
+
+## 4.6 Data induk akademik
+
+Klik **Data Induk**. Data dasar ini dipakai di seluruh web dan terbagi dalam empat tab. Dosen dan
+laboran bisa melihatnya, tetapi hanya Kepala Lab yang bisa mengubah.
+
+### a. Unit praktik
+
+![Tab Unit praktik](img/134-data-induk-unit.jpg)
+
+Enam unit fungsi praktik sesuai Panduan Bab 2.3. Kartu unit memuat kode, nama, fokus kegiatan,
+mata kuliah yang terpetakan, dan jumlah skenario serta jenis alat. Klik **Ubah** untuk mengganti
+**Nama unit**, **Fokus kegiatan**, **Keterangan**, dan **Warna penanda** (pilihan warna mengikuti
+palet SILAKES). **Kode unit tetap** (U-01 … U-06). Unit U-04 bertanda **Ditunda** karena modulnya
+menunggu konfirmasi mitra.
+
+### b. Mata kuliah & CPMK
+
+![Tab Mata kuliah & CPMK](img/135-data-induk-mk.jpg)
+
+- **Tambah mata kuliah**: isi **Kode** (huruf besar, angka, titik, atau tanda hubung, mis. `ADK-213`),
+  **Nama mata kuliah**, **SKS** (1–6), lalu centang **Unit praktik yang dipakai** (Panduan Bab 6.3).
+- Angka di kolom **CPMK** berwarna merah bila mata kuliah belum punya CPMK. Skenario wajib menautkan
+  CPMK, jadi lengkapi dulu sebelum dosen menyusun skenario.
+- Klik **CPMK** pada baris mata kuliah untuk mengelola CPMK-nya:
+
+![Kelola CPMK](img/136-data-induk-cpmk.jpg)
+
+  isi **Kode** (mis. `CPMK-3`) dan **Rumusan**, lalu **Tambah CPMK**. Ikon pensil mengubah, ikon tempat
+  sampah menghapus. CPMK yang sudah ditautkan ke skenario tidak bisa dihapus.
+- Menu **⋯** berisi **Ubah** dan **Hapus**. Mata kuliah yang sudah punya kelas atau skenario tidak bisa dihapus.
+
+### c. Semester
+
+![Tab Semester](img/137-data-induk-semester.jpg)
+
+- **Tambah semester**: isi **Nama semester** (mis. `Ganjil 2027/2028`), tanggal **Mulai** dan **Selesai**.
+  Rentang tanggal tidak boleh tumpang tindih dengan semester lain.
+- Hanya **satu semester aktif**. Klik **Jadikan aktif** untuk berpindah; semester aktif tampil di topbar
+  semua pengguna dan menjadi saringan bawaan di menu Kelas. Semester pertama otomatis aktif.
+- Semester aktif, atau semester yang sudah punya kelas, tidak bisa dihapus.
+
+### d. Ruang
+
+Kartu ruang memuat **Kapasitas**, **Luas**, jumlah **Sesi mendatang**, dan **Batas menurut luas**.
+Klik **Tambah ruang** (atau **⋯ › Ubah**):
+
+![Form ruang dengan batas kapasitas](img/138-data-induk-ruang-form.jpg)
+
+- Isi **Nama ruang**, **Zona / pemakaian**, **Luas (m²)**, **Kapasitas (orang)**, dan **Catatan**.
+- Sesuai Panduan Bab 3.2, ruang praktik butuh **±2,5 m² per mahasiswa**. Begitu luas diisi, muncul
+  keterangan *Menurut luasnya, ruang ini muat paling banyak N orang*. Kapasitas melebihi batas itu ditolak.
+  Contoh: 30 m² ÷ 2,5 = **12 orang**; 50 m² → **20 orang**.
+- Kapasitas inilah yang dicek saat dosen menjadwalkan sesi (kelas lebih besar dari kapasitas ditolak).
+- Ruang yang masih punya sesi mendatang atau pemesanan yang menunggu/disetujui tidak bisa dihapus.
+  Ruang yang sudah dihapus tetap tampil namanya di riwayat sesi lama.
+
+## 4.7 Yang belum tersedia untuk Kepala Lab (menyusul)
+
+Laporan lab dan **/admin/tampilan** (mengganti gambar/ilustrasi). Lihat
+[Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
 
 [← Bab 3](03-masuk-dan-akun.md) · [Daftar isi](README.md) · [Bab 5 →](05-dosen.md)

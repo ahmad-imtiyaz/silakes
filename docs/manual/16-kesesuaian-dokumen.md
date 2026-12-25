@@ -22,7 +22,7 @@ Isi dokumen di bawah ditulis ulang secara ringkas, bukan dikutip.
 | ⬜ | Direncanakan. *T1* = sisa Tahap 1, *T2* = Tahap 2, *T3* = tahap pengembangan |
 | ⏸ | **Ditunda** sesuai masukan dosen (menunggu konfirmasi mitra) |
 
-> Diperbarui: **23 Des 2026, Langkah 2h**. Bab ini ikut diperbarui setiap ada fitur baru.
+> Diperbarui: **25 Des 2026, Langkah 2i**. Bab ini ikut diperbarui setiap ada fitur baru.
 
 ## 16.1 Ringkasan
 
@@ -40,9 +40,11 @@ Isi dokumen di bawah ditulis ulang secara ringkas, bukan dikutip.
 | U-06 Puskesmas | – | – | 7 | – |
 | Hubungan antarmodul | 3 | – | 3 | – |
 | Uji penerimaan | 2 | 3 | 1 | 1 |
+| Panduan Standar Minimal Lab | 5 | 4 | 5 | 1 |
 
 Tahap 1 (alur satu pasien dari loket sampai laporan) sudah lengkap untuk **ruang simulasi rumah sakit**.
-Sisa Tahap 1 ada di **pengelolaan lab** dan **data induk akademik** ([16.12](#1612-panduan-standar-minimal-laboratorium)).
+Kelas & kelompok, data induk akademik, dan templat rubrik juga sudah ada (Langkah 2i). Sisa Tahap 1 ada di
+**pengelolaan lab** ([16.12](#1612-panduan-standar-minimal-laboratorium)) serta halaman publik dan pengaturan gambar.
 
 ## 16.2 Masukan dosen (pesan 22 Des 2026)
 
@@ -56,7 +58,7 @@ Sisa Tahap 1 ada di **pengelolaan lab** dan **data induk akademik** ([16.12](#16
 
 | Menu di dokumen | Status | Di web | Manual |
 |---|---|---|---|
-| Masuk & pilih sesi (akun, peran, kelas, kelompok, fasilitas, periode; dosen menyiapkan/menutup sesi dan membaca hasil) | ✅ | Login NIM/NIDN/email, sesi praktikum, ruang simulasi per kelompok/individu, Siapkan → Buka → Tutup, Pantau | [Bab 3](03-masuk-dan-akun.md), [Bab 5.6–5.12](05-dosen.md#56-daftar-sesi-praktikum) |
+| Masuk & pilih sesi (akun, peran, kelas, kelompok, fasilitas, periode; dosen menyiapkan/menutup sesi dan membaca hasil) | ✅ | Login NIM/NIDN/email, kelas & kelompok dikelola dosen (anggota disimpan per sesi), sesi praktikum, ruang simulasi per kelompok/individu, Siapkan → Buka → Tutup, Pantau | [Bab 3](03-masuk-dan-akun.md), [Bab 5.6–5.12](05-dosen.md#56-daftar-sesi-praktikum) |
 | Hak akses per peran (petugas mencatat unitnya, pimpinan melihat ringkasan) → *matriks pengguna dan hak akses* | ✅ | Peran aplikasi + peran simulasi, menu & tombol mengikuti peran, halaman **Peran & Hak Akses** | [Bab 8.4](08-ruang-simulasi.md#84-peran-simulasi-dan-menu-yang-muncul), [Bab 8.8](08-ruang-simulasi.md#88-peran--hak-akses) |
 | Data induk bersama (fasilitas, unit, poli, bangsal, tempat tidur, pegawai, layanan, penjamin, tarif, barang, pemasok, kode referensi, periode) | 🟡 | Semua sudah ada di **Data Induk & Tarif**, kecuali **barang & pemasok** (ikut U-05C, T2) | [Bab 8.7](08-ruang-simulasi.md#87-data-induk--tarif) |
 | Data & dokumen (basis data relasional, lampiran berakses terbatas, tertaut lewat nomor kunjungan) | ✅ | Semua transaksi tertaut No. RM & no. kunjungan. **Lampiran simulasi** di RME dengan akses terbatas + log akses. Lampiran briefing di skenario | [Bab 10.11](10-u02-rekam-medis.md#1011-hasil-penunjang--lampiran-simulasi-di-rme) |
@@ -155,7 +157,7 @@ salinan keluaran untuk penilaian):
 
 | Isi paket | Status | Di web |
 |---|---|---|
-| Akun pengguna & data awal | ✅ | Akun dibuat Kepala Lab; paket data disalin ke tiap ruang simulasi |
+| Akun pengguna & data awal | ✅ | Akun dibuat Kepala Lab; dosen membuat kelas, mengisi mahasiswa, dan membagi kelompok ([Bab 5.17](05-dosen.md#517-kelas--kelompok)); paket data disalin ke tiap ruang simulasi |
 | Lembar kasus & instruksi per peran | ✅ | Briefing + lampiran skenario, langkah tugas dengan peran yang dibutuhkan ([Bab 5.2](05-dosen.md#52-membuat-skenario-lewat-wizard)) |
 | Hasil yang diharapkan | 🟡 | Kunci jawaban & jebakan sudah tersimpan di paket data. **Umpan balik otomatis** dari kunci itu ke lembar penilaian: ⬜ T3 |
 | Salinan keluaran untuk penilaian | ✅ | Pengumpulan hasil, lembar penilaian dengan bukti kerja, arsip sebelum reset |
@@ -176,12 +178,12 @@ salinan keluaran untuk penilaian):
 
 | Bagian panduan | Isi singkat | Status | Di web / rencana |
 |---|---|---|---|
-| Bab III 3.2 | Ruang praktik ±2,5 m² per mahasiswa (50 m² untuk 20 orang) | 🟡 | Kapasitas ruang dicek saat menjadwalkan sesi ✅. Booking ruang + kapasitas dari luas: ⬜ T1 |
+| Bab III 3.2 | Ruang praktik ±2,5 m² per mahasiswa (50 m² untuk 20 orang) | 🟡 | Kapasitas ruang dibatasi luasnya di **Data Induk › Ruang** ✅ ([Bab 4.6 d](04-kepala-lab.md#d-ruang)) dan dicek saat menjadwalkan sesi ✅. Booking ruang: ⬜ T1 |
 | Bab V 5.1 | Pengelola: kepala lab, koordinator, laboran, dosen pengampu | ✅ | Peran aplikasi Kepala Lab, Dosen, Laboran, Mahasiswa ([Bab 1](01-pengenalan.md)) |
 | Bab VI 6.1 | Jenis layanan: praktikum, simulasi/demonstrasi, ujian praktik, penelitian, pelatihan & pengabdian | 🟡 | Praktikum, simulasi, ujian (jenis skenario *Ujian*) ✅. Penelitian/pengabdian/pelatihan sebagai tujuan booking ruang: ⬜ T1 |
-| Bab VI 6.2 | Siklus: perencanaan (CPMK, skenario, kelompok, jadwal) → persiapan (**checklist kesiapan**) → pelaksanaan (briefing, praktik, supervisi, refleksi, daftar hadir) → penutupan (**checklist penutupan/logbook**) → evaluasi (rubrik) | 🟡 | Perencanaan, pelaksanaan, evaluasi rubrik ✅. Checklist kesiapan/penutupan & logbook: ⬜ T1 |
-| Bab VI 6.3 | Keterkaitan mata kuliah dengan unit praktik | ✅ | 12 mata kuliah + pemetaan unit + contoh CPMK di data dasar |
-| Bab VI 6.4 | Setiap praktikum punya rubrik yang diinformasikan ke mahasiswa | ✅ | Rubrik di skenario, terbuka untuk mahasiswa sebelum praktik ([Bab 6](06-mahasiswa.md)) |
+| Bab VI 6.2 | Siklus: perencanaan (CPMK, skenario, kelompok, jadwal) → persiapan (**checklist kesiapan**) → pelaksanaan (briefing, praktik, supervisi, refleksi, daftar hadir) → penutupan (**checklist penutupan/logbook**) → evaluasi (rubrik) | 🟡 | Perencanaan (CPMK di data induk, kelas & kelompok, skenario, jadwal), pelaksanaan, evaluasi rubrik ✅. Checklist kesiapan/penutupan & logbook: ⬜ T1 |
+| Bab VI 6.3 | Keterkaitan mata kuliah dengan unit praktik | ✅ | 12 mata kuliah + pemetaan unit + contoh CPMK, bisa dikelola Kepala Lab di **Data Induk** ([Bab 4.6 b](04-kepala-lab.md#b-mata-kuliah--cpmk)) |
+| Bab VI 6.4 | Setiap praktikum punya rubrik yang diinformasikan ke mahasiswa | ✅ | Rubrik di skenario (bisa dari **templat rubrik**, [Bab 5.18](05-dosen.md#518-templat-rubrik)), terbuka untuk mahasiswa sebelum praktik ([Bab 6](06-mahasiswa.md)) |
 | Bab VII 7.1 | Pengadaan disertai dokumen penerimaan, pemeriksaan fungsi, pencatatan inventaris, PIC, lokasi | ⬜ T1 | Bagian inventaris lab |
 | Bab VII 7.2 | Pemeliharaan berkala (sebelum/sesudah pakai, tiap semester, 2×/tahun, tiap tahun anggaran) | ⬜ T1 | Rencana & log pemeliharaan |
 | Bab VII 7.3 | SI lab minimal mencatat: inventaris, lokasi & kondisi alat, jadwal penggunaan, peminjaman/pengembalian, pengguna, pemeliharaan, kerusakan, laporan kegiatan; akun demo & data sintetis; akses berbasis peran; data latihan diarsipkan | 🟡 | Pengguna, akses berbasis peran, data sintetis, arsip ✅. Inventaris, jadwal/booking, peminjaman, pemeliharaan, kerusakan, laporan kegiatan: ⬜ T1 |

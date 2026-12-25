@@ -2,28 +2,30 @@
 
 [← Bab 4](04-kepala-lab.md) · [Daftar isi](README.md) · [Bab 6 →](06-mahasiswa.md)
 
-Dosen **menyusun skenario** praktikum, menjadwalkannya untuk kelas, menjalankan **sesi praktikum**
-(menyiapkan ruang simulasi, membuka presensi, membagi peran, memantau, me-reset bila perlu, menutup
-sesi), lalu **menilai hasil kerja dengan rubrik**. Menu: **Beranda**, **Sesi Praktikum**,
-**Skenario**, dan **Penilaian**.
+Dosen **membuat kelas** dan membagi kelompok, **menyusun skenario** praktikum, menjadwalkannya
+untuk kelas, menjalankan **sesi praktikum** (menyiapkan ruang simulasi, membuka presensi, membagi
+peran, memantau, me-reset bila perlu, menutup sesi), lalu **menilai hasil kerja dengan rubrik**.
+Menu: **Beranda**, **Kelas**, **Sesi Praktikum**, **Skenario**, **Templat Rubrik**, **Penilaian**,
+dan **Data Induk** (lihat saja).
 
 Urutan kerjanya:
 
 ```
- Skenario (5.1–5.5)         ──►  Sesi praktikum (5.6–5.12)        ──►  Penilaian (5.13–5.15)
- susun · terbitkan ·             siapkan · buka · atur peran ·          nilai dengan rubrik ·
- jadwalkan untuk kelas           pantau · reset · tutup                 rekap & unduh
+ Kelas (5.17)        ──►  Skenario (5.1–5.5)    ──►  Sesi praktikum (5.6–5.12)   ──►  Penilaian (5.13–5.15)
+ isi mahasiswa ·          susun · terbitkan ·        siapkan · buka · atur peran ·     nilai dengan rubrik ·
+ bagi kelompok            jadwalkan untuk kelas      pantau · reset · tutup            rekap & unduh
 ```
 
-> ℹ️ Kelas dan kelompok saat ini masih **disiapkan lewat data awal** (seeder). Halaman untuk
-> membuatnya sendiri menyusul di langkah berikutnya.
+> 💡 Baru pertama kali? Mulai dari **Kelas** ([5.17](#517-kelas--kelompok)): buat kelas, masukkan
+> mahasiswanya, dan bagi kelompok. Setelah itu baru susun skenario dan jadwalkan untuk kelas tersebut.
 
 ## 5.0 Beranda Dosen
 
 ![Beranda Dosen](img/12-beranda-dosen.jpg)
 
 - Banner sambutan: berapa sesi yang sedang berjalan.
-- Kartu angka: **Kelas diampu**, **Mahasiswa**, **Skenario terbit**, **Sesi berjalan**.
+- Kartu angka: **Kelas diampu** (klik untuk membuka menu Kelas), **Mahasiswa**, **Skenario terbit**, **Sesi berjalan**.
+  Bila belum punya kelas, beranda menampilkan ajakan **Mulai dengan membuat kelas** dan tombol **Ke Kelas**.
 - **Sesi mendatang**: kartu sesi berikutnya. Klik kartunya untuk membuka. **Semua sesi** membuka daftar lengkap.
   Kalau belum ada sesi terjadwal, muncul tombol **Ke Skenario** untuk mulai menyusun dan menjadwalkan.
 
@@ -146,6 +148,7 @@ sesi disiapkan. Peran yang sudah dipakai di langkah **otomatis ikut tercentang**
 ![Langkah Rubrik](img/108-wizard-rubrik.jpg)
 
 - **Mulai dari templat**: klik templat untuk menyalin kriterianya. Salinannya boleh kamu ubah; templat aslinya tetap.
+  Templat disusun dan dirapikan di menu **Templat Rubrik** ([5.18](#518-templat-rubrik)).
 - Tiap kriteria berisi **nama**, **bobot %**, dan **4 deskriptor skor** (1 Belum memenuhi, 2 Cukup,
   3 Baik, 4 Sangat baik). Semuanya wajib diisi.
 - **Tambah kriteria** (maksimal 8). Ikon tempat sampah menghapus kriteria.
@@ -186,7 +189,8 @@ Buka langkah **Jadwal & Kelompok** (atau tombol **Jadwalkan** di kartu skenario)
 ![Langkah Jadwal & Kelompok](img/110-wizard-jadwal.jpg)
 
 1. Pilih **Kelas**. Yang muncul hanya kelas yang kamu ampu untuk mata kuliah skenario ini. Di
-   bawahnya tampil jumlah mahasiswa dan kelompoknya.
+   bawahnya tampil jumlah mahasiswa dan kelompoknya. Kalau belum ada kelas untuk mata kuliah itu,
+   muncul tombol **Buat kelas** yang membuka menu Kelas ([5.17](#517-kelas--kelompok)).
 2. Pilih **Ruang** (kapasitasnya tertulis), atau **Tanpa ruang (daring/lainnya)**.
 3. Isi **Tanggal** dan **Jam mulai**. **Jam selesai** terisi otomatis sesuai durasi skenario; boleh diubah.
 4. Klik **Jadwalkan sesi**. Sesi baru muncul di daftar **Sesi terjadwal** dengan status **Direncanakan**.
@@ -205,8 +209,9 @@ Di daftar **Sesi terjadwal**:
 - **Kelola** membuka halaman sesi untuk disiapkan pada hari praktik ([5.8](#58-menyiapkan-lalu-membuka-sesi)).
 - **Batalkan** menghapus jadwal (ada konfirmasi). Hanya untuk sesi yang masih **Direncanakan**.
 
-> ⚠️ Untuk mode kelompok, kelas perlu sudah punya kelompok. Kalau belum, muncul peringatan kuning:
-> sesi tetap bisa dijadwalkan, tetapi baru bisa disiapkan setelah kelompok dibentuk.
+> ⚠️ Untuk mode kelompok, kelas perlu sudah punya kelompok. Kalau belum, muncul peringatan kuning
+> dengan tautan ke tab **Kelompok** di halaman kelas: sesi tetap bisa dijadwalkan, tetapi baru bisa
+> disiapkan setelah kelompok dibentuk ([5.17 c](#c-membagi-kelompok)).
 
 ## 5.5 Pratinjau, salin, hapus, dan skenario terkunci
 
@@ -443,9 +448,116 @@ Buka dari **Penilaian** → pilih sesi → **Rekap nilai**, atau tautan **Rekap 
 
 ## 5.16 Yang belum tersedia untuk dosen (menyusul)
 
-Membuat kelas & kelompok, paket data sendiri, halaman khusus **kelola templat rubrik** (sekarang
-templat dibuat lewat langkah Rubrik di wizard), pantau langsung (dasbor kemajuan semua kelompok),
-analitik nilai per CPMK, dan pengajuan booking ruang di luar jadwal sesi.
-Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
+Paket data sendiri, pantau langsung (dasbor kemajuan semua kelompok), analitik nilai per CPMK, dan
+pengajuan booking ruang di luar jadwal sesi. Lihat [Bab 15](15-riwayat-pembaruan.md#rencana-berikutnya).
+
+## 5.17 Kelas & kelompok
+
+**Kelas** = satu mata kuliah + satu rombel (mis. *4A*) di satu semester. Kelas berisi daftar mahasiswa
+dan kelompoknya. Sesi praktikum selalu dijadwalkan untuk sebuah kelas.
+
+### a. Daftar kelas & membuat kelas
+
+Klik **Kelas** di menu samping.
+
+![Daftar kelas](img/127-kelas-daftar.jpg)
+
+- Tab di atas menyaring per semester: **Semester aktif**, semester lain yang punya kelas, dan **Semua semester**.
+- Tiap kartu memuat kode dan nama mata kuliah, unit praktiknya, jumlah mahasiswa, kelompok, dan sesi,
+  serta bilah **Sesi selesai**.
+- Klik **Buat kelas**, pilih **Mata kuliah** dan **Semester**, isi **Nama kelas (rombel)** seperti di
+  jadwal kuliah (mis. `4A`), lalu **Simpan**. Kamu otomatis menjadi dosen pengampunya.
+
+> ⚠️ Kombinasi mata kuliah + semester + nama kelas tidak boleh kembar. Setelah kelas punya sesi,
+> mata kuliah dan semesternya **terkunci** (nama rombel masih bisa diganti lewat **Ubah kelas**).
+
+### b. Mengisi mahasiswa
+
+Klik kartu kelas untuk membuka halamannya. Tab **Mahasiswa** tampil pertama.
+
+![Halaman kelas, tab Mahasiswa](img/128-kelas-mahasiswa.jpg)
+
+- **Tambah mahasiswa**: ketik nama, NIM, atau email (min. 2 huruf) di kotak pencarian, lalu klik
+  **Tambah** pada akun yang muncul. Yang muncul hanya akun mahasiswa aktif yang belum masuk kelas ini.
+- **Tempel daftar NIM**: untuk banyak mahasiswa sekaligus. Salin kolom NIM dari Excel atau SIAKAD,
+  tempel, lalu klik **Tambahkan** (maks. 200 baris sekali tempel; email juga bisa).
+
+![Tempel daftar NIM](img/129-kelas-tambah-banyak.jpg)
+
+  Setelahnya muncul ringkasan: berapa yang **ditambahkan**, yang **sudah ada** di kelas, dan yang
+  **dilewati** beserta alasannya (*tidak ditemukan*, *bukan akun mahasiswa*, atau *akun nonaktif*).
+- Kolom **Kelompok** di tabel bisa langsung diganti untuk memindahkan mahasiswa ke kelompok lain.
+- **Hadir** menunjukkan berapa sesi kelas ini yang sudah dihadiri.
+- **Keluarkan** mengeluarkan mahasiswa dari kelas (sekaligus dari kelompoknya).
+
+> ℹ️ Akun mahasiswa dibuat oleh Kepala Lab di menu **Pengguna** ([Bab 4](04-kepala-lab.md)). Mahasiswa
+> yang **sudah ikut sesi** (punya presensi atau tercatat di ruang simulasi) tidak bisa dikeluarkan,
+> agar riwayat praktik dan nilainya tetap utuh.
+
+### c. Membagi kelompok
+
+Buka tab **Kelompok**.
+
+![Tab Kelompok](img/130-kelas-kelompok.jpg)
+
+- **Bagi otomatis**: isi **Anggota per kelompok** (2–10) dan pilih **Urutan pembagian** (**Urut nama
+  (abjad)** atau **Acak**), lalu **Bagi sekarang**. Mahasiswa dibagi rata: bila tidak habis dibagi,
+  sebagian kelompok kurang satu orang (contoh: 22 mahasiswa, 5 per kelompok → 5, 5, 4, 4, 4).
+
+![Bagi kelompok otomatis](img/131-kelas-bagi-otomatis.jpg)
+
+- **Tambah kelompok** membuat kelompok kosong; isi anggotanya lewat kolom **Kelompok** di tab
+  Mahasiswa atau dari kartu **Belum berkelompok**.
+- Tanda **×** di samping anggota mengeluarkannya dari kelompok. Menu **⋯** kelompok berisi **Ganti nama**
+  dan **Hapus kelompok**.
+- Chip **Dipakai N sesi** menandai kelompok yang sudah punya ruang simulasi. Kelompok ini tidak bisa
+  dihapus; saat dibagi ulang, ia hanya dikosongkan lalu diisi lagi.
+
+> ℹ️ **Perubahan kelompok berlaku untuk sesi yang disiapkan sesudahnya.** Saat sesi disiapkan, SILAKES
+> menyimpan susunan anggota tiap ruang simulasi. Jadi memindah mahasiswa di tengah semester tidak
+> memindahkan nilai atau hasil kerja lama mereka.
+
+### d. Tab Sesi
+
+Tab **Sesi** menampilkan semua sesi kelas ini beserta statusnya; klik **Buka** untuk masuk ke halaman sesi.
+Sesi baru dijadwalkan dari skenario yang sudah terbit (tombol **Jadwalkan sesi** di kanan atas membuka
+menu Skenario, lihat [5.4](#54-menjadwalkan-sesi-untuk-kelas)).
+
+Kelas yang **belum punya sesi** bisa dihapus lewat **⋯ › Hapus kelas**.
+
+## 5.18 Templat Rubrik
+
+Templat adalah rubrik siap pakai yang bisa dipilih di langkah **Rubrik** wizard skenario. Klik
+**Templat Rubrik** di menu samping.
+
+![Daftar templat rubrik](img/132-templat-rubrik.jpg)
+
+- Tab **Templat saya** (buatanmu) dan **Dari dosen lain**. Kotak **Cari nama templat** untuk menyaring.
+- Tiap kartu menampilkan bilah bobot berwarna dan daftar kriteria + bobotnya.
+- **Pratinjau** membuka tabel rubrik lengkap (kriteria, bobot, deskriptor skor 1–4).
+- **Salin** membuat salinan menjadi templat milikmu, lalu langsung membuka editornya. Cara ini
+  dipakai untuk memodifikasi templat dosen lain.
+- **Ubah** dan **⋯ › Hapus** hanya muncul pada templat milikmu.
+
+**Membuat templat:** klik **Buat templat**.
+
+![Editor templat rubrik](img/133-templat-rubrik-editor.jpg)
+
+1. Isi **Nama templat**.
+2. Isi tiap kriteria: nama, **bobot %**, dan deskripsi untuk skor **1 Belum memenuhi**, **2 Cukup**,
+   **3 Baik**, **4 Sangat baik**. **Tambah kriteria** untuk menambah (maks. 8).
+3. Perhatikan panel **Periksa sebelum simpan**: nama terisi dan **total bobot tepat 100%**.
+4. Klik **Simpan templat**.
+
+> ℹ️ Skenario selalu menyimpan **salinan** rubriknya sendiri. Mengubah atau menghapus templat tidak
+> mengubah skenario yang pernah memakainya, apalagi nilai yang sudah diberikan.
+
+## 5.19 Data Induk (lihat)
+
+Menu **Data Induk** menampilkan unit praktik, mata kuliah & CPMK, semester, dan ruang. Dosen hanya bisa
+**melihat** (ada tanda **Mode lihat**); yang mengelola adalah Kepala Lab ([Bab 4.6](04-kepala-lab.md#46-data-induk-akademik)).
+Bila ada CPMK yang perlu ditambah atau ruang yang datanya keliru, sampaikan ke Kepala Lab.
+
+![Data induk dalam mode lihat](img/140-data-induk-lihat.jpg)
 
 [← Bab 4](04-kepala-lab.md) · [Daftar isi](README.md) · [Bab 6 →](06-mahasiswa.md)
