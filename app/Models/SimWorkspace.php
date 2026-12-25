@@ -8,6 +8,7 @@ use App\Models\Simulation\SimFacility;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -88,19 +89,24 @@ class SimWorkspace extends Model
     }
 
     /**
-     * Anggota workspace: mahasiswa pemilik (mode individu) atau anggota kelompok (mode kelompok).
+     * Anggota yang dibekukan saat sesi disiapkan (sim_workspace_members). Mengubah kelompok
+     * sesudahnya tidak memindahkan akses atau nilai di workspace ini.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function memberUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'sim_workspace_members')->orderBy('users.id');
+    }
+
+    /**
+     * Anggota workspace: mahasiswa pemilik (mode individu) atau anggota kelompok saat sesi disiapkan.
      *
      * @return Collection<int, User>
      */
     public function members(): Collection
     {
-        $owner = $this->owner;
-
-        return match (true) {
-            $owner instanceof User => collect([$owner]),
-            $owner instanceof PracticumGroup => $owner->members->values(),
-            default => collect(),
-        };
+        return $this->memberUsers->toBase()->values();
     }
 
     public function hasMember(User $user): bool

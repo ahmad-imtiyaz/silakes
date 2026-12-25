@@ -23,6 +23,7 @@ final class Navigation
             ],
             AppRole::Dosen => [
                 ['label' => 'Beranda', 'route' => 'lecturer.home', 'icon' => 'home', 'active' => 'lecturer.home'],
+                ['label' => 'Kelas', 'route' => 'lecturer.classes.index', 'icon' => 'user-group', 'active' => 'lecturer.classes.*'],
                 ['label' => 'Sesi Praktikum', 'route' => 'lecturer.sessions.index', 'icon' => 'calendar-days', 'active' => 'lecturer.sessions.*'],
                 ['label' => 'Skenario', 'route' => 'lecturer.scenarios.index', 'icon' => 'document-text', 'active' => 'lecturer.scenarios.*'],
                 ['label' => 'Penilaian', 'route' => 'lecturer.grading.index', 'icon' => 'clipboard-document-check', 'active' => 'lecturer.grading.*'],
@@ -33,6 +34,7 @@ final class Navigation
             AppRole::KepalaLab => [
                 ['label' => 'Beranda', 'route' => 'admin.home', 'icon' => 'home', 'active' => 'admin.home'],
                 ['label' => 'Pengguna', 'route' => 'admin.users.index', 'icon' => 'users', 'active' => 'admin.users.*'],
+                ['label' => 'Kelas', 'route' => 'admin.classes.index', 'icon' => 'user-group', 'active' => 'admin.classes.*'],
             ],
         };
     }

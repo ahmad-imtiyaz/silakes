@@ -27,6 +27,7 @@ class Grades extends Component
             ->whereHas('submission')
             ->with([
                 'owner',
+                'memberUsers',
                 'submission.scores',
                 'submission.memberAdjustments',
                 'submission.gradedBy:id,name',

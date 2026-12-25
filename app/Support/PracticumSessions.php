@@ -25,18 +25,13 @@ final class PracticumSessions
     }
 
     /**
-     * Ruang simulasi tempat mahasiswa menjadi anggota (individu atau lewat kelompok).
+     * Ruang simulasi tempat mahasiswa menjadi anggota (individu atau lewat kelompok saat sesi disiapkan).
      *
      * @return Builder<SimWorkspace>
      */
     public static function workspacesOf(User $student): Builder
     {
-        $groupIds = $student->practicumGroups()->pluck('practicum_groups.id');
-
-        return SimWorkspace::query()->where(function (Builder $q) use ($student, $groupIds) {
-            $q->where(fn (Builder $w) => $w->where('owner_type', 'user')->where('owner_id', $student->id))
-                ->orWhere(fn (Builder $w) => $w->where('owner_type', 'group')->whereIn('owner_id', $groupIds));
-        });
+        return SimWorkspace::query()->whereHas('memberUsers', fn (Builder $q) => $q->whereKey($student->id));
     }
 
     /**

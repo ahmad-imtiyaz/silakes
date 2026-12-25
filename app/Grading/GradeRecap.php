@@ -32,7 +32,7 @@ final class GradeRecap
         $session->loadMissing(['scenario.rubric', 'practicumClass.course', 'practicumClass.lecturer', 'practicumClass.students']);
 
         $criteria = $session->scenario->rubric?->criteria()->with('levels')->orderBy('position')->get() ?? collect();
-        $workspaces = $session->workspaces()->with(['owner', 'submission.scores', 'submission.memberAdjustments'])->get();
+        $workspaces = $session->workspaces()->with(['owner', 'memberUsers', 'submission.scores', 'submission.memberAdjustments'])->get();
         $present = $session->attendances()->pluck('user_id')->map(fn ($id) => (int) $id)->all();
 
         $rows = [];

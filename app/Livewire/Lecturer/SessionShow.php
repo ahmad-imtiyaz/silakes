@@ -56,7 +56,7 @@ class SessionShow extends Component
     public function workspaces(): Collection
     {
         return $this->session->workspaces()
-            ->with(['owner', 'roleAssignments', 'submission'])
+            ->with(['owner', 'memberUsers', 'roleAssignments', 'submission'])
             ->withCount('archives')
             ->orderBy('id')
             ->get();
@@ -143,7 +143,7 @@ class SessionShow extends Component
 
     private function findWorkspace(int $id): SimWorkspace
     {
-        return $this->session->workspaces()->with(['owner', 'roleAssignments'])->findOrFail($id);
+        return $this->session->workspaces()->with(['owner', 'memberUsers', 'roleAssignments'])->findOrFail($id);
     }
 
     private function run(callable $action, string $success): void

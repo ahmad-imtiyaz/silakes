@@ -3,7 +3,6 @@
 namespace App\Livewire\Lecturer\Grading;
 
 use App\Enums\SubmissionStatus;
-use App\Models\PracticumGroup;
 use App\Models\PracticumSession;
 use App\Models\Submission;
 use App\Support\PracticumSessions;
@@ -11,7 +10,6 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -85,7 +83,8 @@ class GradingIndex extends Component
         $submissions = $this->query()
             ->when($status, fn (Builder $q, SubmissionStatus $s) => $q->where('status', $s->value))
             ->with([
-                'workspace.owner' => fn (MorphTo $owner) => $owner->morphWith([PracticumGroup::class => ['members']]),
+                'workspace.owner',
+                'workspace.memberUsers',
                 'workspace.session.scenario',
                 'workspace.session.practicumClass.course',
             ])

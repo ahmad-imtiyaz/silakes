@@ -52,7 +52,8 @@ class PracticumShow extends Component
     public function workspace(): ?SimWorkspace
     {
         return $this->session->workspaces()
-            ->with(['owner', 'roleAssignments', 'submission'])
+            ->whereHas('memberUsers', fn ($q) => $q->whereKey(auth()->id()))
+            ->with(['owner', 'memberUsers', 'roleAssignments', 'submission'])
             ->get()
             ->first(fn (SimWorkspace $workspace) => $workspace->hasMember(auth()->user()));
     }

@@ -45,6 +45,8 @@ class PrepareSession
             $workspaces = $owners->map(function (array $owner) use ($session, $dataset, $roles) {
                 /** @var SimWorkspace $workspace */
                 $workspace = $session->workspaces()->create(['owner_type' => $owner['type'], 'owner_id' => $owner['id']]);
+                // Susunan anggota dibekukan: perubahan kelompok sesudah ini tidak mengubah workspace ini.
+                $workspace->memberUsers()->sync($owner['members']->pluck('id')->all());
 
                 $this->seeder->seed($workspace, $dataset);
                 $this->assignDefaultRoles($workspace, $owner['members'], $roles);

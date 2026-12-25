@@ -13,7 +13,7 @@ final class SimTables
     /**
      * Tabel sim_* yang BUKAN data simulasi milik workspace.
      */
-    public const EXCLUDED = ['sim_workspaces', 'sim_role_assignments', 'sim_workspace_archives', 'sim_datasets'];
+    public const EXCLUDED = ['sim_workspaces', 'sim_workspace_members', 'sim_role_assignments', 'sim_workspace_archives', 'sim_datasets'];
 
     /**
      * @return list<string>

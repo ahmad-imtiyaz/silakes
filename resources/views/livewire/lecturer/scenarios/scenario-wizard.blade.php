@@ -421,7 +421,9 @@
                     </div>
                 @else
                     @if ($this->classes->isEmpty())
-                        <x-ui.empty-state title="Belum ada kelas untuk mata kuliah ini" description="Anda belum mengampu kelas {{ $scenario->course->code }} di data kelas. Hubungi Kepala Lab untuk menambahkan kelas." />
+                        <x-ui.empty-state image="kosong-kelas" title="Belum ada kelas untuk mata kuliah ini" description="Anda belum mengampu kelas {{ $scenario->course->code }}. Buat kelasnya di menu Kelas, tambahkan mahasiswa, lalu kembali ke sini.">
+                            <flux:button variant="primary" icon="user-group" :href="route('lecturer.classes.index')" wire:navigate>Buat kelas</flux:button>
+                        </x-ui.empty-state>
                     @else
                         <form wire:submit="schedule" class="grid gap-5">
                             <div class="grid gap-5 sm:grid-cols-2">
@@ -444,7 +446,7 @@
                                     @if ($scenario->mode === \App\Enums\ScenarioMode::Group)
                                         @php($filled = $selectedClass->groups->where('members_count', '>', 0))
                                         @if ($filled->isEmpty())
-                                            <p class="mt-1 text-warning-text">Kelas ini belum punya kelompok. Sesi bisa dijadwalkan, tetapi baru bisa disiapkan setelah kelompok dibentuk.</p>
+                                            <p class="mt-1 text-warning-text">Kelas ini belum punya kelompok. Sesi bisa dijadwalkan, tetapi baru bisa disiapkan setelah kelompok dibentuk di <a href="{{ route('lecturer.classes.show', ['practicumClass' => $selectedClass->id, 'tab' => 'kelompok']) }}" wire:navigate class="font-semibold underline">halaman kelas</a>.</p>
                                         @else
                                             <ul class="mt-2 flex flex-wrap gap-2">
                                                 @foreach ($filled as $group)

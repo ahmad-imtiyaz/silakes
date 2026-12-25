@@ -77,7 +77,7 @@ class GradingShow extends Component
     #[Computed]
     public function workspace(): SimWorkspace
     {
-        return $this->submission->workspace->load(['owner', 'session.scenario.rubric', 'session.practicumClass.course', 'roleAssignments']);
+        return $this->submission->workspace->load(['owner', 'memberUsers', 'session.scenario.rubric', 'session.practicumClass.course', 'roleAssignments']);
     }
 
     /** @return Collection<int, RubricCriterion> */

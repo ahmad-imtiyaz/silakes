@@ -99,6 +99,10 @@ erDiagram
         datetime seeded_at
         int reset_count
     }
+    sim_workspace_members {
+        bigint sim_workspace_id PK,FK
+        bigint user_id PK,FK
+    }
     sim_role_assignments {
         bigint id PK
         bigint sim_workspace_id FK
@@ -130,6 +134,8 @@ erDiagram
     practicum_sessions ||--o{ attendances : "presensi"
     users ||--o{ attendances : "hadir"
     practicum_sessions ||--|{ sim_workspaces : "membuat"
+    sim_workspaces ||--|{ sim_workspace_members : "anggota (dibekukan)"
+    users ||--o{ sim_workspace_members : "anggota"
     sim_workspaces ||--o{ sim_role_assignments : "pembagian peran"
     users ||--o{ sim_role_assignments : "memerankan"
     sim_workspaces ||--o{ sim_workspace_archives : "arsip sebelum reset"
@@ -223,6 +229,7 @@ erDiagram
 | `practicum_sessions` | Satu kali pelaksanaan praktikum | Status: direncanakan → siap → berjalan → ditutup → dinilai |
 | `attendances` | Presensi | `unique(practicum_session_id, user_id)`: tidak bisa presensi dua kali |
 | `sim_workspaces` | **Sandbox**: fotokopian data untuk satu kelompok/mahasiswa di satu sesi | `owner_type` + `owner_id` = milik kelompok (mode kelompok) atau milik satu mahasiswa (mode individu). `unique(practicum_session_id, owner_type, owner_id)` |
+| `sim_workspace_members` | Anggota workspace, **dibekukan saat sesi disiapkan** | Diisi dari mahasiswa (mode individu) atau anggota kelompok (mode kelompok). Mengubah kelompok sesudahnya tidak memindahkan akses atau nilai sesi lama (ditambahkan 25 Des 2026) |
 | `sim_role_assignments` | Siapa memerankan apa di workspace itu | Satu orang boleh lebih dari satu peran (mode individu) |
 | `sim_workspace_archives` | Arsip hasil kerja sebelum reset | Reset **wajib** membuat arsip dulu. Isinya disimpan sebagai berkas JSON di storage, bukan di database, supaya database tetap ringan |
 | `submissions` | Pengumpulan hasil kerja | Satu per workspace |

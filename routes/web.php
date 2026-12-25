@@ -4,10 +4,13 @@ use App\Http\Controllers\Admin\UserImportTemplateController;
 use App\Http\Controllers\GradeRecapController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScenarioAttachmentController;
+use App\Livewire\Admin\Classes\ClassOverview;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Users\UserImport;
 use App\Livewire\Admin\Users\UserIndex;
 use App\Livewire\Lab\Home as LabHome;
+use App\Livewire\Lecturer\Classes\ClassIndex;
+use App\Livewire\Lecturer\Classes\ClassShow;
 use App\Livewire\Lecturer\Grading\GradeRecapPage;
 use App\Livewire\Lecturer\Grading\GradingIndex;
 use App\Livewire\Lecturer\Grading\GradingShow;
@@ -40,6 +43,8 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('app.role:dosen')->prefix('dosen')->name('lecturer.')->group(function () {
         Route::livewire('/', LecturerHome::class)->name('home');
+        Route::livewire('kelas', ClassIndex::class)->name('classes.index');
+        Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
         Route::livewire('sesi', SessionIndex::class)->name('sessions.index');
         Route::livewire('sesi/{session}', SessionShow::class)->name('sessions.show');
         Route::livewire('skenario', ScenarioIndex::class)->name('scenarios.index');
@@ -59,6 +64,8 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('app.role:kepala_lab')->prefix('admin')->name('admin.')->group(function () {
         Route::livewire('/', AdminHome::class)->name('home');
+        Route::livewire('kelas', ClassOverview::class)->name('classes.index');
+        Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
         Route::livewire('pengguna', UserIndex::class)->name('users.index');
         Route::livewire('pengguna/impor', UserImport::class)->name('users.import');
         Route::get('pengguna/template-impor', UserImportTemplateController::class)->name('users.template');
