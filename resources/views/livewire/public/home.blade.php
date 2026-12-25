@@ -1,5 +1,4 @@
 @php
-    $hasPhoto = \App\Support\SiteImages::available('hero-foto');
     $rasterHero = \App\Support\SiteImages::isRaster('hero-beranda');
     $shine = '--shine: color-mix(in srgb, var(--color-primary) 16%, transparent)';
     $sceneLabels = [
@@ -12,16 +11,11 @@
     ];
 @endphp
 <div>
-    {{-- Hero: foto latar + gradasi ungu + diorama 3D interaktif (gambar pengganti bila 3D tidak tersedia) --}}
+    {{-- Hero: gradasi ungu + pola titik + diorama 3D interaktif (gambar pengganti bila 3D tidak tersedia) --}}
     <section class="relative isolate overflow-hidden bg-primary-900 text-white">
-        @if ($hasPhoto)
-            <div class="absolute inset-0 -z-20" data-parallax="0.25" aria-hidden="true">
-                <img src="{{ \App\Support\SiteImages::url('hero-foto') }}" alt="" class="size-full scale-110 object-cover" width="1500" height="640">
-            </div>
-            <div class="absolute inset-0 -z-10 bg-linear-to-r from-primary-900 via-primary-900/90 to-primary-800/75" aria-hidden="true"></div>
-        @else
-            <div class="absolute inset-0 -z-10 bg-linear-to-br from-primary-900 via-primary-800 to-primary" aria-hidden="true"></div>
-        @endif
+        <div class="absolute inset-0 -z-10 bg-linear-to-br from-primary-900 via-primary-800 to-primary" aria-hidden="true"></div>
+        {{-- Cahaya lembut di belakang diorama agar miniatur tampak "berdiri" di panggung. --}}
+        <div class="pointer-events-none absolute top-[6%] right-[8%] -z-10 hidden size-[34rem] rounded-full bg-primary-300/20 blur-3xl lg:block" data-parallax="0.1" aria-hidden="true"></div>
         <svg class="pointer-events-none absolute inset-0 -z-10 size-full opacity-[.15]" aria-hidden="true">
             <defs><pattern id="titik" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#fff"/></pattern></defs>
             <rect width="100%" height="100%" fill="url(#titik)"/>
@@ -84,7 +78,7 @@
                                class="pointer-events-auto flex flex-col items-center rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white">
                                 <span class="scene-label-detail">
                                     <span class="overflow-hidden">
-                                        <span class="mb-2 block w-56 rounded-2xl bg-white p-3 text-left text-xs leading-relaxed text-ink-2 shadow-xl ring-1 ring-line">
+                                        <span class="mb-2 block w-48 rounded-2xl sm:w-56 bg-white p-3 text-left text-xs leading-relaxed text-ink-2 shadow-xl ring-1 ring-line">
                                             {{ $label['detail'] }}
                                             <span class="mt-1.5 flex items-center gap-1 font-semibold text-primary">{{ $label['cta'] }} <flux:icon.arrow-right variant="micro" /></span>
                                         </span>
@@ -96,8 +90,10 @@
                             </a>
                         @endforeach
 
-                        <p data-scene-hint class="absolute bottom-1 left-1/2 hidden -translate-x-1/2 items-center gap-2 rounded-full bg-primary-900/70 px-3 py-1.5 text-xs whitespace-nowrap text-primary-100 ring-1 ring-white/15 backdrop-blur transition duration-500 pointer-fine:inline-flex">
-                            <flux:icon.cursor-arrow-rays variant="micro" class="text-warning" /> Seret untuk memutar, klik gedung untuk membuka unitnya
+                        <p data-scene-hint class="absolute bottom-1 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-primary-900/70 px-3 py-1.5 text-xs whitespace-nowrap text-primary-100 ring-1 ring-white/15 backdrop-blur transition duration-500">
+                            <flux:icon.cursor-arrow-rays variant="micro" class="text-warning" />
+                            <span class="pointer-coarse:hidden">Seret untuk memutar, klik gedung untuk membuka unitnya</span>
+                            <span class="hidden pointer-coarse:inline">Ketuk gedung untuk melihat unitnya</span>
                         </p>
                     </div>
                 </div>

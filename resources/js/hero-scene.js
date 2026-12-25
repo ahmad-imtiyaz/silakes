@@ -4,6 +4,8 @@
  *
  * - Seret untuk memutar (OrbitControls, tanpa zoom/geser agar tidak mengganggu scroll halaman).
  * - Arahkan ke gedung untuk menyorot, klik untuk membuka halaman unitnya.
+ * - Layar sentuh/HP: versi ringan (tanpa bayangan, resolusi lebih rendah), tidak bisa diseret agar scroll
+ *   halaman tetap lancar; ketuk gedung sekali untuk menyorot, ketuk lagi untuk membuka unitnya.
  * - Hormati prefers-reduced-motion: tanpa putar otomatis dan tanpa gerak kendaraan.
  * - Berhenti menggambar saat hero tidak terlihat atau tab disembunyikan.
  * Warna dibaca dari token CSS (AGENT.md §8.1) dengan nilai cadangan.
@@ -282,6 +284,7 @@ export function mountHeroScene(stage) {
     const canvasHost = stage.querySelector('[data-scene-canvas]');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const lite = !finePointer || window.innerWidth < 768;
 
     let renderer;
     try {
@@ -289,12 +292,11 @@ export function mountHeroScene(stage) {
     } catch {
         return null;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !lite;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.setAttribute('aria-hidden', 'true');
-    renderer.domElement.style.touchAction = finePointer ? 'none' : 'pan-y';
     canvasHost.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -312,7 +314,7 @@ export function mountHeroScene(stage) {
     scene.add(new THREE.HemisphereLight(C.white, C.p300, 1.9));
     const sun = new THREE.DirectionalLight(C.white, 2.3);
     sun.position.set(9, 16, 8);
-    sun.castShadow = true;
+    sun.castShadow = !lite;
     sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 });
     sun.shadow.bias = -0.0008;
@@ -491,6 +493,8 @@ export function mountHeroScene(stage) {
     controls.minPolarAngle = THREE.MathUtils.degToRad(36);
     controls.maxPolarAngle = THREE.MathUtils.degToRad(68);
     controls.enabled = finePointer;
+    // OrbitControls memasang touch-action: none; di layar sentuh kembalikan agar halaman tetap bisa di-scroll.
+    renderer.domElement.style.touchAction = finePointer ? 'none' : 'pan-y pinch-zoom';
     // Putaran dibatasi ke sisi depan agar fasad gedung dan label selalu terbaca.
     controls.minAzimuthAngle = THREE.MathUtils.degToRad(-25);
     controls.maxAzimuthAngle = THREE.MathUtils.degToRad(100);
@@ -548,16 +552,23 @@ export function mountHeroScene(stage) {
         downAt = null;
         if (moved > 6) return;
         const key = pick(event);
+        // Layar sentuh: ketukan pertama menyorot gedung + keterangannya, ketukan kedua membuka unitnya.
+        if (event.pointerType !== 'mouse' && key !== hovered) {
+            setHovered(key);
+            stage.classList.add('is-touched');
+            return;
+        }
         const href = key && labels.get(key)?.getAttribute('href');
         if (!href) return;
         if (window.Livewire?.navigate) window.Livewire.navigate(href);
         else window.location.href = href;
     };
     const onLeave = () => setHovered(null);
+    renderer.domElement.addEventListener('pointerdown', onDown);
+    renderer.domElement.addEventListener('pointerup', onUp);
+    renderer.domElement.addEventListener('pointercancel', () => (downAt = null));
     if (finePointer) {
         renderer.domElement.addEventListener('pointermove', onMove);
-        renderer.domElement.addEventListener('pointerdown', onDown);
-        renderer.domElement.addEventListener('pointerup', onUp);
         renderer.domElement.addEventListener('pointerleave', onLeave);
     }
 

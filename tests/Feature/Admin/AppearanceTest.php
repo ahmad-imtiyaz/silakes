@@ -20,7 +20,7 @@ beforeEach(function () {
 
 it('hanya kepala lab yang bisa membuka dan mengganti gambar tampilan', function () {
     $this->actingAs($this->head)->get(route('admin.appearance'))->assertOk()
-        ->assertSee('Pengaturan Tampilan')->assertSee('Foto latar beranda')->assertSee('Unit U-01 Administrasi Pelayanan');
+        ->assertSee('Pengaturan Tampilan')->assertSee('Ilustrasi beranda')->assertSee('Unit U-01 Administrasi Pelayanan');
 
     foreach ([User::factory()->dosen()->create(), User::factory()->laboran()->create(), User::factory()->mahasiswa()->create()] as $other) {
         $this->actingAs($other)->get(route('admin.appearance'))->assertForbidden();
@@ -80,15 +80,15 @@ it('menolak berkas bukan gambar, SVG, slot tak dikenal, dan keterangan kosong', 
 
 it('halaman tampilan bisa mengunggah lewat Livewire', function () {
     Livewire::actingAs($this->head)->test(Appearance::class)
-        ->call('edit', 'hero-foto')
-        ->set('file', UploadedFile::fake()->image('hero.jpg', 1920, 900))
-        ->set('altText', 'Suasana ruang praktik terpadu')
+        ->call('edit', 'hero-beranda')
+        ->set('file', UploadedFile::fake()->image('beranda.png', 1920, 1440))
+        ->set('altText', 'Suasana praktik di ruang lab terpadu')
         ->call('save')
         ->assertHasNoErrors();
 
-    expect(SiteImages::has('hero-foto'))->toBeTrue();
-    $this->get('/')->assertOk()->assertSee(SiteImages::url('hero-foto'));
+    expect(SiteImages::has('hero-beranda'))->toBeTrue();
+    $this->get('/')->assertOk()->assertSee(SiteImages::url('hero-beranda'));
 
-    Livewire::actingAs($this->head)->test(Appearance::class)->call('restore', 'hero-foto');
-    expect(SiteImage::query()->where('slot', 'hero-foto')->exists())->toBeFalse();
+    Livewire::actingAs($this->head)->test(Appearance::class)->call('restore', 'hero-beranda');
+    expect(SiteImage::query()->where('slot', 'hero-beranda')->exists())->toBeFalse();
 });

@@ -94,10 +94,13 @@ function updateScroll() {
         els.parallax.forEach((el) => {
             el.style.translate = `0 ${(y * Number(el.dataset.parallax || 0)).toFixed(1)}px`;
         });
+        // Hanya di layout dua kolom (≥1024px): di layar sempit teks dan diorama bertumpuk, kecepatan
+        // berbeda akan membuat keduanya saling menimpa.
+        const wide = window.innerWidth >= 1024;
         const out = clamp(y / (vh * 0.9));
         els.scrollOut.forEach((el) => {
-            el.style.translate = `0 ${(y * Number(el.dataset.scrollOut || 0.3)).toFixed(1)}px`;
-            el.style.opacity = (1 - out * 0.6).toFixed(3);
+            el.style.translate = wide ? `0 ${(y * Number(el.dataset.scrollOut || 0.3)).toFixed(1)}px` : '';
+            el.style.opacity = wide ? (1 - out * 0.6).toFixed(3) : '';
         });
     }
 

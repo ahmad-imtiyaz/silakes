@@ -30,7 +30,8 @@ it('beranda publik bisa dibuka tamu dan memuat enam unit', function () {
         ->assertSee('RSU Sehat Bersama')
         ->assertSee('Puskesmas Sukamaju')
         ->assertSee(route('public.unit', 'u-06'))
-        ->assertSee('data-count-to="6"', false);
+        ->assertSee('data-count-to="6"', false)
+        ->assertDontSee('hero-foto');
 
     // Pengguna yang sudah masuk diarahkan ke dasbornya.
     $this->actingAs(User::factory()->dosen()->create())->get('/')->assertOk()->assertSee('Buka dasbor');
@@ -95,8 +96,8 @@ it('gambar slot memakai unggahan bila ada, lalu foto bawaan, lalu SVG cadangan',
 
     expect(site_image('unit-u01'))->toBe(asset('images/unit-u01.jpg'))
         ->and(site_image('login'))->toBe(asset('images/login.svg'))
-        ->and(SiteImages::has('hero-foto'))->toBeFalse()
-        ->and(SiteImages::available('hero-foto'))->toBeTrue()
+        ->and(SiteImages::has('tata-tertib'))->toBeFalse()
+        ->and(SiteImages::available('tata-tertib'))->toBeTrue()
         ->and(SiteImages::isRaster('unit-u01'))->toBeTrue()
         ->and(SiteImages::isRaster('login'))->toBeFalse();
 
