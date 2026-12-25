@@ -30,7 +30,7 @@
         <div class="pointer-events-none absolute -bottom-40 -left-20 -z-10 size-96 rounded-full bg-teal/25 blur-2xl" data-parallax="0.18" aria-hidden="true"></div>
 
         <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-14 pb-28 lg:grid-cols-[1fr_1.08fr] lg:pt-16 lg:pb-32">
-            <div>
+            <div data-scroll-out="0.32">
                 <span class="hero-in inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary-100 ring-1 ring-white/20 backdrop-blur">
                     <span class="relative flex size-1.5"><span class="absolute inline-flex size-full animate-ping rounded-full bg-warning opacity-60 motion-reduce:hidden"></span><span class="relative size-1.5 rounded-full bg-warning"></span></span>
                     LABORATORIUM SIMULASI TERPADU
@@ -59,7 +59,7 @@
             </div>
 
             <div class="hero-in relative" style="--d: 220ms">
-                <div data-hero-scene class="relative mx-auto aspect-[5/4] w-full max-w-xl"
+                <div data-hero-scene data-scroll-out="0.14" class="relative mx-auto aspect-[5/4] w-full max-w-xl"
                      role="group" aria-label="Diorama 3D RSU Sehat Bersama, Puskesmas Sukamaju, dan papan dasbor laporan. Seret untuk memutar, klik gedung untuk membuka halaman unitnya.">
                     <div class="pointer-events-none absolute inset-x-10 bottom-6 h-20 rounded-[50%] bg-primary-900/60 blur-2xl" aria-hidden="true"></div>
 
@@ -120,7 +120,7 @@
                 <div class="group flex items-center gap-3 rounded-2xl p-2 transition hover:bg-surface">
                     <span class="grid size-12 shrink-0 place-items-center rounded-2xl transition duration-300 group-hover:-rotate-6 group-hover:scale-110 {{ $tone }}"><flux:icon :name="$icon" /></span>
                     <span>
-                        <span class="block font-display text-2xl font-extrabold text-ink tabular-nums" data-count-to="{{ $value }}">{{ $value }}</span>
+                        <span class="block font-display text-2xl font-extrabold text-ink tabular-nums" data-count-to="{{ $value }}" data-count-delay="750">{{ $value }}</span>
                         <span class="block text-xs text-muted">{{ $label }}</span>
                     </span>
                 </div>
@@ -147,7 +147,7 @@
         </div>
     </section>
 
-    {{-- Alur satu pasien: garis waktu yang tergambar saat di-scroll --}}
+    {{-- Alur satu pasien: garis waktu terisi mengikuti scroll, langkah menyala saat garis sampai --}}
     <section class="mx-auto max-w-6xl px-5 pt-20">
         <div class="relative overflow-hidden rounded-3xl bg-surface px-6 py-10 ring-1 ring-line sm:px-10">
             <svg class="pointer-events-none absolute -top-20 -right-16 size-56 animate-[spin_60s_linear_infinite] text-primary-100 motion-reduce:animate-none" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" stroke-width="14" stroke-dasharray="4 18" stroke-linecap="round"/></svg>
@@ -155,14 +155,14 @@
                 <p class="text-sm font-bold tracking-wide text-primary">CONTOH ALUR</p>
                 <h2 class="mt-1 font-display text-2xl font-extrabold text-primary-900 sm:text-3xl">Satu pasien, dari loket sampai laporan</h2>
             </div>
-            <div class="relative mt-10">
+            <div class="relative mt-10" data-scrub>
                 <div class="pointer-events-none absolute top-7 right-[10%] left-[10%] hidden h-1 overflow-hidden rounded-full bg-primary-100 md:block" aria-hidden="true">
-                    <div data-draw class="h-full w-full rounded-full bg-linear-to-r from-primary-300 via-primary to-warning"></div>
+                    <div data-scrub-line class="h-full w-full rounded-full bg-linear-to-r from-primary-300 via-primary to-warning"></div>
                 </div>
                 <div class="pointer-events-none absolute top-7 bottom-7 left-7 w-1 overflow-hidden rounded-full bg-primary-100 md:hidden" aria-hidden="true">
-                    <div data-draw="y" class="h-full w-full rounded-full bg-linear-to-b from-primary-300 via-primary to-warning"></div>
+                    <div data-scrub-line="y" class="h-full w-full rounded-full bg-linear-to-b from-primary-300 via-primary to-warning"></div>
                 </div>
-                <ol class="relative grid gap-6 md:grid-cols-5 md:gap-4" data-reveal-stagger="260">
+                <ol class="relative grid gap-6 md:grid-cols-5 md:gap-4">
                     @foreach ([
                         ['ticket', 'Loket', 'Daftar pasien lama tanpa nomor RM baru, ambil antrean', 'U-01'],
                         ['user-group', 'Pelayanan', 'Panggil, layani, order lab, atau rawat inap', 'U-01'],
@@ -170,12 +170,13 @@
                         ['banknotes', 'Kasir', 'Tagihan dari layanan, bayar, cetak kuitansi', 'U-05'],
                         ['chart-bar', 'Laporan', 'Dasbor indikator dan laporan bulanan', 'U-03'],
                     ] as $i => [$icon, $title, $text, $code])
-                        <li data-reveal class="group flex gap-4 md:flex-col md:items-center md:text-center">
-                            <span class="step-icon relative grid size-14 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-primary-500 to-primary text-white shadow-lg ring-4 shadow-primary/30 ring-surface transition duration-300 group-hover:-translate-y-1 group-hover:rotate-3">
-                                <flux:icon :name="$icon" />
+                        <li data-step-at="{{ [0.02, 0.25, 0.5, 0.75, 0.98][$i] }}" class="group flex gap-4 md:flex-col md:items-center md:text-center">
+                            <span class="step-icon relative grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-white shadow-lg ring-4 shadow-primary/30 ring-surface">
+                                <span class="step-fill absolute inset-0 rounded-2xl bg-linear-to-br from-primary-500 to-primary transition group-hover:brightness-110" aria-hidden="true"></span>
+                                <flux:icon :name="$icon" class="relative" />
                                 <span class="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-white text-[11px] font-extrabold text-primary-800 shadow ring-1 ring-primary-200">{{ $i + 1 }}</span>
                             </span>
-                            <span class="md:mt-4">
+                            <span class="step-text md:mt-4">
                                 <span class="flex items-center gap-2 md:justify-center">
                                     <span class="font-bold text-ink">{{ $title }}</span>
                                     <span class="rounded-md bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted ring-1 ring-line">{{ $code }}</span>
