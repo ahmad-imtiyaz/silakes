@@ -23,6 +23,7 @@
 - **Langkah berikutnya:** Tahap 2 (§10). Usulan urutan: U-03 impor/validasi/kamus data → U-05C logistik → U-05B lanjutan → U-05A SDM → U-06 Puskesmas → pantau sesi langsung → cadangan & pemulihan. Konfirmasi urutan ke user dulu.
 - **Celah Tahap 1 ditutup (26 Des 2026):** (1) **jadwal praktik dokter** U-01: tabel `sim_doctor_schedules` dari paket data (hari 1–7, jam, kuota), pendaftaran rawat jalan hanya menerima dokter yang praktik hari ini + kuota per hari (IGD tanpa jadwal; jam praktik hanya keterangan), alih poli memakai dokter poli tujuan, tab **Data induk › Jadwal Dokter** (`App\Simulation\DoctorSchedules`); (2) **kunci jawaban & pembanding** di lembar penilaian dosen: `expected_results` + jebakan disandingkan dengan data kelompok, status sesuai/belum sesuai/belum dikerjakan, hanya dosen, nilai tetap lewat rubrik (`App\Grading\AnswerKey`; umpan balik otomatis ke mahasiswa tetap rencana Tahap 3); (3) **dokumen pengadaan alat** (Panduan 7.1): `inventory_documents` (penerimaan/serah terima, berita acara pemeriksaan fungsi, lainnya; PDF/JPG/PNG maks. 5 MB, disk privat), diunggah/dihapus laboran dengan jejak, dibuka laboran & Kepala Lab, chip kelengkapan di detail alat.
 - **Modul Cara Pakai Tahap 1 (26 Des 2026):** `docs/modul/Modul-Cara-Pakai-SILAKES-Tahap-1.docx` + `.pdf` (91 hlm.), disusun mengikuti urutan dokumen Bu Arum (tabel "yang diminta rancangan → di SILAKES" per unit, bukti praktik, uji penerimaan) + Panduan Bab VII. Gambar baru di `docs/modul/img/`, sisanya dari `docs/manual/img/`. Pembangkitnya lokal (gitignored) di `.claude/tools/modul/` (`node build.js`, lalu konversi PDF + perbarui daftar isi lewat Word COM). Temuan saat menyusun: jebakan "JKN tidak aktif" (`SIM-000012`) belum terlihat mahasiswa di aplikasi, jadi dosen perlu menuliskannya di arahan/lembar kasus (calon fitur: cek kepesertaan tiruan di pendaftaran).
+- **Siap hosting (26 Des 2026, keputusan user: Tahap 1 diperiksa di hosting, bukan lokal):** panduan `docs/hosting.md` (Cara A Git + terminal, Cara B zip + impor SQL). `php artisan silakes:install` (periksa server → migrasi → seed → `DemoReadySeeder` → cache rute/tampilan/event; konfigurasi sengaja **tidak** di-cache), `silakes:install --check`, `silakes:demo-password`, `silakes:admin` (Kepala Lab pertama bila tanpa demo). Data demo di server hanya bila `SILAKES_DEMO=true` dengan `DEMO_PASSWORD` wajib (≥10 karakter, bukan "password"; **jangan tulis sandi demo di repo/modul**). `config/silakes.php`: demo, `SILAKES_NOINDEX`, `TRUSTED_PROXIES`; `.env.production.example`; `App\Support\HostingSetup` (https paksa bila APP_URL https di produksi); lupa sandi hanya aktif bila `MAIL_MAILER` ≠ log; `public/.user.ini`; `.htaccess` root cadangan; `scripts/release.ps1` (zip + SQL, sudah diuji end-to-end). PHP minimal **8.4.1**, Faker pindah ke `require`. **`public/build` sekarang ikut repo: setiap ubah CSS/JS jalankan `npm run build` lalu commit `public/build`.** Modul diperbarui untuk hosting (Bab 1.5, 1.6, 15.2, 16.4 baru, Lampiran B).
 - **Rincian status per menu dokumen acuan** ada di `docs/manual/16-kesesuaian-dokumen.md`; riwayat & rencana di `docs/manual/15-riwayat-pembaruan.md`. Perbarui tabel di atas setiap selesai satu langkah; kedua berkas manual itu diperbarui sekaligus di akhir (lihat catatan manual book di bawah).
 - **Sumber acuan dan cakupannya:**
   | Dokumen | Dipakai untuk | Di repo? |
@@ -97,7 +98,7 @@ Manajemen Rumah Sakit → U-01, U-04, U-05 · Administrasi Pelayanan Kesehatan �
 
 | Lapisan | Pilihan |
 |---|---|
-| Framework | Laravel 13 (PHP ≥ 8.3; mesin dev: PHP 8.5, Composer 2.9) |
+| Framework | Laravel 13 (PHP ≥ 8.4.1, dikunci `config.platform` 8.4.1; mesin dev: PHP 8.5, Composer 2.9) |
 | UI reaktif | Livewire (versi stabil terbaru yang kompatibel Laravel 13) + Alpine.js |
 | Styling | Tailwind CSS (v4, via Vite) |
 | Database | MySQL/MariaDB (dev: MariaDB via XAMPP); test: SQLite in-memory |
@@ -399,5 +400,6 @@ Cara kerja tiap langkah: **rancangan → backend (migrasi → model/enum/policy 
 - [ ] Paket kasus/SOP/isi klinis fiktif dari dosen pengampu
 - [ ] Format rubrik & bobot standar prodi; format ekspor nilai (SIAKAD?)
 - [ ] Login: akun lokal vs SSO kampus
-- [ ] Server: lokal di lab atau hosting privat (dokumen Bu Arum: keduanya mungkin); domain
+- [x] Tahap 1 diperiksa di hosting publik, bukan lokal (keputusan user 26 Des 2026; panduan `docs/hosting.md`)
+- [ ] Penyedia hosting dan domain resmi untuk pemakaian sungguhan
 - [ ] Kebijakan retensi data sesi (arsip/hapus di akhir semester)
