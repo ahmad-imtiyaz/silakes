@@ -22,6 +22,7 @@ const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)'
 const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 
 let observer = null;
+const tiltBound = new WeakSet();
 let scrollBound = false;
 let ticking = false;
 const els = { header: null, progress: null, parallax: [], scrollOut: [], inner: [], scrubs: [] };
@@ -124,8 +125,10 @@ function updateScroll() {
 }
 
 function bindTilt(el) {
-    if (el.dataset.tiltBound) return;
-    el.dataset.tiltBound = '1';
+    // WeakSet, bukan atribut data-: salinan halaman untuk tombol Back (wire:navigate) ikut menyimpan atribut,
+    // padahal pendengar event-nya tidak ikut, sehingga kartu tidak lagi miring setelah kembali.
+    if (tiltBound.has(el)) return;
+    tiltBound.add(el);
     const max = Number(el.dataset.tilt) || 5;
     el.addEventListener('pointermove', (event) => {
         const rect = el.getBoundingClientRect();

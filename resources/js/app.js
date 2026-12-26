@@ -6,6 +6,7 @@ import { initMotion } from './motion';
  * bisa dimuat: tanpa WebGL, mode hemat data, gagal dimuat, atau perangkat terlalu lambat (< 24 fps).
  */
 let heroScene = null;
+let mountedStage = null;
 
 function supportsWebGL() {
     try {
@@ -18,8 +19,9 @@ function supportsWebGL() {
 
 function mountHero() {
     const stage = document.querySelector('[data-hero-scene]');
-    if (!stage || stage.dataset.mounted) return;
-    stage.dataset.mounted = '1';
+    // Dicatat lewat variabel, bukan atribut: salinan halaman untuk tombol Back menyimpan atribut <div> apa adanya.
+    if (!stage || stage === mountedStage) return;
+    mountedStage = stage;
 
     // Tanpa 3D: tampilkan gambar pengganti (lihat CSS .no-3d).
     const fallback = () => stage.classList.add('no-3d');
@@ -31,7 +33,7 @@ function mountHero() {
     const start = () =>
         import('./hero-scene')
             .then(({ mountHeroScene }) => {
-                if (!document.body.contains(stage)) return;
+                if (!document.body.contains(stage) || stage !== mountedStage) return;
                 heroScene = mountHeroScene(stage, {
                     // Perangkat terlalu lambat: lepas 3D, tampilkan gambar.
                     onSlow: () => {
@@ -47,14 +49,44 @@ function mountHero() {
     'requestIdleCallback' in window ? window.requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 200);
 }
 
+/**
+ * Kelas penanda di <html> (.js, .motion-ok) dipasang skrip di <head> layout publik saat halaman pertama dimuat.
+ * wire:navigate mengganti atribut <html> dengan versi dari server (tanpa kelas itu) dan tidak menjalankan ulang
+ * skrip <head>. Tanpa dipasang lagi, gambar pengganti hero ikut tampil di belakang 3D dan efek scroll mati.
+ */
+function markScriptReady() {
+    const root = document.documentElement;
+    root.classList.add('js');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion-ok');
+}
+
 function boot() {
+    markScriptReady();
     initMotion();
     mountHero();
 }
 
-document.addEventListener('livewire:navigating', () => {
+/**
+ * Livewire menyimpan salinan halaman untuk tombol Back tepat setelah event ini. Kembalikan diorama ke keadaan
+ * awal (tanpa kelas status dan posisi label 3D) agar saat dipulihkan dipasang ulang dari nol, bukan setengah jadi.
+ */
+function resetHeroStage() {
     heroScene?.destroy();
     heroScene = null;
+    mountedStage = null;
+    const stage = document.querySelector('[data-hero-scene]');
+    if (!stage) return;
+    stage.classList.remove('no-3d', 'is-ready', 'is-touched');
+    stage.querySelectorAll('[data-scene-label]').forEach((el) => {
+        el.classList.remove('is-active');
+        el.style.removeProperty('transform');
+    });
+}
+
+document.addEventListener('livewire:navigating', (event) => {
+    resetHeroStage();
+    // Dijalankan tepat setelah halaman ditukar, sebelum digambar, agar gambar pengganti tidak sempat berkedip.
+    event.detail?.onSwap?.(markScriptReady);
 });
 document.addEventListener('livewire:navigated', boot);
 if (document.readyState === 'loading') {
