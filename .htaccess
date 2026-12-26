@@ -1,0 +1,24 @@
+# CADANGAN untuk hosting yang tidak bisa mengarahkan domain ke folder "public".
+# Cara utama (lebih aman): arahkan Document Root domain ke folder public. Lihat docs/hosting.md.
+# Bila seluruh proyek terpaksa diunggah ke public_html, file ini meneruskan semua permintaan
+# ke folder public dan menutup akses ke file sistem.
+
+Options -Indexes
+
+# Tutup file tersembunyi (.env, .git, .user.ini) dan file sistem proyek
+<FilesMatch "^\.|^(artisan|composer\.(json|lock)|package(-lock)?\.json|vite\.config\.js|phpunit\.xml|phpstan\.neon.*|AGENT\.md|CLAUDE\.md|README\.md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Folder sistem tidak boleh dibuka langsung dari peramban
+    RewriteRule ^(app|bootstrap|config|database|docs|lang|resources|routes|scripts|storage|tests|vendor|node_modules)(/|$) - [R=404,L]
+
+    # Teruskan semua permintaan lain ke folder public
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

@@ -160,8 +160,10 @@ return [
     |
     */
 
-    'features' => [
-        Features::resetPasswords(),
+    'features' => array_values(array_filter([
+        // Lupa kata sandi butuh pengiriman email. Tanpa SMTP (MAIL_MAILER=log) tautannya disembunyikan;
+        // Kepala Lab membuatkan kata sandi sementara lewat menu Pengguna (docs/hosting.md).
+        env('MAIL_MAILER', 'log') !== 'log' ? Features::resetPasswords() : null,
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,
@@ -170,6 +172,6 @@ return [
         Features::passkeys([
             'confirmPassword' => true,
         ]),
-    ],
+    ])),
 
 ];

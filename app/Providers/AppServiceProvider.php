@@ -9,6 +9,7 @@ use App\Models\PracticumSession;
 use App\Models\Room;
 use App\Models\User;
 use App\Simulation\CurrentWorkspace;
+use App\Support\HostingSetup;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
@@ -34,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        HostingSetup::apply();
         $this->configureMorphMap();
         $this->configureGates();
     }

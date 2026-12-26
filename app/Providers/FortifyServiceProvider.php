@@ -106,9 +106,13 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $username = Str::transliterate(Str::lower((string) $request->input(Fortify::username())));
 
-            return Limit::perMinute(5)->by($throttleKey);
+            // Per akun+IP, ditambah batas per akun saja agar tidak bisa diakali dengan mengganti IP.
+            return [
+                Limit::perMinute(5)->by($username.'|'.$request->ip()),
+                Limit::perMinute(20)->by('akun|'.$username),
+            ];
         });
 
         RateLimiter::for('passkeys', function (Request $request) {
