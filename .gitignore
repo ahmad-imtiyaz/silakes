@@ -1,6 +1,5 @@
 /.phpunit.cache
 /node_modules
-/public/build
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
@@ -42,6 +41,10 @@ yarn-error.log
 # Editor & OS
 .DS_Store
 Thumbs.db
+~$*
+
+# Paket rilis untuk hosting (dibuat scripts/release.ps1)
+/release/
 
 # Dokumen & aset resmi kampus: tetap di lokal, tidak diunggah ke repo publik
 /Panduan Standar Minimal Laboratorium Administrasi Kesehatan Universitas Ivet.pdf
