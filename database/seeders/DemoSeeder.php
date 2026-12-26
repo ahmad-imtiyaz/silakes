@@ -40,11 +40,12 @@ use App\Models\User;
 use App\Simulation\Datasets\RsuSehatBersamaDataset;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 /**
- * Data DEMO untuk lingkungan lokal saja (bukan produksi).
+ * Data DEMO: di lokal selalu, di server hanya bila SILAKES_DEMO=true (untuk pemeriksaan dosen).
  *
- * Semua akun fiktif, kata sandi "password":
+ * Semua akun fiktif. Kata sandi "password" di lokal; di server wajib DEMO_PASSWORD:
  * - kepala.lab@silakes.test (Kepala Lab)
  * - dosen1..3@silakes.test, NIDN 9900000001..3 (Dosen)
  * - laboran@silakes.test (Laboran)
@@ -61,7 +62,7 @@ class DemoSeeder extends Seeder
 
     public function run(): void
     {
-        $this->password = Hash::make('password');
+        $this->password = Hash::make(self::password());
         fake('id_ID')->seed(2026); // nama mahasiswa demo selalu sama setiap seeding
 
         $head = $this->user('Kepala Lab Demo', 'kepala.lab@silakes.test', AppRole::KepalaLab);
@@ -239,6 +240,34 @@ class DemoSeeder extends Seeder
         $this->seedLabCare();
         $this->seedLoans();
         $this->seedLabRecords();
+    }
+
+    /**
+     * Data demo diisi di lokal/testing, atau di server bila SILAKES_DEMO=true.
+     */
+    public static function shouldRun(): bool
+    {
+        return app()->environment(['local', 'testing']) || (bool) config('silakes.demo.enabled');
+    }
+
+    /**
+     * Kata sandi akun demo. Di server wajib diisi lewat DEMO_PASSWORD karena web bisa dibuka publik.
+     *
+     * @throws RuntimeException bila di server DEMO_PASSWORD kosong, terlalu pendek, atau "password"
+     */
+    public static function password(): string
+    {
+        $password = trim((string) config('silakes.demo.password'));
+
+        if (app()->environment(['local', 'testing'])) {
+            return $password !== '' ? $password : 'password';
+        }
+
+        if (mb_strlen($password) < 10 || mb_strtolower($password) === 'password') {
+            throw new RuntimeException('Isi DEMO_PASSWORD di file .env (minimal 10 karakter, bukan "password") sebelum mengisi data demo di server.');
+        }
+
+        return $password;
     }
 
     /**

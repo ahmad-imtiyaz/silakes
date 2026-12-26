@@ -7,7 +7,8 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Data dasar selalu diisi; data demo (akun & kelas fiktif) hanya di lokal/testing.
+     * Data dasar selalu diisi. Data demo (akun & kelas fiktif) diisi di lokal/testing, atau di server
+     * bila SILAKES_DEMO=true (lihat config/silakes.php dan docs/hosting.md).
      */
     public function run(): void
     {
@@ -23,7 +24,7 @@ class DatabaseSeeder extends Seeder
             SimDatasetSeeder::class,
         ]);
 
-        if (app()->environment(['local', 'testing'])) {
+        if (DemoSeeder::shouldRun()) {
             $this->call(DemoSeeder::class);
         }
     }
