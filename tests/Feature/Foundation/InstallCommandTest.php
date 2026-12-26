@@ -7,6 +7,7 @@ use App\Models\SimRoleAssignment;
 use App\Models\User;
 use Database\Seeders\DemoReadySeeder;
 use Database\Seeders\DemoSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -115,4 +116,27 @@ it('menyiapkan PDF contoh yang sah untuk dokumen pengadaan', function () {
     expect($pdf)->toStartWith('%PDF-1.4')
         ->toContain('CONTOH DOKUMEN FIKTIF - DATA SIMULASI')
         ->toEndWith("%%EOF\n");
+});
+
+it('membuat akun Kepala Lab pertama untuk server tanpa data demo', function () {
+    $this->seed(RoleSeeder::class);
+
+    $this->artisan('silakes:admin', ['--name' => 'Kepala Lab Prodi', '--email' => 'Kalab@Kampus.ac.id', '--password' => 'Sandi-Kalab-2026', '--no-interaction' => true])
+        ->assertSuccessful();
+
+    $user = User::query()->where('email', 'kalab@kampus.ac.id')->sole();
+    expect($user->hasRole('kepala_lab'))->toBeTrue()
+        ->and($user->is_active)->toBeTrue()
+        ->and(Hash::check('Sandi-Kalab-2026', $user->password))->toBeTrue();
+});
+
+it('menolak akun Kepala Lab dengan kata sandi pendek atau email ganda', function () {
+    $this->seed(RoleSeeder::class);
+    User::factory()->create(['email' => 'ada@kampus.ac.id']);
+
+    $this->artisan('silakes:admin', ['--name' => 'A', '--email' => 'ada@kampus.ac.id', '--password' => 'pendek', '--no-interaction' => true])
+        ->expectsOutputToContain('Kata sandi minimal 10 karakter')
+        ->assertFailed();
+
+    expect(User::query()->count())->toBe(1);
 });

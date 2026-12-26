@@ -9,3 +9,13 @@
 CHANGELOG.md export-ignore
 README.md export-ignore
 .github/workflows/browser-tests.yml export-ignore
+
+# Tidak ikut paket rilis hosting (git archive / scripts/release.ps1)
+/docs export-ignore
+/tests export-ignore
+/scripts export-ignore
+/.github export-ignore
+/AGENT.md export-ignore
+/phpunit.xml export-ignore
+/phpstan.neon export-ignore
+/link.md export-ignore

@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\AppRole;
+use App\Models\User;
 use Database\Seeders\DemoReadySeeder;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
@@ -11,14 +13,15 @@ use Throwable;
 
 /**
  * Memasang atau memperbarui SILAKES di server dengan satu perintah (docs/hosting.md):
- * periksa server → migrasi → data dasar (+ demo) → siapkan sesi demo → optimasi.
+ * periksa server → migrasi → data dasar (+ demo) → siapkan sesi demo → cache rute & tampilan.
+ * Konfigurasi tidak di-cache agar perubahan .env langsung terbaca.
  * Aman dijalankan ulang setiap kali kode diperbarui.
  */
 class InstallSilakes extends Command
 {
     protected $signature = 'silakes:install
         {--check : Hanya memeriksa kesiapan server, tanpa mengubah apa pun}
-        {--no-optimize : Lewati penyimpanan cache konfigurasi, rute, dan tampilan}';
+        {--no-optimize : Lewati penyimpanan cache rute, tampilan, dan event}';
 
     protected $description = 'Pasang atau perbarui SILAKES di server: periksa server, migrasi, isi data, lalu optimasi';
 
@@ -67,8 +70,13 @@ class InstallSilakes extends Command
             });
         }
 
+        // Konfigurasi sengaja tidak di-cache: perubahan .env langsung berlaku tanpa perintah tambahan.
         if (! $this->option('no-optimize') && ! $this->laravel->environment(['local', 'testing'])) {
-            $this->call('optimize');
+            $this->components->info('Mengoptimalkan aplikasi');
+            foreach (['route:cache', 'view:cache', 'event:cache'] as $command) {
+                $this->callSilently($command);
+                $this->components->twoColumnDetail($command, '<fg=green;options=bold>OK</>');
+            }
         }
 
         $this->summary();
@@ -193,6 +201,10 @@ class InstallSilakes extends Command
     {
         $this->newLine();
         $this->components->info('SILAKES siap dibuka di '.config('app.url'));
+
+        if (! DemoSeeder::shouldRun() && ! User::query()->role(AppRole::KepalaLab->value)->exists()) {
+            $this->components->warn('Belum ada akun Kepala Lab. Buat dulu dengan: php artisan silakes:admin');
+        }
 
         if (DemoSeeder::shouldRun()) {
             $this->table(['Peran', 'Masuk dengan'], [

@@ -5,6 +5,8 @@ Berisi mini-SIMRS untuk praktik mahasiswa (data fiktif), pengelolaan praktikum, 
 
 > **Semua data simulasi fiktif.** Lab ini bukan klinik; tidak ada pelayanan atau keputusan klinis nyata.
 
+- **Memasang di hosting:** [`docs/hosting.md`](docs/hosting.md)
+- **Modul Cara Pakai Tahap 1 (Word + PDF):** [`docs/modul/`](docs/modul/)
 - **Manual book (cara memakai web):** [`docs/manual/`](docs/manual/README.md)
 - Panduan kerja dan aturan proyek: [`AGENT.md`](AGENT.md)
 - Rancangan database (ERD): [`docs/erd/`](docs/erd/README.md)
@@ -16,7 +18,7 @@ Laravel 13 · Livewire 4 · Tailwind CSS 4 · MariaDB/MySQL · Pest
 
 ## Menjalankan di komputer sendiri
 
-Butuh PHP 8.3+, Composer, Node.js, dan MariaDB/MySQL (mis. XAMPP).
+Butuh PHP 8.4+, Composer, Node.js, dan MariaDB/MySQL (mis. XAMPP). Untuk server/hosting, ikuti [`docs/hosting.md`](docs/hosting.md).
 
 ```bash
 composer install
@@ -34,9 +36,11 @@ composer run dev             # jalankan server + Vite
 
 Buka http://localhost:8000.
 
-## Akun demo (hanya di lingkungan lokal)
+Setiap mengubah CSS/JS, jalankan `npm run build` lalu commit folder `public/build` (hosting tidak menjalankan Node.js).
 
-Kata sandi semua akun: `password`. Login bisa memakai **email, NIM, atau NIDN**.
+## Akun demo
+
+Di komputer lokal, kata sandi semua akun: `password`. Di hosting, kata sandinya diatur lewat `DEMO_PASSWORD` di `.env` (tidak ditulis di repo). Login bisa memakai **email, NIM, atau NIDN**.
 
 | Peran | Login |
 |---|---|
