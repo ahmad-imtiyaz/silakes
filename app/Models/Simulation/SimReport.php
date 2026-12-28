@@ -6,6 +6,8 @@ use App\Enums\ReportStatus;
 use App\Enums\ReportType;
 use App\Models\Concerns\BelongsToWorkspace;
 use App\Models\User;
+use App\Simulation\Puskesmas\ProgramCheck;
+use App\Simulation\Puskesmas\ProgramReportChecks;
 use App\Simulation\Reports\ReportBuilder;
 use App\Simulation\Reports\ReportFilters;
 use App\Simulation\Reports\ReportTable;
@@ -75,6 +77,28 @@ class SimReport extends Model
         }
 
         return $this->reportFilters()->labels();
+    }
+
+    /**
+     * Pemeriksaan V-1–V-5 laporan cakupan program U-06: laporan final memakai hasil yang dibekukan, draf
+     * diperiksa ulang dari data terbaru. Jenis laporan lain tidak punya pemeriksaan ini.
+     *
+     * @return list<ProgramCheck>
+     */
+    public function programChecks(): array
+    {
+        if ($this->type !== ReportType::ProgramCoverage) {
+            return [];
+        }
+
+        if ($this->status === ReportStatus::Final) {
+            return array_values(array_map(fn ($check) => ProgramCheck::fromArray((array) $check), (array) ($this->result_snapshot['checks'] ?? [])));
+        }
+
+        $filters = $this->reportFilters();
+        $indicator = SimProgramIndicator::query()->find((int) $filters->indicatorId);
+
+        return $indicator === null ? [] : ProgramReportChecks::run($indicator, $filters->from, $filters->regionId !== null ? [$filters->regionId] : null);
     }
 
     /**

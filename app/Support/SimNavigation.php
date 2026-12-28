@@ -61,7 +61,10 @@ final class SimNavigation
                 ['label' => 'Profil Fasilitas & Wilayah', 'route' => 'sim.puskesmas.profile', 'icon' => 'map', 'abilities' => [SimAbility::ViewPuskesmas], 'facilities' => self::PUSKESMAS_ONLY],
                 ['label' => 'Pendaftaran & Pelayanan Dasar', 'route' => 'sim.puskesmas.services', 'icon' => 'clipboard-document-list', 'abilities' => [SimAbility::ViewPuskesmas, SimAbility::RegisterVisit, SimAbility::ServeVisit], 'facilities' => self::PUSKESMAS_ONLY],
                 ['label' => 'Profil Program & Indikator', 'route' => 'sim.puskesmas.programs', 'icon' => 'flag', 'abilities' => [SimAbility::ViewPuskesmas], 'also' => ['sim.puskesmas.program'], 'facilities' => self::PUSKESMAS_ONLY],
-                ['label' => 'Pencatatan Kegiatan & Sasaran', 'route' => 'sim.puskesmas.activities', 'icon' => 'user-group', 'abilities' => [SimAbility::ViewPuskesmas], 'facilities' => self::PUSKESMAS_ONLY],
+                ['label' => 'Perencanaan Kegiatan', 'route' => 'sim.puskesmas.plans', 'icon' => 'calendar-days', 'abilities' => [SimAbility::ViewPuskesmas], 'also' => ['sim.puskesmas.plan'], 'facilities' => self::PUSKESMAS_ONLY],
+                ['label' => 'Pencatatan Kegiatan & Sasaran', 'route' => 'sim.puskesmas.activities', 'icon' => 'user-group', 'abilities' => [SimAbility::ViewPuskesmas], 'also' => ['sim.puskesmas.activity'], 'facilities' => self::PUSKESMAS_ONLY],
+                ['label' => 'Pelaporan & Profil Puskesmas', 'route' => 'sim.puskesmas.reports', 'icon' => 'document-chart-bar', 'abilities' => [SimAbility::ViewPuskesmas], 'also' => ['sim.puskesmas.report'], 'facilities' => self::PUSKESMAS_ONLY],
+                ['label' => 'Evaluasi & Tindak Lanjut', 'route' => 'sim.puskesmas.evaluations', 'icon' => 'arrow-trending-up', 'abilities' => [SimAbility::ViewPuskesmas], 'also' => ['sim.puskesmas.evaluation'], 'facilities' => self::PUSKESMAS_ONLY],
             ],
             'Pelayanan (U-01)' => [
                 ['label' => 'Pendaftaran', 'route' => 'sim.registration', 'icon' => 'identification', 'abilities' => [SimAbility::RegisterPatient, SimAbility::RegisterVisit]],

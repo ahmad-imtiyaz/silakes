@@ -34,6 +34,11 @@
                     ['key' => 'record_first_pass', 'label' => 'RME lengkap saat cek pertama', 'value' => $records['first_pass_percent'] === null ? '–' : $num($records['first_pass_percent']).'%', 'hint' => $records['first_pass'].' dari '.$records['checked'].' RME diperiksa', 'icon' => 'document-check', 'href' => $source('rme')],
                     ['key' => 'revenue', 'label' => 'Pendapatan diterima', 'value' => rupiah($revenue['net']), 'hint' => $revenue['receipts'].' kuitansi'.($revenue['corrections'] < 0 ? ' · koreksi '.rupiah($revenue['corrections']) : ''), 'icon' => 'banknotes', 'href' => $source('pembayaran')],
                 ];
+                // Ruang Puskesmas: tidak ada tempat tidur; tampilkan contoh indikator program (U-06 → U-03).
+                if ($puskesmas) {
+                    $first = $programs[0] ?? null;
+                    $tiles[2] = ['key' => 'program_coverage', 'label' => $first ? 'Cakupan '.$first['indicator']->code.' · '.$first['previous']->monthStart->translatedFormat('F Y') : 'Cakupan program', 'value' => $first && $first['previous']->total->coverage() !== null ? $num($first['previous']->total->coverage()).'%' : '–', 'hint' => $first ? 'Target '.$num((float) $first['indicator']->target_percent, 1).'% · '.$first['previous']->total->numerator.' dari '.($first['previous']->total->denominator ?? '–').' sasaran' : 'Belum ada indikator program', 'icon' => 'flag', 'href' => route('sim.reports.recap', [$workspace, 'jenis' => 'program_coverage'])];
+                }
             @endphp
             @foreach ($tiles as $tile)
                 <div class="card flex flex-col p-5" wire:key="tile-{{ $tile['key'] }}">
@@ -64,6 +69,36 @@
                 <x-chart.columns :series="$visits['by_day']" unit="kunjungan" height="h-72" />
             </x-ui.card>
 
+            @if ($puskesmas)
+            {{-- Cakupan program (ruang Puskesmas) --}}
+            <x-ui.card>
+                <div class="mb-4 flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-ink">Cakupan program (U-06)</h2>
+                        <p class="text-sm text-muted">Orang sasaran dilayani ÷ penyebut, per desa domisili</p>
+                    </div>
+                    <x-sim.indicator-info key="program_coverage" />
+                </div>
+                @forelse ($programs as $item)
+                    <div class="mb-5 last:mb-0" wire:key="prog-{{ $item['indicator']->id }}">
+                        <div class="mb-2 text-sm font-semibold text-ink">{{ $item['indicator']->code }} {{ $item['indicator']->name }} <span class="font-normal text-muted">· target {{ $num((float) $item['indicator']->target_percent) }}%</span></div>
+                        @foreach (['previous', 'current'] as $period)
+                            @php($result = $item[$period])
+                            <div class="mb-2">
+                                <div class="text-xs font-semibold uppercase tracking-wide text-muted">{{ $result->monthStart->translatedFormat('F Y') }}</div>
+                                <x-chart.bars stacked :scale="100" empty="Belum ada sasaran yang dilayani bulan ini." :items="collect([...$result->rows, $result->total])->map(fn ($row) => [
+                                    'label' => $row->region->name ?? 'Gabungan', 'value' => (float) ($row->coverage() ?? 0),
+                                    'display' => $row->coverage() === null ? 'penyebut kosong' : $num($row->coverage()).'% ('.$row->numerator.'/'.$row->denominator.')',
+                                ])->all()" />
+                            </div>
+                        @endforeach
+                    </div>
+                @empty
+                    <x-ui.empty-state title="Belum ada indikator program" description="Indikator disusun di menu Profil Program & Indikator." />
+                @endforelse
+                <a href="{{ route('sim.reports.recap', [$workspace, 'jenis' => 'program_coverage']) }}" wire:navigate class="mt-2 inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-primary hover:text-primary-700">Rekap cakupan per desa <flux:icon.arrow-right class="size-3.5" /></a>
+            </x-ui.card>
+            @else
             {{-- Tempat tidur --}}
             <x-ui.card>
                 <div class="mb-4 flex items-start justify-between gap-3">
@@ -94,6 +129,7 @@
                     @endforeach
                 </dl>
             </x-ui.card>
+            @endif
         </div>
 
         <div class="mb-6 grid gap-6 lg:grid-cols-3">

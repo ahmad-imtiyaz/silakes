@@ -80,6 +80,7 @@ class ReportShow extends Component
             'report' => $report,
             'table' => $report->table(),
             'labels' => $report->filterLabels(),
+            'checks' => $report->programChecks(),
             'isFinal' => $report->status === ReportStatus::Final,
             'canManage' => $this->allows(SimAbility::ManageReports),
         ]);

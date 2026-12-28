@@ -7,6 +7,7 @@ use App\Actions\Simulation\Puskesmas\ReactivateProgramTarget;
 use App\Actions\Simulation\Puskesmas\SaveProgramTarget;
 use App\Enums\SimAbility;
 use App\Livewire\Concerns\InteractsWithSimulation;
+use App\Livewire\Simulation\Puskesmas\Concerns\ManagesActivityForm;
 use App\Models\Simulation\SimNetworkUnit;
 use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimProgram;
@@ -34,6 +35,7 @@ use Livewire\WithPagination;
 class ActivityIndex extends Component
 {
     use InteractsWithSimulation;
+    use ManagesActivityForm;
     use WithPagination;
 
     public const TABS = ['kegiatan' => 'Register kegiatan', 'sasaran' => 'Register sasaran'];
@@ -241,7 +243,9 @@ class ActivityIndex extends Component
         $regions = SimRegion::query()->orderBy('code')->get();
         $canRegister = PuskesmasAccess::allows(SimAbility::RegisterTargets);
         $canTidy = PuskesmasAccess::allows(SimAbility::ManagePuskesmasProfile);
+        $canRecord = PuskesmasAccess::allows(SimAbility::RecordProgramActivities);
         $data = [
+            'canRecord' => $canRecord,
             'tabs' => self::TABS,
             'settings' => $settings,
             'regions' => $regions,
@@ -280,6 +284,10 @@ class ActivityIndex extends Component
                 'formNetworks' => SimNetworkUnit::query()->where('is_active', true)->when(ctype_digit($this->tRegion), fn ($q) => $q->where('sim_region_id', (int) $this->tRegion), fn ($q) => $q->whereRaw('1 = 0'))->orderBy('code')->get(),
                 'formPatients' => SimPatient::query()->orderBy('rm_number')->get(['id', 'rm_number', 'name']),
             ];
+        }
+
+        if ($canRecord) {
+            $data += $this->activityFormOptions();
         }
 
         if ($canTidy && $this->statusTargetId !== null) {

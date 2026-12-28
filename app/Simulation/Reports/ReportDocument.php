@@ -5,7 +5,10 @@ namespace App\Simulation\Reports;
 use App\Enums\ReportStatus;
 use App\Enums\ReportType;
 use App\Models\Simulation\SimFacility;
+use App\Models\Simulation\SimProgramIndicator;
 use App\Models\Simulation\SimReport;
+use App\Simulation\Puskesmas\ProgramCheck;
+use App\Simulation\Puskesmas\ProgramReportChecks;
 
 /**
  * Isi lengkap satu laporan untuk dicetak atau diekspor: identitas, saringan, status, tabel,
@@ -15,6 +18,7 @@ final readonly class ReportDocument
 {
     /**
      * @param  array{period: string, unit: string, payer: string, source: string, program: string, region: string}  $labels
+     * @param  list<ProgramCheck>  $checks  pemeriksaan V-1–V-5 (hanya laporan cakupan program U-06)
      */
     public function __construct(
         public string $title,
@@ -25,6 +29,7 @@ final readonly class ReportDocument
         public ReportTable $table,
         public ?string $notes = null,
         public ?string $generatedBy = null,
+        public array $checks = [],
     ) {}
 
     public static function fromReport(SimReport $report): self
@@ -44,6 +49,7 @@ final readonly class ReportDocument
             table: $report->table(),
             notes: $report->notes,
             generatedBy: $report->generator?->name,
+            checks: $report->programChecks(),
         );
     }
 
@@ -57,6 +63,7 @@ final readonly class ReportDocument
             labels: $filters->labels(),
             status: 'Rekap (belum disimpan sebagai laporan)',
             table: app(ReportBuilder::class)->build($type, $filters),
+            checks: self::liveChecks($type, $filters),
         );
     }
 
@@ -65,5 +72,19 @@ final readonly class ReportDocument
         $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', mb_strtolower($this->title)), '-');
 
         return 'simulasi-'.($slug !== '' ? $slug : 'laporan').'.'.$extension;
+    }
+
+    /**
+     * @return list<ProgramCheck>
+     */
+    private static function liveChecks(ReportType $type, ReportFilters $filters): array
+    {
+        if ($type !== ReportType::ProgramCoverage) {
+            return [];
+        }
+
+        $indicator = SimProgramIndicator::query()->find((int) $filters->indicatorId);
+
+        return $indicator === null ? [] : ProgramReportChecks::run($indicator, $filters->from, $filters->regionId !== null ? [$filters->regionId] : null);
     }
 }

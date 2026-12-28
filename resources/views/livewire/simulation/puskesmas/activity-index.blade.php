@@ -3,6 +3,9 @@
         <x-slot:actions>
             @if ($tab === 'kegiatan')
                 <flux:button icon="printer" :href="route('sim.puskesmas.activities.print', [$workspace, 'bulan' => $month, 'program' => $program])" target="_blank">Cetak register kegiatan</flux:button>
+                @if ($canRecord)
+                    <flux:button variant="primary" icon="plus" wire:click="openActivityForm">Catat kegiatan</flux:button>
+                @endif
             @else
                 <flux:button icon="printer" :href="route('sim.puskesmas.targets.print', [$workspace, 'kelompok' => $group, 'desa' => $region, 'posyandu' => $network, 'status' => $status])" target="_blank">Cetak register sasaran</flux:button>
                 @if ($canRegister)
@@ -64,7 +67,7 @@
                             @foreach ($activities as $activity)
                                 @php($count = \App\Simulation\Puskesmas\ActivityRegister::counts($activity))
                                 <tr wire:key="activity-{{ $activity->id }}" class="align-top hover:bg-surface/60">
-                                    <td class="whitespace-nowrap px-5 py-3"><div class="font-mono text-xs font-semibold text-ink">{{ $activity->activity_number }}</div><div class="text-xs text-muted">{{ $activity->held_on->translatedFormat('d M Y') }}</div></td>
+                                    <td class="whitespace-nowrap px-5 py-3"><a href="{{ route('sim.puskesmas.activity', [$workspace, $activity->id]) }}" wire:navigate class="font-mono text-xs font-semibold text-primary hover:text-primary-700">{{ $activity->activity_number }}</a><div class="text-xs text-muted">{{ $activity->held_on->translatedFormat('d M Y') }}</div></td>
                                     <td class="px-4 py-3"><div class="text-ink">{{ $activity->program->activityKindName($activity->activity_kind) }}</div><div class="text-xs text-muted">{{ $activity->program->code }} · {{ $activity->setting->label() }}</div></td>
                                     <td class="px-4 py-3 text-ink-2">{{ $activity->networkUnit?->name ?? $activity->serviceUnit?->name ?? '–' }}@if ($activity->region)<div class="text-xs text-muted">{{ $activity->region->name }}</div>@endif</td>
                                     <td class="px-4 py-3 text-ink-2">{{ $activity->executor?->name ?? '–' }}</td>
@@ -211,4 +214,5 @@
     @endif
 
     @include('livewire.simulation.puskesmas.partials.target-forms')
+    @include('livewire.simulation.puskesmas.partials.activity-form')
 </div>

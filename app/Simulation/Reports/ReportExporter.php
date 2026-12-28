@@ -2,6 +2,7 @@
 
 namespace App\Simulation\Reports;
 
+use App\Enums\ReportType;
 use App\Simulation\Datasets\RsuSehatBersamaDataset;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
@@ -30,9 +31,9 @@ final class ReportExporter
             ['Fasilitas (fiktif)', $doc->facility],
             ['Jenis laporan', $doc->type->label()],
             ['Periode', $doc->labels['period']],
-            ['Unit', $doc->labels['unit']],
-            ['Penjamin', $doc->labels['payer']],
-            ['Sumber data', $doc->labels['source']],
+            ...($doc->type === ReportType::ProgramCoverage
+                ? [['Program & indikator', $doc->labels['program']], ['Desa/kelurahan', $doc->labels['region']], ['Sumber data', 'Register sasaran dan peserta kegiatan program (U-06)']]
+                : [['Unit', $doc->labels['unit']], ['Penjamin', $doc->labels['payer']], ['Sumber data', $doc->labels['source']]]),
             ['Status', $doc->status],
             ['Diunduh', now()->translatedFormat('d M Y H:i')],
             [],
@@ -50,6 +51,14 @@ final class ReportExporter
         $lines[] = array_map(fn (array $c) => $c['label'], $table->columns);
         foreach ([...$table->rows, ...($table->total !== null ? [$table->total] : [])] as $row) {
             $lines[] = array_map(fn (array $c) => ReportTable::raw($row[$c['key']] ?? null, $c['format']), $table->columns);
+        }
+
+        if ($doc->checks !== []) {
+            $lines[] = [];
+            $lines[] = ['Pemeriksaan sebelum final (V-1–V-5)'];
+            foreach ($doc->checks as $check) {
+                $lines[] = [$check->code, $check->title, $check->passed() ? 'Lolos' : ($check->blocking ? 'Gagal (memblokir)' : 'Peringatan'), implode('; ', $check->details)];
+            }
         }
 
         $lines[] = [];

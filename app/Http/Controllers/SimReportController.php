@@ -7,6 +7,7 @@ use App\Enums\SimAbility;
 use App\Enums\SimRole;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Livewire\Simulation\Reports\Dashboard;
+use App\Livewire\Simulation\Reports\Recap;
 use App\Models\Simulation\SimFacility;
 use App\Models\Simulation\SimReport;
 use App\Models\SimWorkspace;
@@ -48,7 +49,9 @@ class SimReportController
     private function adhoc(Request $request): ReportDocument
     {
         $type = $this->type($request);
-        $filters = $this->filters($request);
+        $filters = $type === ReportType::ProgramCoverage
+            ? Recap::programFilters((string) $request->query('bulan'), (string) $request->query('indikator'), (string) $request->query('desa'))
+            : $this->filters($request);
         abort_if($filters->fromImport() && ! $type->supportsImport(), 422, ReportType::IMPORT_UNSUPPORTED);
 
         return ReportDocument::adhoc($type, $filters);

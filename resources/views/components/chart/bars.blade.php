@@ -2,11 +2,12 @@
     Batang horizontal berurutan (satu warna). Nilai tertulis di ujung batang; baris bisa menjadi tautan
     ke data sumber. items: list of [label, value, display, href?, hint?]
     stacked: label & angka di atas, batang selebar kartu di bawahnya (untuk kartu sempit).
+    scale: nilai penuh batang (mis. 100 untuk persen); kosong = nilai terbesar.
 --}}
-@props(['items' => [], 'empty' => 'Belum ada data pada periode ini.', 'labelWidth' => 'w-36', 'stacked' => false])
+@props(['items' => [], 'empty' => 'Belum ada data pada periode ini.', 'labelWidth' => 'w-36', 'stacked' => false, 'scale' => null])
 
 @php
-    $max = max(1, ...array_map(fn ($i) => (float) $i['value'], $items ?: [['value' => 0]]));
+    $max = $scale !== null ? (float) $scale : max(1, ...array_map(fn ($i) => (float) $i['value'], $items ?: [['value' => 0]]));
 @endphp
 
 @if (collect($items)->sum('value') <= 0)

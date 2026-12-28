@@ -41,7 +41,7 @@ final class WorkSummary
         'record_addendum_added' => 'Adendum RME',
         'bill_generated' => 'Tagihan dibuat',
         'payment_recorded' => 'Pembayaran dicatat',
-        'report_finalized' => 'Laporan final (U-03)',
+        'report_finalized' => 'Laporan final (U-03/U-06)',
         'exchange_sent' => 'Data terkirim (U-03)',
         'job_description_approved' => 'Uraian jabatan disetujui (U-05A)',
         'workload_finalized' => 'Lembar ABK final (U-05A)',
@@ -55,6 +55,10 @@ final class WorkSummary
         'bill_adjustment_approved' => 'Koreksi rincian tagihan disetujui (U-05B)',
         'cost_sheet_finalized' => 'Lembar biaya final (U-05B)',
         'reconciliation_finalized' => 'Rekonsiliasi final (U-05B)',
+        'program_activity_recorded' => 'Kegiatan program dicatat (U-06)',
+        'activity_plan_approved' => 'RUK/RPK disetujui (U-06)',
+        'program_evaluation_finalized' => 'Lembar evaluasi final (U-06)',
+        'follow_up_created' => 'RTL disusun (U-06)',
     ];
 
     /**

@@ -31,23 +31,37 @@
                 <h2 class="mb-4 text-lg font-bold text-ink">{{ $table->title }}</h2>
                 <x-sim.report-table :table="$table" />
             </x-ui.card>
+
+            @if ($checks !== [])
+                <x-ui.card class="mt-6">
+                    <h2 class="text-base font-bold text-ink">Pemeriksaan kelengkapan angka dan penyebut</h2>
+                    <p class="mb-3 text-sm text-muted">{{ $isFinal ? 'Hasil pemeriksaan saat laporan difinalkan.' : 'V-1 dan V-2 harus lolos. Peringatan V-3–V-5 boleh difinalkan bila catatan laporan menjelaskan peringatannya.' }}</p>
+                    <x-sim.program-checks :checks="$checks" />
+                </x-ui.card>
+            @endif
         </div>
 
         <div class="space-y-6">
             <x-ui.card>
                 <h2 class="text-base font-bold text-ink">Keterangan</h2>
                 <dl class="mt-3 space-y-2 text-sm">
-                    <div><dt class="text-xs text-muted">Sumber data</dt><dd class="text-ink">{{ $labels['source'] }}</dd></div>
-                    <div><dt class="text-xs text-muted">Periode</dt><dd class="text-ink">{{ $labels['period'] }}</dd></div>
-                    <div><dt class="text-xs text-muted">Unit</dt><dd class="text-ink">{{ $report->type->usesUnitAndPayerFilters() ? $labels['unit'] : 'Seluruh tempat tidur' }}</dd></div>
-                    <div><dt class="text-xs text-muted">Penjamin</dt><dd class="text-ink">{{ $report->type->usesUnitAndPayerFilters() ? $labels['payer'] : '–' }}</dd></div>
+                    @if ($report->type === \App\Enums\ReportType::ProgramCoverage)
+                        <div><dt class="text-xs text-muted">Program &amp; indikator</dt><dd class="text-ink">{{ $labels['program'] }}</dd></div>
+                        <div><dt class="text-xs text-muted">Desa/kelurahan</dt><dd class="text-ink">{{ $labels['region'] }}</dd></div>
+                        <div><dt class="text-xs text-muted">Periode</dt><dd class="text-ink">{{ $labels['period'] }}</dd></div>
+                    @else
+                        <div><dt class="text-xs text-muted">Sumber data</dt><dd class="text-ink">{{ $labels['source'] }}</dd></div>
+                        <div><dt class="text-xs text-muted">Periode</dt><dd class="text-ink">{{ $labels['period'] }}</dd></div>
+                        <div><dt class="text-xs text-muted">Unit</dt><dd class="text-ink">{{ $report->type->usesUnitAndPayerFilters() ? $labels['unit'] : 'Seluruh tempat tidur' }}</dd></div>
+                        <div><dt class="text-xs text-muted">Penjamin</dt><dd class="text-ink">{{ $report->type->usesUnitAndPayerFilters() ? $labels['payer'] : '–' }}</dd></div>
+                    @endif
                     <div><dt class="text-xs text-muted">Dibuat</dt><dd class="text-ink">{{ $report->created_at->translatedFormat('d M Y H:i') }} · {{ $report->generator?->name ?? '–' }}</dd></div>
                     <div><dt class="text-xs text-muted">Final</dt><dd class="text-ink">{{ $isFinal ? $report->finalized_at?->translatedFormat('d M Y H:i').' · '.($report->finalizer?->name ?? '–') : 'Belum' }}</dd></div>
                 </dl>
             </x-ui.card>
 
             <x-ui.card>
-                <h2 class="text-base font-bold text-ink">Catatan analisis</h2>
+                <h2 class="text-base font-bold text-ink">{{ $report->type === \App\Enums\ReportType::ProgramCoverage ? 'Catatan laporan' : 'Catatan analisis' }}</h2>
                 @if ($canManage && ! $isFinal)
                     <form wire:submit="saveNotes" class="mt-3 space-y-3">
                         <flux:textarea wire:model="notes" rows="6" placeholder="Tuliskan temuan dan penjelasan angka, mis. mengapa BOR di bawah acuan." aria-label="Catatan analisis" />

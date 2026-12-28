@@ -30,6 +30,11 @@ use Carbon\CarbonImmutable;
  * Tanggal di paket ditulis relatif terhadap saat data dimuat ({months_ago, day}, {days_from_now},
  * {days_ago}), sehingga kegiatan "bulan lalu" (bukti praktik 45/50 dan 33/50) selalu berada di bulan
  * kalender sebelum sesi. Rujukan antar-data memakai kode/kunci paket, lalu diubah ke id di sini.
+ *
+ * Tahun rencana (RUK/RPK) = tahun "bulan lalu", agar kegiatan bulan lalu selalu berada di tahun rencananya
+ * walau data dimuat bulan Januari. Tabel sasaran dibuat untuk tahun itu dan tahun berjalan. Baris RPK yang
+ * jatuh setelah akhir tahun rencana digeser ke 31 Desember bila tahun rencana = tahun berjalan (muat akhir
+ * Desember), atau dilewati bila tahun rencana sudah lewat (muat Januari).
  */
 class PuskesmasDataCopier
 {
@@ -76,13 +81,15 @@ class PuskesmasDataCopier
         }
 
         foreach ($this->rows($payload, 'target_estimates') as $row) {
-            SimTargetEstimate::query()->create([
-                'sim_region_id' => $regions[$row['region']],
-                'target_group' => $row['group'],
-                'year' => $today->year,
-                'estimated_count' => (int) $row['count'],
-                'data_source' => $row['source'] ?? null,
-            ]);
+            foreach (array_unique([self::planYear($today), $today->year]) as $year) {
+                SimTargetEstimate::query()->create([
+                    'sim_region_id' => $regions[$row['region']],
+                    'target_group' => $row['group'],
+                    'year' => $year,
+                    'estimated_count' => (int) $row['count'],
+                    'data_source' => $row['source'] ?? null,
+                ]);
+            }
         }
 
         $patients = SimPatient::query()->pluck('id', 'rm_number');
@@ -157,17 +164,19 @@ class PuskesmasDataCopier
     {
         $plans = [];
         $lines = [];
+        $planYear = self::planYear($today);
+        $planEnd = CarbonImmutable::create($planYear, 12, 31);
 
         foreach ($this->rows($payload, 'activity_plans') as $row) {
             $type = ActivityPlanType::from((string) $row['type']);
             $status = ActivityPlanStatus::from((string) ($row['status'] ?? 'approved'));
-            $decidedAt = $today->startOfYear()->addDays((int) ($row['approved_day_of_year'] ?? 10))->setTime(10, 0)->min(CarbonImmutable::now()->subMinute());
+            $decidedAt = CarbonImmutable::create($planYear, 1, 1)->addDays((int) ($row['approved_day_of_year'] ?? 10))->setTime(10, 0)->min(CarbonImmutable::now()->subMinute());
 
             $plan = SimActivityPlan::query()->create([
                 'plan_number' => $this->numbers->puskesmasNumber($workspace, $type->prefix()),
                 'type' => $type,
                 'sim_program_id' => $programs[$row['program']],
-                'year' => $today->year,
+                'year' => $planYear,
                 'source_plan_id' => isset($row['source']) ? $plans[$row['source']] : null,
                 'status' => $status,
                 'notes' => $row['notes'] ?? null,
@@ -178,11 +187,20 @@ class PuskesmasDataCopier
             ]);
             $plans[$row['key']] = $plan->id;
 
-            foreach ((array) $row['lines'] as $position => $line) {
+            $position = 0;
+            foreach ((array) $row['lines'] as $line) {
+                $date = isset($line['date']) ? self::date((array) $line['date'], $today) : null;
+                if ($date !== null && $date->gt($planEnd)) {
+                    if ($planYear !== $today->year) {
+                        continue;
+                    }
+                    $date = $planEnd;
+                }
+
                 $lines[$line['key']] = SimActivityPlanLine::query()->create([
                     'sim_activity_plan_id' => $plan->id,
                     'ruk_line_id' => isset($line['ruk']) ? $lines[$line['ruk']] : null,
-                    'position' => $position + 1,
+                    'position' => ++$position,
                     'activity_kind' => $line['kind'],
                     'name' => $line['name'],
                     'objective' => $line['objective'] ?? null,
@@ -192,7 +210,7 @@ class PuskesmasDataCopier
                     'sim_network_unit_id' => isset($line['network']) ? $networks[$line['network']] : null,
                     'location' => $line['location'] ?? null,
                     'planned_months' => isset($line['months']) ? array_values(array_map('intval', (array) $line['months'])) : null,
-                    'planned_on' => isset($line['date']) ? self::date((array) $line['date'], $today)->toDateString() : null,
+                    'planned_on' => $date?->toDateString(),
                     'executor_employee_id' => isset($line['executor']) ? ($employees[$line['executor']] ?? null) : null,
                     'cost_estimate' => $line['cost'] ?? null,
                     'notes' => $line['notes'] ?? null,
@@ -271,6 +289,12 @@ class PuskesmasDataCopier
             ->value('id');
 
         return $id === null ? null : (int) $id;
+    }
+
+    /** Tahun rencana paket: tahun bulan kalender sebelum data dimuat. */
+    public static function planYear(CarbonImmutable $today): int
+    {
+        return $today->startOfMonth()->subMonthNoOverflow()->year;
     }
 
     /**

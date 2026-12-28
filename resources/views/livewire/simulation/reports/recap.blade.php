@@ -28,25 +28,44 @@
     @endif
 
     @if ($reportType !== null)
-        <x-sim.report-filters :units="$this->filterUnits" :payers="$this->filterPayers" :preset="$preset" :unit-and-payer="$reportType->usesUnitAndPayerFilters()" :sources="$this->sourceImports">
-            <div class="ml-auto flex flex-wrap gap-2">
-                <flux:button icon="arrow-down-tray" :href="route('sim.reports.recap.export', [$workspace, 'xlsx', 'jenis' => $type, ...$this->filterParams()])">Excel</flux:button>
-                <flux:button icon="arrow-down-tray" :href="route('sim.reports.recap.export', [$workspace, 'csv', 'jenis' => $type, ...$this->filterParams()])">CSV</flux:button>
-                <flux:button icon="printer" :href="route('sim.reports.recap.print', [$workspace, 'jenis' => $type, ...$this->filterParams()])" target="_blank">Cetak / PDF</flux:button>
-                @if ($canManage)
-                    <flux:button variant="primary" icon="document-plus" wire:click="openSave">Simpan sebagai laporan</flux:button>
-                @endif
+        @if ($program)
+            <div class="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-white p-4">
+                <flux:input type="month" wire:model.live="month" label="Bulan" class="max-w-44" :max="now()->format('Y-m')" />
+                <flux:select wire:model.live="indicator" label="Indikator program" class="min-w-72">
+                    @foreach ($programIndicators as $option)
+                        <flux:select.option value="{{ $option->id }}" :selected="$option->id === $programFilters->indicatorId">{{ $option->program->code }} · {{ $option->code }} {{ $option->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+                <flux:select wire:model.live="region" label="Desa/kelurahan" class="max-w-52">
+                    <flux:select.option value="">Semua desa (gabungan)</flux:select.option>
+                    @foreach ($programRegions as $id => $name)
+                        <flux:select.option value="{{ $id }}">{{ $name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+                @include('livewire.simulation.reports.partials.recap-actions', ['params' => $this->exportParams()])
             </div>
-        </x-sim.report-filters>
+        @else
+            <x-sim.report-filters :units="$this->filterUnits" :payers="$this->filterPayers" :preset="$preset" :unit-and-payer="$reportType->usesUnitAndPayerFilters()" :sources="$this->sourceImports">
+                @include('livewire.simulation.reports.partials.recap-actions', ['params' => $this->exportParams()])
+            </x-sim.report-filters>
+        @endif
 
         <x-ui.card wire:loading.class="opacity-60" class="transition-opacity duration-200">
             <div class="mb-4">
                 <h2 class="text-lg font-bold text-ink">{{ $table->title }}</h2>
-                <p class="text-sm text-muted">{{ $fromImport ? $reportType->importDescription() : $reportType->description() }} Periode {{ $this->filters()->periodLabel() }}.</p>
-                <p class="mt-1 text-xs text-muted">Sumber data: <span class="font-semibold text-ink-2">{{ $this->filters()->sourceLabel() }}</span></p>
+                <p class="text-sm text-muted">{{ $fromImport ? $reportType->importDescription() : $reportType->description() }} Periode {{ $programFilters->periodLabel() }}.</p>
+                <p class="mt-1 text-xs text-muted">Sumber data: <span class="font-semibold text-ink-2">{{ $program ? 'Register sasaran dan peserta kegiatan program (U-06), penanda fasilitas Puskesmas' : $this->filters()->sourceLabel() }}</span></p>
             </div>
             <x-sim.report-table :table="$table" />
         </x-ui.card>
+
+        @if ($checks !== [])
+            <x-ui.card class="mt-6">
+                <h2 class="text-base font-bold text-ink">Pemeriksaan kelengkapan angka dan penyebut</h2>
+                <p class="mb-3 text-sm text-muted">Dijalankan lagi saat laporan difinalkan. V-1 dan V-2 harus lolos; peringatan V-3–V-5 perlu dijelaskan di catatan laporan.</p>
+                <x-sim.program-checks :checks="$checks" columns />
+            </x-ui.card>
+        @endif
 
         @if ($canManage)
         <flux:modal name="save-report" class="w-full max-w-lg">
@@ -55,7 +74,7 @@
                     <h2 class="text-lg font-extrabold text-primary-900">Simpan sebagai laporan</h2>
                     <p class="text-sm text-muted">Laporan disimpan sebagai <strong>draf</strong>: angkanya masih dihitung ulang dari data terbaru sampai difinalisasi.</p>
                 </div>
-                <flux:input wire:model="title" label="Judul laporan" />
+                <flux:input wire:model="title" label="Judul laporan" :placeholder="$program ? 'Kosongkan untuk judul otomatis, mis. Laporan bulanan IND-01 Januari 2027' : null" />
                 <flux:textarea wire:model="notes" label="Catatan analisis (opsional)" rows="4" placeholder="Mis. BOR di bawah acuan karena…" />
                 <div class="flex justify-end gap-2">
                     <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
