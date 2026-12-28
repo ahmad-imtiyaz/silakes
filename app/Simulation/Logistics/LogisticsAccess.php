@@ -6,6 +6,7 @@ use App\Enums\ItemCategory;
 use App\Enums\SimAbility;
 use App\Models\Simulation\SimStockLocation;
 use App\Simulation\SimGate;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Siapa yang boleh membuka dan mengubah halaman logistik U-05C. Semua peran logistik (dan Bagian
@@ -17,6 +18,22 @@ final class LogisticsAccess
     public static function canOpen(): bool
     {
         return app(SimGate::class)->canView(SimAbility::ViewStock);
+    }
+
+    /** Boleh membuka Dasbor Persediaan dan laporan bulanan (termasuk Pimpinan). */
+    public static function canOpenDashboard(): bool
+    {
+        return app(SimGate::class)->canView(SimAbility::ViewInventoryDashboard);
+    }
+
+    /**
+     * Lokasi stok tempat peran aktif boleh mencatat (untuk formulir opname dan tahan stok).
+     *
+     * @return Collection<int, SimStockLocation>
+     */
+    public static function manageableLocations(): Collection
+    {
+        return SimStockLocation::query()->orderBy('id')->get()->filter(fn (SimStockLocation $location) => self::canManageAt($location))->values();
     }
 
     /** Boleh mencatat transaksi di lokasi ini (gudang sesuai kategorinya, unit oleh Unit Pemakai). */

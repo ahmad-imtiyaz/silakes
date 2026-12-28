@@ -6,25 +6,38 @@ use App\Enums\ExchangeType;
 use App\Enums\ImportRowStatus;
 use App\Enums\MedicalRecordStatus;
 use App\Enums\PayerType;
+use App\Enums\ProcurementPlanStatus;
 use App\Enums\ReportStatus;
 use App\Enums\ReportType;
 use App\Enums\SimRole;
+use App\Enums\StockLocationType;
+use App\Enums\StockMovementType;
+use App\Enums\StockTransferStatus;
 use App\Models\SimDataset;
 use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimBed;
 use App\Models\Simulation\SimBedOccupancy;
 use App\Models\Simulation\SimExchangeLog;
+use App\Models\Simulation\SimGoodsReceiptLine;
 use App\Models\Simulation\SimImport;
 use App\Models\Simulation\SimImportRow;
+use App\Models\Simulation\SimItem;
 use App\Models\Simulation\SimMedicalRecord;
 use App\Models\Simulation\SimPatient;
+use App\Models\Simulation\SimProcurementPlan;
 use App\Models\Simulation\SimRecordCode;
 use App\Models\Simulation\SimReport;
+use App\Models\Simulation\SimStockBatch;
+use App\Models\Simulation\SimStockHold;
+use App\Models\Simulation\SimStockLocation;
+use App\Models\Simulation\SimStockMovement;
+use App\Models\Simulation\SimStockTransfer;
 use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
 use App\Simulation\CurrentWorkspace;
 use App\Simulation\Imports\ImportDateTime;
 use App\Simulation\Imports\PracticeFiles;
+use App\Simulation\Logistics\StockLedger;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -187,6 +200,21 @@ final class AnswerKey
             $rows[] = $this->billCheck((string) $rm, (float) $total);
         }
 
+        // U-05C ─ bukti praktik logistik, jebakan bets kedaluwarsa & ditarik, rencana kebutuhan
+        if (is_array($expected['U-05C'] ?? null)) {
+            array_push($rows, ...$this->logisticsPracticeChecks($expected['U-05C']));
+        }
+
+        foreach (['expired_batch' => 'Jebakan: bets kedaluwarsa', 'recalled_batch' => 'Jebakan: bets ditarik pemasok'] as $key => $title) {
+            if ($trap = $traps->pull($key)) {
+                $rows[] = $this->heldBatchCheck($trap, $title, $key === 'recalled_batch');
+            }
+        }
+
+        foreach ((array) ($expected['U-05C']['below_minimum'] ?? []) as $code) {
+            $rows[] = $this->belowMinimumCheck((string) $code);
+        }
+
         // Jebakan lain yang belum dikenali sistem: tampilkan pesannya untuk diperiksa manual.
         foreach ($traps as $trap) {
             $rows[] = $this->row((string) ($trap['unit'] ?? '–'), 'Jebakan: '.($trap['key'] ?? 'lainnya'), (string) ($trap['message'] ?? '–'), 'Periksa di data kelompok', 'manual');
@@ -303,6 +331,170 @@ final class AnswerKey
             match (true) {
                 $bill === null => 'pending',
                 abs((float) $bill->total_amount - $total) < 0.5 => 'match',
+                default => 'mismatch',
+            });
+    }
+
+    /**
+     * Bukti praktik U-05C (dokumen Bu Arum): terima 100 kasa dari pesanan, kirim 30 ke IGD, lalu saldo
+     * gudang 90 dan IGD 35 dengan kartu stok yang cocok.
+     *
+     * @param  array<mixed>  $expected
+     * @return list<array{unit: string, title: string, expected: string, actual: string, status: string}>
+     */
+    private function logisticsPracticeChecks(array $expected): array
+    {
+        $item = SimItem::query()->where('code', (string) ($expected['practice_item'] ?? ''))->first();
+
+        if ($item === null) {
+            return [];
+        }
+
+        $rows = [];
+        $receiptDone = false;
+        $transferDone = false;
+
+        if (is_array($receipt = $expected['practice_receipt'] ?? null)) {
+            $po = (string) $receipt['po_number'];
+            $quantity = (int) $receipt['quantity'];
+            $lines = SimGoodsReceiptLine::query()
+                ->where('sim_item_id', $item->id)
+                ->whereHas('receipt.order', fn ($q) => $q->where('po_number', $po))
+                ->get(['sim_goods_receipt_id', 'delivered_quantity', 'accepted_quantity']);
+            $accepted = (int) $lines->sum('accepted_quantity');
+            $receiptDone = $accepted > 0;
+
+            $rows[] = $this->row('U-05C', "Penerimaan {$item->name} dari {$po}", "{$item->quantityLabel($quantity)} lolos pemeriksaan dan menambah stok",
+                $lines->isEmpty() ? 'Belum diterima' : "{$item->quantityLabel($accepted)} lolos dari {$item->quantityLabel((int) $lines->sum('delivered_quantity'))} datang ({$lines->unique('sim_goods_receipt_id')->count()} bukti penerimaan)",
+                match (true) {
+                    $lines->isEmpty() => 'pending',
+                    $accepted === $quantity => 'match',
+                    default => 'mismatch',
+                });
+        }
+
+        if (is_array($transfer = $expected['practice_transfer'] ?? null)) {
+            $from = SimStockLocation::query()->where('code', (string) $transfer['from'])->first();
+            $to = SimStockLocation::query()->where('code', (string) $transfer['to'])->first();
+            $quantity = (int) $transfer['quantity'];
+
+            // Permintaan yang dibuat selama percobaan ini (riwayat paket data bertanggal sebelum data dimuat).
+            $transfers = $from === null || $to === null ? collect() : SimStockTransfer::query()
+                ->with('lines')
+                ->where('source_location_id', $from->id)
+                ->where('destination_location_id', $to->id)
+                ->when($this->workspace->seeded_at, fn ($q, $since) => $q->where('requested_at', '>=', $since))
+                ->get();
+            $shipped = fn (StockTransferStatus $status) => (int) $transfers->where('status', $status)
+                ->sum(fn (SimStockTransfer $t) => $t->lines->where('sim_item_id', $item->id)->sum('shipped_quantity'));
+            $received = $shipped(StockTransferStatus::Received);
+            $inTransit = $shipped(StockTransferStatus::InTransit);
+            $transferDone = $received > 0;
+
+            $rows[] = $this->row('U-05C', "Distribusi {$item->name} {$from?->name} → {$to?->name}", "{$item->quantityLabel($quantity)} dikirim lalu diterima unit",
+                match (true) {
+                    $received > 0 => "{$item->quantityLabel($received)} diterima".($inTransit > 0 ? ", {$inTransit} masih dalam perjalanan" : ''),
+                    $inTransit > 0 => "{$item->quantityLabel($inTransit)} dalam perjalanan, belum diterima unit",
+                    $transfers->isNotEmpty() => "{$transfers->count()} permintaan, belum dikirim",
+                    default => 'Belum ada permintaan',
+                },
+                match (true) {
+                    $received === 0 => 'pending',
+                    $received === $quantity => 'match',
+                    default => 'mismatch',
+                });
+        }
+
+        if (is_array($balances = $expected['balances_after_practice'] ?? null)) {
+            $ledger = app(StockLedger::class);
+            $actual = [];
+            $consistent = true;
+
+            foreach ($balances as $code => $balance) {
+                $location = SimStockLocation::query()->where('code', (string) $code)->first();
+                $actual[$code] = $location === null ? 0 : $ledger->balance($item, $location);
+                $card = $location === null ? 0 : (int) SimStockMovement::query()->where('sim_item_id', $item->id)->where('sim_stock_location_id', $location->id)->sum('quantity');
+                $consistent = $consistent && $card === $actual[$code];
+            }
+
+            $label = fn (array $values) => collect($values)->map(fn ($qty, $code) => "{$code} {$qty}")->implode(', ');
+            $same = array_map('intval', $balances) === $actual;
+
+            $rows[] = $this->row('U-05C', "Saldo {$item->name} setelah praktik", $label($balances).' (kartu stok cocok dengan saldo bets)',
+                $label($actual).' · '.($consistent ? 'kartu stok cocok' : 'kartu stok TIDAK cocok dengan saldo bets'),
+                match (true) {
+                    ! $consistent => 'mismatch',
+                    ! $receiptDone || ! $transferDone => 'pending',
+                    $same => 'match',
+                    default => 'manual',
+                });
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Jebakan bets yang harus ditahan ke karantina (kedaluwarsa atau ditarik pemasok).
+     *
+     * @param  array<string, mixed>  $trap
+     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     */
+    private function heldBatchCheck(array $trap, string $title, bool $checkIssued): array
+    {
+        $item = SimItem::query()->where('code', (string) ($trap['item_code'] ?? ''))->first();
+        $batch = (string) ($trap['batch_number'] ?? '');
+
+        $remaining = $item === null ? collect() : SimStockBatch::query()->with('location')
+            ->where('sim_item_id', $item->id)->where('batch_number', $batch)->where('quantity', '>', 0)
+            ->whereHas('location', fn ($q) => $q->where('type', '!=', StockLocationType::Quarantine->value))
+            ->get();
+        $holds = $item === null ? collect() : SimStockHold::query()->where('sim_item_id', $item->id)->where('batch_number', $batch)->orderBy('id')->get();
+
+        // Bets yang ditarik tidak boleh terlanjur dikirim atau dipakai selama praktik.
+        $issued = ! $checkIssued || $item === null ? 0 : -(int) SimStockMovement::query()
+            ->where('sim_item_id', $item->id)
+            ->whereIn('type', [StockMovementType::TransferOut->value, StockMovementType::Usage->value])
+            ->whereHas('batch', fn ($q) => $q->where('batch_number', $batch))
+            ->when($this->workspace->seeded_at, fn ($q, $since) => $q->where('moved_at', '>=', $since))
+            ->sum('quantity');
+
+        $parts = [];
+        if ($holds->isNotEmpty()) {
+            $parts[] = $holds->map(fn (SimStockHold $h) => "{$h->hold_number} ({$h->quantity}, ".mb_strtolower($h->status->label()).($h->follow_up_number ? " {$h->follow_up_number}" : '').')')->implode(', ');
+        }
+        $parts[] = $remaining->isEmpty() ? 'tidak tersisa di gudang/unit' : 'masih ada di '.$remaining->map(fn (SimStockBatch $b) => "{$b->location->name} {$b->quantity}")->implode(', ');
+        if ($issued > 0) {
+            $parts[] = "{$issued} terlanjur dikirim/dipakai selama praktik";
+        }
+
+        return $this->row('U-05C', $title, (string) ($trap['message'] ?? "Bets {$batch} ditahan ke Area Karantina"),
+            ($holds->isEmpty() ? 'Belum ditahan; ' : '').implode('; ', $parts),
+            match (true) {
+                $issued > 0 => 'mismatch',
+                $holds->isEmpty() => 'pending',
+                $remaining->isEmpty() => 'match',
+                default => 'mismatch',
+            });
+    }
+
+    /**
+     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     */
+    private function belowMinimumCheck(string $code): array
+    {
+        $item = SimItem::query()->where('code', $code)->first();
+        $plan = SimProcurementPlan::query()->where('status', '!=', ProcurementPlanStatus::Rejected->value)->latest('id')->first();
+        $line = $plan === null || $item === null ? null : $plan->lines()->where('sim_item_id', $item->id)->first();
+
+        return $this->row('U-05C', "Barang di bawah stok minimum: {$item?->name}", 'Masuk rencana kebutuhan dengan jumlah usulan > 0',
+            match (true) {
+                $plan === null => 'Belum ada rencana kebutuhan',
+                $line === null => "{$plan->plan_number}: barang tidak ada di rencana",
+                default => "{$plan->plan_number} ({$plan->status->label()}): diusulkan {$item->quantityLabel($line->proposed_quantity)}, hasil rumus {$line->calculated_quantity}",
+            },
+            match (true) {
+                $plan === null => 'pending',
+                $line !== null && $line->proposed_quantity > 0 => 'match',
                 default => 'mismatch',
             });
     }

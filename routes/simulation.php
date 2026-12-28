@@ -17,7 +17,13 @@ use App\Livewire\Simulation\Imports\DataDictionary;
 use App\Livewire\Simulation\Imports\ImportIndex;
 use App\Livewire\Simulation\Imports\ImportShow;
 use App\Livewire\Simulation\Logistics\DistributionIndex;
+use App\Livewire\Simulation\Logistics\HoldIndex;
+use App\Livewire\Simulation\Logistics\InventoryDashboard;
 use App\Livewire\Simulation\Logistics\ItemIndex;
+use App\Livewire\Simulation\Logistics\OpnameIndex;
+use App\Livewire\Simulation\Logistics\OpnameShow;
+use App\Livewire\Simulation\Logistics\ProcurementIndex;
+use App\Livewire\Simulation\Logistics\ProcurementPlanShow;
 use App\Livewire\Simulation\Logistics\ReceiptIndex;
 use App\Livewire\Simulation\Logistics\ReceiveOrder;
 use App\Livewire\Simulation\Logistics\StockCard;
@@ -88,6 +94,19 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::livewire('logistik/distribusi', DistributionIndex::class)->name('logistics.distribution');
     Route::livewire('logistik/distribusi/{transfer}', TransferShow::class)->name('logistics.transfer')->whereNumber('transfer');
     Route::get('logistik/distribusi/{transfer}/cetak', [SimLogisticsController::class, 'transfer'])->name('logistics.transfer.print')->whereNumber('transfer');
+    Route::livewire('logistik/pengadaan', ProcurementIndex::class)->name('logistics.procurement');
+    Route::livewire('logistik/pengadaan/rencana/{plan}', ProcurementPlanShow::class)->name('logistics.plan')->whereNumber('plan');
+    Route::get('logistik/pengadaan/rencana/{plan}/cetak', [SimLogisticsController::class, 'plan'])->name('logistics.plan.print')->whereNumber('plan');
+    Route::get('logistik/pengadaan/pesanan/{order}/cetak', [SimLogisticsController::class, 'order'])->name('logistics.order.print')->whereNumber('order');
+    Route::livewire('logistik/opname', OpnameIndex::class)->name('logistics.opnames');
+    Route::livewire('logistik/opname/{opname}', OpnameShow::class)->name('logistics.opname')->whereNumber('opname');
+    Route::get('logistik/opname/{opname}/cetak', [SimLogisticsController::class, 'opname'])->name('logistics.opname.print')->whereNumber('opname');
+    Route::livewire('logistik/retur', HoldIndex::class)->name('logistics.holds');
+    Route::get('logistik/retur/cetak', [SimLogisticsController::class, 'holds'])->name('logistics.holds.print');
+    Route::get('logistik/retur/{hold}/cetak', [SimLogisticsController::class, 'hold'])->name('logistics.hold.print')->whereNumber('hold');
+    Route::livewire('logistik/dasbor', InventoryDashboard::class)->name('logistics.dashboard');
+    Route::get('logistik/dasbor/laporan/cetak', [SimLogisticsController::class, 'monthly'])->name('logistics.monthly.print');
+    Route::get('logistik/dasbor/laporan/ekspor/{format}', [SimLogisticsController::class, 'monthlyExport'])->name('logistics.monthly.export')->whereIn('format', ['xlsx', 'csv']);
 
     // U-03 Sistem Informasi: dasbor, rekap, laporan, data sumber
     Route::livewire('sim-data/dasbor', Dashboard::class)->name('reports.dashboard');

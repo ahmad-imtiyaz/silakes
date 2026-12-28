@@ -43,6 +43,9 @@ final class WorkSummary
         'payment_recorded' => 'Pembayaran dicatat',
         'report_finalized' => 'Laporan final (U-03)',
         'exchange_sent' => 'Data terkirim (U-03)',
+        'goods_received' => 'Barang diterima (U-05C)',
+        'stock_transfer_received' => 'Distribusi diterima unit (U-05C)',
+        'stock_opname_approved' => 'Koreksi stok disetujui (U-05C)',
     ];
 
     /**

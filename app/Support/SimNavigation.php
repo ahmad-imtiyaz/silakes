@@ -67,12 +67,17 @@ final class SimNavigation
                 ['label' => 'Tagihan & Kasir', 'route' => 'sim.billing', 'icon' => 'banknotes', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection]],
                 ['label' => 'Rekap Kas', 'route' => 'sim.billing.cash', 'icon' => 'calculator', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReports]],
             ],
-            // U-05C: semua peran logistik (dan Bagian Keuangan) melihat; tombol ubah mengikuti kewenangan per gudang.
+            // U-05C: urutan menu = tabel fitur dokumen Bu Arum. Semua peran logistik (dan Bagian Keuangan)
+            // melihat; tombol ubah mengikuti kewenangan per gudang. Pimpinan hanya Dasbor Persediaan.
             'Logistik (U-05C)' => [
                 ['label' => 'Data Barang & Pemasok', 'route' => 'sim.logistics.items', 'icon' => 'archive-box', 'abilities' => [SimAbility::ViewStock]],
-                ['label' => 'Stok', 'route' => 'sim.logistics.stock', 'icon' => 'cube', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.card']],
+                ['label' => 'Perencanaan & Pengadaan', 'route' => 'sim.logistics.procurement', 'icon' => 'clipboard-document-list', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.plan']],
                 ['label' => 'Penerimaan', 'route' => 'sim.logistics.receipts', 'icon' => 'inbox-arrow-down', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.receive']],
+                ['label' => 'Stok', 'route' => 'sim.logistics.stock', 'icon' => 'cube', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.card']],
                 ['label' => 'Permintaan & Distribusi', 'route' => 'sim.logistics.distribution', 'icon' => 'truck', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.transfer']],
+                ['label' => 'Stok Opname', 'route' => 'sim.logistics.opnames', 'icon' => 'clipboard-document-check', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.opname']],
+                ['label' => 'Retur & Penarikan', 'route' => 'sim.logistics.holds', 'icon' => 'arrow-uturn-left', 'abilities' => [SimAbility::ViewStock]],
+                ['label' => 'Dasbor Persediaan', 'route' => 'sim.logistics.dashboard', 'icon' => 'presentation-chart-bar', 'abilities' => [SimAbility::ViewInventoryDashboard]],
             ],
             // Data induk bersama: semua peran boleh membaca (abilities kosong = selalu tampil).
             'Bersama' => [

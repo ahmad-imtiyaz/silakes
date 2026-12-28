@@ -2,7 +2,7 @@
 
 > Langkah 15. Acuan: dokumen Bu Arum (bagian **U-05C Manajemen Logistik**: paragraf pembuka, tabel 8 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-05C ke U-05B**; uji penerimaan **U-05**), `AGENT.md` §5.5 (U-05C).
 > Status: **disepakati user 28 Des 2026**. Tiga keputusan (✅): **dua peran gudang** (Farmasi dan Umum); rumus rencana kebutuhan memakai **saldo, konsumsi, dan usulan unit**; semua persetujuan oleh **satu peran Pemberi Persetujuan**.
-> Pembangunan: **15-2 backend inti, 15-3 tampilan inti, dan 15-4 backend lanjutan selesai** (lihat *Catatan pembangunan* 15-2, 15-3, 15-4 di bawah). Berikutnya 15-5 tampilan lanjutan.
+> Pembangunan: **selesai (15-2 sampai 15-5)**. Lihat *Catatan pembangunan* 15-2, 15-3, 15-4, 15-5 di bawah. Berikutnya U-05B lanjutan.
 
 ## Gambaran singkat
 
@@ -272,14 +272,14 @@ Penomoran per workspace lewat `SimNumberGenerator`: `RKB-`, `PO-`, `PNR-`, `PMT-
 
 ## Halaman
 
-Grup menu baru **Logistik (U-05C)** di ruang simulasi:
+Grup menu baru **Logistik (U-05C)** di ruang simulasi (urutan mengikuti tabel fitur di dokumen Bu Arum):
 
 | Menu | Isi | Bisa mengubah |
 |---|---|---|
 | **Data Barang & Pemasok** (`logistik/barang`) | Tab Barang, Pemasok, Lokasi stok | Gudang (barang kategorinya), Pengadaan (pemasok) |
-| **Stok** (`logistik/stok`) | Saldo per lokasi & bets, dalam perjalanan, chip peringatan; klik barang → **Kartu Stok** (per lokasi, cetak) | — (hanya lihat) |
 | **Perencanaan & Pengadaan** (`logistik/pengadaan`) | Tab Usulan unit, Rencana kebutuhan, Pesanan; cetak usulan kebutuhan & pesanan | Unit Pemakai (usulan), Pengadaan (rencana, pesanan), Pemberi Persetujuan |
 | **Penerimaan** (`logistik/penerimaan`) | Pesanan menunggu, formulir terima per pesanan, daftar bukti penerimaan; cetak bukti penerimaan + sisa pesanan | Gudang |
+| **Stok** (`logistik/stok`) | Saldo per lokasi & bets, dalam perjalanan, chip peringatan; klik barang → **Kartu Stok** (per lokasi, cetak) | — (hanya lihat) |
 | **Permintaan & Distribusi** (`logistik/distribusi`) | Tab Permintaan (ajukan → setujui → kirim → terima), Pemakaian; cetak bukti serah terima | Unit Pemakai, Pemberi Persetujuan, Gudang |
 | **Stok Opname** (`logistik/opname`) | Buat, hitung, ajukan, setujui; cetak berita acara | Gudang/Unit Pemakai (lokasinya), Pemberi Persetujuan |
 | **Retur & Penarikan** (`logistik/retur`) | Daftar stok tertahan, pemberitahuan penarikan tiruan, tahan stok, tindak lanjut retur/pemusnahan; cetak bukti | Gudang/Unit Pemakai (tahan), Gudang (retur), Pemberi Persetujuan (pemusnahan) |
@@ -348,6 +348,20 @@ Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DA
   8. **Laporan bulanan** bawaannya per gudang dan bisa untuk lokasi lain. Di dasbor, "keluar" = pemakaian + retur + pemusnahan (barang meninggalkan fasilitas); distribusi gudang → unit ditampilkan terpisah per unit.
 - **Uji**: `tests/Feature/Simulation/U05C/ProcurementTest.php` (rumus 25 dan hasil negatif → 0, usulan unit, rencana dari paket data: cairan infus 35 + 40 − 21 = **54**, alasan wajib, hitung ulang, ajukan → setujui → pesanan per pemasok, sisa rencana, tolak, tutup pesanan, izin dasbor), `OpnameHoldTest.php` (alasan selisih, koreksi setelah disetujui = hitungan fisik, saldo berubah → tolak, tahan jebakan `expired_batch` dan `recalled_batch` ke karantina, retur `RTR-`, pemusnahan `MUS-` dengan persetujuan), `InventoryReportTest.php` (saldo awal + masuk − keluar = saldo akhir = kartu stok; saldo akhir Januari = saldo awal Februari; angka dasbor), dan test reset di `LogisticsDatasetTest.php` diperluas ke tabel 15-4.
 
+## Catatan pembangunan 15-5 (tampilan lanjutan)
+
+- **Menu** "Logistik (U-05C)" sekarang berisi 8 menu dengan **urutan sama seperti tabel fitur di dokumen Bu Arum**: Data Barang & Pemasok, **Perencanaan & Pengadaan** (`logistik/pengadaan`: tab Usulan unit, Rencana kebutuhan, Pesanan; detail rencana `logistik/pengadaan/rencana/{id}`), Penerimaan, Stok, Permintaan & Distribusi, **Stok Opname** (`logistik/opname`, detail `logistik/opname/{id}`), **Retur & Penarikan** (`logistik/retur`), **Dasbor Persediaan** (`logistik/dasbor`). Pimpinan hanya melihat menu Dasbor Persediaan (izin `view_inventory_dashboard`); halaman stok dan lainnya tetap 403 baginya. Dosen pengampu membaca semua tanpa tombol ubah.
+- **Cetak dan ekspor** (semua memuat label simulasi atas-bawah): **usulan kebutuhan** (rencana + usulan unit bulan itu + tanda tangan penyusun dan pemberi persetujuan), **surat pesanan** (dasar rencana bila ada, diterima/sisa per baris), **berita acara stok opname** (saldo sistem, fisik, selisih, alasan, saldo setelah koreksi), **daftar stok tertahan dan tindak lanjut**, **bukti retur** (`RTR-`) / **berita acara pemusnahan** (`MUS-`; hanya untuk stok yang sudah ditindaklanjuti), **laporan persediaan bulanan** (cetak, `.xlsx`, `.csv`, per gudang atau semua gudang, total nilai di baris akhir).
+- **Kunci jawaban dosen** (`App\Grading\AnswerKey`, unit U-05C): penerimaan kasa dari `PO-0001` (100), distribusi Gudang Farmasi → IGD (30), saldo setelah praktik (gudang 90, IGD 35, dan kartu stok harus cocok dengan saldo bets), jebakan **bets kedaluwarsa** (sudah ditahan dan tidak tersisa di gudang/unit), jebakan **bets ditarik pemasok** (ditahan di Gudang Farmasi dan IGD; belum sesuai bila masih tersisa atau terlanjur dikirim/dipakai selama praktik), dan **barang di bawah stok minimum** (masuk rencana kebutuhan dengan jumlah usulan > 0). Nilai tetap lewat rubrik.
+- **Hasil kerja**: kartu "Barang diterima (U-05C)", "Distribusi diterima unit (U-05C)", "Koreksi stok disetujui (U-05C)".
+- **Tambahan kecil tampilan** (bantuan baca, bukan aturan baru; disebut supaya bisa dikoreksi):
+  1. Petunjuk rumus per baris rencana, mis. `max(0, 35) + 40 − 21`, dan saklar **"Hanya barang yang perlu dipesan"** (barang dengan hasil rumus 0 disembunyikan, bisa ditampilkan).
+  2. **Usulan pesanan** di rencana yang disetujui: sisa rencana dikelompokkan per pemasok utama + gudang, lalu tombol "Buat pesanan" mengisi formulir (jumlah dan harga masih bisa diubah).
+  3. Di opname: tombol **"Isi yang kosong = saldo sistem"** (mempercepat bets yang tidak berselisih) dan peringatan bila saldo sistem sudah berubah sejak opname dimulai (koreksi akan ditolak; opname perlu diulang).
+  4. Di Retur & Penarikan: daftar **"Bets kedaluwarsa yang belum ditahan"** dengan tombol Tahan, dan tombol Tahan per lokasi di kartu pemberitahuan penarikan. Formulir tahan terisi otomatis (penyebab "Ditarik pemasok" + nomor pemberitahuan, atau "Kedaluwarsa"). Pemasok retur terisi dari pemberitahuan penarikan atau pemasok utama barang.
+  5. Di dasbor: peringatan stok (di bawah minimum, kosong, kedaluwarsa ≤ 90 hari, ada bets kedaluwarsa) memakai **keadaan hari ini**, sedangkan angka lain mengikuti bulan yang dipilih. "Barang keluar dari fasilitas" = pemakaian + retur + pemusnahan; distribusi gudang → unit ditampilkan sendiri. Kartu peringatan bisa diklik ke halaman Stok (hanya untuk peran yang boleh membuka Stok).
+- **Uji**: `tests/Feature/Ui/LogisticsAdvancedPagesTest.php` (urutan menu & Pimpinan hanya dasbor; usulan → rencana → alasan wajib → ajukan → setujui → pesanan dari usulan → cetak usulan & pesanan → tutup pesanan lewat layar; opname lewat layar sampai saldo 18 + berita acara; pemberitahuan penarikan, tahan gudang & IGD, retur, pemusnahan dengan persetujuan, bukti cetak & daftar; laporan bulanan = kartu stok di tabel, cetak, `.csv`, `.xlsx`; kunci jawaban U-05C dari belum dikerjakan sampai semua sesuai; kartu hasil kerja; dosen hanya membaca). Dicek juga di browser dengan data paket (pengadaan, opname, retur, dasbor sebagai Pimpinan, semua cetak, panel kunci jawaban dosen).
+
 ## Pembagian langkah
 
 | Langkah | Isi |
@@ -356,6 +370,6 @@ Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DA
 | 15-2 ✅ | Backend inti: data barang/pemasok/lokasi, bets & kartu stok, FEFO/FIFO, penerimaan dari pesanan, permintaan → persetujuan → kirim → terima, pemakaian, paket data, test bukti praktik |
 | 15-3 ✅ | Tampilan inti: Data Barang & Pemasok, Stok + Kartu Stok, Penerimaan, Permintaan & Distribusi (+ cetak) |
 | 15-4 ✅ | Backend lanjutan: usulan unit, rencana kebutuhan, pesanan, stok opname, tahan/retur/pemusnahan, dasbor & laporan bulanan |
-| 15-5 | Tampilan lanjutan + kunci jawaban dosen + hasil kerja |
+| 15-5 ✅ | Tampilan lanjutan + kunci jawaban dosen + hasil kerja |
 
 [← Daftar ERD](README.md)
