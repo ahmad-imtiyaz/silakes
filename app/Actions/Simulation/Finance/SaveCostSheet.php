@@ -24,7 +24,8 @@ use Illuminate\Support\Facades\DB;
  * Bagian Keuangan menyusun lembar biaya satu jenis layanan pada satu pusat biaya dan bulan
  * (dokumen Bu Arum: "Catat biaya langsung, biaya bersama, dasar alokasi, periode, serta volume
  * layanan"). Volume bisa diambil dari layanan selesai U-01 atau diisi manual dengan keterangan;
- * baris pemakaian barang selalu dihitung ulang dari kartu stok U-05C agar asal angkanya terlacak.
+ * baris pemakaian barang selalu dihitung ulang dari kartu stok U-05C, dan baris lembur dari rekap lembur
+ * U-05A yang diteruskan, agar asal angkanya terlacak.
  */
 class SaveCostSheet
 {
@@ -197,6 +198,7 @@ class SaveCostSheet
 
         $lines = [];
         $hasUsage = false;
+        $hasOvertime = false;
 
         foreach ($rows as $index => $row) {
             $row = (array) $row;
@@ -208,7 +210,19 @@ class SaveCostSheet
             $meta = null;
 
             if ($source === CostLineSource::Overtime) {
-                throw new BusinessRuleException("Baris {$no}: penarikan lembur disetujui dibuat bersama modul SDM (U-05A). Untuk sementara isi biaya tenaga secara manual.");
+                if ($kind !== CostLineKind::Direct || $hasOvertime) {
+                    throw new BusinessRuleException('Lembur disetujui ditarik sebagai satu baris biaya langsung.');
+                }
+
+                $overtime = $this->sources->overtime($center, $start);
+                if ($overtime->isEmpty()) {
+                    throw new BusinessRuleException("Tidak ada lembur yang diteruskan Bagian SDM untuk {$center->name} pada {$start->translatedFormat('F Y')}.");
+                }
+
+                $hasOvertime = true;
+                $amount = $overtime->amount;
+                $description ??= 'Lembur pegawai (U-05A)';
+                $meta = ['numbers' => $overtime->numbers, 'hours' => $overtime->hours, 'count' => $overtime->requests, 'period' => $start->format('Y-m')];
             }
 
             if ($source === CostLineSource::StockUsage) {

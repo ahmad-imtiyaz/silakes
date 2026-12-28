@@ -82,6 +82,50 @@ final class HrRules
         return $date;
     }
 
+    /** Jam isian (HH:MM) yang wajib diisi, dikembalikan dalam menit sejak tengah malam. */
+    public static function time(mixed $value, string $label): int
+    {
+        $value = trim((string) $value);
+
+        if (preg_match('/^([01]\d|2[0-3])[:.]([0-5]\d)(:00)?$/', $value, $match) !== 1) {
+            throw new BusinessRuleException("Isi {$label} dengan jam yang benar (JJ:MM).");
+        }
+
+        return (int) $match[1] * 60 + (int) $match[2];
+    }
+
+    /** Menit sejak tengah malam → "HH:MM:00" untuk kolom jam. */
+    public static function timeString(int $minutes): string
+    {
+        return sprintf('%02d:%02d:00', intdiv($minutes, 60) % 24, $minutes % 60);
+    }
+
+    /** Tanggal + jam isian (Y-m-d H:i, atau dari isian datetime-local Y-m-d\TH:i). Kosong = null bila boleh kosong. */
+    public static function dateTime(mixed $value, string $label, bool $required = true): ?CarbonImmutable
+    {
+        $value = str_replace('T', ' ', trim((string) $value));
+
+        if ($value === '') {
+            if ($required) {
+                throw new BusinessRuleException("Isi {$label}.");
+            }
+
+            return null;
+        }
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value) === 1) {
+            $value = substr($value, 0, 16); // detik diabaikan
+        }
+
+        $date = preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $value) === 1 ? CarbonImmutable::createFromFormat('!Y-m-d H:i', $value) : null;
+
+        if (! $date instanceof CarbonImmutable || $date->format('Y-m-d H:i') !== $value) {
+            throw new BusinessRuleException("Isi {$label} dengan tanggal dan jam yang benar.");
+        }
+
+        return $date;
+    }
+
     /** Angka isian dalam batas; kosong/bukan angka ditolak. */
     public static function number(mixed $value, string $label, float $min, float $max): float
     {

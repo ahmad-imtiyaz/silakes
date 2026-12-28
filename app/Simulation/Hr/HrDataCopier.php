@@ -2,12 +2,21 @@
 
 namespace App\Simulation\Hr;
 
+use App\Enums\AttendanceSource;
+use App\Enums\HrRequestStatus;
 use App\Enums\JobDescriptionStatus;
+use App\Enums\ShiftStatus;
 use App\Enums\VerificationStatus;
 use App\Models\Simulation\SimCostCenter;
 use App\Models\Simulation\SimEmployee;
+use App\Models\Simulation\SimEmployeeAttendance;
 use App\Models\Simulation\SimEmployeeDocument;
 use App\Models\Simulation\SimJobDescription;
+use App\Models\Simulation\SimLeaveRequest;
+use App\Models\Simulation\SimOvertimeRequest;
+use App\Models\Simulation\SimShift;
+use App\Models\Simulation\SimShiftRequirement;
+use App\Models\Simulation\SimShiftType;
 use App\Models\SimWorkspace;
 use App\Simulation\SimNumberGenerator;
 use Carbon\CarbonImmutable;
@@ -15,8 +24,13 @@ use Carbon\CarbonImmutable;
 /**
  * Menyalin data SDM U-05A dari paket data ke workspace (dipanggil SimWorkspaceSeeder SETELAH data
  * keuangan, karena pegawai ditautkan ke pusat biaya): pusat biaya pegawai, register dokumen pegawai,
- * dan uraian jabatan contoh yang sudah disetujui. Tanggal dokumen di paket ditulis relatif terhadap
- * saat data dimuat (mis. SIP yang kedaluwarsa 10 hari lalu), jadi jebakannya selalu terlihat.
+ * uraian jabatan contoh yang sudah disetujui, jenis & kebutuhan shift, jadwal dinas, cuti, presensi
+ * tiruan, dan lembur. Tanggal di paket ditulis relatif terhadap saat data dimuat (mis. SIP yang
+ * kedaluwarsa 10 hari lalu, jadwal 2 minggu sebelum sampai 2 minggu sesudah), jadi jebakannya selalu terlihat.
+ *
+ * Presensi "mesin" dibuat untuk penugasan yang sudah dimulai (jam pulang hanya bila shift sudah selesai);
+ * cuti yang disetujui dari paket TIDAK mengosongkan jadwal (jebakan leave_conflict: jadwal dibuat sebelum
+ * cuti disetujui).
  */
 class HrDataCopier
 {
@@ -75,6 +89,158 @@ class HrDataCopier
                 'submitted_at' => $decidedAt,
                 'decided_at' => $decidedAt,
                 'decision_note' => 'Uraian jabatan awal dari paket data (simulasi).',
+            ]);
+        }
+
+        $this->copySchedule($workspace, $payload, $units, $employees->all(), $today);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, int>  $units
+     * @param  array<string, int>  $employees  nomor pegawai => id
+     */
+    private function copySchedule(SimWorkspace $workspace, array $payload, array $units, array $employees, CarbonImmutable $today): void
+    {
+        $types = [];
+        foreach ($this->rows($payload, 'shift_types') as $position => $row) {
+            $types[$row['code']] = SimShiftType::query()->create([
+                'code' => $row['code'],
+                'name' => $row['name'],
+                'starts_at' => $row['starts_at'].':00',
+                'ends_at' => $row['ends_at'].':00',
+                'position' => $position + 1,
+            ]);
+        }
+
+        if ($types === []) {
+            return; // paket tanpa jadwal dinas
+        }
+
+        foreach ($this->rows($payload, 'shift_requirements') as $row) {
+            if (isset($units[$row['unit']], $types[$row['shift']])) {
+                SimShiftRequirement::query()->create([
+                    'sim_service_unit_id' => $units[$row['unit']],
+                    'sim_shift_type_id' => $types[$row['shift']]->id,
+                    'profession' => $row['profession'],
+                    'required_count' => (int) $row['count'],
+                    'competency' => $row['competency'] ?? null,
+                ]);
+            }
+        }
+
+        $exceptions = [];
+        foreach ($this->rows($payload, 'attendance_exceptions') as $row) {
+            $exceptions[$row['employee'].'|'.(int) $row['day']] = $row;
+        }
+
+        $now = CarbonImmutable::now();
+        $attendances = [];
+
+        foreach ($this->rows($payload, 'shift_roster') as $index => $row) {
+            if (! isset($units[$row['unit']], $types[$row['shift']], $employees[$row['employee']])) {
+                continue;
+            }
+
+            $date = $today->addDays((int) $row['day']);
+            $type = $types[$row['shift']];
+            $shift = SimShift::query()->create([
+                'sim_service_unit_id' => $units[$row['unit']],
+                'sim_employee_id' => $employees[$row['employee']],
+                'sim_shift_type_id' => $type->id,
+                'shift_date' => $date->toDateString(),
+                'status' => ShiftStatus::Assigned,
+            ]);
+
+            [$start, $end] = $type->window($date);
+            $exception = $exceptions[$row['employee'].'|'.(int) $row['day']] ?? null;
+            $kind = $exception['kind'] ?? null;
+
+            if ($start->gt($now) || $kind === 'absent') {
+                continue;
+            }
+
+            $clockIn = $kind === 'late' ? $start->addMinutes((int) $exception['minutes']) : $start->subMinutes(4 + ($index * 7) % 11);
+            $clockOut = $kind === 'early' ? $end->subMinutes((int) $exception['minutes']) : $end->addMinutes(($index * 5) % 9);
+
+            if ($clockIn->gt($now)) {
+                continue;
+            }
+
+            $attendances[] = [
+                'sim_workspace_id' => $workspace->id,
+                'sim_employee_id' => $employees[$row['employee']],
+                'sim_shift_id' => $shift->id,
+                'work_date' => $date->toDateString(),
+                'clock_in' => $clockIn->toDateTimeString(),
+                'clock_out' => $kind === 'no_clock_out' || $clockOut->gt($now) ? null : $clockOut->toDateTimeString(),
+                'source' => AttendanceSource::Machine->value,
+                'created_at' => $now->toDateTimeString(),
+                'updated_at' => $now->toDateTimeString(),
+            ];
+        }
+
+        foreach (array_chunk($attendances, 200) as $chunk) {
+            SimEmployeeAttendance::query()->insert($chunk);
+        }
+
+        foreach ($this->rows($payload, 'leave_requests') as $row) {
+            if (! isset($employees[$row['employee']])) {
+                continue;
+            }
+
+            $start = $today->addDays((int) $row['start_day']);
+            $end = $today->addDays((int) $row['end_day']);
+            $requestedAt = $start->subDays(10)->setTime(8, 0)->min($now->subDays(2));
+            $approved = ($row['status'] ?? 'submitted') === HrRequestStatus::Approved->value;
+
+            SimLeaveRequest::query()->create([
+                'leave_number' => $this->numbers->hrNumber($workspace, 'CT'),
+                'sim_employee_id' => $employees[$row['employee']],
+                'leave_type' => $row['type'],
+                'start_date' => $start->toDateString(),
+                'end_date' => $end->toDateString(),
+                'days' => (int) $start->diffInDays($end) + 1,
+                'reason' => $row['reason'],
+                'status' => $row['status'] ?? HrRequestStatus::Submitted->value,
+                'requested_at' => $requestedAt,
+                'decided_at' => $approved ? $requestedAt->addDay() : null,
+                'decision_note' => $approved ? 'Disetujui Kepala Unit (data paket, simulasi).' : null,
+            ]);
+        }
+
+        $rates = SimEmployee::query()->pluck('overtime_rate', 'id');
+
+        foreach ($this->rows($payload, 'overtime_requests') as $row) {
+            if (! isset($employees[$row['employee']])) {
+                continue;
+            }
+
+            $date = ($row['month'] ?? null) === 'previous'
+                ? $today->subMonthNoOverflow()->startOfMonth()->addDays((int) $row['day'] - 1)
+                : $today->addDays((int) ($row['day_offset'] ?? 0));
+            [$startHour, $startMinute] = array_map(intval(...), explode(':', $row['start']));
+            [$endHour, $endMinute] = array_map(intval(...), explode(':', $row['end']));
+            $minutes = ($endHour * 60 + $endMinute) - ($startHour * 60 + $startMinute);
+            $hours = round(($minutes > 0 ? $minutes : $minutes + 1440) / 60, 2);
+            $approved = ($row['status'] ?? 'submitted') === HrRequestStatus::Approved->value;
+            $rate = (float) ($rates[$employees[$row['employee']]] ?? 0);
+            $requestedAt = $date->setTime(20, 0)->min($now->subHour());
+
+            SimOvertimeRequest::query()->create([
+                'overtime_number' => $this->numbers->hrNumber($workspace, 'LB'),
+                'sim_employee_id' => $employees[$row['employee']],
+                'work_date' => $date->toDateString(),
+                'start_time' => $row['start'].':00',
+                'end_time' => $row['end'].':00',
+                'hours' => $hours,
+                'reason' => $row['reason'],
+                'hourly_rate' => $approved ? $rate : null,
+                'amount' => $approved ? round($hours * $rate, 2) : null,
+                'status' => $row['status'] ?? HrRequestStatus::Submitted->value,
+                'requested_at' => $requestedAt,
+                'decided_at' => $approved ? $requestedAt->addDay()->setTime(10, 0)->min($now) : null,
+                'decision_note' => $approved ? 'Disetujui Kepala Unit (data paket, simulasi).' : null,
             ]);
         }
     }

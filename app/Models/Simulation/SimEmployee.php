@@ -79,4 +79,28 @@ class SimEmployee extends Model
     {
         return $this->hasMany(SimEmployeeDocument::class, 'sim_employee_id');
     }
+
+    /**
+     * @return HasMany<SimShift, $this>
+     */
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(SimShift::class, 'sim_employee_id');
+    }
+
+    /**
+     * @return HasMany<SimLeaveRequest, $this>
+     */
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(SimLeaveRequest::class, 'sim_employee_id');
+    }
+
+    /**
+     * @return HasMany<SimOvertimeRequest, $this>
+     */
+    public function overtimeRequests(): HasMany
+    {
+        return $this->hasMany(SimOvertimeRequest::class, 'sim_employee_id');
+    }
 }

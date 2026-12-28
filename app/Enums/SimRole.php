@@ -39,9 +39,10 @@ enum SimRole: string
     case Procurement = 'procurement';
     case Approver = 'approver';
 
-    // U-05A SDM (docs/erd/13-u05a-sdm.md). Peran Pegawai ditambahkan bersama cuti & lembur (langkah 17-4).
+    // U-05A SDM (docs/erd/13-u05a-sdm.md).
     case HrOfficer = 'hr_officer';
     case UnitHead = 'unit_head';
+    case Employee = 'employee';
 
     public function label(): string
     {
@@ -64,6 +65,7 @@ enum SimRole: string
             self::Approver => 'Pemberi Persetujuan',
             self::HrOfficer => 'Bagian SDM',
             self::UnitHead => 'Kepala Unit',
+            self::Employee => 'Pegawai',
         };
     }
 
@@ -76,7 +78,7 @@ enum SimRole: string
             self::FrontDesk, self::Admission, self::Ancillary => 'U-01',
             self::Cashier, self::FinanceOfficer => 'U-05',
             self::PharmacyWarehouse, self::GeneralWarehouse, self::RequestingUnit, self::Procurement, self::Approver => 'U-05',
-            self::HrOfficer, self::UnitHead => 'U-05',
+            self::HrOfficer, self::UnitHead, self::Employee => 'U-05',
             self::MedicalRecords, self::Coder, self::CareProvider => 'U-02',
             self::DataOperator, self::Analyst, self::Executive => 'U-03',
         };
@@ -103,17 +105,20 @@ enum SimRole: string
             // Pemisahan tugas impor U-03: operator memasukkan & mengoreksi, analis memverifikasi.
             self::DataOperator => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::ImportData, SimAbility::ExchangeData],
             self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::VerifyImport],
-            // Pimpinan juga mengesahkan uraian jabatan U-05A (keputusan user 28 Des 2026).
-            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ViewHrPlanning, SimAbility::ApproveJobDescriptions],
+            // Pimpinan juga mengesahkan uraian jabatan U-05A (keputusan user 28 Des 2026) dan melihat dasbor ketenagaan.
+            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ViewHrPlanning, SimAbility::ApproveJobDescriptions, SimAbility::ViewHrDashboard],
             // U-05C: yang mencatat tidak menyetujui transaksinya sendiri (keputusan user 28 Des 2026).
             self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::ViewInventoryDashboard],
             self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ViewInventoryDashboard],
             self::RequestingUnit => [SimAbility::ViewStock, SimAbility::RequestStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ProposeBudget],
             self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance],
             self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ApproveFinance, SimAbility::ApprovePaymentCorrection],
-            // U-05A: Bagian SDM menyusun, Pimpinan mengesahkan uraian jabatan; Kepala Unit (17-2) baru membaca.
-            self::HrOfficer => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ManageEmployees, SimAbility::ManageJobDescriptions, SimAbility::ManageWorkload],
-            self::UnitHead => [SimAbility::ViewHr, SimAbility::ViewHrPlanning],
+            // U-05A: Bagian SDM menyusun & mengoreksi, Pimpinan mengesahkan uraian jabatan, Pegawai mengajukan
+            // cuti/lembur, Kepala Unit menyusun jadwal dan memutuskan cuti/lembur (keputusan user 28 Des 2026).
+            self::HrOfficer => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ManageEmployees, SimAbility::ManageJobDescriptions, SimAbility::ManageWorkload,
+                SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ManageAttendance, SimAbility::ViewHrDashboard],
+            self::UnitHead => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ApproveLeave, SimAbility::ViewHrDashboard],
+            self::Employee => [SimAbility::ViewSchedule, SimAbility::ViewAttendance, SimAbility::RequestLeave],
         };
     }
 

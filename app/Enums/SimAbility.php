@@ -69,6 +69,13 @@ enum SimAbility: string
     case ManageJobDescriptions = 'manage_job_descriptions';
     case ApproveJobDescriptions = 'approve_job_descriptions';
     case ManageWorkload = 'manage_workload';
+    case ViewSchedule = 'view_schedule';
+    case ManageSchedule = 'manage_schedule';
+    case ViewAttendance = 'view_attendance';
+    case ManageAttendance = 'manage_attendance';
+    case RequestLeave = 'request_leave';
+    case ApproveLeave = 'approve_leave';
+    case ViewHrDashboard = 'view_hr_dashboard';
 
     public function label(): string
     {
@@ -118,6 +125,13 @@ enum SimAbility: string
             self::ManageJobDescriptions => 'menyusun dan mengajukan uraian jabatan',
             self::ApproveJobDescriptions => 'menyetujui atau menolak uraian jabatan',
             self::ManageWorkload => 'menyusun dan memfinalisasi analisis beban kerja',
+            self::ViewSchedule => 'melihat jadwal dinas, kebutuhan shift, dan daftar kekosongan',
+            self::ManageSchedule => 'menyusun jadwal dinas dan menunjuk pengganti',
+            self::ViewAttendance => 'melihat kehadiran, pengajuan cuti dan lembur, serta rekapnya',
+            self::ManageAttendance => 'mengoreksi kehadiran dan meneruskan rekap lembur ke keuangan',
+            self::RequestLeave => 'mengajukan cuti dan lembur atas nama pegawai fiktif',
+            self::ApproveLeave => 'menyetujui atau menolak cuti dan lembur',
+            self::ViewHrDashboard => 'melihat dasbor ketenagaan dan laporan SDM per periode',
         };
     }
 
@@ -134,7 +148,8 @@ enum SimAbility: string
             self::ViewFinance, self::ManageFinanceSetup, self::ProposeBudget, self::ManageSupplierInvoices, self::ApproveFinance,
             self::RequestBillAdjustment, self::ManageCostSheets, self::ViewReconciliation, self::ManageReconciliation => 'Keuangan (U-05B)',
             self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard => 'Logistik (U-05C)',
-            self::ViewHr, self::ViewHrPlanning, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload => 'SDM (U-05A)',
+            self::ViewHr, self::ViewHrPlanning, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload,
+            self::ViewSchedule, self::ManageSchedule, self::ViewAttendance, self::ManageAttendance, self::RequestLeave, self::ApproveLeave, self::ViewHrDashboard => 'SDM (U-05A)',
         };
     }
 }

@@ -412,7 +412,7 @@ describe('lembar biaya layanan', function () {
             ->and(fn () => faSaveSheet($this->ws, ['lines' => [$shared + ['allocation_base' => 'Luas', 'base_value' => 120, 'base_total' => 100]]]))->toThrow(BusinessRuleException::class, 'tidak boleh melebihi')
             ->and(fn () => faSaveSheet($this->ws, ['lines' => [['kind' => 'direct', 'description' => 'Reagen', 'amount' => 0]]]))->toThrow(BusinessRuleException::class, 'lebih dari nol')
             ->and(fn () => faSaveSheet($this->ws, ['lines' => [['kind' => 'direct', 'description' => 'Reagen', 'amount' => 10, 'sim_account_id' => SimAccount::query()->where('code', '4.1.03')->value('id')]]]))->toThrow(BusinessRuleException::class, 'akun belanja')
-            ->and(fn () => faSaveSheet($this->ws, ['lines' => [['kind' => 'direct', 'source' => 'overtime', 'description' => 'Lembur', 'amount' => 10]]]))->toThrow(BusinessRuleException::class, 'U-05A')
+            ->and(fn () => faSaveSheet($this->ws, ['lines' => [['kind' => 'direct', 'source' => 'overtime', 'description' => 'Lembur', 'amount' => 10]]]))->toThrow(BusinessRuleException::class, 'Tidak ada lembur yang diteruskan Bagian SDM')
             ->and(fn () => faSaveSheet($this->ws, ['lines' => [['kind' => 'direct', 'source' => 'stock_usage']], 'period' => '2026-06']))->toThrow(BusinessRuleException::class, 'Tidak ada pemakaian');
 
         $draft = faSaveSheet($this->ws, ['volume' => null, 'volume_note' => null]);

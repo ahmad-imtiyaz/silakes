@@ -11,11 +11,39 @@ namespace App\Simulation\Datasets;
  * (PGW-022 tidak aktif karena tugas belajar) → kurang 2. Uraian jabatan Perekam Medis Pelaksana belum
  * ada (disusun mahasiswa); contoh lengkap yang sudah disetujui: Perawat Pelaksana IGD.
  *
- * Jebakan expired_license: SIP perawat IGD Fitri Handayani (PGW-017) sudah kedaluwarsa 10 hari.
- * Tanggal dokumen ditulis relatif terhadap saat data workspace dimuat (issued_days_ago, expires_in_days).
+ * Jebakan expired_license: SIP perawat IGD Fitri Handayani (PGW-017) sudah kedaluwarsa 10 hari, tetapi ia
+ * masih terjadwal. Jebakan leave_conflict: cuti Hadi Susanto (PGW-018) sudah disetujui, tetapi jadwalnya
+ * belum diperbarui. Bukti praktik cuti: cuti tahunan 2 hari Bagus Prakoso (PGW-014) menunggu persetujuan,
+ * dengan 2 shift Malam pada tanggal itu.
+ *
+ * Tanggal ditulis relatif terhadap saat data workspace dimuat: dokumen (issued_days_ago, expires_in_days),
+ * jadwal dinas 4 minggu (day = selisih hari dari tanggal muat, -14 sampai +13), cuti (start_day/end_day),
+ * presensi tiruan (dibuat untuk shift yang sudah dimulai), dan lembur (bulan lalu / hari ke-n dari tanggal muat).
  */
 final class RsuHrData
 {
+    /** Jadwal dinas: 2 minggu sebelum sampai 2 minggu sesudah tanggal muat (28 hari). */
+    public const ROSTER_FROM_DAY = -14;
+
+    public const ROSTER_DAYS = 28;
+
+    /** Perawat IGD (7 orang, 6 bertugas per hari: 2 Pagi, 2 Siang, 2 Malam, 1 libur bergilir). */
+    private const IGD_NURSES = ['PGW-013', 'PGW-014', 'PGW-015', 'PGW-016', 'PGW-017', 'PGW-018', 'PGW-019'];
+
+    private const NURSE_PATTERN = ['P', 'P', 'S', 'S', 'M', 'M', null];
+
+    /** Dokter jaga IGD (3 orang, satu per shift, urutan Pagi → Malam → Siang agar tidak sambung Malam → Pagi). */
+    private const IGD_DOCTORS = ['PGW-005', 'PGW-011', 'PGW-012'];
+
+    /**
+     * Perekam medis yang dijadwalkan di Unit Rekam Medis (Pagi/Siang bergantian). PGW-021 belum dijadwalkan
+     * karena SIP-nya masih menunggu verifikasi; PGW-022 tidak aktif.
+     */
+    private const RM_STAFF = ['PGW-008', 'PGW-020'];
+
+    /** Contoh daftar kekosongan: shift Malam IGD hari ke-2 sengaja kurang satu perawat. */
+    private const VACANCY = ['day' => 2, 'unit' => 'IGD', 'shift' => 'M', 'employee' => 'PGW-016'];
+
     /** Profesi yang wajib STR & SIP. */
     private const LICENSED = ['Dokter umum', 'Dokter spesialis anak', 'Dokter spesialis penyakit dalam', 'Perawat', 'Perekam medis', 'Analis laboratorium', 'Radiografer', 'Apoteker', 'Tenaga teknis kefarmasian'];
 
@@ -93,6 +121,38 @@ final class RsuHrData
                 'late_tolerance_minutes' => 15,
                 'document_reminder_days' => 90,
             ],
+            'shift_types' => [
+                ['code' => 'P', 'name' => 'Pagi', 'starts_at' => '07:00', 'ends_at' => '14:00'],
+                ['code' => 'S', 'name' => 'Siang', 'starts_at' => '14:00', 'ends_at' => '21:00'],
+                ['code' => 'M', 'name' => 'Malam', 'starts_at' => '21:00', 'ends_at' => '07:00'],
+            ],
+            'shift_requirements' => self::shiftRequirements(),
+            'shift_roster' => self::roster(),
+            'leave_requests' => [
+                // Riwayat: cuti tahunan yang sudah diambil (mengurangi sisa jatah tahun itu).
+                ['employee' => 'PGW-015', 'type' => 'annual', 'start_day' => -45, 'end_day' => -43, 'status' => 'approved', 'reason' => 'Cuti tahunan bersama keluarga (fiktif).'],
+                // Jebakan leave_conflict: sudah disetujui, tetapi jadwal hari itu belum diperbarui (B-2).
+                ['employee' => 'PGW-018', 'type' => 'important', 'start_day' => 6, 'end_day' => 6, 'status' => 'approved', 'reason' => 'Menghadiri pernikahan saudara kandung (fiktif).'],
+                // Bukti praktik: menunggu persetujuan Kepala Unit; 2 shift Malam pada tanggal itu.
+                ['employee' => 'PGW-014', 'type' => 'annual', 'start_day' => 3, 'end_day' => 4, 'status' => 'submitted', 'reason' => 'Acara keluarga di luar kota (fiktif).'],
+            ],
+            // Presensi "mesin" tiruan: semua shift yang sudah dimulai tercatat tepat waktu, kecuali yang di bawah.
+            'attendance_exceptions' => [
+                ['employee' => 'PGW-019', 'day' => -3, 'kind' => 'late', 'minutes' => 25],
+                ['employee' => 'PGW-011', 'day' => -6, 'kind' => 'late', 'minutes' => 40],
+                ['employee' => 'PGW-020', 'day' => -2, 'kind' => 'late', 'minutes' => 20],
+                ['employee' => 'PGW-013', 'day' => -5, 'kind' => 'early', 'minutes' => 45],
+                ['employee' => 'PGW-008', 'day' => -2, 'kind' => 'no_clock_out'],
+                ['employee' => 'PGW-016', 'day' => -7, 'kind' => 'absent'],
+            ],
+            'overtime_requests' => [
+                // Bulan lalu: sudah disetujui, rekapnya belum diteruskan (IGD → PB-04; bukan Laboratorium).
+                ['employee' => 'PGW-014', 'month' => 'previous', 'day' => 5, 'start' => '14:00', 'end' => '17:00', 'status' => 'approved', 'reason' => 'Menangani lonjakan pasien IGD (fiktif).'],
+                ['employee' => 'PGW-016', 'month' => 'previous', 'day' => 9, 'start' => '21:00', 'end' => '23:00', 'status' => 'approved', 'reason' => 'Menunggu perawat pengganti shift Malam (fiktif).'],
+                ['employee' => 'PGW-005', 'month' => 'previous', 'day' => 12, 'start' => '07:00', 'end' => '09:30', 'status' => 'approved', 'reason' => 'Menyelesaikan penanganan pasien rujukan (fiktif).'],
+                // Kemarin: menunggu persetujuan Kepala Unit (setelah shift Pagi PGW-015).
+                ['employee' => 'PGW-015', 'day_offset' => -1, 'start' => '14:00', 'end' => '16:00', 'status' => 'submitted', 'reason' => 'Membantu serah terima pasien rujukan (fiktif).'],
+            ],
             'professions' => array_map(fn (string $name) => [
                 'name' => $name,
                 'requires_license' => in_array($name, self::LICENSED, true),
@@ -156,6 +216,61 @@ final class RsuHrData
     }
 
     /**
+     * Kebutuhan shift: IGD tiap shift 2 perawat bersertifikat BTCLS + 1 dokter umum; Unit Rekam Medis
+     * Pagi dan Siang masing-masing 1 perekam medis.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function shiftRequirements(): array
+    {
+        $rows = [];
+        foreach (['P', 'S', 'M'] as $shift) {
+            $rows[] = ['unit' => 'IGD', 'shift' => $shift, 'profession' => 'Perawat', 'count' => 2, 'competency' => 'BTCLS'];
+            $rows[] = ['unit' => 'IGD', 'shift' => $shift, 'profession' => 'Dokter umum', 'count' => 1];
+        }
+
+        foreach (['P', 'S'] as $shift) {
+            $rows[] = ['unit' => 'RM', 'shift' => $shift, 'profession' => 'Perekam medis', 'count' => 1];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Jadwal dinas 28 hari (day = selisih hari dari tanggal muat). Perawat IGD bergilir P, P, S, S, M, M,
+     * libur; dokter jaga IGD bergilir Pagi → Malam → Siang; perekam medis Pagi/Siang bergantian.
+     *
+     * @return list<array{day: int, unit: string, shift: string, employee: string}>
+     */
+    public static function roster(): array
+    {
+        $rows = [];
+
+        for ($index = 0; $index < self::ROSTER_DAYS; $index++) {
+            $day = self::ROSTER_FROM_DAY + $index;
+
+            foreach (self::IGD_NURSES as $k => $number) {
+                $shift = self::NURSE_PATTERN[($k + $index) % 7];
+                $skip = $day === self::VACANCY['day'] && $shift === self::VACANCY['shift'] && $number === self::VACANCY['employee'];
+
+                if ($shift !== null && ! $skip) {
+                    $rows[] = ['day' => $day, 'unit' => 'IGD', 'shift' => $shift, 'employee' => $number];
+                }
+            }
+
+            foreach (self::IGD_DOCTORS as $j => $number) {
+                $rows[] = ['day' => $day, 'unit' => 'IGD', 'shift' => ['P', 'S', 'M'][(($j - $index) % 3 + 3) % 3], 'employee' => $number];
+            }
+
+            foreach (self::RM_STAFF as $j => $number) {
+                $rows[] = ['day' => $day, 'unit' => 'RM', 'shift' => ($index + $j) % 2 === 0 ? 'P' : 'S', 'employee' => $number];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
      * Register dokumen: ijazah semua pegawai; STR (tanpa tanggal akhir) & SIP untuk profesi berizin;
      * kontrak kerja untuk pegawai bukan tetap; sertifikat BTCLS perawat IGD. Pengecualian sengaja:
      * SIP PGW-017 kedaluwarsa (jebakan), SIP PGW-015 & BTCLS PGW-016 segera berakhir, SIP PGW-021 belum
@@ -214,6 +329,13 @@ final class RsuHrData
                 'document_type' => 'sip',
                 'message' => 'SIP perawat IGD Fitri Handayani (PGW-017) sudah kedaluwarsa 10 hari. Ia tidak boleh dijadwalkan bertugas sampai SIP baru dicatat dan diverifikasi Bagian SDM.',
             ],
+            [
+                'key' => 'leave_conflict',
+                'unit' => 'U-05A',
+                'employee_number' => 'PGW-018',
+                'day' => 6,
+                'message' => 'Cuti Hadi Susanto (PGW-018) pada hari ke-6 sudah disetujui, tetapi jadwal shift Malam IGD hari itu belum diperbarui. Shift itu harus ditandai benturan B-2 dan diisi pengganti.',
+            ],
         ];
     }
 
@@ -231,6 +353,12 @@ final class RsuHrData
             ],
             'job_description' => ['position' => 'Perekam Medis Pelaksana', 'unit' => 'RM'],
             'employees' => ['total' => 28, 'active' => 27],
+            // Bukti praktik cuti: setelah disetujui, 2 shift Malam PGW-014 menjadi "perlu pengganti".
+            'leave_case' => ['employee_number' => 'PGW-014', 'leave_type' => 'annual', 'start_day' => 3, 'end_day' => 4, 'days' => 2, 'shifts' => 2, 'unit' => 'IGD'],
+            'vacancy' => ['day' => self::VACANCY['day'], 'unit' => 'IGD', 'shift' => 'M', 'profession' => 'Perawat', 'missing' => 1],
+            // Lembur bulan lalu: 3 jam × Rp35.000 + 2 jam × Rp35.000 + 2,5 jam × Rp100.000.
+            'overtime_recap' => ['month' => 'previous', 'cost_center' => 'PB-04', 'requests' => 3, 'hours' => 7.5, 'amount' => 425000],
+            'attendance' => ['late' => 3, 'early' => 1, 'incomplete' => 1, 'absent' => 1],
         ];
     }
 }

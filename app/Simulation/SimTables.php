@@ -98,6 +98,13 @@ final class SimTables
             'sim_job_descriptions',
             'sim_workload_analyses',
             'sim_workload_activities',
+            'sim_shift_types',
+            'sim_shift_requirements',
+            'sim_leave_requests',
+            'sim_shifts',
+            'sim_employee_attendances',
+            'sim_overtime_recaps',
+            'sim_overtime_requests',
             // Penomoran
             'sim_number_sequences',
         ];

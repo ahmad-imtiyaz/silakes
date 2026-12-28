@@ -2,7 +2,7 @@
 
 > Langkah 17. Acuan: dokumen Bu Arum (bagian **U-05A Manajemen SDM**: paragraf pembuka, tabel 7 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-05A ke U-05B**; uji penerimaan **U-05**; sumber rujukan *Permenkes 13 Tahun 2025, bagian Analisis Beban Kerja Kesehatan*), `AGENT.md` §4.2 & §5.5 (U-05A), rancangan Tahap 1 `03-simulasi-data-induk.md` (tabel `sim_employees`), rancangan keuangan `12-u05b-keuangan-lanjutan.md` (lembar biaya, pusat biaya).
 > Status: **disetujui user 28 Des 2026** (empat keputusan ✅). Keputusan: rumus ABK = **pola ABK Kes** (SBK, FTP, STP); pegawai fiktif **dipilih saat mengajukan**; cuti & lembur disetujui **Kepala Unit** saja; uraian jabatan disetujui **Pimpinan**.
-> Pembangunan: **17-2 backend inti** dan **17-3 tampilan inti selesai** (lihat *Catatan pembangunan 17-2* dan *17-3*). Berikutnya 17-4 backend lanjutan (jadwal, kehadiran, cuti, lembur, rekap ke keuangan, dasbor) → 17-5 tampilan lanjutan.
+> Pembangunan: **17-2 backend inti**, **17-3 tampilan inti**, dan **17-4 backend lanjutan selesai** (lihat *Catatan pembangunan 17-2*, *17-3*, dan *17-4*). Berikutnya 17-5 tampilan lanjutan (Jadwal & Shift; Kehadiran, Cuti & Lembur; Dasbor Ketenagaan; tombol tarik lembur di lembar biaya; kunci jawaban).
 
 ## Gambaran singkat
 
@@ -355,7 +355,7 @@ erDiagram
   - uraian jabatan Perekam Medis Pelaksana disetujui;
   - cuti perawat IGD diputuskan dan 2 shift terisi pengganti;
   - dua jebakan selesai;
-  - rekap lembur bulan lalu diteruskan dengan total Rp… (dihitung dari paket).
+  - rekap lembur bulan lalu diteruskan dengan total **Rp425.000** (7,5 jam, pusat biaya IGD).
 
 ## Tambahan di luar teks (disebut terang-terangan)
 
@@ -496,6 +496,105 @@ Semua layar memakai layout simulasi (banner label). Semua cetak dan ekspor memua
   - cetak daftar pegawai.
 
   Tampilan diperiksa di browser (Bagian SDM dan Pimpinan) pada salinan database.
+
+## Catatan pembangunan 17-4 (backend lanjutan)
+
+- **Tabel baru** (migrasi `2026_12_28_000900_create_sim_hr_schedule_tables`):
+  - `sim_shift_types`: jenis shift dan jamnya;
+  - `sim_shift_requirements`: kebutuhan shift per unit;
+  - `sim_shifts`: penugasan, dengan `replaces_shift_id` (pengganti) dan `sim_leave_request_id` (cuti yang membuatnya perlu pengganti);
+  - `sim_employee_attendances`: presensi, dengan `original` (nilai sebelum koreksi pertama);
+  - `sim_leave_requests` (`CT-`), `sim_overtime_requests` (`LB-`), `sim_overtime_recaps` (`RLB-`).
+
+  Semua tabel ikut diarsipkan dan di-reset (`SimTables`).
+- **Enum**: `ShiftStatus`, `ScheduleConflict` (B-1–B-4), `LeaveType`, `HrRequestStatus`, `AttendanceSource`, `AttendanceStatus`.
+- **Peran Pegawai `employee`** ditambahkan.
+- **Tujuh izin baru**:
+
+  | Izin | Pemegang |
+  |---|---|
+  | `view_schedule` | Bagian SDM, Kepala Unit, Pegawai, dosen |
+  | `manage_schedule` | Bagian SDM, Kepala Unit |
+  | `view_attendance` | Bagian SDM, Kepala Unit, Pegawai, dosen |
+  | `manage_attendance` (koreksi kehadiran, teruskan rekap lembur) | Bagian SDM |
+  | `request_leave` (cuti dan lembur) | Pegawai |
+  | `approve_leave` (cuti dan lembur) | Kepala Unit |
+  | `view_hr_dashboard` | Bagian SDM, Kepala Unit, Pimpinan, dosen |
+
+  Pemisahan tugas: yang mengajukan (Pegawai) tidak bisa memutuskan, dan yang memutuskan (Kepala Unit) tidak bisa mengajukan.
+- **Layanan** di `app/Simulation/Hr`:
+  - `ScheduleBoard`: benturan B-1–B-4, daftar kekosongan (`ScheduleVacancy`), dan calon pengganti;
+  - `AttendanceBook`: mencocokkan presensi dengan jadwal (`AttendanceResult`) dan rekap per pegawai (`AttendanceRecapRow`);
+  - `LeaveBalance`: jatah dan sisa cuti tahunan;
+  - `OvertimeRecapBuilder`: lembur yang belum direkap, rincian per pusat biaya dan pegawai, total yang sudah diteruskan;
+  - `HrDashboard`: angka dasbor ketenagaan per bulan.
+- **Action** di `app/Actions/Simulation/Hr`:
+  - `SaveShift` (tugaskan, hapus) dan `ReplaceShift`;
+  - `SubmitLeaveRequest` dan `DecideLeaveRequest`;
+  - `SubmitOvertimeRequest` dan `DecideOvertimeRequest`;
+  - `CorrectAttendance` (koreksi, catat manual);
+  - `ForwardOvertimeRecap`.
+
+  Semuanya tercatat di jejak aktivitas, termasuk peran simulasinya.
+- **Aliran ke U-05B**: `CostSheetSources::overtime()` menjumlahkan semua `RLB-` untuk pusat biaya dan bulan lembar biaya. `SaveCostSheet` kini menerima baris sumber "lembur" (sebelumnya ditolak dengan pesan "menunggu U-05A"), menjadi satu baris biaya langsung "Lembur pegawai (U-05A)" yang merujuk nomor `RLB-`.
+- **Paket data** (tanggal relatif tanggal muat = hari ke-0):
+  - **Jenis shift**: P 07.00–14.00, S 14.00–21.00, M 21.00–07.00.
+  - **Kebutuhan shift**: IGD tiap shift 2 perawat dengan sertifikat BTCLS + 1 dokter umum; Unit Rekam Medis P/S 1 perekam medis.
+  - **Jadwal**: hari −14 sampai +13, 11 penugasan per hari dengan pola bergilir. Penugasan perawat PGW-016 pada Malam hari ke-2 sengaja dikosongkan, sehingga totalnya 307 penugasan.
+  - **Cuti**:
+    - `CT-0001` cuti tahunan PGW-015, 3 hari, disetujui (riwayat; sisa jatah 9 hari);
+    - `CT-0002` cuti alasan penting PGW-018, hari ke-6, disetujui, tetapi jadwalnya belum diperbarui (jebakan `leave_conflict`);
+    - `CT-0003` cuti tahunan PGW-014, hari ke-3–4, menunggu persetujuan, dengan 2 shift Malam (bukti praktik).
+  - **Presensi mesin** dibuat untuk shift yang sudah dimulai. Di dalamnya ada 3 terlambat, 1 pulang cepat, 1 lupa presensi pulang (PGW-008), dan 1 tidak hadir (PGW-016).
+  - **Lembur**: tiga lembur IGD bulan lalu sudah disetujui dan belum direkap (`LB-0001`–`0003`): 7,5 jam, **Rp425.000**, pusat biaya PB-04. Satu lembur kemarin (`LB-0004`) menunggu persetujuan.
+  - **Hasil yang diharapkan** ditambah: `leave_case`, `vacancy`, `overtime_recap`, `attendance`.
+- **Tafsiran** (disebut terang-terangan):
+  1. **Tanggal jadwal**: penugasan dan pengganti hanya untuk hari ini sampai 180 hari ke depan. Jadwal yang sudah lewat menjadi dasar kehadiran, jadi tidak diubah.
+  2. **Hapus penugasan**: hanya untuk penugasan yang belum lewat dan belum berpresensi. Penugasan yang sudah digantikan tidak bisa dihapus. Bila penugasan **pengganti** dihapus, penugasan asalnya kembali "perlu pengganti".
+  3. **Pengganti** harus berprofesi sama. Penugasan berstatus *bertugas* juga bisa diganti, supaya jebakan B-2/B-4 bisa diselesaikan. Calon diurutkan: yang tidak bertugas hari itu lebih dulu, lalu yang unitnya sama, lalu nomor pegawai.
+  4. **B-4** juga menandai profesi yang tidak termasuk kebutuhan shift unit itu. SIP diperiksa untuk profesi yang wajib SIP.
+  5. **Status kehadiran tambahan**: "presensi tidak lengkap" (tidak ada jam pulang setelah shift selesai) dan "sedang berlangsung". Penugasan yang perlu pengganti karena cuti ditampilkan sebagai "cuti", agar cuti terlihat di kehadiran. Shift Malam dicocokkan dengan jendela waktunya, yang melewati tengah malam.
+  6. **Batas koreksi presensi**:
+     - jam masuk wajib, paling jauh 12 jam dari jam mulai shift;
+     - jam pulang setelah jam masuk, paling lama 24 jam;
+     - tidak boleh di masa depan;
+     - catat manual hanya untuk penugasan yang belum punya presensi.
+
+     Nilai mesin yang asli tetap tersimpan meski dikoreksi berkali-kali.
+  7. **Batas cuti**:
+     - tidak lintas tahun;
+     - paling lama 30 hari per pengajuan;
+     - mulai paling awal 30 hari lalu dan paling jauh 1 tahun ke depan;
+     - tidak boleh bertumpuk dengan pengajuan cuti lain yang menunggu atau disetujui.
+
+     Jatah cuti tahunan dihitung per tahun tanggal mulai, dan diperiksa lagi saat disetujui.
+  8. **Batas lembur**:
+     - di luar jam dinas sendiri, dan tidak pada hari cuti;
+     - tidak bertumpuk dengan lembur lain;
+     - 0,5–12 jam dan boleh melewati tengah malam;
+     - tanggal 60 hari lalu sampai 31 hari ke depan.
+
+     Pegawai dengan tarif lembur 0 tidak bisa disetujui lemburnya.
+  9. **Rekap lembur**: bulan berjalan boleh diteruskan, bulan depan tidak. Rekap ditolak bila ada pegawai tanpa pusat biaya. Bulan rekap mengikuti tanggal lembur.
+  10. **Tarik lembur** di lembar biaya menghasilkan satu baris per lembar. Bila disimpan ulang setelah ada `RLB-` baru, angkanya ikut diperbarui.
+  11. **Dasbor**:
+      - sebaran pegawai dan dokumen tindak lanjut menunjukkan keadaan saat ini;
+      - cuti dan kehadiran mengikuti bulan yang dipilih, dan kehadiran hanya menghitung shift yang sudah selesai;
+      - persen hadir = hadir ÷ (jadwal − cuti);
+      - kebutuhan tenaga diambil dari lembar ABK final terbaru per unit dan profesi.
+  12. **Pegawai yang tidak dijadwalkan**: PGW-021, karena SIP-nya masih menunggu verifikasi, dan PGW-022, karena tidak aktif.
+- **Uji**: `tests/Feature/Simulation/U05A/HrScheduleTest.php` (16 uji) mencakup:
+  - isi paket;
+  - benturan B-1–B-4 dan pesan penolakannya;
+  - SIP baru menghapus B-4;
+  - bukti praktik: cuti disetujui → 2 shift perlu pengganti → diisi pengganti, dan jebakan `leave_conflict`;
+  - jatah cuti;
+  - status dan koreksi kehadiran;
+  - lembur;
+  - rekap `RLB-` Rp425.000 → lembar biaya, termasuk rekap susulan;
+  - dasbor.
+
+  Uji U-05B yang menunggu pesan lama sudah disesuaikan.
 
 ## Keputusan (dijawab user 28 Des 2026)
 
