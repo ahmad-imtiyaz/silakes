@@ -101,6 +101,7 @@ Secara teknis: setiap tabel `sim_*` punya kolom `sim_workspace_id`, dan Laravel 
 | [10-u03-pertukaran-data.md](10-u03-pertukaran-data.md) | U-03 demo pertukaran data (pemetaan, penerima tiruan, log pengiriman) + cek kepesertaan JKN tiruan | 2 |
 | [11-u05c-logistik.md](11-u05c-logistik.md) | U-05C manajemen logistik (barang & pemasok, pengadaan, penerimaan, bets & kartu stok FEFO/FIFO, distribusi, opname, retur & penarikan, dasbor) | 2 |
 | [12-u05b-keuangan-lanjutan.md](12-u05b-keuangan-lanjutan.md) | U-05B keuangan lanjutan (akun & pusat biaya, anggaran & realisasi, tagihan & utang pemasok, koreksi rincian tagihan & piutang, lembar biaya / unit cost, rekonsiliasi & laporan) | 2 |
+| [13-u05a-sdm.md](13-u05a-sdm.md) | U-05A manajemen SDM (pegawai & organisasi, uraian jabatan, analisis beban kerja pola ABK Kes, jadwal & shift + pengganti, kehadiran/cuti/lembur + rekap lembur ke keuangan, dokumen & kompetensi, dasbor ketenagaan) | 2 |
 
 ## Yang sengaja belum ada di ERD ini
 
