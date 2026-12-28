@@ -61,6 +61,19 @@ final class SimTables
             'sim_import_rows',
             // U-03 Demo pertukaran data (Tahap 2)
             'sim_exchange_logs',
+            // U-05C Logistik (Tahap 2)
+            'sim_suppliers',
+            'sim_stock_locations',
+            'sim_items',
+            'sim_purchase_orders',
+            'sim_purchase_order_lines',
+            'sim_goods_receipts',
+            'sim_goods_receipt_lines',
+            'sim_stock_batches',
+            'sim_stock_transfers',
+            'sim_stock_transfer_lines',
+            'sim_stock_usages',
+            'sim_stock_movements',
             // Penomoran
             'sim_number_sequences',
         ];

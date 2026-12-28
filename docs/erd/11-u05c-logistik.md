@@ -2,6 +2,7 @@
 
 > Langkah 15. Acuan: dokumen Bu Arum (bagian **U-05C Manajemen Logistik**: paragraf pembuka, tabel 8 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-05C ke U-05B**; uji penerimaan **U-05**), `AGENT.md` §5.5 (U-05C).
 > Status: **disepakati user 28 Des 2026**. Tiga keputusan (✅): **dua peran gudang** (Farmasi dan Umum); rumus rencana kebutuhan memakai **saldo, konsumsi, dan usulan unit**; semua persetujuan oleh **satu peran Pemberi Persetujuan**.
+> Pembangunan: **15-2 backend inti selesai** (lihat *Catatan pembangunan 15-2* di bawah). Berikutnya 15-3 tampilan inti.
 
 ## Gambaran singkat
 
@@ -308,12 +309,27 @@ Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DA
 - Laporan persediaan bulanan: saldo awal + masuk − keluar = saldo akhir, sama dengan kartu stok.
 - Isolasi kelompok, arsip, dan reset memulihkan saldo awal.
 
+## Catatan pembangunan 15-2 (backend inti)
+
+- **Tabel** (migrasi `2026_12_28_000400_create_sim_logistics_tables`): `sim_suppliers`, `sim_stock_locations`, `sim_items`, `sim_purchase_orders` + `_lines`, `sim_goods_receipts` + `_lines`, `sim_stock_batches`, `sim_stock_transfers` + `_lines`, `sim_stock_usages`, `sim_stock_movements`. Tabel rencana kebutuhan, usulan unit, opname, dan stok tertahan menyusul di 15-4 (termasuk kolom `sim_purchase_orders.sim_procurement_plan_id`). Di `sim_stock_transfers` persetujuan/penolakan disimpan di `decided_by`/`decided_at`/`decision_note` (pengganti `approved_by` di diagram), ditambah `ship_note`, `cancelled_at`, `cancel_reason`. Kartu stok menyimpan rujukan dokumen sebagai `reference_type` + `reference_id` + `reference_number`.
+- **Kode**: enum `StockLocationType`, `WarehouseCategory`, `ItemCategory`, `StockMovementType`, `PurchaseOrderStatus`, `StockTransferStatus`; peran `pharmacy_warehouse`, `general_warehouse`, `requesting_unit`, `procurement`, `approver` (grup U-05); izin `view_stock`, `manage_pharmacy_stock`, `manage_general_stock`, `request_stock`, `manage_procurement`, `approve_logistics` (Bagian Keuangan mendapat `view_stock`, dosen membaca lewat `view_stock`). `App\Simulation\Logistics\StockLedger` adalah satu-satunya jalan mengubah saldo (FEFO lalu FIFO, kedaluwarsa & karantina dilewati, `inTransit()`), `LogisticsDataCopier` menyalin paket data. Action di `app/Actions/Simulation/Logistics`: `SaveSupplier`, `SaveItem`, `ReceiveGoods`, `RequestStock`, `DecideStockRequest` (setujui/tolak), `CancelStockRequest`, `ShipStock`, `ReceiveStockTransfer`, `RecordStockUsage`. Penomoran `SimNumberGenerator::logisticsNumber()` (`PO-`, `PNR-`, `PMT-`, `PKI-`, dst.).
+- **Paket data**: `App\Simulation\Datasets\RsuLogisticsData` (digabung ke paket RSU Sehat Bersama dan Data Sebulan). Saldo bets di paket = saldo saat ini; saldo awal dihitung mundur dari riwayat 34 hari terakhir (3 distribusi `PMT-0001`–`0003`, 11 pemakaian `PKI-0001`–`0011`), lalu penyalin memastikan saldo akhir sama dengan paket. Pesanan `PO-0001` (kasa 100 + spuit 100 ke Gudang Farmasi) dan `PO-0002` (HVS 10 rim ke Gudang Umum) berstatus *dipesan*. Pemberitahuan penarikan tiruan disimpan di `recall_notices` (ditampilkan di 15-5).
+- **Aturan kecil yang ditambahkan saat membangun** (tafsiran operasional, bukan fitur baru):
+  1. Jumlah disetujui yang **lebih kecil** dari permintaan wajib diberi alasan.
+  2. Gudang boleh **mengirim lebih kecil** dari jumlah disetujui (mis. stok habis), wajib dengan alasan, supaya permintaan tidak macet.
+  3. Unit pemakai bisa **membatalkan** permintaan yang belum dikirim, dengan alasan.
+  4. Barang **kedaluwarsa tidak boleh lolos** saat penerimaan; kelebihan kiriman dicatat sebagai **ditolak** (stok tidak boleh melebihi sisa pesanan).
+  5. Bets yang sama datang lagi dengan harga berbeda: harga satuan bets menjadi **rata-rata tertimbang** (setiap baris kartu stok tetap menyimpan harganya sendiri).
+  6. Setelah barang punya kartu stok, **satuan dasar, berkedaluwarsa/tidak, dan gudang** tidak bisa diubah (supaya arti saldo tidak berubah).
+  7. Saat dikirim ke unit, bets **membawa identitasnya** (nomor, kedaluwarsa, harga, tanggal masuk), jadi FEFO/FIFO di unit tetap benar.
+- **Uji**: `tests/Feature/Simulation/U05C/StockFlowTest.php` (bukti praktik 90/35 + dalam perjalanan, FEFO, kedaluwarsa & karantina dilewati, FIFO, penerimaan & sisa pesanan, aturan penerimaan, konversi kemasan, alur permintaan, kirim sebagian, pemakaian, kewenangan, data barang & pemasok) dan `LogisticsDatasetTest.php` (kondisi awal, kartu stok konsisten, keselarasan jebakan, isolasi + arsip + reset).
+
 ## Pembagian langkah
 
 | Langkah | Isi |
 |---|---|
-| 15-1 | Rancangan ini |
-| 15-2 | Backend inti: data barang/pemasok/lokasi, bets & kartu stok, FEFO/FIFO, penerimaan dari pesanan, permintaan → persetujuan → kirim → terima, pemakaian, paket data, test bukti praktik |
+| 15-1 ✅ | Rancangan ini |
+| 15-2 ✅ | Backend inti: data barang/pemasok/lokasi, bets & kartu stok, FEFO/FIFO, penerimaan dari pesanan, permintaan → persetujuan → kirim → terima, pemakaian, paket data, test bukti praktik |
 | 15-3 | Tampilan inti: Data Barang & Pemasok, Stok + Kartu Stok, Penerimaan, Permintaan & Distribusi (+ cetak) |
 | 15-4 | Backend lanjutan: usulan unit, rencana kebutuhan, pesanan, stok opname, tahan/retur/pemusnahan, dasbor & laporan bulanan |
 | 15-5 | Tampilan lanjutan + kunci jawaban dosen + hasil kerja |

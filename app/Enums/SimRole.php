@@ -6,8 +6,8 @@ use App\Enums\Concerns\HasOptions;
 
 /**
  * Peran yang DIPERANKAN mahasiswa di dalam simulasi (AGENT.md §4.2).
- * Berbeda dengan peran aplikasi (AppRole). Peran Tahap 2 (SDM, logistik, Puskesmas)
- * ditambahkan saat modulnya dibangun.
+ * Berbeda dengan peran aplikasi (AppRole). Peran Tahap 2 ditambahkan saat modulnya dibangun
+ * (logistik: langkah 15; SDM dan Puskesmas menyusul).
  */
 enum SimRole: string
 {
@@ -32,6 +32,13 @@ enum SimRole: string
     case Analyst = 'analyst';
     case Executive = 'executive';
 
+    // U-05C Logistik (docs/erd/11-u05c-logistik.md; dua peran gudang, keputusan user 28 Des 2026)
+    case PharmacyWarehouse = 'pharmacy_warehouse';
+    case GeneralWarehouse = 'general_warehouse';
+    case RequestingUnit = 'requesting_unit';
+    case Procurement = 'procurement';
+    case Approver = 'approver';
+
     public function label(): string
     {
         return match ($this) {
@@ -46,6 +53,11 @@ enum SimRole: string
             self::DataOperator => 'Operator Data',
             self::Analyst => 'Analis',
             self::Executive => 'Pimpinan',
+            self::PharmacyWarehouse => 'Petugas Gudang Farmasi',
+            self::GeneralWarehouse => 'Petugas Gudang Umum',
+            self::RequestingUnit => 'Unit Pemakai',
+            self::Procurement => 'Petugas Pengadaan',
+            self::Approver => 'Pemberi Persetujuan',
         };
     }
 
@@ -57,6 +69,7 @@ enum SimRole: string
         return match ($this) {
             self::FrontDesk, self::Admission, self::Ancillary => 'U-01',
             self::Cashier, self::FinanceOfficer => 'U-05',
+            self::PharmacyWarehouse, self::GeneralWarehouse, self::RequestingUnit, self::Procurement, self::Approver => 'U-05',
             self::MedicalRecords, self::Coder, self::CareProvider => 'U-02',
             self::DataOperator, self::Analyst, self::Executive => 'U-03',
         };
@@ -74,7 +87,8 @@ enum SimRole: string
             self::Admission => [SimAbility::RegisterPatient, SimAbility::RegisterVisit, SimAbility::ManageAdmission],
             self::Ancillary => [SimAbility::ProcessAncillary],
             self::Cashier => [SimAbility::ManageBilling, SimAbility::RecordPayment],
-            self::FinanceOfficer => [SimAbility::ManageTariffs],
+            // Bagian Keuangan juga melihat stok & nilainya (bahan pencocokan belanja U-05B).
+            self::FinanceOfficer => [SimAbility::ManageTariffs, SimAbility::ViewStock],
             self::MedicalRecords => [SimAbility::ViewClinicalContent, SimAbility::VerifyRecord, SimAbility::AddAddendum, SimAbility::ManageRecordFiles, SimAbility::ApproveRelease],
             self::Coder => [SimAbility::ViewClinicalContent, SimAbility::CodeRecord],
             self::CareProvider => [SimAbility::ServeVisit, SimAbility::OrderAncillary, SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::AddAddendum],
@@ -82,6 +96,12 @@ enum SimRole: string
             self::DataOperator => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::ImportData, SimAbility::ExchangeData],
             self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::VerifyImport],
             self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection],
+            // U-05C: yang mencatat tidak menyetujui transaksinya sendiri (keputusan user 28 Des 2026).
+            self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock],
+            self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock],
+            self::RequestingUnit => [SimAbility::ViewStock, SimAbility::RequestStock],
+            self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement],
+            self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics],
         };
     }
 

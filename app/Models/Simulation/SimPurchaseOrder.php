@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models\Simulation;
+
+use App\Enums\PurchaseOrderStatus;
+use App\Models\Concerns\BelongsToWorkspace;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Pesanan ke pemasok (U-05C). Nomor pesanan dipakai ulang U-05B untuk pencocokan belanja.
+ */
+#[Fillable(['sim_workspace_id', 'sim_facility_id', 'po_number', 'sim_supplier_id', 'sim_stock_location_id', 'status', 'ordered_at', 'created_by', 'creator_sim_role', 'closed_at', 'close_reason', 'notes'])]
+class SimPurchaseOrder extends Model
+{
+    use BelongsToWorkspace;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => PurchaseOrderStatus::class,
+            'ordered_at' => 'datetime',
+            'closed_at' => 'datetime',
+        ];
+    }
+
+    /** Nilai pesanan (jumlah × harga). */
+    public function total(): float
+    {
+        return round((float) $this->lines->sum(fn (SimPurchaseOrderLine $line) => $line->quantity * (float) $line->unit_price), 2);
+    }
+
+    /**
+     * @return BelongsTo<SimSupplier, $this>
+     */
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(SimSupplier::class, 'sim_supplier_id')->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<SimStockLocation, $this>
+     */
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(SimStockLocation::class, 'sim_stock_location_id');
+    }
+
+    /**
+     * @return HasMany<SimPurchaseOrderLine, $this>
+     */
+    public function lines(): HasMany
+    {
+        return $this->hasMany(SimPurchaseOrderLine::class);
+    }
+
+    /**
+     * @return HasMany<SimGoodsReceipt, $this>
+     */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(SimGoodsReceipt::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+}

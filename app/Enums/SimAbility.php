@@ -42,6 +42,14 @@ enum SimAbility: string
     case VerifyImport = 'verify_import';
     case ExchangeData = 'exchange_data';
 
+    // U-05C Logistik
+    case ViewStock = 'view_stock';
+    case ManagePharmacyStock = 'manage_pharmacy_stock';
+    case ManageGeneralStock = 'manage_general_stock';
+    case RequestStock = 'request_stock';
+    case ManageProcurement = 'manage_procurement';
+    case ApproveLogistics = 'approve_logistics';
+
     public function label(): string
     {
         return match ($this) {
@@ -68,6 +76,12 @@ enum SimAbility: string
             self::ImportData => 'mengimpor dan mengoreksi data',
             self::VerifyImport => 'memverifikasi dan memfinalisasi impor data',
             self::ExchangeData => 'mengirim data kunjungan ke penerima tiruan (demo pertukaran data)',
+            self::ViewStock => 'melihat stok dan kartu stok',
+            self::ManagePharmacyStock => 'mengelola barang dan stok Gudang Farmasi (terima, kirim, data barang farmasi & BMHP)',
+            self::ManageGeneralStock => 'mengelola barang dan stok Gudang Umum (terima, kirim, data barang umum)',
+            self::RequestStock => 'meminta barang ke gudang, menerima kiriman, dan mencatat pemakaian di unit',
+            self::ManageProcurement => 'mengelola pemasok, rencana kebutuhan, dan pesanan',
+            self::ApproveLogistics => 'menyetujui permintaan barang, rencana kebutuhan, koreksi opname, dan pemusnahan',
         };
     }
 
@@ -81,6 +95,7 @@ enum SimAbility: string
             self::ViewClinicalContent, self::EditRecordDraft, self::VerifyRecord, self::AddAddendum, self::CodeRecord, self::ManageRecordFiles, self::ApproveRelease => 'Rekam Medis (U-02)',
             self::ViewReports, self::ManageReports, self::ViewSourceData, self::ImportData, self::VerifyImport, self::ExchangeData => 'Sistem Informasi (U-03)',
             self::ManageBilling, self::RecordPayment, self::ApprovePaymentCorrection, self::ManageTariffs => 'Keuangan (U-05B)',
+            self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics => 'Logistik (U-05C)',
         };
     }
 }

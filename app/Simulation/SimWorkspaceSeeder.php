@@ -29,6 +29,7 @@ use App\Models\Simulation\SimTariff;
 use App\Models\Simulation\SimVisit;
 use App\Models\Simulation\SimWard;
 use App\Models\SimWorkspace;
+use App\Simulation\Logistics\LogisticsDataCopier;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +47,7 @@ class SimWorkspaceSeeder
         private SimNumberGenerator $numbers,
         private VisitServiceRecorder $services,
         private BulkHistoryCopier $bulkHistory,
+        private LogisticsDataCopier $logistics,
     ) {}
 
     public function seed(SimWorkspace $workspace, SimDataset $dataset): void
@@ -167,6 +169,9 @@ class SimWorkspaceSeeder
         if ($facilityId === false) {
             return;
         }
+
+        // U-05C: lokasi stok, pemasok, barang, bets + kartu stok, pesanan awal.
+        $this->logistics->copy($workspace, $payload, $facilityId, $units);
 
         foreach ($this->rows($payload, 'record_history') as $row) {
             $this->copyHistoryVisit($workspace, $row, [

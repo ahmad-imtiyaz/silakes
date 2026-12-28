@@ -72,6 +72,15 @@ class SimNumberGenerator
     }
 
     /**
+     * Nomor dokumen logistik U-05C, urut per workspace per jenis.
+     * Contoh: PO-0003 (pesanan), PNR-0001 (penerimaan), PMT-0001 (permintaan), PKI-0001 (pemakaian).
+     */
+    public function logisticsNumber(SimWorkspace $workspace, string $prefix): string
+    {
+        return $prefix.'-'.$this->pad($this->next($workspace, 'logistics:'.$prefix), 4);
+    }
+
+    /**
      * Ambil nomor berikutnya untuk sebuah penghitung.
      */
     public function next(SimWorkspace $workspace, string $key): int

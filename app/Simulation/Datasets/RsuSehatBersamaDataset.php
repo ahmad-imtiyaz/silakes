@@ -36,6 +36,8 @@ class RsuSehatBersamaDataset
                     ['card_number' => '9999000000012', 'reason' => 'Iuran peserta tertunggak (tiruan)'],
                 ],
             ],
+            // U-05C logistik: lokasi stok, pemasok, barang, bets, riwayat, pesanan (RsuLogisticsData).
+            ...RsuLogisticsData::payload(),
             'facilities' => [
                 ['code' => 'RSSB', 'type' => 'hospital', 'name' => 'RSU Sehat Bersama', 'address' => 'Jl. Simulasi No. 1, Kota Fiktif'],
             ],
@@ -180,6 +182,7 @@ class RsuSehatBersamaDataset
                 'checklist_item' => 'signature',
                 'message' => 'RME rawat inap pasien SIM-000003 belum disahkan (tanda tangan petugas simulasi). Berkas harus dikembalikan ke Petugas Pelayanan untuk dilengkapi.',
             ],
+            ...RsuLogisticsData::traps(),
         ];
     }
 
@@ -228,6 +231,7 @@ class RsuSehatBersamaDataset
                     'SIM-000013' => 175000,
                 ],
             ],
+            'U-05C' => RsuLogisticsData::expectedResults(),
         ];
     }
 
