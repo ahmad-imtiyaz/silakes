@@ -78,7 +78,9 @@ enum SimRole: string
             self::MedicalRecords => [SimAbility::ViewClinicalContent, SimAbility::VerifyRecord, SimAbility::AddAddendum, SimAbility::ManageRecordFiles, SimAbility::ApproveRelease],
             self::Coder => [SimAbility::ViewClinicalContent, SimAbility::CodeRecord],
             self::CareProvider => [SimAbility::ServeVisit, SimAbility::OrderAncillary, SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::AddAddendum],
-            self::DataOperator, self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData],
+            // Pemisahan tugas impor U-03: operator memasukkan & mengoreksi, analis memverifikasi.
+            self::DataOperator => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::ImportData],
+            self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::VerifyImport],
             self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection],
         };
     }

@@ -56,6 +56,9 @@ final class SimTables
             'sim_bill_items',
             'sim_payments',
             'sim_reports',
+            // U-03 Impor & validasi (Tahap 2)
+            'sim_imports',
+            'sim_import_rows',
             // Penomoran
             'sim_number_sequences',
         ];

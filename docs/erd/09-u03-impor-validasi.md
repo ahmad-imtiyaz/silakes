@@ -56,7 +56,8 @@ erDiagram
         enum status "accepted, rejected, corrected, excluded"
         bigint corrected_by FK "users.id, boleh kosong"
         datetime corrected_at
-        text correction_note "alasan koreksi atau alasan dibuang"
+        text correction_note "alasan koreksi terakhir"
+        text exclusion_note "alasan dibuang"
     }
 
     sim_facilities ||--o{ sim_imports : "milik fasilitas"

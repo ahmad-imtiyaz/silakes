@@ -64,6 +64,14 @@ class SimNumberGenerator
     }
 
     /**
+     * No. impor data U-03, urut per workspace. Contoh: IMP-0001.
+     */
+    public function importNumber(SimWorkspace $workspace): string
+    {
+        return 'IMP-'.$this->pad($this->next($workspace, 'import'), 4);
+    }
+
+    /**
      * Ambil nomor berikutnya untuk sebuah penghitung.
      */
     public function next(SimWorkspace $workspace, string $key): int

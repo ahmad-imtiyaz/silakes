@@ -38,6 +38,8 @@ enum SimAbility: string
     case ViewReports = 'view_reports';
     case ManageReports = 'manage_reports';
     case ViewSourceData = 'view_source_data';
+    case ImportData = 'import_data';
+    case VerifyImport = 'verify_import';
 
     public function label(): string
     {
@@ -62,6 +64,8 @@ enum SimAbility: string
             self::ViewReports => 'melihat laporan',
             self::ManageReports => 'menyusun dan memfinalisasi laporan',
             self::ViewSourceData => 'menelusuri angka laporan ke data sumber',
+            self::ImportData => 'mengimpor dan mengoreksi data',
+            self::VerifyImport => 'memverifikasi dan memfinalisasi impor data',
         };
     }
 
@@ -73,7 +77,7 @@ enum SimAbility: string
         return match ($this) {
             self::RegisterPatient, self::RegisterVisit, self::ServeVisit, self::OrderAncillary, self::ProcessAncillary, self::ManageAdmission => 'Pelayanan (U-01)',
             self::ViewClinicalContent, self::EditRecordDraft, self::VerifyRecord, self::AddAddendum, self::CodeRecord, self::ManageRecordFiles, self::ApproveRelease => 'Rekam Medis (U-02)',
-            self::ViewReports, self::ManageReports, self::ViewSourceData => 'Sistem Informasi (U-03)',
+            self::ViewReports, self::ManageReports, self::ViewSourceData, self::ImportData, self::VerifyImport => 'Sistem Informasi (U-03)',
             self::ManageBilling, self::RecordPayment, self::ApprovePaymentCorrection, self::ManageTariffs => 'Keuangan (U-05B)',
         };
     }

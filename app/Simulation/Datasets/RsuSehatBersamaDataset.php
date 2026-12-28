@@ -26,6 +26,8 @@ class RsuSehatBersamaDataset
         return [
             'version' => 1,
             'label' => self::LABEL,
+            // U-03: paket ini menyediakan berkas latihan impor (App\Simulation\Imports\PracticeFiles).
+            'import_practice' => true,
             'facilities' => [
                 ['code' => 'RSSB', 'type' => 'hospital', 'name' => 'RSU Sehat Bersama', 'address' => 'Jl. Simulasi No. 1, Kota Fiktif'],
             ],
