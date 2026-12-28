@@ -34,6 +34,13 @@ enum SimAbility: string
     case ApprovePaymentCorrection = 'approve_payment_correction';
     case ManageTariffs = 'manage_tariffs';
 
+    // U-05B Keuangan lanjutan (Tahap 2)
+    case ViewFinance = 'view_finance';
+    case ManageFinanceSetup = 'manage_finance_setup';
+    case ProposeBudget = 'propose_budget';
+    case ManageSupplierInvoices = 'manage_supplier_invoices';
+    case ApproveFinance = 'approve_finance';
+
     // U-03 Laporan
     case ViewReports = 'view_reports';
     case ManageReports = 'manage_reports';
@@ -71,6 +78,11 @@ enum SimAbility: string
             self::RecordPayment => 'mencatat pembayaran',
             self::ApprovePaymentCorrection => 'menyetujui koreksi pembayaran',
             self::ManageTariffs => 'mengubah tarif layanan',
+            self::ViewFinance => 'melihat ringkasan anggaran dan register tagihan pemasok',
+            self::ManageFinanceSetup => 'mengubah akun, pusat biaya, dan pemasangannya ke layanan, barang, dan lokasi',
+            self::ProposeBudget => 'menyusun dan mengajukan usulan anggaran',
+            self::ManageSupplierInvoices => 'mencatat dan mencocokkan tagihan pemasok, mengajukan, dan membayarnya',
+            self::ApproveFinance => 'menyetujui usulan anggaran dan pembayaran tagihan pemasok',
             self::ViewReports => 'melihat laporan',
             self::ManageReports => 'menyusun dan memfinalisasi laporan',
             self::ViewSourceData => 'menelusuri angka laporan ke data sumber',
@@ -96,7 +108,8 @@ enum SimAbility: string
             self::RegisterPatient, self::RegisterVisit, self::ServeVisit, self::OrderAncillary, self::ProcessAncillary, self::ManageAdmission => 'Pelayanan (U-01)',
             self::ViewClinicalContent, self::EditRecordDraft, self::VerifyRecord, self::AddAddendum, self::CodeRecord, self::ManageRecordFiles, self::ApproveRelease => 'Rekam Medis (U-02)',
             self::ViewReports, self::ManageReports, self::ViewSourceData, self::ImportData, self::VerifyImport, self::ExchangeData => 'Sistem Informasi (U-03)',
-            self::ManageBilling, self::RecordPayment, self::ApprovePaymentCorrection, self::ManageTariffs => 'Keuangan (U-05B)',
+            self::ManageBilling, self::RecordPayment, self::ApprovePaymentCorrection, self::ManageTariffs,
+            self::ViewFinance, self::ManageFinanceSetup, self::ProposeBudget, self::ManageSupplierInvoices, self::ApproveFinance => 'Keuangan (U-05B)',
             self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard => 'Logistik (U-05C)',
         };
     }

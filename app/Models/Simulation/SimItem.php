@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Data barang U-05C (dokumen Bu Arum: "kode, kategori, satuan dan konversi kemasan, pemasok,
  * gudang, lokasi rak, dan batas stok minimum"). Semua jumlah disimpan dalam satuan dasar.
  */
-#[Fillable(['sim_workspace_id', 'code', 'name', 'category', 'base_unit', 'package_unit', 'package_size', 'has_expiry', 'default_supplier_id', 'warehouse_id', 'rack', 'min_stock', 'is_active'])]
+#[Fillable(['sim_workspace_id', 'code', 'name', 'category', 'sim_account_id', 'base_unit', 'package_unit', 'package_size', 'has_expiry', 'default_supplier_id', 'warehouse_id', 'rack', 'min_stock', 'is_active'])]
 class SimItem extends Model
 {
     use BelongsToWorkspace, SoftDeletes;
@@ -92,5 +92,15 @@ class SimItem extends Model
     public function movements(): HasMany
     {
         return $this->hasMany(SimStockMovement::class);
+    }
+
+    /**
+     * Akun belanja barang ini (U-05B): dasar pembebanan pesanan ke anggaran.
+     *
+     * @return BelongsTo<SimAccount, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(SimAccount::class, 'sim_account_id')->withTrashed();
     }
 }

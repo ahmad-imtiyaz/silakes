@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Lokasi stok U-05C: Gudang Farmasi, Gudang Umum, unit pemakai (IGD, poli, bangsal), karantina.
  */
-#[Fillable(['sim_workspace_id', 'sim_facility_id', 'code', 'name', 'type', 'category', 'sim_service_unit_id'])]
+#[Fillable(['sim_workspace_id', 'sim_facility_id', 'code', 'name', 'type', 'category', 'sim_service_unit_id', 'sim_cost_center_id'])]
 class SimStockLocation extends Model
 {
     use BelongsToWorkspace;
@@ -88,5 +88,15 @@ class SimStockLocation extends Model
     public function storedItems(): HasMany
     {
         return $this->hasMany(SimItem::class, 'warehouse_id');
+    }
+
+    /**
+     * Pusat biaya lokasi ini (U-05B): gudang untuk anggaran, unit untuk tarik pemakaian ke lembar biaya.
+     *
+     * @return BelongsTo<SimCostCenter, $this>
+     */
+    public function costCenter(): BelongsTo
+    {
+        return $this->belongsTo(SimCostCenter::class, 'sim_cost_center_id')->withTrashed();
     }
 }

@@ -88,7 +88,7 @@ enum SimRole: string
             self::Ancillary => [SimAbility::ProcessAncillary],
             self::Cashier => [SimAbility::ManageBilling, SimAbility::RecordPayment],
             // Bagian Keuangan juga melihat stok & nilainya (bahan pencocokan belanja U-05B).
-            self::FinanceOfficer => [SimAbility::ManageTariffs, SimAbility::ViewStock, SimAbility::ViewInventoryDashboard],
+            self::FinanceOfficer => [SimAbility::ManageTariffs, SimAbility::ViewStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ManageFinanceSetup, SimAbility::ProposeBudget, SimAbility::ManageSupplierInvoices],
             self::MedicalRecords => [SimAbility::ViewClinicalContent, SimAbility::VerifyRecord, SimAbility::AddAddendum, SimAbility::ManageRecordFiles, SimAbility::ApproveRelease],
             self::Coder => [SimAbility::ViewClinicalContent, SimAbility::CodeRecord],
             self::CareProvider => [SimAbility::ServeVisit, SimAbility::OrderAncillary, SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::AddAddendum],
@@ -99,9 +99,9 @@ enum SimRole: string
             // U-05C: yang mencatat tidak menyetujui transaksinya sendiri (keputusan user 28 Des 2026).
             self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::ViewInventoryDashboard],
             self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ViewInventoryDashboard],
-            self::RequestingUnit => [SimAbility::ViewStock, SimAbility::RequestStock, SimAbility::ViewInventoryDashboard],
-            self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement, SimAbility::ViewInventoryDashboard],
-            self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics, SimAbility::ViewInventoryDashboard],
+            self::RequestingUnit => [SimAbility::ViewStock, SimAbility::RequestStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ProposeBudget],
+            self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance],
+            self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ApproveFinance, SimAbility::ApprovePaymentCorrection],
         };
     }
 

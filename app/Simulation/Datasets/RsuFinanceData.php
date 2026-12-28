@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Simulation\Datasets;
+
+/**
+ * Data keuangan U-05B lanjutan untuk paket RSU Sehat Bersama (rancangan docs/erd/12).
+ * Semua kode akun, pusat biaya, nomor tagihan, dan pemasok FIKTIF (bukan bagan akun resmi).
+ *
+ * Bukti praktik: pesanan awal PO-0001 (BMHP, Gudang Farmasi) langsung menjadi komitmen
+ * Rp930.000 pada anggaran BMHP Instalasi Farmasi (pagu Rp12.000.000). Tagihan masuk tiruan
+ * dari CV Alkes Nusantara Fiktif menagih kasa Rp8.000 padahal harga pesanan Rp7.500
+ * (jebakan invoice_price_mismatch) sehingga harus dikembalikan, sedangkan tagihan Toko Alat
+ * Tulis Simulasi untuk PO-0002 cocok setelah barangnya diterima lalu dibayar (BKK-0001).
+ */
+final class RsuFinanceData
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public static function payload(): array
+    {
+        return [
+            'accounts' => [
+                ['code' => '1.1.01', 'name' => 'Kas', 'type' => 'cash'],
+                ['code' => '1.1.02', 'name' => 'Bank (simulasi)', 'type' => 'cash'],
+                ['code' => '1.2.01', 'name' => 'Piutang pasien', 'type' => 'receivable'],
+                ['code' => '1.2.02', 'name' => 'Piutang penjamin', 'type' => 'receivable'],
+                ['code' => '2.1.01', 'name' => 'Utang pemasok', 'type' => 'payable'],
+                ['code' => '4.1.01', 'name' => 'Pendapatan jasa rawat jalan', 'type' => 'revenue'],
+                ['code' => '4.1.02', 'name' => 'Pendapatan jasa IGD', 'type' => 'revenue'],
+                ['code' => '4.1.03', 'name' => 'Pendapatan jasa penunjang', 'type' => 'revenue'],
+                ['code' => '4.1.04', 'name' => 'Pendapatan jasa rawat inap', 'type' => 'revenue'],
+                ['code' => '4.1.05', 'name' => 'Pendapatan administrasi', 'type' => 'revenue'],
+                ['code' => '5.1.01', 'name' => 'Belanja obat', 'type' => 'expense'],
+                ['code' => '5.1.02', 'name' => 'Belanja BMHP', 'type' => 'expense'],
+                ['code' => '5.1.03', 'name' => 'Belanja barang umum', 'type' => 'expense'],
+                ['code' => '5.2.01', 'name' => 'Beban pegawai', 'type' => 'expense'],
+                ['code' => '5.2.02', 'name' => 'Beban listrik, air & kebersihan', 'type' => 'expense'],
+                ['code' => '5.2.03', 'name' => 'Beban pemeliharaan alat', 'type' => 'expense'],
+            ],
+            'cost_centers' => [
+                ['code' => 'PB-01', 'name' => 'Poli Umum', 'type' => 'revenue', 'unit' => 'POLI-UMUM'],
+                ['code' => 'PB-02', 'name' => 'Poli Anak', 'type' => 'revenue', 'unit' => 'POLI-ANAK'],
+                ['code' => 'PB-03', 'name' => 'Poli Penyakit Dalam', 'type' => 'revenue', 'unit' => 'POLI-PD'],
+                ['code' => 'PB-04', 'name' => 'IGD', 'type' => 'revenue', 'unit' => 'IGD'],
+                ['code' => 'PB-05', 'name' => 'Laboratorium', 'type' => 'revenue', 'unit' => 'LAB'],
+                ['code' => 'PB-06', 'name' => 'Radiologi', 'type' => 'revenue', 'unit' => 'RAD'],
+                ['code' => 'PB-07', 'name' => 'Instalasi Farmasi', 'type' => 'revenue', 'unit' => 'FARM'],
+                ['code' => 'PB-08', 'name' => 'Rawat Inap', 'type' => 'revenue'],
+                ['code' => 'PB-09', 'name' => 'Rekam Medis', 'type' => 'support', 'unit' => 'RM'],
+                ['code' => 'PB-10', 'name' => 'Bagian Umum', 'type' => 'support'],
+                ['code' => 'PB-11', 'name' => 'Keuangan & Kasir', 'type' => 'administrative', 'unit' => 'KASIR'],
+                ['code' => 'PB-12', 'name' => 'Direksi & Administrasi Umum', 'type' => 'administrative'],
+            ],
+            // Jenis layanan → akun pendapatan (+ pusat biaya bila jelas).
+            'service_type_finance' => [
+                ['service' => 'REG', 'account' => '4.1.05'],
+                ['service' => 'KONS-UMUM', 'account' => '4.1.01', 'cost_center' => 'PB-01'],
+                ['service' => 'KONS-SPES', 'account' => '4.1.01'],
+                ['service' => 'IGD-TRIASE', 'account' => '4.1.02', 'cost_center' => 'PB-04'],
+                ['service' => 'LAB-DL', 'account' => '4.1.03', 'cost_center' => 'PB-05'],
+                ['service' => 'LAB-GDS', 'account' => '4.1.03', 'cost_center' => 'PB-05'],
+                ['service' => 'RAD-THX', 'account' => '4.1.03', 'cost_center' => 'PB-06'],
+                ['service' => 'FARM-RESEP', 'account' => '4.1.03', 'cost_center' => 'PB-07'],
+                ['service' => 'KMR', 'account' => '4.1.04', 'cost_center' => 'PB-08'],
+                ['service' => 'ADM-RI', 'account' => '4.1.05', 'cost_center' => 'PB-08'],
+            ],
+            // Barang → akun belanja menurut kategori.
+            'item_category_accounts' => ['pharmacy' => '5.1.01', 'bmhp' => '5.1.02', 'general' => '5.1.03'],
+            // Lokasi stok → pusat biaya (Area Karantina tidak).
+            'location_cost_centers' => ['GF' => 'PB-07', 'GU' => 'PB-10', 'IGD' => 'PB-04', 'POLI-UMUM' => 'PB-01', 'MLT' => 'PB-08', 'URM' => 'PB-09'],
+            // Anggaran disetujui untuk tahun berjalan (dan tahun pesanan awal bila berbeda).
+            'budgets' => [
+                ['cost_center' => 'PB-07', 'notes' => 'Anggaran belanja persediaan Instalasi Farmasi (simulasi)', 'lines' => [
+                    ['account' => '5.1.01', 'description' => 'Belanja obat rutin', 'volume' => 12, 'unit' => 'bulan', 'unit_price' => 1500000, 'funding_source' => 'service_revenue'],
+                    ['account' => '5.1.02', 'description' => 'Belanja BMHP rutin', 'volume' => 12, 'unit' => 'bulan', 'unit_price' => 1000000, 'funding_source' => 'service_revenue'],
+                ]],
+                ['cost_center' => 'PB-10', 'notes' => 'Anggaran belanja barang umum Bagian Umum (simulasi)', 'lines' => [
+                    ['account' => '5.1.03', 'description' => 'Belanja alat tulis & barang umum', 'volume' => 12, 'unit' => 'bulan', 'unit_price' => 600000, 'funding_source' => 'service_revenue'],
+                ]],
+            ],
+            // Tagihan masuk tiruan dari pemasok fiktif (✅ Keputusan 4 rancangan 12).
+            'supplier_invoices' => [
+                ['number' => 'ANF/INV/0417', 'supplier' => 'SUP-02', 'po' => 'PO-0001', 'days_ago' => 1, 'due_in_days' => 30,
+                    'notes' => 'Tagihan tiruan untuk pesanan BMHP rutin.', 'lines' => [
+                        ['item' => 'BHP-001', 'quantity' => 100, 'unit_price' => 8000],
+                        ['item' => 'BHP-002', 'quantity' => 100, 'unit_price' => 1800],
+                    ]],
+                ['number' => 'TATS-0092', 'supplier' => 'SUP-03', 'po' => 'PO-0002', 'days_ago' => 1, 'due_in_days' => 30,
+                    'notes' => 'Tagihan tiruan untuk pesanan alat tulis bulanan.', 'lines' => [
+                        ['item' => 'UMM-001', 'quantity' => 10, 'unit_price' => 55000],
+                    ]],
+            ],
+        ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public static function traps(): array
+    {
+        return [
+            [
+                'key' => 'invoice_price_mismatch',
+                'unit' => 'U-05B',
+                'po_number' => 'PO-0001',
+                'supplier_invoice_number' => 'ANF/INV/0417',
+                'item_code' => 'BHP-001',
+                'invoice_price' => 8000,
+                'order_price' => 7500,
+                'message' => 'Tagihan CV Alkes Nusantara Fiktif ANF/INV/0417 menagih kasa steril Rp8.000 per bungkus, padahal harga di pesanan PO-0001 Rp7.500. Tagihan tidak cocok (C-1) dan harus dikembalikan ke pemasok, bukan dibayar.',
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function expectedResults(): array
+    {
+        return [
+            'budget_pharmacy_bmhp' => ['cost_center' => 'PB-07', 'account' => '5.1.02', 'ceiling' => 12000000, 'initial_commitment' => 930000, 'order' => 'PO-0001'],
+            'budget_general' => ['cost_center' => 'PB-10', 'account' => '5.1.03', 'ceiling' => 7200000, 'initial_commitment' => 550000, 'order' => 'PO-0002'],
+            'supplier_invoices' => [
+                'returned' => ['supplier_invoice_number' => 'ANF/INV/0417', 'po_number' => 'PO-0001'],
+                'paid' => ['supplier_invoice_number' => 'TATS-0092', 'po_number' => 'PO-0002', 'amount' => 550000, 'realization_cost_center' => 'PB-10'],
+            ],
+        ];
+    }
+}

@@ -81,6 +81,15 @@ class SimNumberGenerator
     }
 
     /**
+     * Nomor dokumen keuangan U-05B lanjutan, urut per workspace per jenis.
+     * Contoh: ANG-0001 (usulan anggaran), TPM-0001 (register tagihan pemasok), BKK-0001 (bukti kas keluar).
+     */
+    public function financeNumber(SimWorkspace $workspace, string $prefix): string
+    {
+        return $prefix.'-'.$this->pad($this->next($workspace, 'finance:'.$prefix), 4);
+    }
+
+    /**
      * Ambil nomor berikutnya untuk sebuah penghitung.
      */
     public function next(SimWorkspace $workspace, string $key): int

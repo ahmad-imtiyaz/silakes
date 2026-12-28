@@ -1,8 +1,8 @@
 # 12 — U-05B Manajemen Keuangan lanjutan (Tahap 2)
 
 > Langkah 16. Acuan: dokumen Bu Arum (bagian **U-05B Manajemen Keuangan**: paragraf pembuka, tabel 7 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-01/U-05A/U-05C ke U-05B**; uji penerimaan **U-05**), `AGENT.md` §5.5 (U-05B), rancangan Tahap 1 `06-u05b-tagihan-u03-laporan.md`, rancangan logistik `11-u05c-logistik.md`.
-> Status: **empat keputusan dijawab user 28 Des 2026** (✅); rancangan utuh menunggu persetujuan user. Keputusan: komponen tagihan = **per jenis layanan**; petugas unit = peran **Unit Pemakai** yang sudah ada; realisasi anggaran = **saat dibayar**; tagihan pemasok latihan = **tagihan tiruan di aplikasi**.
-> Pembangunan: belum dimulai. Berikutnya 16-2 backend inti.
+> Status: **disetujui user 28 Des 2026** (empat keputusan ✅). Keputusan: komponen tagihan = **per jenis layanan**; petugas unit = peran **Unit Pemakai** yang sudah ada; realisasi anggaran = **saat dibayar**; tagihan pemasok latihan = **tagihan tiruan di aplikasi**.
+> Pembangunan: **16-2 backend inti selesai**. Lihat *Catatan pembangunan 16-2* di bawah. Berikutnya 16-3 tampilan inti.
 
 ## Gambaran singkat
 
@@ -311,12 +311,28 @@ Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DA
 - Hak akses: Unit Pemakai hanya mengusulkan anggaran; yang mencatat tidak bisa menyetujui; Pengadaan hanya melihat; peran U-01/U-02/U-03 tidak membuka menu baru; dosen hanya membaca.
 - Isolasi kelompok, arsip, dan reset memulihkan data awal (termasuk tabel baru dan kolom pemasangan).
 
+## Catatan pembangunan 16-2 (backend inti)
+
+- **Tabel** (migrasi `2026_12_28_000600_create_sim_finance_tables`): `sim_accounts`, `sim_cost_centers`, `sim_budgets` + `_lines`, `sim_supplier_invoices` + `_lines`, `sim_supplier_payments`, ditambah kolom pemasangan `sim_service_types.sim_account_id` + `sim_cost_center_id`, `sim_items.sim_account_id`, `sim_stock_locations.sim_cost_center_id`. Di `sim_supplier_invoices` ditambah `recorder_sim_role`, `returned_at`, dan `notes`. Tabel lembar biaya, koreksi rincian tagihan, dan rekonsiliasi menyusul di 16-4. Semua tabel baru ikut arsip & reset (`SimTables`; akun dan pusat biaya diletakkan sebelum `sim_service_types` karena dirujuk).
+- **Kode**: enum `AccountType`, `CostCenterType`, `BudgetStatus`, `FundingSource`, `SupplierInvoiceStatus`, `SupplierPaymentMethod`. Izin baru: `view_finance` (Bagian Keuangan, Unit Pemakai, Pengadaan, Pemberi Persetujuan; dosen membaca lewat izin ini), `manage_finance_setup` (Bagian Keuangan), `propose_budget` (Bagian Keuangan, Unit Pemakai), `manage_supplier_invoices` (Bagian Keuangan), `approve_finance` (Pemberi Persetujuan). Pemberi Persetujuan juga mendapat `approve_payment_correction` (tafsiran di atas; Pimpinan tetap). Action di `app/Actions/Simulation/Finance`: `SaveAccount`, `SaveCostCenter`, `LinkFinanceCodes` (layanan/barang/lokasi), `SaveBudget` (+ hapus draf), `SubmitBudget`, `DecideBudget`, `RecordSupplierInvoice`, `SubmitSupplierInvoice`, `DecideSupplierInvoice`, `ReturnSupplierInvoice`, `PaySupplierInvoice`. Penghitung di `app/Simulation/Finance`: `BudgetReport` (ringkasan per pusat biaya × akun, dengan nomor `ANG-`/`PO-`/`BKK-` asal angkanya), `InvoiceMatcher` (C-1–C-3), `SupplierPayables` (utang & lewat jatuh tempo), `IncomingSupplierInvoices` (tagihan masuk tiruan), `FinanceDataCopier`. Penomoran `SimNumberGenerator::financeNumber()` (`ANG-`, `TPM-`, `BKK-`).
+- **Paket data**: `App\Simulation\Datasets\RsuFinanceData` (digabung ke paket RSU Sehat Bersama dan Data Sebulan): 16 akun, 12 pusat biaya, pemasangan, anggaran `ANG-0001` Instalasi Farmasi (Rp30.000.000, BMHP Rp12.000.000) dan `ANG-0002` Bagian Umum (Rp7.200.000), dua tagihan masuk tiruan (`ANF/INV/0417` untuk PO-0001 dengan jebakan `invoice_price_mismatch`, `TATS-0092` untuk PO-0002), dan `expected_results['U-05B']` untuk anggaran & tagihan pemasok. Tagihan masuk tiruan **tidak disalin** ke workspace; dibaca dari paket (tanggal = tanggal workspace disiapkan − `days_ago`, jatuh tempo +30 hari) sampai dicatat, seperti pemberitahuan penarikan di logistik.
+- **Aturan kecil yang ditambahkan saat membangun** (tafsiran operasional, bukan fitur baru):
+  1. **Tahun komitmen = tahun tanggal pesanan; tahun realisasi = tahun pembayaran** (realisasi saat dibayar, Keputusan 3). Pesanan Desember yang dibayar Januari keluar dari komitmen tahun lalu dan masuk realisasi tahun ini.
+  2. Paket data membuat anggaran untuk **tahun berjalan** (`ANG-0001`/`0002`), ditambah tahun pesanan awal bila berbeda (sesi awal Januari), supaya pesanan awal selalu punya pagu.
+  3. Tahun anggaran usulan dibatasi **tahun berjalan ± 1** (mencegah salah ketik). Draf boleh dihapus; usulan yang **ditolak tetap tercatat**, perbaikan dibuat sebagai usulan baru (sama dengan rencana kebutuhan logistik).
+  4. Baris anggaran hanya memakai akun **belanja/beban**; jenis layanan hanya dipasang ke akun **pendapatan**; barang ke akun **belanja**; Area Karantina tidak dipasang ke pusat biaya. Jenis akun yang **sudah dipakai** tidak bisa diganti.
+  5. **C-2 dihitung simetris**: bila dua tagihan menagih barang yang sama melebihi penerimaan, keduanya ditandai tidak cocok sampai salah satunya dikembalikan ke pemasok.
+  6. Nomor tagihan pemasok yang sama dari pemasok yang sama **tidak boleh dicatat dua kali** (kecuali yang lama sudah dikembalikan). Tagihan masuk tiruan dianggap sudah dicatat bila ada di register dengan status apa pun.
+  7. Pemberi Persetujuan yang **menolak** pembayaran mengembalikan tagihan ke status *dicatat* dengan catatan penolakan. Pengembalian ke pemasok hanya dari status *dicatat*.
+  8. Rujukan transfer (fiktif) saat membayar boleh dikosongkan.
+- **Uji**: `tests/Feature/Simulation/U05B/FinanceCoreTest.php` (paket data & pemasangan, ringkasan awal pagu/komitmen, usulan → ajukan → setujui/tolak, jebakan harga C-1 + C-2 + pengembalian + tagihan perbaikan, alur cocok → setujui → bayar `BKK-0001` dengan komitmen berpindah ke realisasi, penolakan pembayaran, C-2 sudah ditagih, pesanan ditutup, jatuh tempo, akun & pemasangan, hak akses per peran + dosen, reset + isolasi, sesi awal Januari).
+
 ## Pembagian langkah
 
 | Langkah | Isi |
 |---|---|
-| 16-1 | Rancangan ini |
-| 16-2 | Backend inti: akun & pusat biaya + pemasangan, anggaran & ringkasan realisasi, tagihan pemasok (pencocokan, persetujuan, pembayaran, utang), paket data, test |
+| 16-1 ✅ | Rancangan ini |
+| 16-2 ✅ | Backend inti: akun & pusat biaya + pemasangan, anggaran & ringkasan realisasi, tagihan pemasok (pencocokan, persetujuan, pembayaran, utang), paket data, test |
 | 16-3 | Tampilan inti: Akun, Pusat Biaya & Tarif; Rencana Anggaran; Belanja & Utang Pemasok (+ cetak) |
 | 16-4 | Backend lanjutan: komponen & koreksi rincian tagihan, piutang, lembar biaya (tarik pemakaian & volume U-01), rekonsiliasi & laporan, jebakan pembayaran ganda |
 | 16-5 | Tampilan lanjutan + kunci jawaban dosen + hasil kerja |

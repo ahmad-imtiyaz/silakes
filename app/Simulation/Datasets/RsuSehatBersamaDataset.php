@@ -38,6 +38,7 @@ class RsuSehatBersamaDataset
             ],
             // U-05C logistik: lokasi stok, pemasok, barang, bets, riwayat, pesanan (RsuLogisticsData).
             ...RsuLogisticsData::payload(),
+            ...RsuFinanceData::payload(),
             'facilities' => [
                 ['code' => 'RSSB', 'type' => 'hospital', 'name' => 'RSU Sehat Bersama', 'address' => 'Jl. Simulasi No. 1, Kota Fiktif'],
             ],
@@ -183,6 +184,7 @@ class RsuSehatBersamaDataset
                 'message' => 'RME rawat inap pasien SIM-000003 belum disahkan (tanda tangan petugas simulasi). Berkas harus dikembalikan ke Petugas Pelayanan untuk dilengkapi.',
             ],
             ...RsuLogisticsData::traps(),
+            ...RsuFinanceData::traps(),
         ];
     }
 
@@ -230,6 +232,8 @@ class RsuSehatBersamaDataset
                     'SIM-000004' => 210000,
                     'SIM-000013' => 175000,
                 ],
+                // Keuangan lanjutan (Tahap 2): anggaran & tagihan pemasok.
+                ...RsuFinanceData::expectedResults(),
             ],
             'U-05C' => RsuLogisticsData::expectedResults(),
         ];

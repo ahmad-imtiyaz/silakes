@@ -28,6 +28,9 @@ final class SimTables
             'sim_beds',
             'sim_employees',
             'sim_payers',
+            // U-05B akun & pusat biaya (Tahap 2): dirujuk jenis layanan, barang, dan lokasi stok.
+            'sim_accounts',
+            'sim_cost_centers',
             'sim_service_types',
             'sim_tariffs',
             'sim_doctor_schedules',
@@ -80,6 +83,12 @@ final class SimTables
             'sim_stock_opnames',
             'sim_stock_opname_lines',
             'sim_stock_holds',
+            // U-05B Keuangan lanjutan (Tahap 2)
+            'sim_budgets',
+            'sim_budget_lines',
+            'sim_supplier_invoices',
+            'sim_supplier_invoice_lines',
+            'sim_supplier_payments',
             // Penomoran
             'sim_number_sequences',
         ];
