@@ -39,6 +39,7 @@ class RsuSehatBersamaDataset
             // U-05C logistik: lokasi stok, pemasok, barang, bets, riwayat, pesanan (RsuLogisticsData).
             ...RsuLogisticsData::payload(),
             ...RsuFinanceData::payload(),
+            ...RsuHrData::payload(),
             'facilities' => [
                 ['code' => 'RSSB', 'type' => 'hospital', 'name' => 'RSU Sehat Bersama', 'address' => 'Jl. Simulasi No. 1, Kota Fiktif'],
             ],
@@ -70,18 +71,8 @@ class RsuSehatBersamaDataset
                 ['ward' => 'MWR', 'code' => 'MWR-03', 'room_name' => 'Mawar VIP A', 'bed_class' => 'vip'],
                 ['ward' => 'MWR', 'code' => 'MWR-04', 'room_name' => 'Mawar VIP B', 'bed_class' => 'vip'],
             ],
-            'employees' => [
-                ['facility' => 'RSSB', 'unit' => 'POLI-UMUM', 'employee_number' => 'PGW-001', 'name' => 'dr. Andika Pratama (fiktif)', 'profession' => 'Dokter umum', 'position' => 'Dokter Poli Umum'],
-                ['facility' => 'RSSB', 'unit' => 'POLI-UMUM', 'employee_number' => 'PGW-002', 'name' => 'dr. Ratna Kusuma (fiktif)', 'profession' => 'Dokter umum', 'position' => 'Dokter Poli Umum'],
-                ['facility' => 'RSSB', 'unit' => 'POLI-ANAK', 'employee_number' => 'PGW-003', 'name' => 'dr. Bayu Saputra, Sp.A (fiktif)', 'profession' => 'Dokter spesialis anak', 'position' => 'Dokter Poli Anak'],
-                ['facility' => 'RSSB', 'unit' => 'POLI-PD', 'employee_number' => 'PGW-004', 'name' => 'dr. Lestari Wulan, Sp.PD (fiktif)', 'profession' => 'Dokter spesialis penyakit dalam', 'position' => 'Dokter Poli Penyakit Dalam'],
-                ['facility' => 'RSSB', 'unit' => 'IGD', 'employee_number' => 'PGW-005', 'name' => 'dr. Fajar Nugroho (fiktif)', 'profession' => 'Dokter umum', 'position' => 'Dokter Jaga IGD'],
-                ['facility' => 'RSSB', 'unit' => 'POLI-UMUM', 'employee_number' => 'PGW-006', 'name' => 'Sinta Maharani (fiktif)', 'profession' => 'Perawat', 'position' => 'Perawat Poli'],
-                ['facility' => 'RSSB', 'unit' => 'ADM', 'employee_number' => 'PGW-007', 'name' => 'Yoga Permana (fiktif)', 'profession' => 'Perawat', 'position' => 'Perawat Bangsal'],
-                ['facility' => 'RSSB', 'unit' => 'RM', 'employee_number' => 'PGW-008', 'name' => 'Dina Puspita (fiktif)', 'profession' => 'Perekam medis', 'position' => 'Petugas Rekam Medis'],
-                ['facility' => 'RSSB', 'unit' => 'KASIR', 'employee_number' => 'PGW-009', 'name' => 'Rudi Hartono (fiktif)', 'profession' => 'Administrasi keuangan', 'position' => 'Kasir'],
-                ['facility' => 'RSSB', 'unit' => 'LAB', 'employee_number' => 'PGW-010', 'name' => 'Maya Anggraini (fiktif)', 'profession' => 'Analis laboratorium', 'position' => 'Petugas Laboratorium'],
-            ],
+            // Pegawai fiktif + data SDM U-05A (RsuHrData): 10 pegawai Tahap 1 tetap sama.
+            'employees' => RsuHrData::employees(),
             // Jadwal praktik (hari: 1 = Senin … 7 = Minggu). Poli Umum buka setiap hari agar praktikum selalu bisa berjalan.
             'doctor_schedules' => [
                 ['doctor' => 'PGW-001', 'unit' => 'POLI-UMUM', 'days' => [1, 2, 3, 4, 5, 6], 'start' => '07:00', 'end' => '14:00', 'quota' => 30],
@@ -185,6 +176,7 @@ class RsuSehatBersamaDataset
             ],
             ...RsuLogisticsData::traps(),
             ...RsuFinanceData::traps(),
+            ...RsuHrData::traps(),
         ];
     }
 
@@ -236,6 +228,7 @@ class RsuSehatBersamaDataset
                 ...RsuFinanceData::expectedResults(),
             ],
             'U-05C' => RsuLogisticsData::expectedResults(),
+            'U-05A' => RsuHrData::expectedResults(),
         ];
     }
 

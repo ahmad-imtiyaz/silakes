@@ -150,7 +150,7 @@ class Registration extends Component
     public function doctors(): Collection
     {
         return $this->unitId !== ''
-            ? SimEmployee::query()->where('sim_service_unit_id', $this->unitId)->where('is_active', true)->orderBy('name')->get()
+            ? SimEmployee::query()->doctors()->where('sim_service_unit_id', $this->unitId)->where('is_active', true)->orderBy('name')->get()
             : new Collection;
     }
 

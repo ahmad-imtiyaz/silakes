@@ -90,6 +90,14 @@ class SimNumberGenerator
     }
 
     /**
+     * Nomor dokumen SDM U-05A per workspace, mis. UJ-0001 (uraian jabatan), ABK-0001 (beban kerja).
+     */
+    public function hrNumber(SimWorkspace $workspace, string $prefix): string
+    {
+        return $prefix.'-'.$this->pad($this->next($workspace, 'hr:'.$prefix), 4);
+    }
+
+    /**
      * Ambil nomor berikutnya untuk sebuah penghitung.
      */
     public function next(SimWorkspace $workspace, string $key): int

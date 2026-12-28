@@ -26,11 +26,11 @@ final class SimTables
             'sim_service_units',
             'sim_wards',
             'sim_beds',
-            'sim_employees',
             'sim_payers',
-            // U-05B akun & pusat biaya (Tahap 2): dirujuk jenis layanan, barang, dan lokasi stok.
+            // U-05B akun & pusat biaya (Tahap 2): dirujuk jenis layanan, barang, lokasi stok, dan pegawai.
             'sim_accounts',
             'sim_cost_centers',
+            'sim_employees',
             'sim_service_types',
             'sim_tariffs',
             'sim_doctor_schedules',
@@ -93,6 +93,11 @@ final class SimTables
             'sim_cost_sheets',
             'sim_cost_sheet_lines',
             'sim_reconciliations',
+            // U-05A SDM (Tahap 2)
+            'sim_employee_documents',
+            'sim_job_descriptions',
+            'sim_workload_analyses',
+            'sim_workload_activities',
             // Penomoran
             'sim_number_sequences',
         ];

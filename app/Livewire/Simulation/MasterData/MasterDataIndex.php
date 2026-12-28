@@ -55,8 +55,6 @@ class MasterDataIndex extends Component
         'kode' => 'Kode Latihan',
     ];
 
-    public const EMPLOYMENT_TYPES = ['permanent' => 'Tetap', 'contract' => 'Kontrak', 'honorary' => 'Honorer', 'partner' => 'Mitra'];
-
     #[Url(as: 'tab')]
     public string $tab = '';
 

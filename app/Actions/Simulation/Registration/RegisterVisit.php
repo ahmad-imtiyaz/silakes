@@ -45,6 +45,11 @@ class RegisterVisit
             throw new BusinessRuleException("{$unit->name} sedang tidak melayani.");
         }
 
+        // Sejak U-05A unit juga berisi perawat dan petugas lain: hanya dokter yang bisa dipilih.
+        if ($doctor !== null && (! $doctor->isDoctor() || ! $doctor->is_active)) {
+            throw new BusinessRuleException("{$doctor->name} bukan dokter yang aktif, jadi tidak bisa dipilih sebagai dokter kunjungan.");
+        }
+
         if ($doctor !== null && $doctor->sim_service_unit_id !== $unit->id) {
             throw new BusinessRuleException("{$doctor->name} tidak bertugas di {$unit->name}.");
         }

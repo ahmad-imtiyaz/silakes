@@ -2,7 +2,7 @@
 
 > Langkah 17. Acuan: dokumen Bu Arum (bagian **U-05A Manajemen SDM**: paragraf pembuka, tabel 7 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-05A ke U-05B**; uji penerimaan **U-05**; sumber rujukan *Permenkes 13 Tahun 2025, bagian Analisis Beban Kerja Kesehatan*), `AGENT.md` §4.2 & §5.5 (U-05A), rancangan Tahap 1 `03-simulasi-data-induk.md` (tabel `sim_employees`), rancangan keuangan `12-u05b-keuangan-lanjutan.md` (lembar biaya, pusat biaya).
 > Status: **disetujui user 28 Des 2026** (empat keputusan ✅). Keputusan: rumus ABK = **pola ABK Kes** (SBK, FTP, STP); pegawai fiktif **dipilih saat mengajukan**; cuti & lembur disetujui **Kepala Unit** saja; uraian jabatan disetujui **Pimpinan**.
-> Rencana pembangunan: 17-2 backend inti (pegawai & organisasi, dokumen, uraian jabatan, beban kerja) → 17-3 tampilan inti → 17-4 backend lanjutan (jadwal, kehadiran, cuti, lembur, rekap ke keuangan, dasbor) → 17-5 tampilan lanjutan.
+> Pembangunan: **17-2 backend inti selesai** (lihat *Catatan pembangunan 17-2*). Berikutnya 17-3 tampilan inti → 17-4 backend lanjutan (jadwal, kehadiran, cuti, lembur, rekap ke keuangan, dasbor) → 17-5 tampilan lanjutan.
 
 ## Gambaran singkat
 
@@ -396,6 +396,61 @@ Semua layar memakai layout simulasi (banner label). Semua cetak dan ekspor memua
 - Penyusunan jadwal otomatis; jadwal disusun manual dengan bantuan tanda benturan dan daftar calon pengganti.
 - Volume ABK yang ditarik dari U-01 (ABK memakai volume setahun, sedangkan data workspace hanya sekitar satu bulan).
 - Metode perhitungan kebutuhan lain (standar ketenagaan minimal, rasio penduduk).
+
+## Catatan pembangunan 17-2 (backend inti)
+
+- **Tabel** (migrasi `2026_12_28_000800_create_sim_hr_tables`): kolom `sim_employees.sim_cost_center_id` + `overtime_rate`; tabel `sim_employee_documents`, `sim_job_descriptions`, `sim_workload_analyses`, `sim_workload_activities`. Di `sim_employee_documents` ditambah `notes` dan `recorded_by`; di `sim_job_descriptions` ditambah `preparer_sim_role` dan `submitted_at`; di `sim_workload_analyses` ditambah `notes` dan `finalized_by`. Tabel jadwal, kehadiran, cuti, lembur, dan rekap lembur menyusul di 17-4. Semua tabel baru ikut arsip & reset (`SimTables`; `sim_employees` dipindah ke **setelah** `sim_cost_centers` karena kini merujuknya).
+- **Kode**:
+  - **Enum**: `EmploymentType`, `EmployeeDocumentType`, `JobDescriptionStatus`, `WorkloadAnalysisStatus`, `WorkloadActivityKind`. Status verifikasi dokumen memakai enum `VerificationStatus` yang sudah ada (`pending` = "Menunggu", menggantikan nama `unverified` di gambar tabel).
+  - **Peran baru**: `hr_officer` (Bagian SDM) dan `unit_head` (Kepala Unit; di 17-2 baru membaca).
+  - **Izin baru**: `view_hr` (Bagian SDM, Kepala Unit), `manage_employees`, `manage_job_descriptions`, `manage_workload` (Bagian SDM), `approve_job_descriptions` (Pimpinan).
+  - **Action** di `app/Actions/Simulation/Hr`: `SaveEmployee`, `RecordEmployeeDocument`, `VerifyEmployeeDocument`, `SaveJobDescription` (+ `revise`, hapus draf), `SubmitJobDescription`, `DecideJobDescription`, `SaveWorkloadAnalysis` (+ hapus draf), `FinalizeWorkloadAnalysis`.
+  - **Layanan** di `app/Simulation/Hr`: `HrSettings` (aturan latihan & profesi dari paket), `EmployeeDocuments` (keadaan dokumen, pengingat, dokumen wajib, "punya dokumen terverifikasi yang berlaku"), `JobDescriptionVersions` (berlaku / akan berlaku / digantikan), `WorkloadCalculator` + `WorkloadResult` (pola ABK Kes), `WorkloadCase`, `StaffCounter`, `HrDataCopier`.
+  - **Penomoran**: `SimNumberGenerator::hrNumber()` (`UJ-`, `ABK-`).
+- **Paket data** (`App\Simulation\Datasets\RsuHrData`, digabung ke paket RSU Sehat Bersama):
+  - **28 pegawai**, terdiri dari 10 pegawai Tahap 1 (tetap sama) ditambah 18 pegawai baru, yaitu:
+    - IGD: 2 dokter jaga dan 7 perawat;
+    - Unit Rekam Medis: 3 perekam medis, salah satunya PGW-022 tidak aktif;
+    - masing-masing satu analis laboratorium, radiografer, apoteker, tenaga teknis kefarmasian, kasir, dan perawat Poli Anak.
+  - Jenis hubungan kerja mengikuti daftar Data Induk Tahap 1 (Tetap/Kontrak/Honorer/Mitra). Tarif lembur fiktif ditetapkan per profesi.
+  - **93 dokumen**, dengan tanggal yang relatif terhadap saat data dimuat. Kasus sengaja:
+    - SIP PGW-017 kedaluwarsa 10 hari (jebakan `expired_license`);
+    - SIP PGW-015, BTCLS PGW-016, dan kontrak PGW-027 segera berakhir;
+    - SIP PGW-021 menunggu verifikasi;
+    - kontrak PGW-019 belum tercatat (contoh dokumen wajib belum ada).
+  - Uraian jabatan `UJ-0001` **Perawat Pelaksana IGD**, disetujui dan berlaku sejak 1 Januari.
+  - Kasus ABK `workload_case`.
+  - `expected_results['U-05A']`.
+- **Perbaikan di luar modul SDM**: pilihan **dokter** di Pendaftaran (unit tanpa jadwal, mis. IGD) kini hanya pegawai berprofesi "Dokter…" yang aktif (scope `SimEmployee::doctors()`), dan `RegisterVisit` menolak pegawai bukan dokter. Sebelumnya semua pegawai unit ikut terdaftar sebagai dokter, sehingga perawat IGD baru akan muncul sebagai pilihan dokter.
+- **Aturan kecil yang ditambahkan saat membangun** (tafsiran operasional, bukan fitur baru):
+  1. **Peran Pegawai** (`employee`) ditambahkan di 17-4 bersama cuti & lembur, supaya tidak ada peran tanpa tugas yang bisa dibagikan dosen lebih dulu.
+  2. **Profesi** pegawai dan lembar ABK harus ada di daftar profesi paket. Paket lama tanpa daftar memakai profesi yang sudah ada.
+  3. **Pusat biaya** pegawai yang dikosongkan diisi pusat biaya milik unit penempatan.
+  4. Nomor pegawai unik (juga terhadap pegawai yang dihapus), mulai kerja tidak boleh di masa depan, dan perubahan data dicatat dengan daftar kolom yang berubah.
+  5. Pegawai **selain pegawai tetap** (kontrak, honorer, mitra) wajib punya kontrak kerja.
+  6. **Dokumen terkini** = dokumen terbaru yang tidak ditolak, per pegawai + jenis + nama dokumen.
+     - Dokumen yang lebih lama berstatus "diganti dokumen baru" dan tidak diingatkan lagi, meskipun penggantinya masih menunggu verifikasi.
+     - Untuk jadwal (17-4), hanya dokumen **terverifikasi** yang berlaku pada tanggal itu yang dihitung.
+     - Nomor dokumen yang sama untuk pegawai dan jenis yang sama tidak bisa dicatat dua kali (kecuali yang lama ditolak).
+  7. **Uraian jabatan**: satu jabatan (nama tanpa beda huruf besar/kecil + unit) hanya punya **satu versi yang belum disetujui**.
+     - Tanggal berlaku versi baru harus **setelah** versi disetujui sebelumnya.
+     - Tombol *versi baru* menyalin isi versi yang disetujui, dengan tanggal berlaku paling cepat hari ini.
+     - Uraian yang ditolak bisa diperbaiki (kembali menjadi draf, catatan penolakan tetap terlihat) lalu diajukan lagi.
+     - Draf dan uraian yang ditolak boleh dihapus.
+  8. **Lembar ABK**:
+     - Usulan tenaga yang dikosongkan diisi hasil hitungan saat finalisasi.
+     - Batas isian: hari 0–366, jam efektif 0,5–24, paling banyak 40 baris.
+     - Lembar yang tidak bisa dihitung ditolak saat disimpan: hari tersedia ≤ 0, tanpa kegiatan pokok, atau FTP ≥ 100%.
+- **Uji**: `tests/Feature/Simulation/U05A/HrCoreTest.php` mencakup:
+  - paket data, pusat biaya, dan aturan latihan;
+  - jebakan SIP dan pengingat;
+  - pilihan dokter di pendaftaran;
+  - tambah/ubah pegawai beserta hak akses;
+  - dokumen (catat, verifikasi, tolak, pengganti);
+  - uraian jabatan (susun → ajukan → setujui Pimpinan → versi baru; tolak → perbaiki);
+  - kasus ABK = 5 orang, finalisasi dengan tersedia 3 dan usulan +2;
+  - uji penerimaan hitung ulang;
+  - lembar yang tidak bisa dihitung, dan usulan beda hitungan yang wajib berketerangan.
 
 ## Keputusan (dijawab user 28 Des 2026)
 

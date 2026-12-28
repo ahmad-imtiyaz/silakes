@@ -36,6 +36,7 @@ use App\Models\Simulation\SimVisitService;
 use App\Models\Simulation\SimWard;
 use App\Models\SimWorkspace;
 use App\Simulation\Finance\FinanceDataCopier;
+use App\Simulation\Hr\HrDataCopier;
 use App\Simulation\Logistics\LogisticsDataCopier;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
@@ -56,6 +57,7 @@ class SimWorkspaceSeeder
         private BulkHistoryCopier $bulkHistory,
         private LogisticsDataCopier $logistics,
         private FinanceDataCopier $finance,
+        private HrDataCopier $hr,
     ) {}
 
     public function seed(SimWorkspace $workspace, SimDataset $dataset): void
@@ -111,7 +113,7 @@ class SimWorkspaceSeeder
         $employees = [];
         foreach ($this->rows($payload, 'employees') as $row) {
             $employees[$row['employee_number']] = SimEmployee::query()->create([
-                ...Arr::only($row, ['employee_number', 'name', 'profession', 'position', 'employment_type', 'started_on']),
+                ...Arr::only($row, ['employee_number', 'name', 'profession', 'position', 'employment_type', 'started_on', 'is_active', 'overtime_rate']),
                 'sim_facility_id' => $facilities[$row['facility']],
                 'sim_service_unit_id' => isset($row['unit']) ? $units[$row['unit']] : null,
             ])->id;
@@ -183,6 +185,9 @@ class SimWorkspaceSeeder
 
         // U-05B lanjutan: akun, pusat biaya + pemasangan, anggaran disetujui.
         $this->finance->copy($workspace, $payload, $facilityId, $units);
+
+        // U-05A SDM: pusat biaya pegawai, dokumen pegawai, uraian jabatan contoh.
+        $this->hr->copy($workspace, $payload, $units);
 
         foreach ($this->rows($payload, 'record_history') as $row) {
             $this->copyHistoryVisit($workspace, $row, [

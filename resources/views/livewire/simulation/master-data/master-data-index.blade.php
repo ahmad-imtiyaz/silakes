@@ -118,7 +118,7 @@
                                     <td class="px-5 py-2.5">
                                         <x-ui.chip :tone="$employee->is_active ? 'success' : 'gray'">{{ $employee->is_active ? 'Aktif' : 'Nonaktif' }}</x-ui.chip>
                                         @if ($employee->employment_type)
-                                            <span class="ml-1 text-xs text-muted">{{ \App\Livewire\Simulation\MasterData\MasterDataIndex::EMPLOYMENT_TYPES[$employee->employment_type] ?? $employee->employment_type }}</span>
+                                            <span class="ml-1 text-xs text-muted">{{ $employee->employment_type->label() }}</span>
                                         @endif
                                     </td>
                                 </tr>
