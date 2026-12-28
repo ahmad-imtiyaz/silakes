@@ -2,8 +2,80 @@
 
 [← Bab 14](14-faq.md) · [Daftar isi](README.md) · [Bab 16 →](16-kesesuaian-dokumen.md)
 
-Catatan fitur yang ditambahkan di setiap langkah pembangunan, dari yang terbaru. Manual ikut
-diperbarui setiap kali ada fitur baru.
+Catatan fitur yang ditambahkan di setiap langkah pembangunan, dari yang terbaru. Fitur Tahap 2
+dijelaskan di Modul Cara Pakai SILAKES Tahap 2.
+
+## 29 Des 2026: Tahap 2 selesai · Modul Cara Pakai Tahap 2
+
+Seluruh **Tahap 2** sudah dibangun (Langkah 13–20). Cara memakainya dijelaskan lengkap, dengan tangkapan
+layar dan langkah bukti praktik dari rancangan dosen, di **[Modul Cara Pakai SILAKES Tahap 2](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)**
+(`docs/modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf`, 104 halaman). Manual bab 1–14 tetap menjelaskan
+fitur Tahap 1; daftar periksa kesesuaian ada di [Bab 16](16-kesesuaian-dokumen.md).
+
+- **Perbaikan akhir**: unit **U-06 Puskesmas** kini bisa dipilih di wizard skenario, dan status unit
+  di halaman publik (Unit Praktik, beranda) mengikuti Tahap 2 (U-03, U-05, U-06 "Siap dipakai").
+- **Data demo Tahap 2**: empat sesi siap pakai (Gudang RSU, Keuangan RSU, SDM RSU, Puskesmas
+  Sukamaju) dengan kelas, kelompok, dan peran mahasiswa contoh.
+- **Pembaruan hosting dari Tahap 1** cukup `git pull` + `php artisan silakes:install`; data Tahap 1
+  tetap utuh. Ruang sesi Tahap 1 yang sudah dimuat perlu **Arsipkan lalu reset** bila ingin memakai
+  data modul lanjutan. Tambahkan cron `schedule:run` untuk cadangan otomatis.
+
+## 29 Des 2026: Langkah 20 (Cadangan & pemulihan)
+- Menu Kepala Lab **Cadangan & Pemulihan**: cadangan manual dan harian pukul 01.00 (14 terjadwal
+  disimpan), **uji pemulihan pada ruang uji** dengan pemeriksaan K-1 sampai K-6 + catatan uji (cetak),
+  **pulihkan sesi praktik** per kelompok hanya dari cadangan yang lulus uji (arsip dulu), unduh, hapus.
+- Perintah terminal `silakes:backup`, `silakes:backup:test`, dan pemulihan penuh darurat
+  `silakes:restore --force` ([Modul T2 Bab 10](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)).
+
+## 29 Des 2026: Langkah 19 (Pantau sesi langsung)
+- Menu dosen **Pantau Sesi**: kartu sesi berjalan, halaman pantau yang diperbarui setiap 10 detik
+  (bisa dijeda), kartu per kelompok dengan tanda perlu perhatian, progres per langkah, hasil kerja,
+  aliran aktivitas, **catatan observasi** (tidak terlihat mahasiswa, tampil di lembar penilaian), cetak
+  daftar hadir & observasi ([Modul T2 Bab 9](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)).
+
+## 29 Des 2026: Langkah 18 (U-06 Puskesmas & program kesehatan)
+- Paket data baru **Puskesmas Sukamaju – Program Gizi Balita** (ruang simulasi Puskesmas; menu khusus
+  rumah sakit disembunyikan).
+- Tujuh menu sesuai rancangan: Profil Fasilitas & Wilayah, Pendaftaran & Pelayanan Dasar (+ *Catat ke
+  program*), Profil Program & Indikator, Perencanaan Kegiatan (RUK/RPK + kalender), Pencatatan Kegiatan
+  & Sasaran (+ panel **Telusuri**), Pelaporan & Profil Puskesmas (V-1–V-5), Evaluasi & Tindak Lanjut
+  (RTL). Cakupan program mengalir ke Rekap & Indikator, Dasbor, dan Laporan U-03
+  ([Modul T2 Bab 8](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)).
+
+## 28 Des 2026: Langkah 17 (U-05A SDM)
+- Tujuh menu: Data Pegawai & Organisasi, Analisis Jabatan, Analisis Beban Kerja (pola ABK Kes),
+  Jadwal & Shift, Kehadiran/Cuti/Lembur, Dokumen & Kompetensi, Dasbor Ketenagaan. Peran baru Bagian
+  SDM, Kepala Unit, Pegawai. Rekap lembur diteruskan ke lembar biaya U-05B ([Modul T2 Bab 5](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)).
+
+## 28 Des 2026: Langkah 16 (U-05B keuangan lanjutan)
+- Menu Akun, Pusat Biaya & Tarif, Rencana Anggaran, Belanja & Utang Pemasok (pencocokan tiga arah),
+  Biaya Layanan & Unit (unit cost), Rekonsiliasi & Laporan; Tagihan & Kasir dilengkapi rincian per jenis
+  layanan, koreksi rincian, dan piutang ([Modul T2 Bab 6](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)).
+
+## 28 Des 2026: Langkah 15 (U-05C logistik)
+- Delapan menu: Data Barang & Pemasok, Perencanaan & Pengadaan, Penerimaan, Stok + Kartu Stok,
+  Permintaan & Distribusi, Stok Opname, Retur & Penarikan, Dasbor Persediaan. Saldo hanya berubah
+  lewat kartu stok; pengeluaran FEFO lalu FIFO ([Modul T2 Bab 7](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)).
+
+## 28 Des 2026: Langkah 14 (U-03 pertukaran data)
+- Menu **Pertukaran Data**: pemetaan pasien/kunjungan/diagnosis, kirim ke penerima tiruan (tanpa
+  sambungan keluar), log kirim, ekspor. Tombol **Cek kepesertaan (tiruan)** di Pendaftaran untuk
+  penjamin JKN ([Modul T2 Bab 4.7–4.8](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)).
+
+## 28 Des 2026: Langkah 13 (U-03 impor, kamus data, validasi)
+- Menu **Impor & Validasi** dan **Kamus Data**: templat + berkas latihan, pemeriksaan tujuh jenis
+  kesalahan, koreksi/buang beralasan, finalisasi Analis, daftar kesalahan per baris. Data impor final
+  bisa dipilih sebagai **sumber data** di Rekap & Indikator, Laporan, dan Data Sumber
+  ([Modul T2 Bab 4.2–4.6](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)).
+
+## 26 Des 2026: Penyempurnaan Tahap 1 dan siap hosting
+- **Jadwal praktik dokter** (hari, jam, kuota) di Pendaftaran dan Data Induk; **kunci jawaban &
+  pembanding** di lembar penilaian dosen; **dokumen pengadaan alat** di inventaris.
+- **Beranda publik hidup**: diorama 3D interaktif dan efek gerak yang menghormati pengaturan
+  kurangi gerakan.
+- **Siap hosting**: panduan `docs/hosting.md`, perintah `silakes:install`, data demo hanya bila
+  diaktifkan dengan kata sandi demo yang aman.
+- **Modul Cara Pakai SILAKES Tahap 1** (`docs/modul/Modul-Cara-Pakai-SILAKES-Tahap-1.pdf`).
 
 ## 25 Des 2026: Langkah 12 (Halaman publik & pengaturan tampilan) · Tahap 1 selesai
 
