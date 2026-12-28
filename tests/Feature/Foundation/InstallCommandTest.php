@@ -41,6 +41,15 @@ it('memasang data dasar, data demo, dan sesi demo sesuai modul dalam satu perint
         ->and(demoRolesOf('9926010003', 'ADK-202'))->toBe(['admission', 'ancillary', 'care_provider', 'front_desk'])
         ->and(demoRolesOf('9926010021', 'ADK-204'))->toBe(['analyst', 'data_operator', 'executive']);
 
+    // Sesi demo modul Tahap 2 (Modul Cara Pakai Tahap 2, Lampiran B).
+    foreach (['ADK-208', 'ADK-207', 'ADK-206', 'ADK-209'] as $course) {
+        expect(demoSessionStatus($course))->toBe(SessionStatus::Running);
+    }
+    expect(demoRolesOf('9926010001', 'ADK-208'))->toBe(['approver', 'general_warehouse', 'pharmacy_warehouse', 'procurement', 'requesting_unit'])
+        ->and(demoRolesOf('9926010001', 'ADK-207'))->toBe(['approver', 'cashier', 'finance_officer', 'procurement'])
+        ->and(demoRolesOf('9926010001', 'ADK-206'))->toBe(['employee', 'executive', 'hr_officer', 'unit_head'])
+        ->and(demoRolesOf('9926010022', 'ADK-209'))->toBe(['data_manager', 'program_pic', 'puskesmas_head', 'puskesmas_officer']);
+
     $document = InventoryItem::query()->where('code', DemoReadySeeder::DOCUMENT_ITEM)->sole()->documents()->sole();
     expect($document->title)->toBe(DemoReadySeeder::DOCUMENT_TITLE)
         ->and($document->mime)->toBe('application/pdf');
@@ -56,7 +65,7 @@ it('aman dijalankan ulang setiap kali kode diperbarui', function () {
     $this->artisan('silakes:install', ['--no-optimize' => true])->assertSuccessful();
 
     expect(SimRoleAssignment::query()->count())->toBe($assignments)
-        ->and(PracticumSession::query()->count())->toBe(3)
+        ->and(PracticumSession::query()->count())->toBe(7)
         ->and(InventoryItem::query()->where('code', DemoReadySeeder::DOCUMENT_ITEM)->sole()->documents()->count())->toBe(1)
         ->and(demoRolesOf('9926010003', 'ADK-202'))->toHaveCount(4);
 });

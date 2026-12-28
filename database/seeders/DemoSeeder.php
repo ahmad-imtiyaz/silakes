@@ -8,6 +8,7 @@ use App\Enums\BookingStatus;
 use App\Enums\ChecklistType;
 use App\Enums\DamageSeverity;
 use App\Enums\DamageStatus;
+use App\Enums\FacilityType;
 use App\Enums\ItemCondition;
 use App\Enums\LoanStatus;
 use App\Enums\MaintenanceFrequency;
@@ -37,6 +38,7 @@ use App\Models\Scenario;
 use App\Models\SimDataset;
 use App\Models\Unit;
 use App\Models\User;
+use App\Simulation\Datasets\PuskesmasSukamajuDataset;
 use App\Simulation\Datasets\RsuSehatBersamaDataset;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -85,6 +87,7 @@ class DemoSeeder extends Seeder
         $room = Room::query()->where('name', 'Ruang Praktik Terpadu')->firstOrFail();
         $dataset = SimDataset::query()->where('name', RsuSehatBersamaDataset::NAME)->firstOrFail();
         $monthDataset = SimDataset::query()->where('name', RsuSehatBersamaDataset::MONTH_NAME)->firstOrFail();
+        $puskesmasDataset = SimDataset::query()->where('name', PuskesmasSukamajuDataset::NAME)->firstOrFail();
         $rubricTemplate = $this->rubricTemplate($head);
 
         $classes = [
@@ -92,6 +95,11 @@ class DemoSeeder extends Seeder
             ['ADK-203', '4B', $lecturers[1], $students->slice(20, 20)],
             // Mahasiswa 4B juga mengambil Sistem Informasi Kesehatan (U-03) dengan Dosen 3.
             ['ADK-204', '4B', $lecturers[2], $students->slice(20, 20)],
+            // Tahap 2 (Modul Cara Pakai Tahap 2, Lampiran B): satu kelas per mata kuliah modul lanjutan.
+            ['ADK-208', '4A', $lecturers[1], $students->slice(0, 20)],
+            ['ADK-207', '4A', $lecturers[0], $students->slice(0, 20)],
+            ['ADK-206', '4A', $lecturers[1], $students->slice(0, 20)],
+            ['ADK-209', '4B', $lecturers[2], $students->slice(20, 20)],
         ];
 
         foreach ($classes as [$courseCode, $name, $lecturer, $members]) {
@@ -168,6 +176,91 @@ class DemoSeeder extends Seeder
                     [SimRole::Executive, 'Sebagai pimpinan, baca laporan final. Pastikan menu Data Sumber tidak tersedia.'],
                 ],
             ],
+            [
+                'course' => 'ADK-208', 'owner' => $lecturers[1], 'units' => ['U-05'],
+                'title' => 'Gudang RSU: dari pesanan sampai stok opname',
+                'briefing' => '**Kasus.** Kasa steril (BHP-001) di IGD RSU Sehat Bersama menipis. Pesanan PO-0001 dari CV Alkes Nusantara Fiktif sudah tiba di Gudang Farmasi.
+
+**Yang perlu diperhatikan:**
+
+- Saldo hanya berubah lewat kartu stok: penerimaan, pengiriman, pemakaian, atau koreksi yang disetujui.
+- Keluarkan barang menurut FEFO (kedaluwarsa terdekat dulu), lalu FIFO.
+- Bets kedaluwarsa atau yang ditarik pemasok tidak boleh dipakai.',
+                'objective' => 'Menerima barang dari pesanan, mendistribusikan ke unit sesuai FEFO, menahan bets bermasalah, dan mencocokkan saldo kartu stok.',
+                'roles' => [SimRole::PharmacyWarehouse, SimRole::GeneralWarehouse, SimRole::RequestingUnit, SimRole::Procurement, SimRole::Approver],
+                'steps' => [
+                    [SimRole::PharmacyWarehouse, 'Terima pesanan PO-0001: 100 bungkus kasa steril lolos pemeriksaan. Isi nomor bets dan tanggal kedaluwarsa.'],
+                    [SimRole::RequestingUnit, 'Sebagai IGD, ajukan permintaan 30 bungkus kasa steril ke Gudang Farmasi.'],
+                    [SimRole::Approver, 'Setujui permintaan IGD.'],
+                    [SimRole::PharmacyWarehouse, 'Kirim barang (bets dipilih otomatis menurut FEFO).'],
+                    [SimRole::RequestingUnit, 'Terima kiriman di IGD, lalu cek saldo: Gudang Farmasi 90, IGD 35.'],
+                    [SimRole::PharmacyWarehouse, 'Tahan bets kedaluwarsa dan bets yang ditarik pemasok ke Area Karantina.'],
+                    [SimRole::Procurement, 'Susun rencana kebutuhan dari usulan unit untuk barang yang di bawah stok minimum.'],
+                ],
+            ],
+            [
+                'course' => 'ADK-207', 'owner' => $lecturers[0], 'units' => ['U-05'],
+                'title' => 'Keuangan RSU: anggaran, tagihan pemasok, biaya layanan, dan rekonsiliasi',
+                'briefing' => '**Kasus.** Bagian Keuangan RSU Sehat Bersama menutup bulan: tagihan pemasok perlu dicocokkan, biaya pemeriksaan laboratorium perlu dihitung, dan penerimaan kasir perlu direkonsiliasi.
+
+**Yang perlu diperhatikan:**
+
+- Bayar tagihan pemasok hanya bila cocok dengan pesanan dan penerimaan (pencocokan tiga arah).
+- Biaya per layanan = (biaya langsung + alokasi biaya bersama) ÷ volume.
+- Koreksi pembayaran harus beralasan dan disetujui.',
+                'objective' => 'Mencocokkan tagihan pemasok, membayar utang, menghitung biaya satuan layanan, dan menemukan selisih lewat rekonsiliasi.',
+                'roles' => [SimRole::FinanceOfficer, SimRole::Procurement, SimRole::Approver, SimRole::Cashier],
+                'steps' => [
+                    [SimRole::FinanceOfficer, 'Catat tagihan masuk ANF/INV/0417 dan periksa pencocokan tiga arah. Harga tidak cocok? Kembalikan ke pemasok.'],
+                    [SimRole::FinanceOfficer, 'Ajukan pembayaran tagihan yang cocok.'],
+                    [SimRole::Approver, 'Setujui pembayaran, lalu catat bukti kas keluar.'],
+                    [SimRole::FinanceOfficer, 'Susun lembar biaya pemeriksaan darah lengkap dari kasus latihan. Bandingkan biaya satuan dengan tarif.'],
+                    [SimRole::Cashier, 'Jalankan rekonsiliasi kas dan temukan pembayaran ganda pasien SIM-000014.'],
+                    [SimRole::Approver, 'Setujui koreksi salah satu kuitansi ganda.'],
+                ],
+            ],
+            [
+                'course' => 'ADK-206', 'owner' => $lecturers[1], 'units' => ['U-05'],
+                'title' => 'SDM RSU: beban kerja, jadwal dinas, cuti, dan lembur',
+                'briefing' => '**Kasus.** Kepala Instalasi Rekam Medis merasa kekurangan petugas, dan jadwal dinas IGD bulan ini banyak berubah karena cuti.
+
+**Yang perlu diperhatikan:**
+
+- Kebutuhan tenaga dihitung dengan pola ABK Kes dari volume kegiatan dan norma waktu.
+- Pegawai yang SIP/STR-nya kedaluwarsa tidak boleh dijadwalkan.
+- Cuti yang disetujui membuat shift perlu pengganti.',
+                'objective' => 'Menghitung kebutuhan tenaga, menyusun jadwal tanpa benturan, memproses cuti dan lembur, dan meneruskan rekap lembur ke keuangan.',
+                'roles' => [SimRole::HrOfficer, SimRole::UnitHead, SimRole::Employee, SimRole::Executive],
+                'steps' => [
+                    [SimRole::HrOfficer, 'Susun analisis beban kerja perekam medis dari kasus latihan. Bandingkan kebutuhan dengan pegawai yang tersedia.'],
+                    [SimRole::Executive, 'Setujui uraian jabatan yang diajukan Bagian SDM.'],
+                    [SimRole::UnitHead, 'Setujui cuti CT-0003, lalu tunjuk pengganti untuk shift yang ditinggalkan.'],
+                    [SimRole::HrOfficer, 'Isi kekosongan shift Malam IGD dan periksa benturan jadwal.'],
+                    [SimRole::HrOfficer, 'Periksa dokumen kompetensi: siapa yang SIP-nya kedaluwarsa?'],
+                    [SimRole::HrOfficer, 'Teruskan rekap lembur bulan lalu ke keuangan.'],
+                ],
+            ],
+            [
+                'course' => 'ADK-209', 'owner' => $lecturers[2], 'units' => ['U-06', 'U-03'], 'dataset' => $puskesmasDataset, 'facility' => FacilityType::Puskesmas,
+                'title' => 'Program gizi balita Puskesmas Sukamaju: rencana sampai evaluasi',
+                'briefing' => '**Kasus.** Cakupan penimbangan balita Puskesmas Sukamaju bulan lalu belum mencapai target 85%. Kepala Puskesmas meminta laporan bulanan dan rencana tindak lanjut.
+
+**Yang perlu diperhatikan:**
+
+- Cakupan = jumlah balita berbeda yang dilayani ÷ jumlah sasaran, dihitung per desa domisili.
+- Satu balita yang datang dua kali tetap dihitung satu orang.
+- Periksa sasaran ganda sebelum laporan difinalkan.',
+                'objective' => 'Menelusuri kegiatan dari rencana sampai laporan, menghitung cakupan per desa, memeriksa data ganda, dan menyusun evaluasi serta rencana tindak lanjut.',
+                'roles' => [SimRole::PuskesmasOfficer, SimRole::ProgramPic, SimRole::DataManager, SimRole::PuskesmasHead],
+                'steps' => [
+                    [SimRole::ProgramPic, 'Baca profil program gizi balita dan kamus indikator cakupan penimbangan.'],
+                    [SimRole::PuskesmasOfficer, 'Daftarkan kunjungan balita dan catat ke program.'],
+                    [SimRole::DataManager, 'Periksa register sasaran: temukan dan nonaktifkan sasaran ganda di Desa B.'],
+                    [SimRole::DataManager, 'Susun laporan bulanan bulan lalu. Cocokkan cakupan Desa A, Desa B, dan gabungan.'],
+                    [SimRole::ProgramPic, 'Susun evaluasi indikator, tulis kendala Desa B, dan rencana tindak lanjut.'],
+                    [SimRole::PuskesmasHead, 'Periksa dan setujui rencana kegiatan (RPK) bulan berikutnya.'],
+                ],
+            ],
         ];
 
         $unitIds = Unit::query()->pluck('id', 'code');
@@ -191,6 +284,7 @@ class DemoSeeder extends Seeder
                 'owner_id' => $data['owner']->id,
                 'course_id' => $course->id,
                 'sim_dataset_id' => ($data['dataset'] ?? $dataset)->id,
+                'facility_type' => $data['facility'] ?? FacilityType::Hospital,
                 'rubric_id' => $this->copyRubric($rubricTemplate, $data['owner'], $data['title'])->id,
                 'objective' => $data['objective'],
                 'briefing' => $briefing,
@@ -213,8 +307,9 @@ class DemoSeeder extends Seeder
         }
 
         // Satu sesi terencana per kelas (belum dibuka, jadi belum ada workspace).
-        // Jamnya berurutan di ruang yang sama agar tidak bentrok: 08.00, 10.00, 13.00.
-        $slots = [[8, 0], [10, 0], [13, 0]];
+        // Jamnya berurutan di ruang yang sama agar tidak bentrok: hari pertama 08.00, 10.00, 13.00
+        // (Tahap 1), hari berikutnya untuk kelas modul Tahap 2.
+        $slots = [[0, 8, 0], [0, 10, 0], [0, 13, 0], [1, 8, 0], [1, 10, 0], [1, 13, 0], [1, 15, 0]];
         foreach (PracticumClass::query()->with('course')->orderBy('id')->get()->values() as $index => $class) {
             $scenario = Scenario::query()->where('course_id', $class->course_id)->first();
 
@@ -222,8 +317,8 @@ class DemoSeeder extends Seeder
                 continue;
             }
 
-            [$hour, $minute] = $slots[$index % count($slots)];
-            $startsAt = $term->starts_on->addWeeks(2)->setTime($hour, $minute);
+            [$day, $hour, $minute] = $slots[$index % count($slots)];
+            $startsAt = $term->starts_on->addWeeks(2)->addDays($day)->setTime($hour, $minute);
 
             PracticumSession::query()->firstOrCreate(
                 ['scenario_id' => $scenario->id, 'practicum_class_id' => $class->id],

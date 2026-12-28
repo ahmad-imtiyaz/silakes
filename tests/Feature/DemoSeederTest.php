@@ -16,7 +16,7 @@ test('data demo memuat skenario U-03 dengan paket data sebulan', function () {
 
     expect($scenario->course->code)->toBe('ADK-204')
         ->and($scenario->dataset->name)->toBe(RsuSehatBersamaDataset::MONTH_NAME)
-        ->and(PracticumSession::query()->count())->toBe(3)
+        ->and(PracticumSession::query()->count())->toBe(7)
         ->and(User::query()->role('mahasiswa')->count())->toBe(40);
 });
 
@@ -34,5 +34,5 @@ test('data demo aman dijalankan ulang tanpa mengubah sesi dan akun yang ada', fu
     expect($session->fresh()->status)->toBe(SessionStatus::Running)
         ->and(Hash::check('rahasia-baru', $student->fresh()->password))->toBeTrue()
         ->and(Scenario::query()->count())->toBe($scenarios)
-        ->and(PracticumSession::query()->count())->toBe(3);
+        ->and(PracticumSession::query()->count())->toBe(7);
 });
