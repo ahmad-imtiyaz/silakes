@@ -25,4 +25,14 @@ enum NetworkUnitType: string
             self::Other => 'Jejaring lain',
         };
     }
+
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Posyandu => 'home',
+            self::Pustu => 'building-storefront',
+            self::Poskesdes => 'building-office',
+            self::Other => 'map-pin',
+        };
+    }
 }

@@ -82,6 +82,7 @@ enum SimAbility: string
     case ManagePuskesmasProfile = 'manage_puskesmas_profile';
     case RegisterTargets = 'register_targets';
     case ManagePrograms = 'manage_programs';
+    case RecordProgramActivities = 'record_program_activities';
 
     public function label(): string
     {
@@ -142,6 +143,7 @@ enum SimAbility: string
             self::ManagePuskesmasProfile => 'mengubah profil Puskesmas, wilayah, jejaring, dan tabel sasaran serta merapikan register sasaran',
             self::RegisterTargets => 'menambah dan mengubah data sasaran program (pendataan)',
             self::ManagePrograms => 'menyusun profil program dan kamus indikator',
+            self::RecordProgramActivities => 'mencatat kegiatan program dan pesertanya, termasuk mencatat kunjungan poli ke program',
         };
     }
 
@@ -160,7 +162,7 @@ enum SimAbility: string
             self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard => 'Logistik (U-05C)',
             self::ViewHr, self::ViewHrPlanning, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload,
             self::ViewSchedule, self::ManageSchedule, self::ViewAttendance, self::ManageAttendance, self::RequestLeave, self::ApproveLeave, self::ViewHrDashboard => 'SDM (U-05A)',
-            self::ViewPuskesmas, self::ManagePuskesmasProfile, self::RegisterTargets, self::ManagePrograms => 'Puskesmas (U-06)',
+            self::ViewPuskesmas, self::ManagePuskesmasProfile, self::RegisterTargets, self::ManagePrograms, self::RecordProgramActivities => 'Puskesmas (U-06)',
         };
     }
 }

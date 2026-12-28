@@ -13,7 +13,7 @@
             <a href="{{ route('sim.home', $workspace) }}" wire:navigate class="flex items-center gap-3 px-5 pt-6 pb-4">
                 <x-ui.image :name="$facility?->logoSlot() ?? 'logo-rs-simulasi'" alt="" eager class="size-11 shrink-0" width="44" height="44" />
                 <span class="min-w-0 leading-tight">
-                    <span class="block truncate font-display text-base font-extrabold">{{ $facility?->name ?? 'Fasilitas simulasi' }}</span>
+                    <span class="block line-clamp-2 font-display text-base font-extrabold leading-tight">{{ $facility?->name ?? 'Fasilitas simulasi' }}</span>
                     <span class="block text-[11px] text-primary-200">Fasilitas fiktif · Ruang #{{ $workspace->id }}</span>
                 </span>
             </a>

@@ -7,6 +7,7 @@ use App\Http\Controllers\SimHrController;
 use App\Http\Controllers\SimImportController;
 use App\Http\Controllers\SimLogisticsController;
 use App\Http\Controllers\SimPrintController;
+use App\Http\Controllers\SimPuskesmasController;
 use App\Http\Controllers\SimReportController;
 use App\Http\Controllers\SimRoleController;
 use App\Livewire\Simulation\Access\AccessMatrix;
@@ -51,6 +52,11 @@ use App\Livewire\Simulation\Logistics\StockCard;
 use App\Livewire\Simulation\Logistics\StockIndex;
 use App\Livewire\Simulation\Logistics\TransferShow;
 use App\Livewire\Simulation\MasterData\MasterDataIndex;
+use App\Livewire\Simulation\Puskesmas\ActivityIndex;
+use App\Livewire\Simulation\Puskesmas\ProfileIndex;
+use App\Livewire\Simulation\Puskesmas\ProgramIndex;
+use App\Livewire\Simulation\Puskesmas\ProgramShow;
+use App\Livewire\Simulation\Puskesmas\ServiceRegister;
 use App\Livewire\Simulation\Records\CaseIndex;
 use App\Livewire\Simulation\Records\PatientIndex;
 use App\Livewire\Simulation\Records\Privacy;
@@ -121,6 +127,18 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::livewire('sdm/dasbor', HrDashboardIndex::class)->name('hr.dashboard');
     Route::get('sdm/dasbor/cetak', [SimHrController::class, 'report'])->name('hr.dashboard.print');
     Route::get('sdm/dasbor/ekspor/{format}', [SimHrController::class, 'reportExport'])->name('hr.dashboard.export')->whereIn('format', ['xlsx', 'csv']);
+
+    // U-06 Puskesmas (Tahap 2, docs/erd/14-u06-puskesmas.md); hanya di ruang Puskesmas
+    Route::livewire('puskesmas/profil', ProfileIndex::class)->name('puskesmas.profile');
+    Route::get('puskesmas/profil/cetak', [SimPuskesmasController::class, 'profile'])->name('puskesmas.profile.print');
+    Route::livewire('puskesmas/pelayanan', ServiceRegister::class)->name('puskesmas.services');
+    Route::get('puskesmas/pelayanan/cetak', [SimPuskesmasController::class, 'services'])->name('puskesmas.services.print');
+    Route::livewire('puskesmas/program', ProgramIndex::class)->name('puskesmas.programs');
+    Route::livewire('puskesmas/program/{program}', ProgramShow::class)->name('puskesmas.program')->whereNumber('program');
+    Route::get('puskesmas/program/{program}/cetak', [SimPuskesmasController::class, 'program'])->name('puskesmas.program.print')->whereNumber('program');
+    Route::livewire('puskesmas/kegiatan', ActivityIndex::class)->name('puskesmas.activities');
+    Route::get('puskesmas/kegiatan/cetak', [SimPuskesmasController::class, 'activities'])->name('puskesmas.activities.print');
+    Route::get('puskesmas/sasaran/cetak', [SimPuskesmasController::class, 'targets'])->name('puskesmas.targets.print');
 
     // U-05B Tagihan & Kasir
     Route::livewire('keuangan/tagihan', BillIndex::class)->name('billing');

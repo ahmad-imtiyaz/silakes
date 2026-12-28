@@ -133,8 +133,8 @@ enum SimRole: string
             // U-06: Petugas Puskesmas mendaftarkan & melayani kunjungan (halaman U-01) dan mendata sasaran;
             // PJ Program menyusun program & indikator; Pengelola Data merawat profil wilayah, register sasaran,
             // dan membuka menu U-03; Kepala Puskesmas melihat semuanya (rancangan 14).
-            self::PuskesmasOfficer => [SimAbility::RegisterPatient, SimAbility::RegisterVisit, SimAbility::ServeVisit, SimAbility::ViewPuskesmas, SimAbility::RegisterTargets],
-            self::ProgramPic => [SimAbility::ViewPuskesmas, SimAbility::ManagePrograms],
+            self::PuskesmasOfficer => [SimAbility::RegisterPatient, SimAbility::RegisterVisit, SimAbility::ServeVisit, SimAbility::ViewPuskesmas, SimAbility::RegisterTargets, SimAbility::RecordProgramActivities],
+            self::ProgramPic => [SimAbility::ViewPuskesmas, SimAbility::ManagePrograms, SimAbility::RecordProgramActivities],
             self::DataManager => [SimAbility::ViewPuskesmas, SimAbility::ManagePuskesmasProfile, SimAbility::RegisterTargets, SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData],
             self::PuskesmasHead => [SimAbility::ViewPuskesmas, SimAbility::ViewReports],
         };

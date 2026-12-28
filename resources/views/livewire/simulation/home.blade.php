@@ -5,7 +5,7 @@
             <div class="max-w-xl">
                 <p class="text-sm font-medium text-primary-200">{{ $workspace->session->scenario->title }}</p>
                 <h1 class="mt-1 text-2xl font-extrabold sm:text-3xl">Selamat bertugas di {{ $facility?->name }}</h1>
-                <p class="mt-2 text-sm text-primary-100">Semua pasien, pegawai, dan tarif di sini fiktif. Kerjakan langkah praktik sesuai peran Anda.</p>
+                <p class="mt-2 text-sm text-primary-100">Semua pasien, pegawai, {{ $facility?->isPuskesmas() ? 'sasaran, wilayah,' : '' }} dan tarif di sini fiktif. Kerjakan langkah praktik sesuai peran Anda.</p>
             </div>
             <x-ui.image :name="$facility?->imageSlot() ?? 'fasilitas-rs'" alt="" eager class="hidden h-32 w-auto sm:block" width="228" height="128" />
         </div>
@@ -14,8 +14,13 @@
     <div class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-ui.stat label="Kunjungan hari ini" :value="$stats['visits']" icon="user-plus" />
         <x-ui.stat label="Menunggu di antrean" :value="$stats['waiting']" icon="queue-list" tone="warning" />
-        <x-ui.stat label="Pasien dirawat" :value="$stats['inpatients']" icon="home-modern" tone="teal" />
-        <x-ui.stat label="Tempat tidur kosong" :value="$stats['freeBeds']" icon="check-circle" tone="success" />
+        @if ($facility?->isPuskesmas())
+            <x-ui.stat label="Sasaran program aktif" :value="$stats['targets']" icon="users" tone="teal" hint="Register sasaran (pengenal SAS-)" />
+            <x-ui.stat label="Kegiatan program bulan ini" :value="$stats['activities']" icon="calendar-days" tone="success" />
+        @else
+            <x-ui.stat label="Pasien dirawat" :value="$stats['inpatients']" icon="home-modern" tone="teal" />
+            <x-ui.stat label="Tempat tidur kosong" :value="$stats['freeBeds']" icon="check-circle" tone="success" />
+        @endif
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">

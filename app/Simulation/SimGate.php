@@ -14,7 +14,7 @@ class SimGate
     /**
      * Dosen pengampu hanya membaca: isi klinis dan laporan, tanpa mengubah data.
      */
-    private const SUPERVISOR_ABILITIES = [SimAbility::ViewClinicalContent, SimAbility::ViewReports, SimAbility::ViewSourceData, SimAbility::ViewStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ViewReconciliation, SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ViewSchedule, SimAbility::ViewAttendance, SimAbility::ViewHrDashboard];
+    private const SUPERVISOR_ABILITIES = [SimAbility::ViewClinicalContent, SimAbility::ViewReports, SimAbility::ViewSourceData, SimAbility::ViewStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ViewReconciliation, SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ViewSchedule, SimAbility::ViewAttendance, SimAbility::ViewHrDashboard, SimAbility::ViewPuskesmas];
 
     /** Kemampuan membaca saja: satu-satunya yang tetap berlaku di mode baca anggota. */
     private const READ_ABILITIES = self::SUPERVISOR_ABILITIES;

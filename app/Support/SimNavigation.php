@@ -19,6 +19,9 @@ final class SimNavigation
     /** Menu yang hanya tampil di ruang rumah sakit. */
     private const HOSPITAL_ONLY = [FacilityType::Hospital];
 
+    /** Menu yang hanya tampil di ruang Puskesmas. */
+    private const PUSKESMAS_ONLY = [FacilityType::Puskesmas];
+
     /**
      * @return list<array{heading: string, items: list<array{label: string, route: string, icon: string, also: list<string>}>}>
      */
@@ -53,6 +56,13 @@ final class SimNavigation
     private static function groups(): array
     {
         return [
+            // U-06: urutan menu = tabel fitur dokumen Bu Arum (rancangan 14); hanya di ruang Puskesmas.
+            'Puskesmas (U-06)' => [
+                ['label' => 'Profil Fasilitas & Wilayah', 'route' => 'sim.puskesmas.profile', 'icon' => 'map', 'abilities' => [SimAbility::ViewPuskesmas], 'facilities' => self::PUSKESMAS_ONLY],
+                ['label' => 'Pendaftaran & Pelayanan Dasar', 'route' => 'sim.puskesmas.services', 'icon' => 'clipboard-document-list', 'abilities' => [SimAbility::ViewPuskesmas, SimAbility::RegisterVisit, SimAbility::ServeVisit], 'facilities' => self::PUSKESMAS_ONLY],
+                ['label' => 'Profil Program & Indikator', 'route' => 'sim.puskesmas.programs', 'icon' => 'flag', 'abilities' => [SimAbility::ViewPuskesmas], 'also' => ['sim.puskesmas.program'], 'facilities' => self::PUSKESMAS_ONLY],
+                ['label' => 'Pencatatan Kegiatan & Sasaran', 'route' => 'sim.puskesmas.activities', 'icon' => 'user-group', 'abilities' => [SimAbility::ViewPuskesmas], 'facilities' => self::PUSKESMAS_ONLY],
+            ],
             'Pelayanan (U-01)' => [
                 ['label' => 'Pendaftaran', 'route' => 'sim.registration', 'icon' => 'identification', 'abilities' => [SimAbility::RegisterPatient, SimAbility::RegisterVisit]],
                 ['label' => 'Antrean & Poli', 'route' => 'sim.queue', 'icon' => 'queue-list', 'abilities' => [SimAbility::ServeVisit, SimAbility::RegisterVisit, SimAbility::ViewClinicalContent]],

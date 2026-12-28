@@ -4,6 +4,7 @@ namespace App\Models\Simulation;
 
 use App\Enums\Sex;
 use App\Models\Concerns\BelongsToWorkspace;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -78,5 +79,17 @@ class SimProgramTarget extends Model
     public function participations(): HasMany
     {
         return $this->hasMany(SimActivityParticipant::class);
+    }
+
+    /** Umur pada tanggal tertentu: bulan untuk balita (< 5 tahun), tahun untuk lainnya. */
+    public function ageLabel(?CarbonInterface $at = null): string
+    {
+        if ($this->birth_date === null) {
+            return '–';
+        }
+
+        $months = (int) $this->birth_date->diffInMonths($at ?? now());
+
+        return $months < 60 ? $months.' bulan' : intdiv($months, 12).' tahun';
     }
 }

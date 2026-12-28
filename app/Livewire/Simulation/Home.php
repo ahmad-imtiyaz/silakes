@@ -8,6 +8,8 @@ use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimBed;
 use App\Models\Simulation\SimFacility;
+use App\Models\Simulation\SimProgramActivity;
+use App\Models\Simulation\SimProgramTarget;
 use App\Models\Simulation\SimQueueTicket;
 use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
@@ -36,8 +38,14 @@ class Home extends Component
             'stats' => [
                 'visits' => SimVisit::query()->whereDate('registered_at', $today)->count(),
                 'waiting' => SimQueueTicket::query()->whereDate('queue_date', $today)->whereIn('status', [QueueStatus::Waiting->value, QueueStatus::Called->value])->count(),
-                'inpatients' => SimAdmission::query()->whereNull('discharged_at')->count(),
-                'freeBeds' => SimBed::query()->where('status', BedStatus::Available->value)->count(),
+                ...($facility?->isPuskesmas() ? [
+                    // Ruang Puskesmas: sasaran & kegiatan program menggantikan angka rawat inap (rancangan 14).
+                    'targets' => SimProgramTarget::query()->active()->count(),
+                    'activities' => SimProgramActivity::query()->whereDate('held_on', '>=', now()->startOfMonth()->toDateString())->whereDate('held_on', '<=', $today)->count(),
+                ] : [
+                    'inpatients' => SimAdmission::query()->whereNull('discharged_at')->count(),
+                    'freeBeds' => SimBed::query()->where('status', BedStatus::Available->value)->count(),
+                ]),
             ],
             'recent' => SimVisit::query()->with(['patient', 'serviceUnit'])->latest('registered_at')->limit(8)->get(),
             'facility' => $facility,
