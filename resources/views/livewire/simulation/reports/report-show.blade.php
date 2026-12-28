@@ -37,6 +37,7 @@
             <x-ui.card>
                 <h2 class="text-base font-bold text-ink">Keterangan</h2>
                 <dl class="mt-3 space-y-2 text-sm">
+                    <div><dt class="text-xs text-muted">Sumber data</dt><dd class="text-ink">{{ $labels['source'] }}</dd></div>
                     <div><dt class="text-xs text-muted">Periode</dt><dd class="text-ink">{{ $labels['period'] }}</dd></div>
                     <div><dt class="text-xs text-muted">Unit</dt><dd class="text-ink">{{ $report->type->usesUnitAndPayerFilters() ? $labels['unit'] : 'Seluruh tempat tidur' }}</dd></div>
                     <div><dt class="text-xs text-muted">Penjamin</dt><dd class="text-ink">{{ $report->type->usesUnitAndPayerFilters() ? $labels['payer'] : '–' }}</dd></div>

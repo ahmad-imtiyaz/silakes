@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Concerns;
 
+use App\Enums\ImportStatus;
+use App\Models\Simulation\SimImport;
 use App\Models\Simulation\SimPayer;
 use App\Models\Simulation\SimServiceUnit;
 use App\Simulation\Reports\ReportFilters;
@@ -14,6 +16,8 @@ use Throwable;
 /**
  * Saringan U-03 yang sama di dasbor, rekap, dan data sumber, tersimpan di URL agar
  * bisa dibagikan dan dibuka ulang dengan angka yang sama.
+ *
+ * Sumber data (?sumber=): kosong = transaksi aplikasi, berisi id impor U-03 yang sudah final.
  */
 trait HasReportFilters
 {
@@ -33,6 +37,9 @@ trait HasReportFilters
     #[Url(as: 'penjamin')]
     public string $payer = '';
 
+    #[Url(as: 'sumber')]
+    public string $dataSource = '';
+
     public const PRESETS = [
         '7' => '7 hari terakhir',
         '30' => '30 hari terakhir',
@@ -47,6 +54,11 @@ trait HasReportFilters
             $this->preset = '30';
         }
 
+        // Hanya impor final yang boleh menjadi sumber data.
+        if ($this->dataSource !== '' && $this->selectedImport() === null) {
+            $this->dataSource = '';
+        }
+
         // Tautan dari halaman lain membawa dari/sampai: anggap periode kustom.
         if ($this->from !== '' && $this->to !== '' && $this->preset !== 'kustom' && $this->presetRange($this->preset) !== [$this->from, $this->to]) {
             $this->preset = 'kustom';
@@ -58,6 +70,43 @@ trait HasReportFilters
     public function updatedPreset(): void
     {
         $this->syncPresetDates();
+    }
+
+    /** Memilih impor sebagai sumber: periode otomatis diisi periode laporan impor itu. */
+    public function updatedDataSource(): void
+    {
+        $import = $this->selectedImport();
+
+        if ($import === null) {
+            $this->dataSource = '';
+        } else {
+            $this->preset = 'kustom';
+            $this->from = $import->period_start->toDateString();
+            $this->to = $import->period_end->toDateString();
+        }
+
+        if (method_exists($this, 'dataSourceChanged')) {
+            $this->dataSourceChanged();
+        }
+    }
+
+    /** Impor final yang sedang dipilih sebagai sumber data. */
+    public function selectedImport(): ?SimImport
+    {
+        return ctype_digit($this->dataSource)
+            ? SimImport::query()->where('status', ImportStatus::Final->value)->find((int) $this->dataSource)
+            : null;
+    }
+
+    /**
+     * Impor final yang bisa dipilih sebagai sumber data (terbaru dulu).
+     *
+     * @return Collection<int, SimImport>
+     */
+    #[Computed]
+    public function sourceImports(): Collection
+    {
+        return SimImport::query()->where('status', ImportStatus::Final->value)->latest('id')->get(['id', 'import_number', 'original_filename', 'period_start', 'period_end']);
     }
 
     private function syncPresetDates(): void
@@ -98,6 +147,7 @@ trait HasReportFilters
             $parse($this->to, $today),
             ctype_digit($this->unit) ? (int) $this->unit : null,
             ctype_digit($this->payer) ? (int) $this->payer : null,
+            ctype_digit($this->dataSource) ? (int) $this->dataSource : null,
         );
     }
 
@@ -116,6 +166,7 @@ trait HasReportFilters
             'sampai' => $f->to->toDateString(),
             'unit' => $f->unitId,
             'penjamin' => $f->payerId,
+            'sumber' => $f->importId,
             ...$extra,
         ], fn ($v) => $v !== null && $v !== '');
     }

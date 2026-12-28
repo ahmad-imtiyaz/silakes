@@ -32,6 +32,7 @@ final class ReportExporter
             ['Periode', $doc->labels['period']],
             ['Unit', $doc->labels['unit']],
             ['Penjamin', $doc->labels['payer']],
+            ['Sumber data', $doc->labels['source']],
             ['Status', $doc->status],
             ['Diunduh', now()->translatedFormat('d M Y H:i')],
             [],
@@ -70,8 +71,23 @@ final class ReportExporter
 
     public static function csv(ReportDocument $doc): StreamedResponse
     {
-        $lines = self::lines($doc);
+        return self::csvResponse(self::lines($doc), $doc->fileName('csv'));
+    }
 
+    public static function xlsx(ReportDocument $doc): BinaryFileResponse
+    {
+        $headerIndex = 12 + ($doc->table->summary !== [] ? count($doc->table->summary) + 2 : 0);
+
+        return self::xlsxResponse(self::lines($doc), $doc->fileName('xlsx'), 'Laporan', $headerIndex);
+    }
+
+    /**
+     * Baris-baris menjadi unduhan CSV (dipakai juga ekspor data impor).
+     *
+     * @param  list<list<string|int|float|null>>  $lines
+     */
+    public static function csvResponse(array $lines, string $fileName): StreamedResponse
+    {
         return response()->streamDownload(function () use ($lines): void {
             $out = fopen('php://output', 'w');
 
@@ -86,10 +102,15 @@ final class ReportExporter
             }
 
             fclose($out);
-        }, $doc->fileName('csv'), ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, $fileName, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public static function xlsx(ReportDocument $doc): BinaryFileResponse
+    /**
+     * Baris-baris menjadi unduhan Excel; label simulasi disorot, baris judul kolom ditebalkan.
+     *
+     * @param  list<list<string|int|float|null>>  $lines
+     */
+    public static function xlsxResponse(array $lines, string $fileName, string $sheet, int $headerIndex): BinaryFileResponse
     {
         $base = (string) tempnam(sys_get_temp_dir(), 'lap');
         @unlink($base);
@@ -100,11 +121,9 @@ final class ReportExporter
 
         $writer = new Writer;
         $writer->openToFile($path);
-        $writer->getCurrentSheet()->setName('Laporan');
+        $writer->getCurrentSheet()->setName($sheet);
 
-        $headerIndex = 11 + ($doc->table->summary !== [] ? count($doc->table->summary) + 2 : 0);
-
-        foreach (self::lines($doc) as $index => $line) {
+        foreach ($lines as $index => $line) {
             $values = array_map(fn ($v) => $v ?? '', $line);
             $style = match (true) {
                 $line === [RsuSehatBersamaDataset::LABEL] => $warning,
@@ -116,6 +135,6 @@ final class ReportExporter
 
         $writer->close();
 
-        return response()->download($path, $doc->fileName('xlsx'))->deleteFileAfterSend();
+        return response()->download($path, $fileName)->deleteFileAfterSend();
     }
 }

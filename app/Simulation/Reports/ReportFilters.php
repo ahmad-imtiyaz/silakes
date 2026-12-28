@@ -2,6 +2,8 @@
 
 namespace App\Simulation\Reports;
 
+use App\Enums\ImportStatus;
+use App\Models\Simulation\SimImport;
 use App\Models\Simulation\SimPayer;
 use App\Models\Simulation\SimServiceUnit;
 use Carbon\CarbonImmutable;
@@ -11,6 +13,8 @@ use Carbon\CarbonInterface;
  * Saringan yang sama untuk dasbor, rekap, laporan, dan ekspor U-03.
  *
  * Periode dihitung per tanggal (inklusif, zona waktu aplikasi). Unit dan penjamin opsional.
+ * Sumber data: kosong = transaksi aplikasi (U-01, U-02, U-05B); berisi = impor U-03 yang sudah final
+ * (docs/erd/09-u03-impor-validasi.md, pilihan A).
  */
 final readonly class ReportFilters
 {
@@ -18,7 +22,9 @@ final readonly class ReportFilters
 
     public CarbonImmutable $to;
 
-    public function __construct(CarbonInterface $from, CarbonInterface $to, public ?int $unitId = null, public ?int $payerId = null)
+    public const SOURCE_APP = 'Transaksi aplikasi (pendaftaran, rekam medis, kasir)';
+
+    public function __construct(CarbonInterface $from, CarbonInterface $to, public ?int $unitId = null, public ?int $payerId = null, public ?int $importId = null)
     {
         $from = CarbonImmutable::instance($from)->startOfDay();
         $to = CarbonImmutable::instance($to)->startOfDay();
@@ -45,11 +51,12 @@ final readonly class ReportFilters
             CarbonImmutable::parse((string) ($data['to'] ?? 'today')),
             isset($data['unit']) && $data['unit'] !== '' ? (int) $data['unit'] : null,
             isset($data['payer']) && $data['payer'] !== '' ? (int) $data['payer'] : null,
+            isset($data['source']) && $data['source'] !== '' ? (int) $data['source'] : null,
         );
     }
 
     /**
-     * @return array{from: string, to: string, unit: ?int, payer: ?int}
+     * @return array{from: string, to: string, unit: ?int, payer: ?int, source: ?int}
      */
     public function toArray(): array
     {
@@ -58,7 +65,14 @@ final readonly class ReportFilters
             'to' => $this->to->toDateString(),
             'unit' => $this->unitId,
             'payer' => $this->payerId,
+            'source' => $this->importId,
         ];
+    }
+
+    /** Apakah angka dihitung dari data impor (bukan transaksi aplikasi). */
+    public function fromImport(): bool
+    {
+        return $this->importId !== null;
     }
 
     public function start(): CarbonImmutable
@@ -85,7 +99,7 @@ final readonly class ReportFilters
     /**
      * Keterangan saringan untuk judul, cetak, dan ekspor (dibaca di dalam workspace aktif).
      *
-     * @return array{period: string, unit: string, payer: string}
+     * @return array{period: string, unit: string, payer: string, source: string}
      */
     public function labels(): array
     {
@@ -93,7 +107,22 @@ final readonly class ReportFilters
             'period' => $this->periodLabel(),
             'unit' => $this->unitId !== null ? (string) (SimServiceUnit::query()->whereKey($this->unitId)->value('name') ?? 'Unit tidak ditemukan') : 'Semua unit',
             'payer' => $this->payerId !== null ? (string) (SimPayer::query()->whereKey($this->payerId)->value('name') ?? 'Penjamin tidak ditemukan') : 'Semua penjamin',
+            'source' => $this->sourceLabel(),
         ];
+    }
+
+    /** Keterangan sumber data, mis. "Impor IMP-0001 · register.xlsx · November 2026 (baris Diterima & Dikoreksi)". */
+    public function sourceLabel(): string
+    {
+        if ($this->importId === null) {
+            return self::SOURCE_APP;
+        }
+
+        $import = SimImport::query()->where('status', ImportStatus::Final->value)->find($this->importId);
+
+        return $import === null
+            ? 'Impor tidak ditemukan atau belum final'
+            : "Impor {$import->import_number} · {$import->original_filename} · {$import->periodLabel()} (baris Diterima & Dikoreksi)";
     }
 
     /**

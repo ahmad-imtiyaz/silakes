@@ -4,6 +4,7 @@ namespace App\Simulation\Reports;
 
 use App\Enums\PaymentMethod;
 use App\Enums\ReportType;
+use App\Exceptions\BusinessRuleException;
 
 /**
  * Menyusun tabel laporan dari OperationalStats. Satu jenis laporan = satu tabel, dipakai untuk
@@ -13,6 +14,10 @@ final class ReportBuilder
 {
     public function build(ReportType $type, ReportFilters $filters): ReportTable
     {
+        if ($filters->fromImport()) {
+            return $this->buildFromImport($type, $filters);
+        }
+
         $stats = new OperationalStats($filters);
 
         $table = match ($type) {
@@ -30,6 +35,113 @@ final class ReportBuilder
         }
 
         return new ReportTable($table->title, $table->columns, $table->rows, $table->total, $table->summary, [...$table->notes, ...$notes]);
+    }
+
+    /**
+     * Rekap dari impor U-03 yang sudah final (docs/erd/09-u03-impor-validasi.md, pilihan A).
+     * Hanya jenis yang datanya ada di berkas impor kunjungan.
+     */
+    private function buildFromImport(ReportType $type, ReportFilters $filters): ReportTable
+    {
+        if (! $type->supportsImport()) {
+            throw new BusinessRuleException(ReportType::IMPORT_UNSUPPORTED);
+        }
+
+        $stats = new ImportStats($filters);
+        $import = $stats->import();
+        $source = $import === null
+            ? 'Sumber data: impor tidak ditemukan atau belum final, jadi tidak ada baris yang dihitung.'
+            : "Sumber data: impor {$import->import_number} (berkas {$import->original_filename}, periode laporan {$import->periodLabel()}). Hanya baris Diterima dan Dikoreksi yang dihitung; baris Dibuang tidak.";
+
+        $table = match ($type) {
+            ReportType::WaitTime => $this->importWaitTime($stats),
+            ReportType::TopDiagnoses => $this->importTopDiagnoses($stats),
+            default => $this->importVisits($stats),
+        };
+
+        return new ReportTable($table->title, $table->columns, $table->rows, $table->total, $table->summary, [$source, ...$table->notes]);
+    }
+
+    private function importVisits(ImportStats $stats): ReportTable
+    {
+        $data = $stats->visitSummary();
+        $percent = fn (int $n) => $data['total'] > 0 ? round($n / $data['total'] * 100, 1) : null;
+        $visits = IndicatorCatalog::get('visits');
+
+        return new ReportTable(
+            title: 'Rekap kunjungan per unit (data impor)',
+            columns: [
+                ['key' => 'unit', 'label' => 'Unit', 'format' => 'text'],
+                ['key' => 'total', 'label' => 'Jumlah kunjungan', 'format' => 'int'],
+                ['key' => 'percent', 'label' => '% dari total', 'format' => 'percent'],
+            ],
+            rows: array_map(fn (array $u) => ['unit' => $u['name'], 'total' => $u['total'], 'percent' => $percent($u['total'])], $data['by_unit']),
+            total: ['unit' => 'Total', 'total' => $data['total'], 'percent' => $data['total'] > 0 ? 100.0 : null],
+            summary: [
+                ['label' => 'Jumlah kunjungan', 'value' => $data['total'], 'format' => 'int'],
+                ['label' => 'Jumlah pasien berbeda (No. RM)', 'value' => $data['patients'], 'format' => 'int'],
+                ...array_map(fn (array $p) => ['label' => 'Penjamin '.$p['name'], 'value' => $p['total'], 'format' => 'int'], $data['by_payer']),
+                ...array_map(fn (array $s) => ['label' => 'Jenis kelamin '.mb_strtolower($s['label']), 'value' => $s['total'], 'format' => 'int'], $data['by_sex']),
+            ],
+            notes: [
+                "{$visits['name']} ({$visits['unit']}): hitung baris impor dengan waktu_daftar di dalam periode, per kode_unit.",
+                'Jenis kelamin diambil dari Indeks Pasien lewat no_rm (relasi baris impor ke data pasien).',
+                'Pasien baru/lama dan rawat inap tidak ditampilkan: berkas impor kunjungan tidak memuat data itu.',
+            ],
+        );
+    }
+
+    private function importWaitTime(ImportStats $stats): ReportTable
+    {
+        $data = $stats->waitTimes();
+        $wait = IndicatorCatalog::get('median_wait');
+
+        return new ReportTable(
+            title: 'Waktu tunggu poli & IGD (data impor)',
+            columns: [
+                ['key' => 'unit', 'label' => 'Unit', 'format' => 'text'],
+                ['key' => 'count', 'label' => 'Kunjungan dengan waktu dilayani', 'format' => 'int'],
+                ['key' => 'median', 'label' => 'Median (menit)', 'format' => 'number'],
+                ['key' => 'average', 'label' => 'Rata-rata (menit)', 'format' => 'number'],
+                ['key' => 'max', 'label' => 'Terlama (menit)', 'format' => 'int'],
+            ],
+            rows: array_map(fn (array $u) => ['unit' => $u['name'], 'count' => $u['count'], 'median' => $u['median'], 'average' => $u['average'], 'max' => $u['max']], $data['by_unit']),
+            total: ['unit' => 'Semua poli & IGD', 'count' => $data['count'], 'median' => $data['median'], 'average' => $data['average'], 'max' => $data['max']],
+            summary: [
+                ['label' => 'Median waktu tunggu', 'value' => $data['median'], 'format' => 'minutes'],
+                ['label' => 'Kunjungan menunggu lebih dari 60 menit', 'value' => $data['over_60'], 'format' => 'int'],
+                ['label' => 'Baris tanpa waktu dilayani (tidak dihitung)', 'value' => $data['without_service_time'], 'format' => 'int'],
+            ],
+            notes: [
+                "{$wait['name']} ({$wait['unit']}): urutkan (waktu_dilayani − waktu_daftar) semua baris yang punya waktu dilayani, ambil nilai tengahnya.".($wait['reference'] !== null ? " Nilai acuan: {$wait['reference']}." : ''),
+            ],
+        );
+    }
+
+    private function importTopDiagnoses(ImportStats $stats): ReportTable
+    {
+        $data = $stats->topDiagnoses();
+        $top = IndicatorCatalog::get('top_diagnoses');
+        $rows = [];
+
+        foreach ($data['rows'] as $index => $r) {
+            $rows[] = ['rank' => $index + 1, 'code' => $r['code'], 'description' => $r['description'], 'total' => $r['total'], 'percent' => $r['percent']];
+        }
+
+        return new ReportTable(
+            title: '10 besar diagnosis (data impor)',
+            columns: [
+                ['key' => 'rank', 'label' => 'Peringkat', 'format' => 'int'],
+                ['key' => 'code', 'label' => 'Kode', 'format' => 'text'],
+                ['key' => 'description', 'label' => 'Diagnosis (daftar kode latihan)', 'format' => 'text'],
+                ['key' => 'total', 'label' => 'Jumlah kasus', 'format' => 'int'],
+                ['key' => 'percent', 'label' => '% dari semua diagnosis', 'format' => 'percent'],
+            ],
+            rows: $rows,
+            total: ['rank' => null, 'code' => '', 'description' => 'Semua diagnosis', 'total' => $data['coded'], 'percent' => $data['coded'] > 0 ? 100.0 : null],
+            summary: [['label' => 'Baris impor dengan kode diagnosis', 'value' => $data['coded'], 'format' => 'int']],
+            notes: ["{$top['name']} ({$top['unit']}): hitung baris impor per kode_diagnosis, urutkan dari yang terbanyak."],
+        );
     }
 
     private function visits(OperationalStats $stats): ReportTable

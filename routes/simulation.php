@@ -76,6 +76,7 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::get('sim-data/laporan/{report}/ekspor/{format}', [SimReportController::class, 'reportExport'])->name('reports.export')->whereNumber('report')->whereIn('format', ['xlsx', 'csv']);
     Route::get('sim-data/laporan/{report}/cetak', [SimReportController::class, 'reportPrint'])->name('reports.print')->whereNumber('report');
     Route::livewire('sim-data/sumber', SourceData::class)->name('reports.source');
+    Route::get('sim-data/sumber/ekspor/{format}', [SimReportController::class, 'sourceExport'])->name('reports.source.export')->whereIn('format', ['xlsx', 'csv']);
     // U-03 impor, kamus data, validasi & koreksi (Tahap 2, docs/erd/09-u03-impor-validasi.md)
     Route::livewire('sim-data/impor', ImportIndex::class)->name('imports.index');
     Route::livewire('sim-data/impor/{import}', ImportShow::class)->name('imports.show')->whereNumber('import');

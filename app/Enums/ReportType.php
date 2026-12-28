@@ -60,6 +60,28 @@ enum ReportType: string
         };
     }
 
+    /**
+     * Bisa dihitung dari data impor kunjungan (U-03)? Berkas impor hanya memuat kunjungan, waktu,
+     * unit, penjamin, dan diagnosis; tidak memuat tempat tidur, pembayaran, atau RME.
+     */
+    public function supportsImport(): bool
+    {
+        return in_array($this, [self::Visits, self::WaitTime, self::TopDiagnoses], true);
+    }
+
+    /** Penjelasan singkat bila dihitung dari data impor (isi tabelnya berbeda dari transaksi aplikasi). */
+    public function importDescription(): string
+    {
+        return match ($this) {
+            self::Visits => 'Jumlah kunjungan per unit, ringkasan per penjamin dan jenis kelamin, dari baris impor yang dipakai.',
+            self::WaitTime => 'Median, rata-rata, dan waktu tunggu terlama per poli/IGD dari baris impor yang punya waktu dilayani.',
+            self::TopDiagnoses => 'Kode diagnosis terbanyak dari baris impor yang dipakai.',
+            default => $this->description(),
+        };
+    }
+
+    public const IMPORT_UNSUPPORTED = 'Data impor kunjungan tidak memuat tempat tidur, pembayaran, atau RME, jadi rekap ini hanya bisa dihitung dari transaksi aplikasi.';
+
     /** Apakah saringan unit & penjamin berlaku untuk laporan ini. */
     public function usesUnitAndPayerFilters(): bool
     {

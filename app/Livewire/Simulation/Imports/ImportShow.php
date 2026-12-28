@@ -13,6 +13,7 @@ use App\Enums\ImportRowStatus;
 use App\Enums\SimAbility;
 use App\Enums\SimRole;
 use App\Livewire\Concerns\InteractsWithSimulation;
+use App\Livewire\Simulation\Reports\Dashboard;
 use App\Models\Simulation\SimImport;
 use App\Models\Simulation\SimImportRow;
 use App\Models\SimWorkspace;
@@ -210,6 +211,8 @@ class ImportShow extends Component
             'errorKinds' => collect(ImportErrorKind::cases())->filter(fn (ImportErrorKind $k) => isset($errorKinds[$k->value]))->mapWithKeys(fn (ImportErrorKind $k) => [$k->label() => $errorKinds[$k->value]])->all(),
             'canImport' => $this->allows(SimAbility::ImportData) && ! $import->isFinal(),
             'canVerify' => $this->allows(SimAbility::VerifyImport) && ! $import->isFinal(),
+            // Setelah final, data impor diolah di Rekap & Indikator (sumber data = impor ini).
+            'canRecap' => $import->isFinal() && Dashboard::canOpen(),
         ]);
     }
 

@@ -194,6 +194,14 @@ class RsuSehatBersamaDataset
                 // Kunci jawaban pengodean latihan per pasien (dari catatan kasus).
                 'practice_codes' => collect(self::caseNotes())->pluck('practice_code', 'rm_number')->all(),
             ],
+            'U-03' => [
+                // Hasil pemeriksaan awal berkas latihan impor. Rincian baris salah & koreksinya
+                // dihitung dari PracticeFiles::answerKey() karena tanggalnya mengikuti periode workspace.
+                'practice_imports' => [
+                    'basic' => ['rows' => 20, 'accepted' => 18, 'rejected' => 2, 'usable' => 20],
+                    'complete' => ['rows' => 30, 'accepted' => 23, 'rejected' => 7, 'usable' => 29],
+                ],
+            ],
             'U-05B' => [
                 'example_outpatient_bill' => [
                     'services' => ['REG', 'KONS-UMUM', 'LAB-DL'],

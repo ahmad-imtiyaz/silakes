@@ -9,6 +9,9 @@
                 <flux:button icon="arrow-path" wire:click="recheck" wire:loading.attr="disabled" wire:target="recheck">Periksa ulang</flux:button>
                 <flux:modal.trigger name="delete"><flux:button variant="ghost" icon="trash">Hapus impor</flux:button></flux:modal.trigger>
             @endif
+            @if ($canRecap)
+                <flux:button variant="primary" icon="table-cells" :href="route('sim.reports.recap', [$workspace, 'sumber' => $import->id, 'periode' => 'kustom', 'dari' => $import->period_start->toDateString(), 'sampai' => $import->period_end->toDateString()])" wire:navigate>Olah di Rekap & Indikator</flux:button>
+            @endif
             @if ($canVerify)
                 <flux:modal.trigger name="finalize">
                     <flux:button variant="primary" icon="check-badge" :disabled="$counts['rejected'] > 0">Finalisasi</flux:button>

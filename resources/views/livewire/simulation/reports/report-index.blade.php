@@ -34,7 +34,7 @@
                         @foreach ($reports as $report)
                             <tr wire:key="r-{{ $report->id }}">
                                 <td class="px-5 py-3 font-semibold text-ink">{{ $report->title }}</td>
-                                <td class="px-5 py-3 text-ink-2">{{ $report->type->label() }}</td>
+                                <td class="px-5 py-3 text-ink-2">{{ $report->type->label() }}@if (! empty($report->filters['source']))<div class="text-xs text-muted">Sumber: data impor</div>@endif</td>
                                 <td class="px-5 py-3 whitespace-nowrap text-ink-2">{{ $report->period_start->translatedFormat('d M Y') }} – {{ $report->period_end->translatedFormat('d M Y') }}</td>
                                 <td class="px-5 py-3"><x-ui.chip :tone="$report->status->color()" dot>{{ $report->status->label() }}</x-ui.chip></td>
                                 <td class="px-5 py-3 text-xs text-muted">{{ $report->created_at->translatedFormat('d M Y H:i') }}<br>{{ $report->generator?->name ?? '–' }}</td>

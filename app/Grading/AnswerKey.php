@@ -2,19 +2,27 @@
 
 namespace App\Grading;
 
+use App\Enums\ImportRowStatus;
 use App\Enums\MedicalRecordStatus;
 use App\Enums\PayerType;
+use App\Enums\ReportStatus;
+use App\Enums\ReportType;
 use App\Enums\SimRole;
 use App\Models\SimDataset;
 use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimBed;
 use App\Models\Simulation\SimBedOccupancy;
+use App\Models\Simulation\SimImport;
+use App\Models\Simulation\SimImportRow;
 use App\Models\Simulation\SimMedicalRecord;
 use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimRecordCode;
+use App\Models\Simulation\SimReport;
 use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
 use App\Simulation\CurrentWorkspace;
+use App\Simulation\Imports\ImportDateTime;
+use App\Simulation\Imports\PracticeFiles;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -163,6 +171,15 @@ final class AnswerKey
             $rows[] = $this->codeCheck((string) $rm, (string) $code);
         }
 
+        // U-03 ─ impor berkas latihan: pemeriksaan awal, koreksi, finalisasi, laporan dari data impor
+        if (PracticeFiles::available($this->workspace)) {
+            foreach ((array) ($expected['U-03']['practice_imports'] ?? []) as $file => $counts) {
+                if (PracticeFiles::exists((string) $file) && is_array($counts)) {
+                    array_push($rows, ...$this->practiceImportChecks((string) $file, $counts));
+                }
+            }
+        }
+
         // U-05B ─ tagihan riwayat
         foreach ((array) ($expected['U-05B']['history_bills'] ?? []) as $rm => $total) {
             $rows[] = $this->billCheck((string) $rm, (float) $total);
@@ -303,6 +320,115 @@ final class AnswerKey
 
         return $visits->merge(SimAdmission::query()->whereIn('id', $admissions)->pluck('sim_visit_id'))
             ->map(fn ($id) => (int) $id)->unique()->values();
+    }
+
+    /**
+     * Kunci jawaban satu berkas latihan impor (U-03). Impor kelompok dikenali dari jumlah baris dan
+     * No. kunjungan baris pertama; bila ada beberapa, impor final terbaru yang dipakai.
+     *
+     * @param  array<mixed>  $counts
+     * @return list<array{unit: string, title: string, expected: string, actual: string, status: string}>
+     */
+    private function practiceImportChecks(string $file, array $counts): array
+    {
+        [$start] = PracticeFiles::period($this->workspace);
+        $title = PracticeFiles::titles()[$file];
+        $key = PracticeFiles::answerKey($file, $start);
+        $total = (int) ($counts['rows'] ?? 0);
+        $usable = (int) ($counts['usable'] ?? 0);
+        $keyRows = array_map(fn (array $k) => $k['row'], $key);
+        $firstVisit = mb_strtoupper(PracticeFiles::rows($file, $start)[0]['no_kunjungan'] ?? '');
+
+        $candidates = SimImport::query()->latest('id')->get()->filter(function (SimImport $import) use ($total, $firstVisit) {
+            $first = $import->rows()->orderBy('row_number')->first(['original_data']);
+
+            return $first !== null
+                && mb_strtoupper(trim($first->original_data['no_kunjungan'] ?? '')) === $firstVisit
+                && $import->rows()->count() === $total;
+        });
+        $import = $candidates->first(fn (SimImport $i) => $i->isFinal()) ?? $candidates->first();
+
+        $expectedCheck = "{$total} baris: ".($counts['accepted'] ?? 0).' diterima, '.($counts['rejected'] ?? 0).' gagal (baris '.implode(', ', $keyRows).')';
+
+        if ($import === null) {
+            return [$this->row('U-03', "Impor berkas {$title}", $expectedCheck, 'Berkas latihan ini belum diimpor', 'pending')];
+        }
+
+        $rows = $import->rows()->orderBy('row_number')->get(['id', 'row_number', 'data', 'initial_errors', 'status'])->keyBy('row_number');
+        $failed = $rows->filter(fn (SimImportRow $r) => ! empty($r->initial_errors))->keys()->map(fn ($n) => (int) $n)->sort()->values()->all();
+        $checks = [];
+
+        // 1. Pemeriksaan awal: baris salah ditemukan pada nomor baris yang benar (bisa ditelusuri).
+        $sameRows = $failed === $keyRows;
+        $checks[] = $this->row('U-03', "Pemeriksaan awal {$title}", $expectedCheck,
+            "{$import->import_number}: {$rows->count()} baris, ".($rows->count() - count($failed)).' diterima, '.count($failed).' gagal'.($failed !== [] ? ' (baris '.implode(', ', $failed).')' : ''),
+            $sameRows ? 'match' : 'mismatch');
+
+        // 2. Koreksi & buang sesuai kunci jawaban.
+        $expectedFix = [];
+        $issues = [];
+        $wrong = false;
+        foreach ($key as $k) {
+            $expectedFix[] = $k['action'] === 'exclude'
+                ? "baris {$k['row']}: dibuang (data dobel)"
+                : "baris {$k['row']} {$k['column']}: {$k['wrong']} → {$k['fix']}";
+
+            /** @var SimImportRow|null $row */
+            $row = $rows->get($k['row']);
+            if ($row === null || $row->status === ImportRowStatus::Rejected) {
+                $issues[] = "baris {$k['row']}: belum dikoreksi";
+            } elseif ($k['action'] === 'exclude' && $row->status !== ImportRowStatus::Excluded) {
+                $issues[] = "baris {$k['row']}: belum dibuang";
+                $wrong = true;
+            } elseif ($k['action'] === 'correct' && $row->status === ImportRowStatus::Excluded) {
+                $issues[] = "baris {$k['row']}: dibuang, seharusnya dikoreksi";
+                $wrong = true;
+            } elseif ($k['action'] === 'correct' && ! $this->sameImportValue($k['column'], (string) ($row->data[$k['column']] ?? ''), $k['fix'])) {
+                $issues[] = "baris {$k['row']} {$k['column']}: dikoreksi menjadi ".(string) ($row->data[$k['column']] ?? '');
+                $wrong = true;
+            }
+        }
+        $checks[] = $this->row('U-03', "Koreksi {$title}", implode('; ', $expectedFix),
+            $issues === [] ? 'Semua baris dikoreksi/dibuang sesuai kunci jawaban' : implode('; ', $issues),
+            $issues === [] ? 'match' : ($wrong ? 'mismatch' : 'pending'));
+
+        // 3. Finalisasi oleh Analis.
+        $used = $rows->filter(fn (SimImportRow $r) => $r->status->isUsable())->count();
+        $checks[] = $this->row('U-03', "Finalisasi {$import->import_number}", "Final, {$usable} baris dipakai",
+            $import->isFinal() ? "Final, {$used} baris dipakai" : "Belum final ({$used} baris dipakai)",
+            ! $import->isFinal() ? 'pending' : ($used === $usable ? 'match' : 'mismatch'));
+
+        // 4. Laporan dari data impor: total rekap kunjungan = baris yang dipakai.
+        $reports = SimReport::query()->where('status', ReportStatus::Final->value)->latest('id')->get()
+            ->filter(fn (SimReport $r) => (int) ($r->filters['source'] ?? 0) === $import->id);
+        $visits = $reports->first(fn (SimReport $r) => $r->type === ReportType::Visits && empty($r->filters['unit']) && empty($r->filters['payer']));
+        $reportTotal = $visits !== null ? (int) ($visits->table()->total['total'] ?? 0) : null;
+        $checks[] = $this->row('U-03', "Laporan dari {$import->import_number}", "Rekap kunjungan dari impor ini disimpan & difinalisasi: total {$usable}",
+            match (true) {
+                $visits !== null => "Laporan \"{$visits->title}\": total {$reportTotal}",
+                $reports->isNotEmpty() => $reports->count().' laporan final dari impor ini (jenis lain atau dengan saringan unit/penjamin)',
+                default => 'Belum ada laporan final dari impor ini',
+            },
+            match (true) {
+                $visits !== null => $reportTotal === $usable ? 'match' : 'mismatch',
+                $reports->isNotEmpty() => 'manual',
+                default => 'pending',
+            });
+
+        return $checks;
+    }
+
+    /** Membandingkan isi sel impor: tanggal dibandingkan sebagai waktu, kode tanpa beda huruf besar/kecil. */
+    private function sameImportValue(string $column, string $actual, string $expected): bool
+    {
+        if (str_starts_with($column, 'waktu_')) {
+            $a = ImportDateTime::parse($actual);
+            $b = ImportDateTime::parse($expected);
+
+            return $a !== null && $b !== null && $a->equalTo($b);
+        }
+
+        return mb_strtoupper(trim($actual)) === mb_strtoupper(trim($expected));
     }
 
     /**

@@ -26,6 +26,8 @@ class Dashboard extends Component
         $this->workspace = $workspace;
         $this->enterWorkspace();
         abort_unless(self::canOpen(), 403, 'Halaman ini untuk Operator Data, Analis, dan Pimpinan.');
+        // Dasbor operasional selalu dari transaksi aplikasi (rancangan U-03 impor: dasbor tidak berubah).
+        $this->dataSource = '';
         $this->initFilters();
     }
 

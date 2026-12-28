@@ -198,12 +198,19 @@ Untuk sumber impor dibuat penghitung `ImportStats`, pasangan dari `OperationalSt
 
 Secara teknis: `ReportFilters` mendapat isian baru `importId` (kosong = transaksi aplikasi). Di laporan tersimpan, isian ini ikut disimpan di kolom `filters` (JSON) yang sudah ada, jadi **tabel `sim_reports` tidak perlu diubah**.
 
+Catatan pelaksanaan (13-4):
+
+- Parameter URL `?sumber={id}` di Rekap, Data Sumber, ekspor, dan cetak. Impor yang belum final atau milik kelompok lain diabaikan (dianggap transaksi aplikasi) dan ditolak saat disimpan sebagai laporan.
+- Laporan final yang dibuat sebelum ada pilihan ini dibaca sebagai "Transaksi aplikasi".
+- Isi rekap impor sengaja tidak memuat pasien baru/lama dan rawat inap, karena berkas impor kunjungan tidak memuat data itu. Hal ini juga dicatat di bagian "Definisi & sumber" tabel.
+- Kode unit/penjamin di berkas yang sudah tidak ada di Data Induk tetap dihitung (baris "tidak ada di Data Induk") agar total selalu cocok.
+
 ### Ekspor
 
 | Ekspor | Dari halaman | Isi |
 |---|---|---|
 | Ekspor rekap / laporan (Excel, CSV, cetak/PDF) | Rekap & Indikator, Laporan | Sudah ada; sekarang mencantumkan baris "Sumber data" |
-| **Ekspor data** (Excel, CSV) | Data Sumber | Baris yang dihitung, dengan saringan yang sama. Jumlah barisnya dicocokkan dengan total rekap |
+| **Ekspor data** (Excel, CSV) | Data Sumber | Baris yang dihitung, dengan saringan yang sama. Jumlah barisnya dicocokkan dengan total rekap. Kepala berkas: label, sumber data, periode, unit, penjamin, **jumlah baris**. Hanya Operator Data, Analis, dan dosen (data tingkat pasien); Pimpinan tidak |
 | **Daftar kesalahan** (Excel) | Pemeriksaan awal | Semua baris gagal/dikoreksi/dibuang beserta pesan kesalahan, isi asli, isi koreksi, dan alasan. Ini keluaran "Daftar kesalahan per baris" |
 
 Semua ekspor memuat label `DATA SIMULASI – BUKAN DATA PASIEN NYATA`.
@@ -240,6 +247,17 @@ Dibangkitkan oleh kode dengan isi tetap (seperti "Data Sebulan"), jadi dosen bis
 
 Tombol unduh berkas latihan tampil di halaman impor bila paket datanya menyediakan (penanda di `payload`). **Kunci jawaban** (baris mana yang salah dan apa koreksinya) ditambahkan ke `expected_results` dan muncul di lembar penilaian dosen (`AnswerKey`), bukan untuk mahasiswa.
 
+Pelaksanaan (13-4): `expected_results['U-03']['practice_imports']` menyimpan jumlah yang diharapkan per berkas (baris, diterima, gagal, dipakai). Rincian baris salah dan koreksinya dihitung dari `PracticeFiles::answerKey()`, karena tanggal di berkas mengikuti periode workspace sehingga tidak bisa ditulis tetap di paket data. Impor kelompok dikenali dari jumlah baris dan No. kunjungan baris pertama. Per berkas, lembar penilaian menampilkan:
+
+| Baris kunci jawaban | Sesuai bila |
+|---|---|
+| Pemeriksaan awal | baris yang gagal saat diunggah = baris di kunci (mis. baris 9 dan 15) |
+| Koreksi | setiap baris dikoreksi ke isi yang benar (tanggal dibandingkan sebagai waktu, kode tanpa beda huruf besar/kecil) atau dibuang bila dobel |
+| Finalisasi | impor final dengan jumlah baris dipakai sesuai |
+| Laporan dari impor (**tambahan**) | ada laporan Kunjungan final dari impor itu, tanpa saringan unit/penjamin, dengan total = baris dipakai. Ini langkah 5 bukti praktik di atas, ditambahkan agar dosen tidak perlu membuka ruang simulasi |
+
+Bila berkas belum diimpor, hanya satu baris "Belum dikerjakan".
+
 ## Halaman
 
 | Alamat | Isi |
@@ -273,7 +291,7 @@ Menu baru di grup **Sistem Informasi (U-03)**: "Impor & Validasi" dan "Kamus Dat
 | 13-1 | Rancangan ini |
 | 13-2 | Backend impor: migrasi, model, enum, izin, pemeriksa baris, action, berkas latihan & templat, test |
 | 13-3 | Tampilan impor: daftar impor, pemeriksaan awal & koreksi, kamus data, daftar kesalahan |
-| 13-4 | Sumber data impor di Rekap & Indikator, Laporan, Data Sumber (+ ekspor data), uji penerimaan U-03, kunci jawaban dosen |
+| 13-4 | Sumber data impor di Rekap & Indikator, Laporan, Data Sumber (+ ekspor data), tombol "Olah di Rekap & Indikator", uji penerimaan U-03, kunci jawaban dosen ✅ |
 | 14 | Demo pertukaran data (respons tiruan) + cek kepesertaan JKN tiruan (rancangan terpisah) |
 
 [← Daftar ERD](README.md)

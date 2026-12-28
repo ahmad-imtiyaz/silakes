@@ -3,15 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ReportType;
+use App\Enums\SimAbility;
 use App\Enums\SimRole;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Livewire\Simulation\Reports\Dashboard;
 use App\Models\Simulation\SimFacility;
 use App\Models\Simulation\SimReport;
 use App\Models\SimWorkspace;
+use App\Simulation\CurrentWorkspace;
+use App\Simulation\Reports\ImportDataExporter;
+use App\Simulation\Reports\ImportStats;
 use App\Simulation\Reports\ReportDocument;
 use App\Simulation\Reports\ReportExporter;
 use App\Simulation\Reports\ReportFilters;
+use App\Simulation\SimGate;
 use App\Simulation\WorkspaceEntry;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -29,14 +34,24 @@ class SimReportController
     {
         $this->enter($request, $workspace);
 
-        return $this->download(ReportDocument::adhoc($this->type($request), $this->filters($request)), $format);
+        return $this->download($this->adhoc($request), $format);
     }
 
     public function recapPrint(Request $request, SimWorkspace $workspace): View
     {
         $this->enter($request, $workspace);
 
-        return $this->print(ReportDocument::adhoc($this->type($request), $this->filters($request)));
+        return $this->print($this->adhoc($request));
+    }
+
+    /** Rekap yang belum disimpan; jenis rekap yang tidak ada di data impor ditolak. */
+    private function adhoc(Request $request): ReportDocument
+    {
+        $type = $this->type($request);
+        $filters = $this->filters($request);
+        abort_if($filters->fromImport() && ! $type->supportsImport(), 422, ReportType::IMPORT_UNSUPPORTED);
+
+        return ReportDocument::adhoc($type, $filters);
     }
 
     public function reportExport(Request $request, SimWorkspace $workspace, int $report, string $format): Response
@@ -51,6 +66,25 @@ class SimReportController
         $this->enter($request, $workspace);
 
         return $this->print(ReportDocument::fromReport(SimReport::query()->findOrFail($report)));
+    }
+
+    /**
+     * Ekspor data di halaman Data Sumber (sumber impor): baris yang dihitung, saringan sama dengan rekap.
+     * Hanya Operator Data, Analis, dan dosen (data tingkat pasien).
+     */
+    public function sourceExport(Request $request, SimWorkspace $workspace, string $format): Response
+    {
+        $this->enter($request, $workspace);
+        abort_unless(
+            app(CurrentWorkspace::class)->isSupervisor() || app(SimGate::class)->canView(SimAbility::ViewSourceData),
+            403,
+            'Ekspor data hanya untuk Operator Data dan Analis. Pimpinan melihat angka agregat.',
+        );
+
+        $stats = new ImportStats($this->filters($request));
+        abort_if($stats->import() === null, 404, 'Pilih impor yang sudah final sebagai sumber data.');
+
+        return $format === 'csv' ? ImportDataExporter::csv($stats) : ImportDataExporter::xlsx($stats);
     }
 
     private function download(ReportDocument $doc, string $format): Response
@@ -68,7 +102,7 @@ class SimReportController
         return ReportType::tryFrom((string) $request->query('jenis')) ?? ReportType::Visits;
     }
 
-    /** Saringan dari URL (?dari=&sampai=&unit=&penjamin=), nama parameternya sama dengan halaman Rekap. */
+    /** Saringan dari URL (?dari=&sampai=&unit=&penjamin=&sumber=), nama parameternya sama dengan halaman Rekap. */
     private function filters(Request $request): ReportFilters
     {
         $date = function (string $key, CarbonImmutable $fallback) use ($request): CarbonImmutable {
@@ -81,7 +115,7 @@ class SimReportController
         $id = fn (string $key) => ctype_digit((string) $request->query($key)) ? (int) $request->query($key) : null;
         $today = CarbonImmutable::today();
 
-        return new ReportFilters($date('dari', $today->subDays(29)), $date('sampai', $today), $id('unit'), $id('penjamin'));
+        return new ReportFilters($date('dari', $today->subDays(29)), $date('sampai', $today), $id('unit'), $id('penjamin'), $id('sumber'));
     }
 
     private function enter(Request $request, SimWorkspace $workspace): void

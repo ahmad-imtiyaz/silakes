@@ -41,6 +41,23 @@ class Recap extends Component
         if (ReportType::tryFrom($this->type) === null && $this->type !== 'kamus') {
             $this->type = ReportType::Visits->value;
         }
+
+        $this->dataSourceChanged();
+    }
+
+    /** Sumber impor hanya bisa merekap kunjungan, waktu tunggu, dan diagnosis. */
+    public function dataSourceChanged(): void
+    {
+        $type = ReportType::tryFrom($this->type);
+
+        if ($this->dataSource !== '' && $type !== null && ! $type->supportsImport()) {
+            $this->type = ReportType::Visits->value;
+        }
+    }
+
+    public function updatedType(): void
+    {
+        $this->dataSourceChanged();
     }
 
     public function openSave(): void
@@ -80,6 +97,7 @@ class Recap extends Component
         return $this->simView('livewire.simulation.reports.recap', 'Rekap & Indikator', [
             'types' => ReportType::cases(),
             'reportType' => $type,
+            'fromImport' => $this->filters()->fromImport(),
             'table' => $type !== null ? $builder->build($type, $this->filters()) : null,
             'indicators' => IndicatorCatalog::INDICATORS,
             'canManage' => $this->allows(SimAbility::ManageReports),

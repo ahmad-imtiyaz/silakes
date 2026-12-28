@@ -7,6 +7,7 @@
             <div><dt class="inline text-muted">Unit:</dt> <dd class="inline">{{ $doc->labels['unit'] }}</dd></div>
             <div><dt class="inline text-muted">Penjamin:</dt> <dd class="inline">{{ $doc->labels['payer'] }}</dd></div>
         @endif
+        <div class="col-span-2 sm:col-span-3"><dt class="inline text-muted">Sumber data:</dt> <dd class="inline">{{ $doc->labels['source'] }}</dd></div>
         <div class="col-span-2"><dt class="inline text-muted">Status:</dt> <dd class="inline">{{ $doc->status }}</dd></div>
         @if ($doc->generatedBy)<div><dt class="inline text-muted">Disusun:</dt> <dd class="inline">{{ $doc->generatedBy }}</dd></div>@endif
     </dl>

@@ -3,30 +3,45 @@
 @endphp
 
 <div>
-    <x-ui.page-header title="Data sumber" description="Baris-baris data yang membentuk angka di dasbor dan rekap, dengan saringan yang sama. Jumlah baris di sini sama dengan angka di dasbor.">
+    <x-ui.page-header title="Data sumber" description="Baris-baris data yang membentuk angka di dasbor dan rekap, dengan saringan yang sama. Jumlah baris di sini sama dengan angka di dasbor dan rekap.">
         <x-slot:actions>
-            <flux:button icon="chart-bar" :href="route('sim.reports.dashboard', [$workspace, ...$this->filterParams()])" wire:navigate>Kembali ke dasbor</flux:button>
+            @if ($fromImport)
+                <flux:button icon="table-cells" :href="route('sim.reports.recap', [$workspace, ...$this->filterParams()])" wire:navigate>Rekap dari sumber ini</flux:button>
+            @else
+                <flux:button icon="chart-bar" :href="route('sim.reports.dashboard', [$workspace, ...$this->filterParams()])" wire:navigate>Kembali ke dasbor</flux:button>
+            @endif
         </x-slot:actions>
     </x-ui.page-header>
 
     <div class="mb-5 inline-flex flex-wrap rounded-xl border border-line bg-white p-1" role="tablist">
         @foreach ($tabs as $key => $label)
+            @php($blocked = $fromImport && $key !== 'kunjungan')
             <button type="button" role="tab" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" wire:click="$set('tab', '{{ $key }}')"
-                @class(['min-h-9 rounded-lg px-4 text-sm font-semibold transition', 'bg-primary text-white' => $tab === $key, 'text-ink-2 hover:bg-primary-50' => $tab !== $key])>{{ $label }}</button>
+                @disabled($blocked) @if ($blocked) title="Data impor kunjungan tidak memuat rawat inap, pembayaran, atau RME." @endif
+                @class(['min-h-9 rounded-lg px-4 text-sm font-semibold transition', 'bg-primary text-white' => $tab === $key, 'text-ink-2 hover:bg-primary-50' => $tab !== $key && ! $blocked, 'cursor-not-allowed text-muted opacity-60' => $blocked])>{{ $label }}</button>
         @endforeach
     </div>
 
-    <x-sim.report-filters :units="$this->filterUnits" :payers="$this->filterPayers" :preset="$preset" :unit-and-payer="$tab !== 'rawat-inap'" />
+    <x-sim.report-filters :units="$this->filterUnits" :payers="$this->filterPayers" :preset="$preset" :unit-and-payer="$tab !== 'rawat-inap'" :sources="$this->sourceImports" />
 
     <x-ui.card padding="p-0" class="overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
-            <p class="text-sm text-ink-2">
-                <strong class="text-ink">{{ number_format($rows->total(), 0, ',', '.') }}</strong> baris · {{ $filtersObject->periodLabel() }}
-                @foreach ($totals as $label => $value)
-                    · {{ $label }} <strong class="text-ink">{{ $value }}</strong>
-                @endforeach
-            </p>
+            <div>
+                <p class="text-sm text-ink-2">
+                    <strong class="text-ink">{{ number_format($rows->total(), 0, ',', '.') }}</strong> baris · {{ $filtersObject->periodLabel() }}
+                    @foreach ($totals as $label => $value)
+                        · {{ $label }} <strong class="text-ink">{{ $value }}</strong>
+                    @endforeach
+                </p>
+                @if ($fromImport)<p class="text-xs text-muted">Sumber: {{ $filtersObject->sourceLabel() }}</p>@endif
+            </div>
             @if ($tab === 'rawat-inap')<p class="text-xs text-muted">Admisi yang dirawat di dalam periode (semua unit & penjamin).</p>@endif
+            @if ($fromImport)
+                <div class="flex flex-wrap gap-2">
+                    <flux:button size="sm" icon="arrow-down-tray" :href="route('sim.reports.source.export', [$workspace, 'xlsx', ...$this->filterParams()])">Ekspor data (Excel)</flux:button>
+                    <flux:button size="sm" variant="ghost" icon="arrow-down-tray" :href="route('sim.reports.source.export', [$workspace, 'csv', ...$this->filterParams()])">CSV</flux:button>
+                </div>
+            @endif
         </div>
         <div wire:loading.delay class="h-1 w-full animate-pulse bg-primary-200"></div>
 
@@ -35,7 +50,25 @@
         @else
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                    @if ($tab === 'kunjungan')
+                    @if ($fromImport)
+                        <thead class="bg-surface text-xs font-semibold uppercase tracking-wide text-muted">
+                            <tr><th class="px-5 py-2.5">Baris berkas</th><th class="px-5 py-2.5">No. kunjungan</th><th class="px-5 py-2.5">Pasien</th><th class="px-5 py-2.5">Unit · penjamin</th><th class="px-5 py-2.5">Daftar</th><th class="px-5 py-2.5 text-right">Tunggu</th><th class="px-5 py-2.5">Diagnosis</th><th class="px-5 py-2.5">Status baris</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach ($rows as $row)
+                                <tr wire:key="i-{{ $row['row_number'] }}">
+                                    <td class="px-5 py-2.5 font-mono text-xs font-semibold">{{ $row['row_number'] }}</td>
+                                    <td class="px-5 py-2.5 font-mono text-xs whitespace-nowrap">{{ $row['data']['no_kunjungan'] ?? '' }}</td>
+                                    <td class="px-5 py-2.5"><div class="font-semibold text-ink">{{ ($row['data']['nama_pasien'] ?? '') !== '' ? $row['data']['nama_pasien'] : '–' }}</div><div class="font-mono text-xs text-muted">{{ $row['rm'] }}</div></td>
+                                    <td class="px-5 py-2.5 font-mono text-xs text-ink-2">{{ $row['unit'] }}<div class="text-muted">{{ $row['payer'] }}</div></td>
+                                    <td class="px-5 py-2.5 whitespace-nowrap text-xs text-muted">{{ $row['registered_at']->translatedFormat('d M Y H:i') }}</td>
+                                    <td class="px-5 py-2.5 text-right tabular-nums whitespace-nowrap">{{ $row['wait'] !== null ? $row['wait'].' menit' : '–' }}</td>
+                                    <td class="px-5 py-2.5 font-mono text-xs">{{ $row['diagnosis'] }}</td>
+                                    <td class="px-5 py-2.5"><x-ui.chip :tone="$row['status']->color()">{{ $row['status']->label() }}</x-ui.chip></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    @elseif ($tab === 'kunjungan')
                         <thead class="bg-surface text-xs font-semibold uppercase tracking-wide text-muted">
                             <tr><th class="px-5 py-2.5">Kunjungan</th><th class="px-5 py-2.5">Pasien</th><th class="px-5 py-2.5">Unit · jenis</th><th class="px-5 py-2.5">Penjamin</th><th class="px-5 py-2.5">Daftar</th><th class="px-5 py-2.5 text-right">Tunggu</th><th class="px-5 py-2.5">Status</th></tr>
                         </thead>

@@ -1,5 +1,5 @@
 <div>
-    <x-ui.page-header title="Rekap & indikator" description="Saring data per periode, unit, dan penjamin, lalu lihat hasil pengelompokannya beserta definisi setiap indikator. Ekspor atau simpan sebagai laporan.">
+    <x-ui.page-header title="Rekap & indikator" description="Pilih sumber data, lalu saring per periode, unit, dan penjamin untuk melihat hasil pengelompokannya beserta definisi setiap indikator. Ekspor atau simpan sebagai laporan.">
         <x-slot:actions>
             <flux:button icon="chart-bar" :href="route('sim.reports.dashboard', [$workspace, ...$this->filterParams()])" wire:navigate>Dasbor</flux:button>
         </x-slot:actions>
@@ -7,8 +7,10 @@
 
     <div class="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Jenis rekap">
         @foreach ($types as $t)
+            @php($blocked = $fromImport && ! $t->supportsImport())
             <button type="button" role="tab" aria-selected="{{ $type === $t->value ? 'true' : 'false' }}" wire:click="$set('type', '{{ $t->value }}')"
-                @class(['min-h-9 rounded-xl border px-4 text-sm font-semibold transition', 'border-primary bg-primary text-white' => $type === $t->value, 'border-line bg-white text-ink-2 hover:border-primary-200 hover:bg-primary-50' => $type !== $t->value])>
+                @disabled($blocked) @if ($blocked) title="{{ \App\Enums\ReportType::IMPORT_UNSUPPORTED }}" @endif
+                @class(['min-h-9 rounded-xl border px-4 text-sm font-semibold transition', 'border-primary bg-primary text-white' => $type === $t->value, 'border-line bg-white text-ink-2 hover:border-primary-200 hover:bg-primary-50' => $type !== $t->value && ! $blocked, 'cursor-not-allowed border-line bg-surface text-muted opacity-60' => $blocked])>
                 {{ $t->label() }}
             </button>
         @endforeach
@@ -18,8 +20,15 @@
         </button>
     </div>
 
+    @if ($fromImport && $reportType !== null)
+        <div class="mb-4 flex items-start gap-2 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-primary-700" role="note">
+            <flux:icon.arrow-up-tray class="mt-0.5 size-4 shrink-0" />
+            <p>Sumber data impor: hanya rekap <strong>Kunjungan</strong>, <strong>Waktu tunggu</strong>, dan <strong>10 besar diagnosis</strong> yang bisa dihitung. {{ \App\Enums\ReportType::IMPORT_UNSUPPORTED }}</p>
+        </div>
+    @endif
+
     @if ($reportType !== null)
-        <x-sim.report-filters :units="$this->filterUnits" :payers="$this->filterPayers" :preset="$preset" :unit-and-payer="$reportType->usesUnitAndPayerFilters()">
+        <x-sim.report-filters :units="$this->filterUnits" :payers="$this->filterPayers" :preset="$preset" :unit-and-payer="$reportType->usesUnitAndPayerFilters()" :sources="$this->sourceImports">
             <div class="ml-auto flex flex-wrap gap-2">
                 <flux:button icon="arrow-down-tray" :href="route('sim.reports.recap.export', [$workspace, 'xlsx', 'jenis' => $type, ...$this->filterParams()])">Excel</flux:button>
                 <flux:button icon="arrow-down-tray" :href="route('sim.reports.recap.export', [$workspace, 'csv', 'jenis' => $type, ...$this->filterParams()])">CSV</flux:button>
@@ -33,7 +42,8 @@
         <x-ui.card wire:loading.class="opacity-60" class="transition-opacity duration-200">
             <div class="mb-4">
                 <h2 class="text-lg font-bold text-ink">{{ $table->title }}</h2>
-                <p class="text-sm text-muted">{{ $reportType->description() }} Periode {{ $this->filters()->periodLabel() }}.</p>
+                <p class="text-sm text-muted">{{ $fromImport ? $reportType->importDescription() : $reportType->description() }} Periode {{ $this->filters()->periodLabel() }}.</p>
+                <p class="mt-1 text-xs text-muted">Sumber data: <span class="font-semibold text-ink-2">{{ $this->filters()->sourceLabel() }}</span></p>
             </div>
             <x-sim.report-table :table="$table" />
         </x-ui.card>

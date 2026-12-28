@@ -37,7 +37,7 @@ class SimReport extends Model
         ];
     }
 
-    /** Saringan laporan (periode dari kolom tanggal, unit & penjamin dari filters). */
+    /** Saringan laporan (periode dari kolom tanggal; unit, penjamin, dan sumber data dari filters). */
     public function reportFilters(): ReportFilters
     {
         return ReportFilters::fromArray([
@@ -62,15 +62,16 @@ class SimReport extends Model
     /**
      * Keterangan saringan; untuk laporan final memakai salinan saat difinalisasi.
      *
-     * @return array{period: string, unit: string, payer: string}
+     * @return array{period: string, unit: string, payer: string, source: string}
      */
     public function filterLabels(): array
     {
         if ($this->status === ReportStatus::Final && is_array($this->result_snapshot['labels'] ?? null)) {
-            /** @var array{period: string, unit: string, payer: string} $labels */
+            /** @var array{period: string, unit: string, payer: string, source?: string} $labels */
             $labels = $this->result_snapshot['labels'];
 
-            return $labels;
+            // Laporan final sebelum ada pilihan sumber data selalu dari transaksi aplikasi.
+            return [...$labels, 'source' => $labels['source'] ?? ReportFilters::SOURCE_APP];
         }
 
         return $this->reportFilters()->labels();

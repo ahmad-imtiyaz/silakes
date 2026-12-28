@@ -1,7 +1,17 @@
-{{-- Saringan U-03 dalam satu baris di atas konten: periode dulu, lalu unit dan penjamin. --}}
-@props(['units', 'payers', 'preset', 'unitAndPayer' => true])
+{{-- Saringan U-03 dalam satu baris di atas konten: sumber data (bila diminta), periode, lalu unit dan penjamin. --}}
+@props(['units', 'payers', 'preset', 'unitAndPayer' => true, 'sources' => null])
 
 <div {{ $attributes->class('mb-6 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-white p-4') }}>
+    @if ($sources !== null)
+        <div class="w-72">
+            <flux:select wire:model.live="dataSource" label="Sumber data">
+                <flux:select.option value="">Transaksi aplikasi</flux:select.option>
+                @foreach ($sources as $import)
+                    <flux:select.option :value="$import->id">Impor {{ $import->import_number }} · {{ $import->periodLabel() }}</flux:select.option>
+                @endforeach
+            </flux:select>
+        </div>
+    @endif
     <div class="w-44">
         <flux:select wire:model.live="preset" label="Periode">
             @foreach (\App\Livewire\Simulation\Reports\Dashboard::PRESETS as $value => $label)
