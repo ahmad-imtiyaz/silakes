@@ -1,7 +1,7 @@
 # 09 — U-03 Impor, Kamus Data, Validasi & Koreksi (Tahap 2)
 
 > Langkah 13. Acuan: dokumen Bu Arum (U-03, baris "Impor dan kamus data" dan "Validasi dan koreksi data"), `AGENT.md` §5.5.
-> Status: **draf untuk disepakati** sebelum coding.
+> Status: **disepakati user 28 Des 2026** (setelah dicocokkan baris per baris dengan teks dokumen Bu Arum; pilihan A untuk rekap).
 
 ## Gambaran singkat
 
@@ -11,7 +11,9 @@ Mahasiswa menerima data dari luar aplikasi, misalnya **register kunjungan manual
 2. Aplikasi **memeriksa setiap baris** dan menandai yang salah.
 3. Mahasiswa **mengoreksi** baris yang salah (atau membuangnya dengan alasan).
 4. Analis **memverifikasi** lalu menerima impor (final).
-5. Data yang diterima **direkap** dan **diekspor**. Total ekspor harus sama dengan rekap.
+5. Impor yang sudah final dipilih sebagai **sumber data** di halaman **Rekap & Indikator**, **Laporan**, dan **Data Sumber** yang sudah ada sejak Tahap 1, lalu direkap dan diekspor. Total ekspor harus sama dengan rekap.
+
+Alurnya mengikuti urutan tabel U-03 di dokumen Bu Arum: **Impor & kamus data → Validasi & koreksi → Pengolahan & rekap → Pelaporan & ekspor** (pilihan A, disetujui user 28 Des 2026).
 
 **Analogi:** area pemeriksaan awal itu seperti **meja sortir surat**. Semua surat masuk ditaruh di meja dulu, belum masuk lemari arsip. Yang alamatnya salah disisihkan dan dibetulkan. Setelah semua beres dan diperiksa atasan, baru tumpukan itu dianggap resmi.
 
@@ -85,7 +87,8 @@ Status dihitung ulang otomatis setiap ada perubahan: dibuang tetap dibuang; sela
 
 - **Tabel `sim_data_dictionary`** (rencana awal di AGENT.md §5.5) **tidak dibuat**. Kamus data dibaca langsung dari definisi templat di kode, yaitu **definisi yang sama yang dipakai pemeriksa baris**. Jadi kamus dan aturan pemeriksaan tidak mungkin berbeda.
 - **Berkas asli tidak disimpan**, hanya isinya (baris per baris). Tidak ada berkas yang perlu dibersihkan saat reset.
-- **Data impor tidak bercampur dengan data transaksi** (pasien/kunjungan yang dicatat di U-01). Dasbor utama tetap menghitung transaksi aplikasi saja. Data impor punya rekap sendiri. Alasannya: data impor adalah latihan "data dari luar", dan kalau digabung, daftar kerja RME, tagihan, dan antrean akan penuh kunjungan yang tidak punya RME atau tagihan.
+- **Data impor tidak disalin ke tabel transaksi** (`sim_visits` dan seterusnya). Kalau disalin, daftar kerja RME, tagihan, dan antrean Tahap 1 akan penuh kunjungan yang tidak punya RME atau tagihan, dan angkanya tercampur dengan paket "Data Sebulan". Sebagai gantinya, data impor menjadi **pilihan sumber data** di halaman rekap dan laporan (lihat bagian "Pengolahan, rekap, dan laporan").
+- **Dasbor Operasional tetap** menghitung transaksi aplikasi saja, karena dasbor menggambarkan pelayanan yang sedang berjalan.
 
 ## Templat pertama: "Kunjungan Rawat Jalan & IGD" (`visits`)
 
@@ -96,9 +99,8 @@ Satu baris = satu kunjungan. Templat lain bisa ditambah tanpa mengubah tabel (mi
 | `no_kunjungan` | ya | Nomor kunjungan dari sumber data (**pengenal unik**) | teks, maks. 30 karakter | Tidak boleh sama dengan baris lain di berkas, dan tidak boleh sudah ada di impor lain yang sudah final |
 | `no_rm` | ya | Nomor rekam medis pasien | `SIM-000000` | Harus ada di Indeks Pasien kelompok (relasi ke data pasien) |
 | `nama_pasien` | tidak | Nama pasien, untuk membantu mencocokkan | teks | Tidak diperiksa (hanya keterangan) |
-| `tanggal_kunjungan` | ya | Tanggal pasien datang | `HH/BB/TTTT` (05/01/2027) atau `TTTT-BB-HH`, atau sel tanggal Excel | Tanggal harus benar (30/02 ditolak) dan **di dalam periode laporan** |
-| `jam_daftar` | ya | Jam pasien mendaftar | `JJ:MM` 24 jam | Format benar |
-| `jam_dilayani` | tidak | Jam pasien mulai dilayani | `JJ:MM` 24 jam | Tidak boleh lebih awal dari `jam_daftar` |
+| `waktu_daftar` | ya | Tanggal dan jam pasien mendaftar | `HH/BB/TTTT JJ:MM` (05/01/2027 08:40) atau `TTTT-BB-HH JJ:MM`, atau sel tanggal Excel | Tanggal harus benar (30/02 ditolak) dan **di dalam periode laporan** |
+| `waktu_dilayani` | tidak | Tanggal dan jam pasien mulai dilayani | sama dengan `waktu_daftar` | **Tidak boleh lebih awal** dari `waktu_daftar` (urutan tanggal). Boleh beda hari, mis. pasien IGD yang daftar 23:50 dan dilayani 00:10 |
 | `kode_unit` | ya | Unit layanan tujuan | kode, mis. `POLI-UMUM` | Harus ada di Data Induk (poli atau IGD) |
 | `kode_penjamin` | ya | Penjamin biaya | `UMUM`, `JKN`, `ASR` | Harus ada di Data Induk |
 | `kode_diagnosis` | ya | Diagnosis utama (kode latihan) | mis. `J06.9` | Harus ada di daftar kode referensi latihan |
@@ -113,8 +115,8 @@ Judul kolom boleh sedikit berbeda (huruf besar/kecil, spasi, "No. RM"): aplikasi
 | Pengenal ganda | "No. kunjungan sama dengan baris 7." / "sudah ada di impor IMP-0001." | pengenal ganda |
 | Kode salah | "Kode diagnosis J069 tidak ada di daftar kode referensi." | kode salah |
 | Format salah | "Tanggal 30/02/2027 tidak valid." / "No. RM harus berpola SIM-000000." | (format tanggal) |
-| Di luar periode | "Tanggal 05/01/2207 di luar periode laporan (Januari 2027)." | (periode laporan) |
-| Urutan waktu keliru | "Jam dilayani (09:04) lebih awal dari jam daftar (09:40)." | urutan tanggal keliru |
+| Di luar periode | "Waktu daftar 05/01/2207 di luar periode laporan (Januari 2027)." | (periode laporan) |
+| Urutan tanggal keliru | "Waktu dilayani (04/01/2027 09:10) lebih awal dari waktu daftar (05/01/2027 08:40)." | urutan tanggal keliru |
 | Relasi putus | "No. RM SIM-000210 tidak ditemukan di Indeks Pasien." | relasi yang putus |
 
 Satu baris boleh punya lebih dari satu kesalahan; semuanya ditampilkan sekaligus, dan sel yang salah diberi warna.
@@ -131,7 +133,9 @@ flowchart LR
     E -->|buang + alasan| F["Dibuang"]
     D --> G{"Masih ada<br/>yang gagal?"}
     G -->|tidak| H["Analis memfinalisasi<br/>(terkunci)"]
-    H --> I["Rekap & ekspor<br/>(angka sama)"]
+    H --> I["Rekap & Indikator<br/>sumber = impor"]
+    I --> J["Laporan draf → final"]
+    I --> K["Data Sumber + ekspor data<br/>(jumlah baris = total rekap)"]
 ```
 
 | Tindakan | Operator Data | Analis | Pimpinan | Dosen sesi |
@@ -139,12 +143,13 @@ flowchart LR
 | Lihat kamus data, unduh templat & berkas latihan | ✓ | ✓ | ✓ | ✓ |
 | Unggah, koreksi, buang/kembalikan baris, periksa ulang, hapus impor yang belum final | ✓ | – | – | lihat |
 | Finalisasi impor (verifikasi) | – | ✓ | – | lihat |
-| Lihat baris data (tingkat pasien) | ✓ | ✓ | – | ✓ |
-| Lihat jumlah, rekap, dan ekspor rekap | ✓ | ✓ | ✓ | ✓ |
+| Lihat baris data (tingkat pasien), termasuk Data Sumber & ekspor data | ✓ | ✓ | – | ✓ |
+| Lihat jumlah per status dan Rekap & Indikator dengan sumber impor | ✓ | ✓ | ✓ | ✓ |
+| Simpan & finalisasi laporan dari sumber impor | ✓ | ✓ | – | lihat |
 
 - **Pemisahan tugas:** yang memasukkan dan membetulkan data (Operator) berbeda dengan yang memverifikasi (Analis). Pada mode individu, satu mahasiswa boleh memegang keduanya lewat pemilih "Bertugas sebagai".
 - **Pimpinan hanya melihat angka agregat**, tidak melihat baris per pasien (sesuai "pimpinan dengan akses agregat").
-- Izin baru di `SimAbility`: `import_data` (Operator Data) dan `verify_import` (Analis). Lihat baris memakai izin yang sudah ada, `view_source_data`.
+- Izin baru di `SimAbility`: `import_data` (Operator Data) dan `verify_import` (Analis). Izin lain memakai yang sudah ada: lihat baris = `view_source_data`, lihat rekap = `view_reports`, simpan laporan = `manage_reports`.
 
 ### Aturan bisnis
 
@@ -155,25 +160,60 @@ flowchart LR
 5. Tombol **Periksa ulang**: misalnya setelah pasien yang hilang didaftarkan di U-01, baris "relasi putus" bisa lolos tanpa diubah.
 6. Semua langkah tercatat di **jejak aktivitas** (log `sim`): unggah, koreksi (isi sebelum dan sesudah + alasan), buang/kembalikan, periksa ulang, finalisasi, hapus.
 
-## Rekap & ekspor data impor
+## Pengolahan, rekap, dan laporan (pilihan A)
 
-Dihitung oleh **satu kelas penghitung** (`ImportRecap`) untuk layar dan ekspor, sama seperti dasbor utama. Hanya baris **Diterima** dan **Dikoreksi** yang dihitung. Saringan: unit layanan dan rentang tanggal di dalam periode.
+Data impor **tidak punya halaman rekap sendiri**. Halaman U-03 yang sudah ada sejak Tahap 1 mendapat satu saringan baru, **Sumber data**:
 
-| Tabel rekap | Isi | Definisi singkat |
+| Pilihan sumber data | Isi |
+|---|---|
+| Transaksi aplikasi (bawaan) | Seperti sekarang: kunjungan, RME, tagihan yang dicatat mahasiswa di U-01, U-02, U-05B |
+| Impor IMP-0001, IMP-0002, … | Hanya impor berstatus **final** (sudah diverifikasi Analis), dan hanya baris **Diterima** + **Dikoreksi** |
+
+Saat sumber impor dipilih, periode otomatis diisi periode laporan impor itu. Saringan unit dan penjamin tetap bisa dipakai (dicocokkan lewat `kode_unit` dan `kode_penjamin`).
+
+### Halaman yang disesuaikan
+
+| Halaman (sudah ada) | Perubahan |
+|---|---|
+| **Rekap & Indikator** | Pemilih sumber data. Jenis rekap yang bisa dihitung dari data impor kunjungan: **Kunjungan**, **Waktu tunggu**, **10 besar diagnosis**. Jenis lain (BOR/ALOS, Pendapatan, Kelengkapan RME) dinonaktifkan dengan keterangan "data impor kunjungan tidak memuat tempat tidur, pembayaran, atau RME" |
+| **Laporan** | Laporan bisa disimpan dari sumber impor (draf → final seperti biasa). Sumber data tercatat di laporan, di cetakan, dan di ekspor. Ini sesuai permintaan Bu Arum: laporan memuat "tanggal pembuatan, **sumber**, dan status draf atau final" |
+| **Data Sumber** | Pemilih sumber data. Untuk sumber impor, tab Kunjungan menampilkan baris impor yang dihitung (nomor baris berkas, no. kunjungan, no. RM, waktu, unit, penjamin, diagnosis, status). Tombol baru **Ekspor data** (Excel/CSV) dengan saringan yang sama |
+| **Dasbor Operasional** | Tidak berubah (tetap transaksi aplikasi) |
+
+### Isi rekap untuk sumber impor
+
+| Jenis rekap | Isi | Definisi singkat |
 |---|---|---|
-| Kunjungan per unit | jumlah + persentase | jumlah baris per `kode_unit` ÷ total × 100% |
-| Kunjungan per penjamin | jumlah + persentase | per `kode_penjamin` |
-| Kunjungan per jenis kelamin | jumlah + persentase | diambil dari Indeks Pasien lewat `no_rm` (contoh memakai **relasi**) |
-| 10 besar diagnosis | jumlah per kode | per `kode_diagnosis` |
-| Waktu tunggu per unit | median & rata-rata (menit) | `jam_dilayani − jam_daftar`, hanya baris yang punya jam dilayani |
+| Kunjungan | jumlah + persentase per unit; ringkasan per penjamin, per jenis kelamin, dan jumlah pasien berbeda | jenis kelamin diambil dari Indeks Pasien lewat `no_rm` (contoh pemakaian **relasi**) |
+| Waktu tunggu | jumlah, median, rata-rata, terlama per unit (menit) | `waktu_dilayani − waktu_daftar`, hanya baris yang punya waktu dilayani |
+| 10 besar diagnosis | jumlah + persentase per kode | per `kode_diagnosis` |
 
-Setiap tabel menampilkan definisi, satuan, dan periode (seperti kamus indikator yang sudah ada).
+Setiap tabel tetap menampilkan **definisi, satuan, dan periode** (kamus indikator yang sudah ada), ditambah catatan sumber: "Impor IMP-0001, berkas …, hanya baris Diterima/Dikoreksi".
 
-**Ekspor:**
-- **Excel**: lembar "Rekap" + lembar "Data diterima" (baris yang dihitung). Jumlah baris di lembar kedua **sama** dengan total di lembar pertama. Itulah langkah "cocokkan total ekspor dengan rekap".
-- **CSV**: data diterima saja.
-- **Daftar kesalahan** (Excel): semua baris gagal/dikoreksi/dibuang beserta pesan, isi asli, dan isi koreksi. Berguna sebagai bukti praktik.
-- Semua ekspor memuat label `DATA SIMULASI – BUKAN DATA PASIEN NYATA`.
+### Satu penghitung, angka pasti sama
+
+Untuk sumber impor dibuat penghitung `ImportStats`, pasangan dari `OperationalStats` yang sudah ada. Rekap, laporan, cetak, ekspor rekap, Data Sumber, dan ekspor data **semuanya memanggil `ImportStats` dengan saringan yang sama**. Karena itu jumlah baris di ekspor data **pasti sama** dengan total di rekap (uji penerimaan U-03).
+
+Secara teknis: `ReportFilters` mendapat isian baru `importId` (kosong = transaksi aplikasi). Di laporan tersimpan, isian ini ikut disimpan di kolom `filters` (JSON) yang sudah ada, jadi **tabel `sim_reports` tidak perlu diubah**.
+
+### Ekspor
+
+| Ekspor | Dari halaman | Isi |
+|---|---|---|
+| Ekspor rekap / laporan (Excel, CSV, cetak/PDF) | Rekap & Indikator, Laporan | Sudah ada; sekarang mencantumkan baris "Sumber data" |
+| **Ekspor data** (Excel, CSV) | Data Sumber | Baris yang dihitung, dengan saringan yang sama. Jumlah barisnya dicocokkan dengan total rekap |
+| **Daftar kesalahan** (Excel) | Pemeriksaan awal | Semua baris gagal/dikoreksi/dibuang beserta pesan kesalahan, isi asli, isi koreksi, dan alasan. Ini keluaran "Daftar kesalahan per baris" |
+
+Semua ekspor memuat label `DATA SIMULASI – BUKAN DATA PASIEN NYATA`.
+
+### Contoh alur bukti praktik di aplikasi
+
+1. **Kamus Data** → unduh berkas latihan dasar (20 baris).
+2. **Impor & Validasi** → unggah, pilih templat Kunjungan dan periode (mis. Januari 2027) → **18 diterima, 2 gagal** (baris tanggal keliru dan kode tidak valid).
+3. Operator mengoreksi kedua baris (dengan alasan) → 20 dipakai. Unduh daftar kesalahan sebagai bukti.
+4. Analis memfinalisasi impor.
+5. **Rekap & Indikator** → sumber IMP-0001, periode Januari 2027 → Kunjungan: total **20** → simpan sebagai laporan → finalisasi → ekspor.
+6. **Data Sumber** → sumber dan periode yang sama → ekspor data: **20 baris**, sama dengan total rekap.
 
 ## Kamus data (halaman baru)
 
@@ -191,7 +231,7 @@ Dibangkitkan oleh kode dengan isi tetap (seperti "Data Sebulan"), jadi dosen bis
 
 | Berkas | Isi | Hasil yang diharapkan |
 |---|---|---|
-| **Latihan dasar** (sesuai bukti praktik Bu Arum) | 20 baris: 1 tanggal keliru (tahun salah ketik), 1 kode diagnosis tidak valid | 18 diterima, 2 gagal → setelah koreksi 20 diterima |
+| **Latihan dasar** (sesuai bukti praktik Bu Arum) | 20 baris: 1 tanggal keliru (tahun salah ketik, `waktu_dilayani` dikosongkan agar hanya muncul satu kesalahan), 1 kode diagnosis tidak valid | 18 diterima, 2 gagal → setelah koreksi 20 diterima |
 | **Latihan lengkap** | 30 baris berisi **ketujuh** jenis kesalahan di atas, termasuk satu baris dobel yang seharusnya dibuang | 23 diterima, 7 gagal → 6 dikoreksi + 1 dibuang = 29 dipakai |
 
 Tombol unduh berkas latihan tampil di halaman impor bila paket datanya menyediakan (penanda di `payload`). **Kunci jawaban** (baris mana yang salah dan apa koreksinya) ditambahkan ke `expected_results` dan muncul di lembar penilaian dosen (`AnswerKey`), bukan untuk mahasiswa.
@@ -201,30 +241,35 @@ Tombol unduh berkas latihan tampil di halaman impor bila paket datanya menyediak
 | Alamat | Isi |
 |---|---|
 | `/simulasi/ws/{ws}/sim-data/impor` | Daftar impor (nomor, templat, periode, nama berkas, jumlah baris per status, status). Tombol **Impor berkas**, unduh templat & berkas latihan. State kosong bergambar |
-| `/simulasi/ws/{ws}/sim-data/impor/{impor}` | **Pemeriksaan awal**: kartu jumlah (total, diterima, gagal, dikoreksi, dibuang), tab *Baris gagal* / *Semua baris* / *Rekap*. Koreksi lewat jendela kecil (sel salah ditandai, alasan wajib). Tombol finalisasi untuk Analis. Ekspor |
+| `/simulasi/ws/{ws}/sim-data/impor/{impor}` | **Pemeriksaan awal**: kartu jumlah (total, diterima, gagal, dikoreksi, dibuang), tab *Baris gagal* / *Semua baris*. Koreksi lewat jendela kecil (sel salah ditandai, alasan wajib). Tombol finalisasi untuk Analis. Ekspor daftar kesalahan. Setelah final: tombol **Olah di Rekap & Indikator** (langsung membuka rekap dengan sumber dan periode impor ini) |
 | `/simulasi/ws/{ws}/sim-data/kamus` | Kamus data + kode referensi + unduh templat |
+| Rekap & Indikator, Laporan, Data Sumber (sudah ada) | Saringan **Sumber data** + ekspor data di Data Sumber (lihat bagian di atas) |
 
 Menu baru di grup **Sistem Informasi (U-03)**: "Impor & Validasi" dan "Kamus Data".
 
 ## Uji (Pest) yang harus lolos
 
-- **Uji penerimaan U-03 (dokumen Bu Arum):** berkas latihan dasar → 20 baris, 18 diterima, 2 gagal dengan nomor baris yang benar (bisa ditelusuri) → koreksi → 20 diterima → final → **total rekap = jumlah baris ekspor** dengan saringan yang sama.
-- Ketujuh jenis kesalahan terdeteksi, termasuk 30/02, jam terbalik, dan No. RM yang tidak ada.
+- **Uji penerimaan U-03 (dokumen Bu Arum):** berkas latihan dasar → 20 baris, 18 diterima, 2 gagal dengan nomor baris yang benar (bisa ditelusuri) → koreksi → 20 diterima → final → rekap sumber impor periode yang sama: **total rekap = total laporan final = jumlah baris ekspor data**, juga dengan saringan unit/penjamin.
+- Impor yang belum final tidak muncul sebagai pilihan sumber data; jenis rekap yang tidak berlaku (BOR, pendapatan, RME) ditolak untuk sumber impor.
+- Laporan dari sumber impor menyimpan sumbernya, dan angka laporan final tidak berubah.
+- Rekap transaksi aplikasi (Tahap 1) tidak berubah: test lama tetap lolos.
+- Ketujuh jenis kesalahan terdeteksi, termasuk 30/02, waktu dilayani sebelum waktu daftar, dan No. RM yang tidak ada.
 - Koreksi menyimpan isi asli, wajib alasan, dan tercatat di jejak aktivitas.
 - Finalisasi ditolak bila masih ada baris gagal, ditolak untuk Operator Data, berhasil untuk Analis.
 - Impor final terkunci (tidak bisa dikoreksi atau dihapus).
 - Pengenal ganda antarimpor terdeteksi.
 - Hak akses: Petugas Loket tidak bisa membuka halaman impor; Pimpinan melihat rekap tetapi tidak melihat baris pasien.
 - Kelompok A tidak bisa melihat impor kelompok B; reset menghapus data impor dan arsip menyimpannya.
-- Pembacaan tanggal: `05/01/2027`, `2027-01-05`, sel tanggal Excel, dan `30/02/2027` (ditolak).
+- Pembacaan tanggal: `05/01/2027 08:40`, `2027-01-05 08:40`, sel tanggal Excel, dan `30/02/2027` (ditolak).
 
 ## Pembagian langkah
 
 | Langkah | Isi |
 |---|---|
 | 13-1 | Rancangan ini |
-| 13-2 | Backend: migrasi, model, enum, pemeriksa baris, action, berkas latihan, test |
-| 13-3 | Tampilan: halaman impor, pemeriksaan awal & koreksi, kamus data, rekap & ekspor |
+| 13-2 | Backend impor: migrasi, model, enum, izin, pemeriksa baris, action, berkas latihan & templat, test |
+| 13-3 | Tampilan impor: daftar impor, pemeriksaan awal & koreksi, kamus data, daftar kesalahan |
+| 13-4 | Sumber data impor di Rekap & Indikator, Laporan, Data Sumber (+ ekspor data), uji penerimaan U-03, kunci jawaban dosen |
 | 14 | Demo pertukaran data (respons tiruan) + cek kepesertaan JKN tiruan (rancangan terpisah) |
 
 [← Daftar ERD](README.md)
