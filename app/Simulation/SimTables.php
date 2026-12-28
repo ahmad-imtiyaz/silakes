@@ -116,6 +116,9 @@ final class SimTables
             'sim_activity_plan_lines',
             'sim_program_activities',
             'sim_activity_participants',
+            'sim_program_evaluations',
+            'sim_program_evaluation_lines',
+            'sim_follow_up_actions',
             // Penomoran
             'sim_number_sequences',
         ];

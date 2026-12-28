@@ -62,16 +62,16 @@ class SimReport extends Model
     /**
      * Keterangan saringan; untuk laporan final memakai salinan saat difinalisasi.
      *
-     * @return array{period: string, unit: string, payer: string, source: string}
+     * @return array{period: string, unit: string, payer: string, source: string, program: string, region: string}
      */
     public function filterLabels(): array
     {
         if ($this->status === ReportStatus::Final && is_array($this->result_snapshot['labels'] ?? null)) {
-            /** @var array{period: string, unit: string, payer: string, source?: string} $labels */
+            /** @var array{period: string, unit: string, payer: string, source?: string, program?: string, region?: string} $labels */
             $labels = $this->result_snapshot['labels'];
 
             // Laporan final sebelum ada pilihan sumber data selalu dari transaksi aplikasi.
-            return [...$labels, 'source' => $labels['source'] ?? ReportFilters::SOURCE_APP];
+            return [...$labels, 'source' => $labels['source'] ?? ReportFilters::SOURCE_APP, 'program' => $labels['program'] ?? '–', 'region' => $labels['region'] ?? 'Semua desa wilayah program'];
         }
 
         return $this->reportFilters()->labels();

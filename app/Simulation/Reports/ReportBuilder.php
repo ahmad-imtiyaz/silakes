@@ -5,6 +5,7 @@ namespace App\Simulation\Reports;
 use App\Enums\PaymentMethod;
 use App\Enums\ReportType;
 use App\Exceptions\BusinessRuleException;
+use App\Simulation\Puskesmas\ProgramCoverageReport;
 
 /**
  * Menyusun tabel laporan dari OperationalStats. Satu jenis laporan = satu tabel, dipakai untuk
@@ -14,6 +15,13 @@ final class ReportBuilder
 {
     public function build(ReportType $type, ReportFilters $filters): ReportTable
     {
+        // Cakupan program U-06 (ruang Puskesmas): dihitung dari register sasaran & peserta kegiatan.
+        if ($type === ReportType::ProgramCoverage) {
+            $table = ProgramCoverageReport::table($filters);
+
+            return new ReportTable($table->title, $table->columns, $table->rows, $table->total, $table->summary, [...$table->notes, ...IndicatorCatalog::notes($type->indicators())]);
+        }
+
         if ($filters->fromImport()) {
             return $this->buildFromImport($type, $filters);
         }

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Simulation\Reports;
 
+use App\Actions\Simulation\Puskesmas\PuskesmasRules;
 use App\Enums\ImportStatus;
 use App\Enums\ReportStatus;
 use App\Enums\ReportType;
@@ -9,6 +10,7 @@ use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Simulation\SimFacility;
 use App\Models\Simulation\SimImport;
+use App\Models\Simulation\SimProgramIndicator;
 use App\Models\Simulation\SimReport;
 use App\Simulation\Reports\ReportFilters;
 use App\Simulation\SimContext;
@@ -16,6 +18,9 @@ use App\Simulation\SimContext;
 /**
  * Operator data/analis menyimpan laporan sebagai draf. Angka draf selalu dihitung ulang
  * dari data terbaru; baru dibekukan saat difinalisasi.
+ *
+ * Di ruang Puskesmas, laporan bulanan cakupan program U-06 (jenis program_coverage) disimpan di tabel yang
+ * sama dengan kode fasilitas, program/indikator, desa, dan periode satu bulan (aliran U-06 → U-03).
  */
 class SaveReport
 {
@@ -44,7 +49,19 @@ class SaveReport
             }
         }
 
-        $title = trim($title) !== '' ? trim($title) : $type->label().' '.$filters->periodLabel();
+        $puskesmas = SimFacility::query()->orderBy('id')->first()?->isPuskesmas() ?? false;
+        if (! $type->availableAt($puskesmas)) {
+            throw new BusinessRuleException($puskesmas
+                ? 'Laporan ini hanya untuk rumah sakit (data tempat tidur tidak ada di Puskesmas).'
+                : 'Laporan cakupan program hanya tersedia di ruang simulasi Puskesmas.');
+        }
+
+        $defaultTitle = $type->label().' '.$filters->periodLabel();
+        if ($type === ReportType::ProgramCoverage) {
+            [$filters, $defaultTitle] = $this->programFilters($filters);
+        }
+
+        $title = trim($title) !== '' ? trim($title) : $defaultTitle;
         $notes = trim((string) $notes);
 
         $attributes = [
@@ -57,6 +74,9 @@ class SaveReport
                 'payer' => $type->usesUnitAndPayerFilters() ? $filters->payerId : null,
                 // Sumber data ikut disimpan (dokumen Bu Arum: laporan memuat sumber).
                 'source' => $filters->importId,
+                // Cakupan program U-06: indikator (→ program) dan desa.
+                'indicator' => $filters->indicatorId,
+                'region' => $filters->regionId,
             ],
             'notes' => $notes === '' ? null : $notes,
         ];
@@ -78,5 +98,26 @@ class SaveReport
         $this->sim->activity->log(event: 'report_updated', description: "Draf laporan \"{$report->title}\" diperbarui", subject: $report, properties: ['filters' => $filters->toArray()]);
 
         return $report;
+    }
+
+    /**
+     * Laporan bulanan U-06: indikator wajib, desa (opsional) di wilayah program, periode dibulatkan ke satu
+     * bulan yang sudah berjalan.
+     *
+     * @return array{0: ReportFilters, 1: string}
+     */
+    private function programFilters(ReportFilters $filters): array
+    {
+        PuskesmasRules::facility();
+        $indicator = SimProgramIndicator::query()->with('program')->find((int) $filters->indicatorId) ?? throw new BusinessRuleException('Pilih indikator program yang dilaporkan.');
+        $region = PuskesmasRules::programRegion($indicator->program, $filters->regionId);
+
+        if ($filters->from->startOfMonth()->isAfter(now()->startOfMonth())) {
+            throw new BusinessRuleException('Laporan bulanan hanya untuk bulan yang sudah berjalan.');
+        }
+
+        $filters = ReportFilters::programMonth($filters->from, $indicator->id, $region?->id);
+
+        return [$filters, "Laporan bulanan {$indicator->code} ".($region !== null ? "{$region->name} " : '').$filters->from->translatedFormat('F Y')];
     }
 }

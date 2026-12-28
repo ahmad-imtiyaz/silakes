@@ -217,6 +217,8 @@ class PuskesmasSukamajuDataset
                     'follow_up_region' => 'DS-B',
                 ],
                 'visits_vs_people' => ['region' => 'DS-A', 'visits' => 46, 'people' => 45],
+                // Satu kegiatan bulan ini dicatat pada baris RPK dan bisa ditelusuri sampai laporan (uji penerimaan U-06).
+                'traced_activity' => true,
             ],
         ];
     }

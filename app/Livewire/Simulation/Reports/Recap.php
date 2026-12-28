@@ -7,6 +7,7 @@ use App\Enums\ReportType;
 use App\Enums\SimAbility;
 use App\Livewire\Concerns\HasReportFilters;
 use App\Livewire\Concerns\InteractsWithSimulation;
+use App\Models\Simulation\SimFacility;
 use App\Models\SimWorkspace;
 use App\Simulation\Reports\IndicatorCatalog;
 use App\Simulation\Reports\ReportBuilder;
@@ -38,7 +39,7 @@ class Recap extends Component
         abort_unless(Dashboard::canOpen(), 403, 'Halaman ini untuk Operator Data, Analis, dan Pimpinan.');
         $this->initFilters();
 
-        if (ReportType::tryFrom($this->type) === null && $this->type !== 'kamus') {
+        if (! (ReportType::tryFrom($this->type)?->availableAt($this->isPuskesmas()) ?? false) && $this->type !== 'kamus') {
             $this->type = ReportType::Visits->value;
         }
 
@@ -53,6 +54,12 @@ class Recap extends Component
         if ($this->dataSource !== '' && $type !== null && ! $type->supportsImport()) {
             $this->type = ReportType::Visits->value;
         }
+    }
+
+    /** Ruang Puskesmas: indikator tempat tidur disembunyikan, cakupan program tersedia. */
+    private function isPuskesmas(): bool
+    {
+        return SimFacility::query()->orderBy('id')->first()?->isPuskesmas() ?? false;
     }
 
     public function updatedType(): void
@@ -95,7 +102,7 @@ class Recap extends Component
         $type = ReportType::tryFrom($this->type);
 
         return $this->simView('livewire.simulation.reports.recap', 'Rekap & Indikator', [
-            'types' => ReportType::cases(),
+            'types' => ReportType::forFacility($this->isPuskesmas()),
             'reportType' => $type,
             'fromImport' => $this->filters()->fromImport(),
             'table' => $type !== null ? $builder->build($type, $this->filters()) : null,

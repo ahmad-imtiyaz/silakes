@@ -102,6 +102,14 @@ final class IndicatorCatalog
             'source' => 'Rekam Medis (U-02): status RME',
             'reference' => null,
         ],
+        'program_coverage' => [
+            'name' => 'Cakupan program (U-06)',
+            'definition' => 'Persentase orang sasaran program yang dilayani pada bulan itu, per desa domisili sasaran dan gabungan.',
+            'formula' => 'Orang sasaran berbeda yang dilayani (pengenal SAS-) ÷ penyebut indikator × 100%; gabungan = Σ pembilang ÷ Σ penyebut',
+            'unit' => '%',
+            'source' => 'Puskesmas (U-06): register sasaran dan peserta kegiatan program',
+            'reference' => 'target indikator (mis. 85%)',
+        ],
     ];
 
     /**

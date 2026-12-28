@@ -83,6 +83,9 @@ enum SimAbility: string
     case RegisterTargets = 'register_targets';
     case ManagePrograms = 'manage_programs';
     case RecordProgramActivities = 'record_program_activities';
+    case ManageActivityPlans = 'manage_activity_plans';
+    case ApproveActivityPlans = 'approve_activity_plans';
+    case ManageProgramEvaluations = 'manage_program_evaluations';
 
     public function label(): string
     {
@@ -144,6 +147,9 @@ enum SimAbility: string
             self::RegisterTargets => 'menambah dan mengubah data sasaran program (pendataan)',
             self::ManagePrograms => 'menyusun profil program dan kamus indikator',
             self::RecordProgramActivities => 'mencatat kegiatan program dan pesertanya, termasuk mencatat kunjungan poli ke program',
+            self::ManageActivityPlans => 'menyusun dan mengajukan Rencana Usulan Kegiatan (RUK) dan Rencana Pelaksanaan Kegiatan (RPK)',
+            self::ApproveActivityPlans => 'menyetujui atau mengembalikan RUK dan RPK',
+            self::ManageProgramEvaluations => 'menyusun lembar evaluasi program dan rencana tindak lanjut (RTL), serta memperbarui status RTL',
         };
     }
 
@@ -162,7 +168,7 @@ enum SimAbility: string
             self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard => 'Logistik (U-05C)',
             self::ViewHr, self::ViewHrPlanning, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload,
             self::ViewSchedule, self::ManageSchedule, self::ViewAttendance, self::ManageAttendance, self::RequestLeave, self::ApproveLeave, self::ViewHrDashboard => 'SDM (U-05A)',
-            self::ViewPuskesmas, self::ManagePuskesmasProfile, self::RegisterTargets, self::ManagePrograms, self::RecordProgramActivities => 'Puskesmas (U-06)',
+            self::ViewPuskesmas, self::ManagePuskesmasProfile, self::RegisterTargets, self::ManagePrograms, self::RecordProgramActivities, self::ManageActivityPlans, self::ApproveActivityPlans, self::ManageProgramEvaluations => 'Puskesmas (U-06)',
         };
     }
 }

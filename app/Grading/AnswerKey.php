@@ -249,6 +249,17 @@ final class AnswerKey
             $rows[] = $this->belowMinimumCheck((string) $code);
         }
 
+        // U-06 ─ laporan bulanan cakupan, evaluasi + RTL, jebakan sasaran ganda & kunjungan ganda, kegiatan tertelusur
+        if (is_array($expected['U-06'] ?? null)) {
+            $pkmTraps = [];
+            foreach (['duplicate_target', 'double_visit'] as $key) {
+                if ($trap = $traps->pull($key)) {
+                    $pkmTraps[$key] = (array) $trap;
+                }
+            }
+            array_push($rows, ...(new PuskesmasAnswerChecks($this->workspace))->rows($expected['U-06'], $pkmTraps));
+        }
+
         // Jebakan lain yang belum dikenali sistem: tampilkan pesannya untuk diperiksa manual.
         foreach ($traps as $trap) {
             $rows[] = $this->row((string) ($trap['unit'] ?? '–'), 'Jebakan: '.($trap['key'] ?? 'lainnya'), (string) ($trap['message'] ?? '–'), 'Periksa di data kelompok', 'manual');

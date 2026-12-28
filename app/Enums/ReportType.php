@@ -17,6 +17,7 @@ enum ReportType: string
     case TopDiagnoses = 'top_diagnoses';
     case Revenue = 'revenue';
     case RecordCompleteness = 'record_completeness';
+    case ProgramCoverage = 'program_coverage';
 
     public function label(): string
     {
@@ -27,6 +28,7 @@ enum ReportType: string
             self::TopDiagnoses => '10 besar diagnosis',
             self::Revenue => 'Pendapatan',
             self::RecordCompleteness => 'Kelengkapan RME',
+            self::ProgramCoverage => 'Cakupan program (U-06)',
         };
     }
 
@@ -40,6 +42,7 @@ enum ReportType: string
             self::TopDiagnoses => 'Diagnosis utama terbanyak dari RME final.',
             self::Revenue => 'Penerimaan kasir per penjamin dan cara bayar, termasuk koreksi.',
             self::RecordCompleteness => 'Kelengkapan RME saat cek pertama dan persentase RME final per unit.',
+            self::ProgramCoverage => 'Laporan bulanan cakupan satu indikator program Puskesmas: pembilang, penyebut, cakupan, target, dan selisih per desa + gabungan.',
         };
     }
 
@@ -57,6 +60,7 @@ enum ReportType: string
             self::TopDiagnoses => ['top_diagnoses'],
             self::Revenue => ['revenue'],
             self::RecordCompleteness => ['record_first_pass', 'record_final'],
+            self::ProgramCoverage => ['program_coverage'],
         };
     }
 
@@ -85,6 +89,27 @@ enum ReportType: string
     /** Apakah saringan unit & penjamin berlaku untuk laporan ini. */
     public function usesUnitAndPayerFilters(): bool
     {
-        return $this !== self::BedIndicators;
+        return $this !== self::BedIndicators && $this !== self::ProgramCoverage;
+    }
+
+    /**
+     * Jenis laporan yang tersedia menurut jenis fasilitas ruang: indikator tempat tidur hanya di rumah sakit,
+     * cakupan program hanya di Puskesmas (docs/erd/14-u06-puskesmas.md).
+     */
+    public function availableAt(bool $puskesmas): bool
+    {
+        return match ($this) {
+            self::BedIndicators => ! $puskesmas,
+            self::ProgramCoverage => $puskesmas,
+            default => true,
+        };
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function forFacility(bool $puskesmas): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $type) => $type->availableAt($puskesmas)));
     }
 }

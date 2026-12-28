@@ -2,9 +2,13 @@
 
 namespace App\Actions\Simulation\Puskesmas;
 
+use App\Actions\Simulation\Hr\HrRules;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimFacility;
+use App\Models\Simulation\SimNetworkUnit;
+use App\Models\Simulation\SimProgram;
+use App\Models\Simulation\SimRegion;
 
 /**
  * Aturan bersama action Puskesmas U-06. Perapian teks, tanggal, dan angka memakai HrRules
@@ -70,5 +74,75 @@ final class PuskesmasRules
         }
 
         return $employee;
+    }
+
+    /** Jenis kegiatan harus salah satu jenis kegiatan program. */
+    public static function activityKind(SimProgram $program, mixed $kind): string
+    {
+        $kind = trim((string) $kind);
+
+        if (! in_array($kind, array_column($program->activity_kinds, 'code'), true)) {
+            throw new BusinessRuleException('Pilih jenis kegiatan dari daftar jenis kegiatan program.');
+        }
+
+        return $kind;
+    }
+
+    /** Desa di dalam wilayah program (kosong = semua desa wilayah kerja); kosong = null bila boleh kosong. */
+    public static function programRegion(SimProgram $program, mixed $id, bool $required = false): ?SimRegion
+    {
+        if ($id === null || (int) $id === 0) {
+            if ($required) {
+                throw new BusinessRuleException('Pilih desa/kelurahan.');
+            }
+
+            return null;
+        }
+
+        $region = SimRegion::query()->find((int) $id) ?? throw new BusinessRuleException('Desa/kelurahan tidak ditemukan.');
+
+        if ($program->regionIds() !== [] && ! in_array($region->id, $program->regionIds(), true)) {
+            throw new BusinessRuleException("{$region->name} berada di luar wilayah program {$program->code}.");
+        }
+
+        return $region;
+    }
+
+    /** Jejaring (Posyandu, Pustu, Poskesdes) yang aktif dan berada di desa yang dipilih; kosong = null. */
+    public static function network(mixed $id, ?SimRegion $region): ?SimNetworkUnit
+    {
+        if ($id === null || (int) $id === 0) {
+            return null;
+        }
+
+        $network = SimNetworkUnit::query()->find((int) $id);
+
+        if ($network === null || $region === null || $network->sim_region_id !== $region->id) {
+            throw new BusinessRuleException('Jejaring harus berada di desa yang dipilih.');
+        }
+
+        if (! $network->is_active) {
+            throw new BusinessRuleException("{$network->name} tidak aktif.");
+        }
+
+        return $network;
+    }
+
+    /** Rupiah fiktif ≥ 0; kosong = 0. */
+    public static function money(mixed $value, string $label): float
+    {
+        if ($value === null || trim((string) $value) === '') {
+            return 0.0;
+        }
+
+        // Angka tulisan Indonesia (1.200.000 atau 1.200.000,50) dirapikan dulu: titik = ribuan, koma = desimal.
+        if (is_string($value)) {
+            $value = trim($value);
+            $value = preg_match('/^\d{1,3}(\.\d{3})+(,\d+)?$/', $value) === 1
+                ? str_replace(['.', ','], ['', '.'], $value)
+                : str_replace(',', '.', $value);
+        }
+
+        return round(HrRules::number($value, $label, 0, 1_000_000_000_000), 2);
     }
 }

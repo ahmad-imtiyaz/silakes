@@ -14,7 +14,7 @@ use App\Models\Simulation\SimReport;
 final readonly class ReportDocument
 {
     /**
-     * @param  array{period: string, unit: string, payer: string, source: string}  $labels
+     * @param  array{period: string, unit: string, payer: string, source: string, program: string, region: string}  $labels
      */
     public function __construct(
         public string $title,
