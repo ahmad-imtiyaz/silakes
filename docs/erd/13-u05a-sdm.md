@@ -2,7 +2,7 @@
 
 > Langkah 17. Acuan: dokumen Bu Arum (bagian **U-05A Manajemen SDM**: paragraf pembuka, tabel 7 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-05A ke U-05B**; uji penerimaan **U-05**; sumber rujukan *Permenkes 13 Tahun 2025, bagian Analisis Beban Kerja Kesehatan*), `AGENT.md` §4.2 & §5.5 (U-05A), rancangan Tahap 1 `03-simulasi-data-induk.md` (tabel `sim_employees`), rancangan keuangan `12-u05b-keuangan-lanjutan.md` (lembar biaya, pusat biaya).
 > Status: **disetujui user 28 Des 2026** (empat keputusan ✅). Keputusan: rumus ABK = **pola ABK Kes** (SBK, FTP, STP); pegawai fiktif **dipilih saat mengajukan**; cuti & lembur disetujui **Kepala Unit** saja; uraian jabatan disetujui **Pimpinan**.
-> Pembangunan: **17-2 backend inti**, **17-3 tampilan inti**, dan **17-4 backend lanjutan selesai** (lihat *Catatan pembangunan 17-2*, *17-3*, dan *17-4*). Berikutnya 17-5 tampilan lanjutan (Jadwal & Shift; Kehadiran, Cuti & Lembur; Dasbor Ketenagaan; tombol tarik lembur di lembar biaya; kunci jawaban).
+> Pembangunan: **U-05A selesai** — 17-2 backend inti, 17-3 tampilan inti, 17-4 backend lanjutan, 17-5 tampilan lanjutan (lihat *Catatan pembangunan 17-2* sampai *17-5*). Berikutnya U-06 Puskesmas (Langkah 18).
 
 ## Gambaran singkat
 
@@ -595,6 +595,69 @@ Semua layar memakai layout simulasi (banner label). Semua cetak dan ekspor memua
   - dasbor.
 
   Uji U-05B yang menunggu pesan lama sudah disesuaikan.
+
+## Catatan pembangunan 17-5 (tampilan lanjutan)
+
+- **Menu**: grup **SDM (U-05A)** kini lengkap tujuh menu, urut sesuai tabel fitur Bu Arum: Data Pegawai & Organisasi, Analisis Jabatan, Analisis Beban Kerja, **Jadwal & Shift**, **Kehadiran, Cuti & Lembur**, Dokumen & Kompetensi, **Dasbor Ketenagaan**. Komponen baru: `ScheduleIndex`, `AttendanceIndex` (+ trait `ManagesLeaveRequests`, `ManagesOvertimeRequests`), `HrDashboardIndex`. Cetak dan ekspor di `SimHrController`.
+- **Hak akses per menu** (mengikuti izin 17-4):
+  - Jadwal & Shift: Bagian SDM dan Kepala Unit menyusun; Pegawai membaca.
+  - Kehadiran, Cuti & Lembur: Pegawai mengajukan cuti/lembur (memilih nama pegawai fiktif); Kepala Unit memutuskan; Bagian SDM mengoreksi presensi dan meneruskan rekap lembur.
+  - Dasbor Ketenagaan: Pimpinan, Bagian SDM, Kepala Unit.
+  - Pimpinan tidak membuka jadwal dan kehadiran (hanya dasbor, plus Analisis Jabatan & ABK dari 17-3). Dosen membaca semuanya tanpa tombol ubah. Jendela formulir hanya dirender untuk peran yang berhak.
+- **Jadwal & Shift** (tafsiran):
+  1. Tab **Jadwal dinas**: grid jenis shift × 7 hari untuk **satu unit** per minggu (Senin–Minggu). Tiap sel menampilkan chip jumlah sah ÷ kebutuhan per profesi, penugasan dengan chip benturan beserta penjelasannya, tombol *Ganti*/*Hapus*, dan tombol *Tugaskan*. *Tugaskan* hanya muncul untuk hari ini dan sesudahnya.
+  2. Tab **Daftar kekosongan**: bisa "Semua unit". Berisi shift yang kurang petugas sah, penugasan yang perlu pengganti (dengan nomor cuti `CT-`), dan penugasan berbenturan, masing-masing dengan tombol *Ganti* dan *Tugaskan*.
+  3. Tab **Kebutuhan shift**: daftar kebutuhan per unit, shift, dan profesi beserta kompetensi wajibnya.
+  4. Jendela **Tugaskan** hanya menawarkan pegawai aktif yang profesinya dibutuhkan shift itu. Yang tanpa benturan ditaruh paling atas, sedangkan yang berbenturan diberi keterangan. Action tetap menolak penugasan yang berbenturan, dengan pesan B-1 sampai B-4.
+  5. Jendela **Tunjuk pengganti** memakai daftar calon dari 17-4, dengan keterangan "tidak bertugas hari itu" atau "sudah bertugas shift lain".
+  6. Penjelasan kode benturan B-1 sampai B-4 bisa dibuka-tutup di bawah grid. Ini tambahan agar mahasiswa paham arti chip.
+  7. Cetak **jadwal dinas** per unit per minggu memuat tanda benturan dan baris "Kurang n …", dengan tanda tangan Kepala Unit dan Bagian SDM. Cetak **daftar kekosongan** bisa per unit atau semua unit.
+- **Kehadiran, Cuti & Lembur** (tafsiran):
+  1. Tab **Kehadiran**:
+     - rentang bawaan 7 hari terakhir, paling panjang 31 hari, 25 baris per halaman;
+     - saringan status termasuk "perlu tindak lanjut" (presensi tidak lengkap dan tidak hadir);
+     - *Koreksi* mengubah presensi yang ada, *Catat manual* mengisi shift tanpa presensi; keduanya wajib beralasan, dan nilai mesin tetap tersimpan.
+  2. Tab **Cuti** dan **Lembur**: saringan unit, nama, dan status. Jendela *Setujui cuti* menampilkan sisa cuti tahunan dan daftar penugasan yang akan menjadi "perlu pengganti". Jendela *Setujui lembur* menampilkan jam × tarif per jam. Formulir *Ajukan* menampilkan sisa cuti pegawai yang dipilih.
+  3. Tab **Rekap & teruskan ke keuangan** per bulan:
+     - rekap per pegawai (jadwal, hadir, terlambat, pulang cepat, presensi tidak lengkap, tidak hadir, hari cuti, jam & biaya lembur), daftar cuti, dan daftar lembur;
+     - rincian lembur disetujui yang belum direkap, per pusat biaya dan pegawai, dengan tombol **Teruskan ke keuangan** (`RLB-`);
+     - daftar rekap yang sudah diteruskan.
+  4. **Rekap hadir hanya menghitung shift yang sudah selesai**, sama dengan dasbor. Shift yang sedang berjalan atau belum mulai tidak dihitung, dan baris cuti tidak dihitung sebagai jadwal.
+  5. **Bukti rekap lembur `RLB-`** (cetak, tambahan): rincian per pusat biaya → pegawai → nomor lembur, dengan tanda tangan Bagian SDM (yang meneruskan) dan Bagian Keuangan (yang menerima). Alasannya: aliran U-05A → U-05B perlu bukti serah terima, sama seperti bukti serah terima logistik.
+- **Satu sumber angka**: rekap hadir/cuti/lembur dan laporan SDM per periode dibangun `App\Simulation\Hr\HrReports` memakai `FinanceReportTable`/`FinanceReportSection` (kini dengan awalan nama berkas). Hasilnya layar = cetak = ekspor `.xlsx`/`.csv`, dan semuanya memuat label simulasi.
+- **Dasbor Ketenagaan**:
+  - empat angka utama (pegawai aktif, kekurangan tenaga dari ABK final, hari cuti disetujui, persen hadir);
+  - empat ubin dokumen yang menaut ke saringan Dokumen & Kompetensi bila peran boleh membukanya;
+  - grafik pegawai aktif per unit dan kartu kebutuhan vs tersedia;
+  - laporan SDM per periode. Bagian berkolom sedikit ditampilkan berpasangan.
+- **Lembar biaya U-05B**: tombol **Tarik lembur disetujui (U-05A)**. Aturannya:
+  - hanya satu baris lembur per lembar;
+  - pusat biaya dan bulan harus dipilih dulu;
+  - nilainya mengikuti jumlah semua rekap `RLB-` pusat biaya itu pada bulan itu dan tidak bisa diketik, dengan keterangan nomor rekap, jumlah lembur, dan jam;
+  - bila belum ada rekap, muncul pesan dan baris tidak ditambahkan.
+- **Detail pegawai**: bagian *Jadwal dinas 14 hari ke depan* dan *Cuti & lembur* (5 terakhir masing-masing + sisa cuti tahunan) menggantikan keterangan sementara 17-3.
+- **Kunci jawaban U-05A** (`App\Grading\HrAnswerChecks`, dipanggil `AnswerKey`). Tanggal "hari ke-n" dihitung dari tanggal muat ruang simulasi. Delapan baris:
+  1. lembar ABK perekam medis final (kebutuhan 5, tersedia 3, selisih −2);
+  2. uraian jabatan Perekam Medis Pelaksana disetujui Pimpinan;
+  3. bukti praktik cuti `CT-0003` (PGW-014): disetujui dan kedua shift sudah diganti;
+  4. kekosongan Malam IGD hari ke-2 terisi pegawai sah;
+  5. jebakan `expired_license`: tidak ada lagi shift PGW-017 yang berbenturan B-4 sejak tanggal muat;
+  6. jebakan `leave_conflict`: shift PGW-018 hari ke-6 diganti atau dihapus;
+  7. presensi tidak lengkap hari ke-−2 dikoreksi;
+  8. rekap lembur bulan lalu diteruskan (Rp425.000, PB-04).
+
+  Yang belum dikerjakan ditandai "belum dikerjakan", termasuk kekosongan yang tanggalnya sudah lewat. Jumlah rekap lembur yang berbeda ditandai "periksa manual", karena lembur baru yang sah boleh ikut direkap.
+- **Hasil kerja**: empat kartu U-05A: Uraian jabatan disetujui, Lembar ABK final, Cuti/lembur diputuskan (gabungan keputusan cuti dan lembur, disetujui maupun ditolak), dan Rekap lembur diteruskan.
+- **Uji**: `tests/Feature/Ui/HrSchedulePagesTest.php` (7 uji) mencakup:
+  - menu dan hak akses per peran;
+  - grid jadwal, kekosongan, tugaskan/ganti/hapus;
+  - bukti praktik cuti → perlu pengganti → diganti;
+  - koreksi dan catat manual presensi;
+  - lembur → `RLB-` → tarik di lembar biaya;
+  - dasbor, laporan, detail pegawai, dan hasil kerja;
+  - kunci jawaban;
+  - cetak dan ekspor dengan label simulasi.
+- **Cek tampilan** di browser (1366 px): grid jadwal, tabel cuti/lembur, dan tabel kekosongan pas tanpa gulir menyamping. Tombol Setujui/Tolak disusun bertumpuk agar muat.
 
 ## Keputusan (dijawab user 28 Des 2026)
 

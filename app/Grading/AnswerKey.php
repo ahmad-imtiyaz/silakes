@@ -201,6 +201,17 @@ final class AnswerKey
             }
         }
 
+        // U-05A ─ lembar ABK, uraian jabatan, cuti & pengganti, kekosongan, jebakan SIP & cuti, presensi, rekap lembur
+        if (is_array($expected['U-05A'] ?? null)) {
+            $hrTraps = [];
+            foreach (['expired_license', 'leave_conflict'] as $key) {
+                if ($trap = $traps->pull($key)) {
+                    $hrTraps[$key] = (array) $trap;
+                }
+            }
+            array_push($rows, ...(new HrAnswerChecks($this->workspace))->rows($expected['U-05A'], $hrTraps));
+        }
+
         // U-05B ─ tagihan riwayat
         foreach ((array) ($expected['U-05B']['history_bills'] ?? []) as $rm => $total) {
             $rows[] = $this->billCheck((string) $rm, (float) $total);

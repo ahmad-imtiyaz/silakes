@@ -38,7 +38,67 @@
             @if ($openJob)
                 <p class="mt-2 text-xs text-muted">Sedang disusun: <a href="{{ route('sim.hr.job', [$workspace, $openJob->id]) }}" wire:navigate class="font-semibold text-primary">{{ $openJob->job_number }}</a> ({{ $openJob->status->label() }}).</p>
             @endif
-            <p class="mt-4 text-xs text-muted">Jadwal dinas, cuti, dan lembur pegawai ini tampil di sini setelah menu Jadwal & Shift serta Kehadiran, Cuti & Lembur tersedia.</p>
+        </x-ui.card>
+    </div>
+
+    <div class="mb-6 grid gap-4 lg:grid-cols-2">
+        <x-ui.card padding="p-0" class="overflow-hidden">
+            <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+                <h2 class="text-base font-extrabold text-primary-900">Jadwal dinas 14 hari ke depan</h2>
+                @if ($canOpenSchedule && $employee->sim_service_unit_id)
+                    <a href="{{ route('sim.hr.schedule', [$workspace, 'unit' => $employee->sim_service_unit_id]) }}" wire:navigate class="text-sm font-semibold text-primary hover:text-primary-700">Buka jadwal</a>
+                @endif
+            </div>
+            @if ($upcomingShifts->isEmpty())
+                <p class="px-5 py-6 text-center text-sm text-muted">Tidak ada penugasan dalam 14 hari ke depan.</p>
+            @else
+                <ul class="divide-y divide-line text-sm">
+                    @foreach ($upcomingShifts as $shift)
+                        <li wire:key="upcoming-{{ $shift->id }}" class="flex items-center justify-between gap-3 px-5 py-2.5">
+                            <div>
+                                <div @class(['font-semibold text-ink', 'line-through text-muted' => $shift->status === \App\Enums\ShiftStatus::Replaced])>{{ $shift->shift_date->translatedFormat('D, d M Y') }} · {{ $shift->shiftType->name }} {{ $shift->shiftType->timeRange() }}</div>
+                                <div class="text-xs text-muted">{{ $shift->serviceUnit?->name }}{{ $shift->leaveRequest ? ' · cuti '.$shift->leaveRequest->leave_number : '' }}</div>
+                            </div>
+                            <x-ui.chip :tone="$shift->status->color()">{{ $shift->status->label() }}</x-ui.chip>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </x-ui.card>
+        <x-ui.card padding="p-0" class="overflow-hidden">
+            <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-primary-900">Cuti &amp; lembur</h2>
+                    <p class="text-xs text-muted">Sisa cuti tahunan {{ now()->year }}: {{ $leaveRemaining }} dari {{ $annualLeaveDays }} hari.</p>
+                </div>
+                @if ($canOpenAttendance)
+                    <a href="{{ route('sim.hr.attendance', [$workspace, 'tab' => 'cuti', 'cari' => $employee->employee_number]) }}" wire:navigate class="text-sm font-semibold text-primary hover:text-primary-700">Buka cuti &amp; lembur</a>
+                @endif
+            </div>
+            @if ($leaves->isEmpty() && $overtimes->isEmpty())
+                <p class="px-5 py-6 text-center text-sm text-muted">Belum ada pengajuan cuti atau lembur.</p>
+            @else
+                <ul class="divide-y divide-line text-sm">
+                    @foreach ($leaves as $leave)
+                        <li wire:key="leave-{{ $leave->id }}" class="flex items-center justify-between gap-3 px-5 py-2.5">
+                            <div>
+                                <div class="font-semibold text-ink"><span class="font-mono text-xs">{{ $leave->leave_number }}</span> {{ $leave->leave_type->label() }}</div>
+                                <div class="text-xs text-muted">{{ $leave->start_date->translatedFormat('d M Y') }}@if (! $leave->start_date->isSameDay($leave->end_date)) – {{ $leave->end_date->translatedFormat('d M Y') }}@endif · {{ $leave->days }} hari</div>
+                            </div>
+                            <x-ui.chip :tone="$leave->status->color()">{{ $leave->status->label() }}</x-ui.chip>
+                        </li>
+                    @endforeach
+                    @foreach ($overtimes as $overtime)
+                        <li wire:key="overtime-{{ $overtime->id }}" class="flex items-center justify-between gap-3 px-5 py-2.5">
+                            <div>
+                                <div class="font-semibold text-ink"><span class="font-mono text-xs">{{ $overtime->overtime_number }}</span> Lembur {{ angka($overtime->hours) }} jam</div>
+                                <div class="text-xs text-muted">{{ $overtime->work_date->translatedFormat('d M Y') }} {{ $overtime->timeRange() }}{{ $overtime->recap ? ' · '.$overtime->recap->recap_number : '' }}</div>
+                            </div>
+                            <x-ui.chip :tone="$overtime->status->color()">{{ $overtime->status->label() }}</x-ui.chip>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </x-ui.card>
     </div>
 

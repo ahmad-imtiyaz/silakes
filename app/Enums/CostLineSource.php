@@ -5,8 +5,8 @@ namespace App\Enums;
 use App\Enums\Concerns\HasOptions;
 
 /**
- * Asal angka baris lembar biaya. "Lembur disetujui (U-05A)" disiapkan untuk aliran U-05A → U-05B;
- * tombol tariknya dibuat bersama modul SDM.
+ * Asal angka baris lembar biaya: diisi manual, pemakaian barang dari kartu stok (U-05C), atau
+ * lembur disetujui yang diteruskan Bagian SDM (U-05A, rekap RLB-).
  */
 enum CostLineSource: string
 {

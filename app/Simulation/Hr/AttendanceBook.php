@@ -116,6 +116,7 @@ class AttendanceBook
 
     /**
      * Rekap hadir, cuti, dan lembur per pegawai. Saringan unit memakai unit penempatan pegawai.
+     * "Jadwal" hanya menghitung shift yang sudah selesai, sama dengan dasbor ketenagaan.
      *
      * @return Collection<int, AttendanceRecapRow> kunci = id pegawai, urut nomor pegawai
      */
@@ -123,6 +124,7 @@ class AttendanceBook
     {
         $from = CarbonImmutable::parse($from->format('Y-m-d'));
         $to = CarbonImmutable::parse($to->format('Y-m-d'));
+        $now = CarbonImmutable::parse(($now ?? now())->toDateTimeString());
 
         $employees = SimEmployee::withTrashed()->with('serviceUnit')
             ->when($unitId !== null, fn ($query) => $query->where('sim_service_unit_id', $unitId))
@@ -155,8 +157,8 @@ class AttendanceBook
                 continue;
             }
 
-            if ($result->status === AttendanceStatus::OnLeave) {
-                continue; // dihitung sebagai hari cuti di bawah
+            if ($result->status === AttendanceStatus::OnLeave || ($result->shift !== null && $result->shift->window()[1]->gt($now))) {
+                continue; // cuti dihitung sebagai hari cuti di bawah; shift yang belum selesai belum dihitung
             }
 
             $item->scheduled++;

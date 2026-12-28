@@ -8,6 +8,7 @@ use App\Simulation\Datasets\RsuSehatBersamaDataset;
 /**
  * Laporan keuangan U-05B (rekonsiliasi, realisasi anggaran, kas, piutang, biaya per layanan) dalam
  * satu bentuk yang dipakai layar, cetak, dan ekspor .xlsx/.csv, sehingga angkanya selalu sama.
+ * Bentuk yang sama dipakai laporan SDM U-05A (rekap hadir/cuti/lembur, laporan SDM per periode).
  */
 final readonly class FinanceReportTable
 {
@@ -21,6 +22,7 @@ final readonly class FinanceReportTable
         public string $description,
         public array $meta,
         public array $sections,
+        public string $filePrefix = 'laporan-keuangan',
     ) {}
 
     /**
@@ -69,6 +71,6 @@ final readonly class FinanceReportTable
 
     public function fileName(string $extension): string
     {
-        return 'laporan-keuangan-'.$this->key.'-'.now()->format('Ymd-His').'.'.$extension;
+        return $this->filePrefix.'-'.$this->key.'-'.now()->format('Ymd-His').'.'.$extension;
     }
 }

@@ -43,6 +43,10 @@ final class WorkSummary
         'payment_recorded' => 'Pembayaran dicatat',
         'report_finalized' => 'Laporan final (U-03)',
         'exchange_sent' => 'Data terkirim (U-03)',
+        'job_description_approved' => 'Uraian jabatan disetujui (U-05A)',
+        'workload_finalized' => 'Lembar ABK final (U-05A)',
+        'leave_approved' => 'Cuti/lembur diputuskan (U-05A)',
+        'overtime_recap_forwarded' => 'Rekap lembur diteruskan (U-05A)',
         'goods_received' => 'Barang diterima (U-05C)',
         'stock_transfer_received' => 'Distribusi diterima unit (U-05C)',
         'stock_opname_approved' => 'Koreksi stok disetujui (U-05C)',
@@ -54,6 +58,15 @@ final class WorkSummary
     ];
 
     /**
+     * Peristiwa lain yang dihitung ke kartu hasil kerja yang sama (kunci = peristiwa, nilai = kunci di OUTPUTS).
+     */
+    public const OUTPUT_ALIASES = [
+        'leave_rejected' => 'leave_approved',
+        'overtime_approved' => 'leave_approved',
+        'overtime_rejected' => 'leave_approved',
+    ];
+
+    /**
      * Hasil kerja percobaan terakhir. Dihitung dari jejak aktivitas (waktu nyata), bukan dari
      * tanggal di data simulasi, agar data riwayat bawaan paket tidak ikut terhitung.
      *
@@ -61,15 +74,21 @@ final class WorkSummary
      */
     public function outputs(): array
     {
-        $counts = $this->currentAttempt()
-            ->whereIn('event', array_keys(self::OUTPUTS))
+        $raw = $this->currentAttempt()
+            ->whereIn('event', [...array_keys(self::OUTPUTS), ...array_keys(self::OUTPUT_ALIASES)])
             ->selectRaw('event, count(*) as total')
             ->groupBy('event')
             ->pluck('total', 'event');
 
+        $counts = [];
+        foreach ($raw as $event => $total) {
+            $key = self::OUTPUT_ALIASES[$event] ?? $event;
+            $counts[$key] = ($counts[$key] ?? 0) + (int) $total;
+        }
+
         $rows = [];
         foreach (self::OUTPUTS as $event => $label) {
-            $rows[] = ['label' => $label, 'value' => (int) ($counts[$event] ?? 0)];
+            $rows[] = ['label' => $label, 'value' => $counts[$event] ?? 0];
         }
 
         return $rows;

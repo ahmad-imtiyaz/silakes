@@ -63,13 +63,15 @@ final class SimNavigation
                 ['label' => 'Kamus Data', 'route' => 'sim.imports.dictionary', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewReports]],
                 ['label' => 'Pertukaran Data', 'route' => 'sim.exchange.index', 'icon' => 'arrows-right-left', 'abilities' => [SimAbility::ViewReports, SimAbility::ExchangeData]],
             ],
-            // U-05A: urutan menu = tabel fitur dokumen Bu Arum. Jadwal & Shift, Kehadiran, Cuti & Lembur,
-            // dan Dasbor Ketenagaan menyusul di langkah 17-5 (rancangan 13).
+            // U-05A: urutan menu = tabel fitur dokumen Bu Arum (rancangan 13).
             'SDM (U-05A)' => [
                 ['label' => 'Data Pegawai & Organisasi', 'route' => 'sim.hr.employees', 'icon' => 'user-group', 'abilities' => [SimAbility::ViewHr], 'also' => ['sim.hr.employee']],
                 ['label' => 'Analisis Jabatan', 'route' => 'sim.hr.jobs', 'icon' => 'briefcase', 'abilities' => [SimAbility::ViewHrPlanning], 'also' => ['sim.hr.job', 'sim.hr.job.create']],
                 ['label' => 'Analisis Beban Kerja', 'route' => 'sim.hr.workloads', 'icon' => 'calculator', 'abilities' => [SimAbility::ViewHrPlanning], 'also' => ['sim.hr.workload', 'sim.hr.workload.create']],
+                ['label' => 'Jadwal & Shift', 'route' => 'sim.hr.schedule', 'icon' => 'calendar-days', 'abilities' => [SimAbility::ViewSchedule]],
+                ['label' => 'Kehadiran, Cuti & Lembur', 'route' => 'sim.hr.attendance', 'icon' => 'clock', 'abilities' => [SimAbility::ViewAttendance]],
                 ['label' => 'Dokumen & Kompetensi', 'route' => 'sim.hr.documents', 'icon' => 'document-check', 'abilities' => [SimAbility::ViewHr]],
+                ['label' => 'Dasbor Ketenagaan', 'route' => 'sim.hr.dashboard', 'icon' => 'presentation-chart-bar', 'abilities' => [SimAbility::ViewHrDashboard]],
             ],
             // U-05B: urutan menu = tabel fitur dokumen Bu Arum (Tahap 1 + lanjutan Tahap 2).
             'Keuangan (U-05B)' => [

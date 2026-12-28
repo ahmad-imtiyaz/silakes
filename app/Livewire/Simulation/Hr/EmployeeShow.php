@@ -13,13 +13,15 @@ use App\Simulation\Hr\HrAccess;
 use App\Simulation\Hr\HrSettings;
 use App\Simulation\Hr\JobDescriptionState;
 use App\Simulation\Hr\JobDescriptionVersions;
+use App\Simulation\Hr\LeaveBalance;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
  * Detail satu pegawai: identitas & penempatan, pusat biaya, dokumen beserta keadaannya, dokumen wajib
- * yang belum ada, dan uraian jabatan yang berlaku untuk jabatannya. Jadwal dan cuti/lembur menyusul (17-5).
+ * yang belum ada, uraian jabatan yang berlaku untuk jabatannya, jadwal dinas 14 hari ke depan, serta
+ * cuti dan lembur terakhir beserta sisa cuti tahunan.
  */
 class EmployeeShow extends Component
 {
@@ -39,7 +41,7 @@ class EmployeeShow extends Component
         $this->employeeId = SimEmployee::query()->findOrFail($employee)->id;
     }
 
-    public function render(EmployeeDocuments $documents, JobDescriptionVersions $versions): View
+    public function render(EmployeeDocuments $documents, JobDescriptionVersions $versions, LeaveBalance $balance): View
     {
         $employee = SimEmployee::query()->with([
             'serviceUnit', 'costCenter',
@@ -60,6 +62,15 @@ class EmployeeShow extends Component
             'reminderDays' => $settings->reminderDays,
             'currentJob' => $currentJob,
             'openJob' => $jobs->first(fn ($job) => $job->status !== JobDescriptionStatus::Approved),
+            'upcomingShifts' => $employee->shifts()->with(['shiftType', 'serviceUnit', 'leaveRequest'])
+                ->whereDate('shift_date', '>=', today()->toDateString())->whereDate('shift_date', '<=', today()->addDays(13)->toDateString())
+                ->orderBy('shift_date')->orderBy('id')->get(),
+            'leaves' => $employee->leaveRequests()->orderByDesc('start_date')->orderByDesc('id')->limit(5)->get(),
+            'overtimes' => $employee->overtimeRequests()->with('recap')->orderByDesc('work_date')->orderByDesc('id')->limit(5)->get(),
+            'leaveRemaining' => $balance->remaining($employee, (int) now()->year, $settings),
+            'annualLeaveDays' => $settings->annualLeaveDays,
+            'canOpenSchedule' => HrAccess::canOpenSchedule(),
+            'canOpenAttendance' => HrAccess::canOpenAttendance(),
             ...$this->employeeFormOptions(),
             ...$this->documentFormOptions(),
         ]);

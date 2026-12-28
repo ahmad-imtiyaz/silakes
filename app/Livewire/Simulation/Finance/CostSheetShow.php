@@ -22,6 +22,7 @@ use App\Simulation\Finance\CostSheetCalculator;
 use App\Simulation\Finance\CostSheetResult;
 use App\Simulation\Finance\CostSheetSources;
 use App\Simulation\Finance\FinanceAccess;
+use App\Simulation\Finance\OvertimeCost;
 use App\Simulation\Finance\StockUsageCost;
 use Carbon\CarbonImmutable;
 use Flux\Flux;
@@ -119,7 +120,11 @@ class CostSheetShow extends Component
     {
         return [
             'kind' => $kind->value, 'source' => $source->value, 'sim_account_id' => '',
-            'description' => $source === CostLineSource::StockUsage ? 'Pemakaian barang (kartu stok)' : '',
+            'description' => match ($source) {
+                CostLineSource::StockUsage => 'Pemakaian barang (kartu stok)',
+                CostLineSource::Overtime => 'Lembur pegawai (U-05A)',
+                default => '',
+            },
             'amount' => '', 'allocation_base' => '', 'base_value' => '', 'base_total' => '',
         ];
     }
@@ -162,6 +167,36 @@ class CostSheetShow extends Component
         }
 
         $this->lines[] = $this->blankLine(CostLineKind::Direct, CostLineSource::StockUsage);
+    }
+
+    /**
+     * Baris lembur hanya ditambahkan bila Bagian SDM sudah meneruskan rekap lembur (RLB-) untuk pusat biaya
+     * dan bulan lembar ini (aliran U-05A → U-05B; aturan yang sama dipakai saat menyimpan).
+     */
+    public function addOvertime(CostSheetSources $sources): void
+    {
+        if (collect($this->lines)->contains('source', CostLineSource::Overtime->value)) {
+            Flux::toast('Lembur pegawai sudah ada di lembar ini (satu baris).', variant: 'warning');
+
+            return;
+        }
+
+        $center = ctype_digit($this->costCenter) ? SimCostCenter::query()->find((int) $this->costCenter) : null;
+        $period = self::parsePeriod($this->period);
+
+        if ($center === null || $period === null) {
+            Flux::toast('Pilih pusat biaya dan periode dulu, lalu tarik lembur disetujui.', variant: 'warning');
+
+            return;
+        }
+
+        if ($sources->overtime($center, $period[0])->isEmpty()) {
+            Flux::toast("Tidak ada lembur yang diteruskan Bagian SDM untuk {$center->name} pada {$period[0]->translatedFormat('F Y')}.", variant: 'warning');
+
+            return;
+        }
+
+        $this->lines[] = $this->blankLine(CostLineKind::Direct, CostLineSource::Overtime);
     }
 
     public function removeLine(int $index): void
@@ -277,10 +312,11 @@ class CostSheetShow extends Component
         $sheet = $this->sheetId !== null ? $this->sheet() : null;
         $canEdit = FinanceAccess::allows(SimAbility::ManageCostSheets) && ($sheet === null || $sheet->isDraft());
         $usage = null;
+        $overtime = null;
         $serviceVolume = null;
 
         if ($canEdit) {
-            [$result, $usage, $serviceVolume, $allocations] = $this->preview($calculator, $sources);
+            [$result, $usage, $serviceVolume, $allocations, $overtime] = $this->preview($calculator, $sources);
         } else {
             $result = $calculator->calculate($sheet ?? throw new \LogicException('Lembar biaya tidak ditemukan.'));
             $allocations = [];
@@ -291,6 +327,7 @@ class CostSheetShow extends Component
             'canEdit' => $canEdit,
             'result' => $result,
             'usage' => $usage,
+            'overtime' => $overtime,
             'serviceVolume' => $serviceVolume,
             'allocations' => $allocations,
             'centers' => SimCostCenter::query()->where('is_active', true)->orderBy('code')->get(),
@@ -308,7 +345,7 @@ class CostSheetShow extends Component
     /**
      * Hasil hitung dari isian formulir (belum disimpan), memakai aturan yang sama dengan backend.
      *
-     * @return array{0: CostSheetResult, 1: ?StockUsageCost, 2: ?int, 3: array<int, float>}
+     * @return array{0: CostSheetResult, 1: ?StockUsageCost, 2: ?int, 3: array<int, float>, 4: ?OvertimeCost}
      */
     private function preview(CostSheetCalculator $calculator, CostSheetSources $sources): array
     {
@@ -318,6 +355,8 @@ class CostSheetShow extends Component
 
         $hasUsage = collect($this->lines)->contains('source', CostLineSource::StockUsage->value);
         $usage = $hasUsage && $center !== null && $period !== null ? $sources->stockUsage($center, $period[0], $period[1]) : null;
+        $hasOvertime = collect($this->lines)->contains('source', CostLineSource::Overtime->value);
+        $overtime = $hasOvertime && $center !== null && $period !== null ? $sources->overtime($center, $period[0]) : null;
         $serviceVolume = $type !== null && $period !== null ? $sources->serviceVolume($type, $period[0], $period[1]) : null;
 
         $direct = 0.0;
@@ -326,7 +365,11 @@ class CostSheetShow extends Component
         $allocations = [];
 
         foreach ($this->lines as $index => $line) {
-            $amount = $line['source'] === CostLineSource::StockUsage->value ? ($usage->amount ?? 0.0) : (float) (is_numeric($line['amount']) ? $line['amount'] : 0);
+            $amount = match ($line['source']) {
+                CostLineSource::StockUsage->value => $usage->amount ?? 0.0,
+                CostLineSource::Overtime->value => $overtime->amount ?? 0.0,
+                default => (float) (is_numeric($line['amount']) ? $line['amount'] : 0),
+            };
 
             if ($line['kind'] === CostLineKind::Shared->value) {
                 $share = CostSheetCalculator::allocate($amount, (float) (is_numeric($line['base_value']) ? $line['base_value'] : 0), (float) (is_numeric($line['base_total']) ? $line['base_total'] : 0));
@@ -342,6 +385,6 @@ class CostSheetShow extends Component
         $volume = $this->volumeSource === 'services' ? $serviceVolume : (ctype_digit($this->volume) ? (int) $this->volume : null);
         $tariff = $type !== null && $period !== null ? $calculator->generalTariff($type, $period[1]) : null;
 
-        return [new CostSheetResult(round($direct, 2), round($pool, 2), round($allocated, 2), $volume, $tariff), $usage, $serviceVolume, $allocations];
+        return [new CostSheetResult(round($direct, 2), round($pool, 2), round($allocated, 2), $volume, $tariff), $usage, $serviceVolume, $allocations, $overtime];
     }
 }

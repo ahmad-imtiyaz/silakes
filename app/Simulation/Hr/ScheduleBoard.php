@@ -68,6 +68,9 @@ final class ScheduleBoard
             ->whereDate('end_date', '>=', $from->subDay()->toDateString())
             ->get();
 
+        $employees = SimEmployee::withTrashed()->with(['documents', 'serviceUnit'])->get()->keyBy('id');
+        $shifts->each(fn (SimShift $shift) => $shift->setRelation('employee', $employees->get($shift->sim_employee_id)));
+
         return new self(
             $from,
             $to,
@@ -75,7 +78,7 @@ final class ScheduleBoard
             $leaves,
             SimShiftRequirement::query()->with(['shiftType', 'serviceUnit'])->get(),
             SimShiftType::query()->orderBy('position')->orderBy('id')->get(),
-            SimEmployee::withTrashed()->with(['documents', 'serviceUnit'])->get()->keyBy('id'),
+            $employees,
             $settings,
             app(EmployeeDocuments::class),
         );
@@ -213,6 +216,69 @@ final class ScheduleBoard
                 $employee->sim_service_unit_id === $shift->sim_service_unit_id ? 0 : 1,
                 $employee->employee_number))
             ->values();
+    }
+
+    /**
+     * Isi satu sel jadwal (unit + jenis shift + tanggal), termasuk penugasan yang sudah digantikan.
+     * Urutan: bertugas, perlu pengganti, digantikan; lalu profesi dan nomor pegawai.
+     *
+     * @return Collection<int, SimShift>
+     */
+    public function cell(int $unitId, int $typeId, CarbonInterface $date): Collection
+    {
+        $day = $date->format('Y-m-d');
+        $order = [ShiftStatus::Assigned->value => 0, ShiftStatus::NeedsReplacement->value => 1, ShiftStatus::Replaced->value => 2];
+
+        return $this->shifts
+            ->filter(fn (SimShift $shift) => $shift->sim_service_unit_id === $unitId
+                && $shift->sim_shift_type_id === $typeId
+                && $shift->shift_date->format('Y-m-d') === $day)
+            ->sortBy(fn (SimShift $shift) => sprintf('%d|%s|%s', $order[$shift->status->value], $shift->employee->profession ?? '', $shift->employee->employee_number ?? ''))
+            ->values();
+    }
+
+    /**
+     * Kebutuhan shift untuk satu unit + jenis shift.
+     *
+     * @return Collection<int, SimShiftRequirement>
+     */
+    public function requirementsFor(int $unitId, int $typeId): Collection
+    {
+        return $this->requirements
+            ->filter(fn (SimShiftRequirement $requirement) => $requirement->sim_service_unit_id === $unitId && $requirement->sim_shift_type_id === $typeId)
+            ->sortBy('profession')
+            ->values();
+    }
+
+    /** Jumlah penugasan sah satu profesi pada slot. */
+    public function validCount(int $unitId, int $typeId, CarbonInterface $date, string $profession): int
+    {
+        return $this->slotShifts($unitId, $typeId, $date)
+            ->filter(fn (SimShift $shift) => ($this->employees->get($shift->sim_employee_id)->profession ?? null) === $profession && $this->isValid($shift))
+            ->count();
+    }
+
+    /**
+     * Pilihan pegawai untuk ditugaskan pada slot: pegawai aktif yang profesinya termasuk kebutuhan slot
+     * (atau semua pegawai aktif bila unit itu belum punya kebutuhan shift), beserta benturannya.
+     * Yang tanpa benturan didahulukan.
+     *
+     * @return list<array{employee: SimEmployee, problems: array<string, string>}>
+     */
+    public function slotOptions(int $unitId, SimShiftType $type, CarbonInterface $date): array
+    {
+        $professions = $this->requirementsFor($unitId, $type->id)->pluck('profession')->unique();
+
+        return array_values($this->employees
+            ->filter(fn (SimEmployee $employee) => $employee->is_active && ! $employee->trashed()
+                && ($professions->isEmpty() || $professions->contains($employee->profession)))
+            ->map(fn (SimEmployee $employee) => ['employee' => $employee, 'problems' => $this->problems($employee, $unitId, $type, $date)])
+            ->sortBy(fn (array $option) => sprintf('%d|%s|%d|%s',
+                $option['problems'] === [] ? 0 : 1,
+                $option['employee']->profession,
+                $option['employee']->sim_service_unit_id === $unitId ? 0 : 1,
+                $option['employee']->employee_number))
+            ->all());
     }
 
     /** Pegawai punya penugasan bertugas pada tanggal itu. */

@@ -24,11 +24,14 @@ use App\Livewire\Simulation\Finance\ReconciliationIndex;
 use App\Livewire\Simulation\Finance\SupplierInvoiceIndex;
 use App\Livewire\Simulation\Finance\SupplierInvoiceShow;
 use App\Livewire\Simulation\Home;
+use App\Livewire\Simulation\Hr\AttendanceIndex;
 use App\Livewire\Simulation\Hr\DocumentIndex;
 use App\Livewire\Simulation\Hr\EmployeeIndex;
 use App\Livewire\Simulation\Hr\EmployeeShow;
+use App\Livewire\Simulation\Hr\HrDashboardIndex;
 use App\Livewire\Simulation\Hr\JobDescriptionIndex;
 use App\Livewire\Simulation\Hr\JobDescriptionShow;
+use App\Livewire\Simulation\Hr\ScheduleIndex;
 use App\Livewire\Simulation\Hr\WorkloadIndex;
 use App\Livewire\Simulation\Hr\WorkloadShow;
 use App\Livewire\Simulation\Imports\DataDictionary;
@@ -109,6 +112,15 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::get('sdm/beban-kerja/{analysis}/cetak', [SimHrController::class, 'workload'])->name('hr.workload.print')->whereNumber('analysis');
     Route::livewire('sdm/dokumen', DocumentIndex::class)->name('hr.documents');
     Route::get('sdm/dokumen/cetak', [SimHrController::class, 'documents'])->name('hr.documents.print');
+    Route::livewire('sdm/jadwal', ScheduleIndex::class)->name('hr.schedule');
+    Route::get('sdm/jadwal/cetak', [SimHrController::class, 'schedule'])->name('hr.schedule.print');
+    Route::livewire('sdm/kehadiran', AttendanceIndex::class)->name('hr.attendance');
+    Route::get('sdm/kehadiran/cetak', [SimHrController::class, 'attendance'])->name('hr.attendance.print');
+    Route::get('sdm/kehadiran/ekspor/{format}', [SimHrController::class, 'attendanceExport'])->name('hr.attendance.export')->whereIn('format', ['xlsx', 'csv']);
+    Route::get('sdm/kehadiran/rekap-lembur/{recap}/cetak', [SimHrController::class, 'overtimeRecap'])->name('hr.overtime-recap.print')->whereNumber('recap');
+    Route::livewire('sdm/dasbor', HrDashboardIndex::class)->name('hr.dashboard');
+    Route::get('sdm/dasbor/cetak', [SimHrController::class, 'report'])->name('hr.dashboard.print');
+    Route::get('sdm/dasbor/ekspor/{format}', [SimHrController::class, 'reportExport'])->name('hr.dashboard.export')->whereIn('format', ['xlsx', 'csv']);
 
     // U-05B Tagihan & Kasir
     Route::livewire('keuangan/tagihan', BillIndex::class)->name('billing');
