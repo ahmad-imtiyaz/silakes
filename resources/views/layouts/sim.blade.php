@@ -1,4 +1,4 @@
-@php($menu = \App\Support\SimNavigation::for($gate, $supervisor))
+@php($menu = \App\Support\SimNavigation::for($gate, $supervisor, $facility?->type))
 <!DOCTYPE html>
 <html lang="id">
     <head>
@@ -11,7 +11,7 @@
         <aside class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-primary-900 text-white transition-transform duration-200 lg:translate-x-0"
                :class="menuOpen && 'translate-x-0'" aria-label="Menu simulasi">
             <a href="{{ route('sim.home', $workspace) }}" wire:navigate class="flex items-center gap-3 px-5 pt-6 pb-4">
-                <x-ui.image name="logo-rs-simulasi" alt="" eager class="size-11 shrink-0" width="44" height="44" />
+                <x-ui.image :name="$facility?->logoSlot() ?? 'logo-rs-simulasi'" alt="" eager class="size-11 shrink-0" width="44" height="44" />
                 <span class="min-w-0 leading-tight">
                     <span class="block truncate font-display text-base font-extrabold">{{ $facility?->name ?? 'Fasilitas simulasi' }}</span>
                     <span class="block text-[11px] text-primary-200">Fasilitas fiktif · Ruang #{{ $workspace->id }}</span>

@@ -16,6 +16,7 @@ use App\Models\Simulation\SimQueueTicket;
 use App\Models\Simulation\SimServiceUnit;
 use App\Models\Simulation\SimVisit;
 use App\Simulation\DoctorSchedules;
+use App\Simulation\Examiners;
 use App\Simulation\ServiceCodes;
 use App\Simulation\SimContext;
 use App\Simulation\VisitServiceRecorder;
@@ -45,9 +46,12 @@ class RegisterVisit
             throw new BusinessRuleException("{$unit->name} sedang tidak melayani.");
         }
 
-        // Sejak U-05A unit juga berisi perawat dan petugas lain: hanya dokter yang bisa dipilih.
-        if ($doctor !== null && (! $doctor->isDoctor() || ! $doctor->is_active)) {
-            throw new BusinessRuleException("{$doctor->name} bukan dokter yang aktif, jadi tidak bisa dipilih sebagai dokter kunjungan.");
+        // Sejak U-05A unit juga berisi perawat dan petugas lain: hanya dokter yang bisa dipilih, kecuali paket
+        // menambah profesi petugas pemeriksa (Puskesmas: bidan, perawat; lihat Examiners).
+        if ($doctor !== null && (! Examiners::allows($this->sim->workspace(), $doctor) || ! $doctor->is_active)) {
+            $what = Examiners::includesNonDoctors($this->sim->workspace()) ? 'petugas pemeriksa' : 'dokter';
+
+            throw new BusinessRuleException("{$doctor->name} bukan {$what} yang aktif, jadi tidak bisa dipilih sebagai {$what} kunjungan.");
         }
 
         if ($doctor !== null && $doctor->sim_service_unit_id !== $unit->id) {

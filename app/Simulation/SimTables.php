@@ -105,6 +105,17 @@ final class SimTables
             'sim_employee_attendances',
             'sim_overtime_recaps',
             'sim_overtime_requests',
+            // U-06 Puskesmas (Tahap 2)
+            'sim_regions',
+            'sim_network_units',
+            'sim_target_estimates',
+            'sim_program_targets',
+            'sim_programs',
+            'sim_program_indicators',
+            'sim_activity_plans',
+            'sim_activity_plan_lines',
+            'sim_program_activities',
+            'sim_activity_participants',
             // Penomoran
             'sim_number_sequences',
         ];

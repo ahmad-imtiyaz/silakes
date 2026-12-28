@@ -5,12 +5,13 @@ namespace Database\Seeders;
 use App\Enums\DatasetSource;
 use App\Enums\FacilityType;
 use App\Models\SimDataset;
+use App\Simulation\Datasets\PuskesmasSukamajuDataset;
 use App\Simulation\Datasets\RsuSehatBersamaDataset;
 use Illuminate\Database\Seeder;
 
 /**
- * Paket data simulasi bawaan: paket dasar dan paket "Data Sebulan" (riwayat 30 hari untuk latihan U-03).
- * Paket Puskesmas ditambahkan di Tahap 2 (U-06).
+ * Paket data simulasi bawaan: paket dasar RS, paket "Data Sebulan" (riwayat 30 hari untuk latihan U-03),
+ * dan paket Puskesmas Sukamaju (U-06; ruang simulasi kedua, keputusan user 29 Des 2026).
  */
 class SimDatasetSeeder extends Seeder
 {
@@ -30,6 +31,14 @@ class SimDatasetSeeder extends Seeder
             'payload' => RsuSehatBersamaDataset::monthPayload(),
             'traps' => RsuSehatBersamaDataset::traps(),
             'expected_results' => RsuSehatBersamaDataset::expectedResults(),
+        ]);
+
+        SimDataset::query()->updateOrCreate(['name' => PuskesmasSukamajuDataset::NAME], [
+            'facility_type' => FacilityType::Puskesmas,
+            'source' => DatasetSource::Package,
+            'payload' => PuskesmasSukamajuDataset::payload(),
+            'traps' => PuskesmasSukamajuDataset::traps(),
+            'expected_results' => PuskesmasSukamajuDataset::expectedResults(),
         ]);
     }
 }

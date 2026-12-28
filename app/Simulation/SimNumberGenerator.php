@@ -98,6 +98,15 @@ class SimNumberGenerator
     }
 
     /**
+     * Nomor dokumen Puskesmas U-06 per workspace, mis. SAS-0001 (pengenal sasaran), RUK-0001, RPK-0001,
+     * KGT-0001 (kegiatan).
+     */
+    public function puskesmasNumber(SimWorkspace $workspace, string $prefix): string
+    {
+        return $prefix.'-'.$this->pad($this->next($workspace, 'pkm:'.$prefix), 4);
+    }
+
+    /**
      * Ambil nomor berikutnya untuk sebuah penghitung.
      */
     public function next(SimWorkspace $workspace, string $key): int

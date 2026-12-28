@@ -2,23 +2,33 @@
 
 namespace App\Support;
 
+use App\Enums\FacilityType;
 use App\Enums\SimAbility;
 use App\Simulation\SimGate;
 
 /**
  * Menu ruang simulasi. Menu hanya tampil bila peran aktif memiliki salah satu izinnya
  * (AGENT.md §2.5b: peran simulasi membatasi menu dan tindakan). Dosen pengampu melihat semuanya (§4.2).
+ *
+ * Menu juga menyesuaikan jenis fasilitas ruang (rancangan 14, keputusan user 29 Des 2026): menu yang
+ * datanya hanya ada di paket rumah sakit (rawat inap, SDM, keuangan lanjutan, logistik) disembunyikan
+ * di ruang Puskesmas.
  */
 final class SimNavigation
 {
+    /** Menu yang hanya tampil di ruang rumah sakit. */
+    private const HOSPITAL_ONLY = [FacilityType::Hospital];
+
     /**
      * @return list<array{heading: string, items: list<array{label: string, route: string, icon: string, also: list<string>}>}>
      */
-    public static function for(SimGate $gate, bool $supervisor = false): array
+    public static function for(SimGate $gate, bool $supervisor = false, ?FacilityType $facility = null): array
     {
         $menu = [];
+        $facility ??= FacilityType::Hospital;
 
         foreach (self::groups() as $heading => $items) {
+            $items = array_filter($items, fn (array $item) => ! isset($item['facilities']) || in_array($facility, $item['facilities'], true));
             // Dosen pengampu (mode pantau) melihat semua menu dalam mode baca.
             $visible = array_values(array_filter($items, fn (array $item) => $supervisor || $item['abilities'] === [] || collect($item['abilities'])->contains(fn (SimAbility $a) => $gate->canView($a))));
 
@@ -35,9 +45,10 @@ final class SimNavigation
 
     /**
      * Seluruh menu per grup beserta izin yang membukanya (abilities kosong = selalu tampil).
-     * 'also' = rute sub-halaman yang ikut menyalakan menu ini di sidebar.
+     * 'also' = rute sub-halaman yang ikut menyalakan menu ini di sidebar; 'facilities' = jenis fasilitas
+     * tempat menu tampil (tidak diisi = semua).
      *
-     * @return array<string, list<array{label: string, route: string, icon: string, abilities: list<SimAbility>, also?: list<string>}>>
+     * @return array<string, list<array{label: string, route: string, icon: string, abilities: list<SimAbility>, also?: list<string>, facilities?: list<FacilityType>}>>
      */
     private static function groups(): array
     {
@@ -46,7 +57,7 @@ final class SimNavigation
                 ['label' => 'Pendaftaran', 'route' => 'sim.registration', 'icon' => 'identification', 'abilities' => [SimAbility::RegisterPatient, SimAbility::RegisterVisit]],
                 ['label' => 'Antrean & Poli', 'route' => 'sim.queue', 'icon' => 'queue-list', 'abilities' => [SimAbility::ServeVisit, SimAbility::RegisterVisit, SimAbility::ViewClinicalContent]],
                 ['label' => 'Penunjang', 'route' => 'sim.ancillary', 'icon' => 'beaker', 'abilities' => [SimAbility::ProcessAncillary, SimAbility::OrderAncillary]],
-                ['label' => 'Rawat Inap', 'route' => 'sim.inpatient', 'icon' => 'home-modern', 'abilities' => [SimAbility::ManageAdmission, SimAbility::ViewClinicalContent]],
+                ['label' => 'Rawat Inap', 'route' => 'sim.inpatient', 'icon' => 'home-modern', 'abilities' => [SimAbility::ManageAdmission, SimAbility::ViewClinicalContent], 'facilities' => self::HOSPITAL_ONLY],
             ],
             'Rekam Medis (U-02)' => [
                 ['label' => 'Indeks & Berkas', 'route' => 'sim.records.index', 'icon' => 'folder-open', 'abilities' => [SimAbility::ManageRecordFiles, SimAbility::ViewClinicalContent]],
@@ -65,35 +76,35 @@ final class SimNavigation
             ],
             // U-05A: urutan menu = tabel fitur dokumen Bu Arum (rancangan 13).
             'SDM (U-05A)' => [
-                ['label' => 'Data Pegawai & Organisasi', 'route' => 'sim.hr.employees', 'icon' => 'user-group', 'abilities' => [SimAbility::ViewHr], 'also' => ['sim.hr.employee']],
-                ['label' => 'Analisis Jabatan', 'route' => 'sim.hr.jobs', 'icon' => 'briefcase', 'abilities' => [SimAbility::ViewHrPlanning], 'also' => ['sim.hr.job', 'sim.hr.job.create']],
-                ['label' => 'Analisis Beban Kerja', 'route' => 'sim.hr.workloads', 'icon' => 'calculator', 'abilities' => [SimAbility::ViewHrPlanning], 'also' => ['sim.hr.workload', 'sim.hr.workload.create']],
-                ['label' => 'Jadwal & Shift', 'route' => 'sim.hr.schedule', 'icon' => 'calendar-days', 'abilities' => [SimAbility::ViewSchedule]],
-                ['label' => 'Kehadiran, Cuti & Lembur', 'route' => 'sim.hr.attendance', 'icon' => 'clock', 'abilities' => [SimAbility::ViewAttendance]],
-                ['label' => 'Dokumen & Kompetensi', 'route' => 'sim.hr.documents', 'icon' => 'document-check', 'abilities' => [SimAbility::ViewHr]],
-                ['label' => 'Dasbor Ketenagaan', 'route' => 'sim.hr.dashboard', 'icon' => 'presentation-chart-bar', 'abilities' => [SimAbility::ViewHrDashboard]],
+                ['label' => 'Data Pegawai & Organisasi', 'route' => 'sim.hr.employees', 'icon' => 'user-group', 'abilities' => [SimAbility::ViewHr], 'also' => ['sim.hr.employee'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Analisis Jabatan', 'route' => 'sim.hr.jobs', 'icon' => 'briefcase', 'abilities' => [SimAbility::ViewHrPlanning], 'also' => ['sim.hr.job', 'sim.hr.job.create'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Analisis Beban Kerja', 'route' => 'sim.hr.workloads', 'icon' => 'calculator', 'abilities' => [SimAbility::ViewHrPlanning], 'also' => ['sim.hr.workload', 'sim.hr.workload.create'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Jadwal & Shift', 'route' => 'sim.hr.schedule', 'icon' => 'calendar-days', 'abilities' => [SimAbility::ViewSchedule], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Kehadiran, Cuti & Lembur', 'route' => 'sim.hr.attendance', 'icon' => 'clock', 'abilities' => [SimAbility::ViewAttendance], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Dokumen & Kompetensi', 'route' => 'sim.hr.documents', 'icon' => 'document-check', 'abilities' => [SimAbility::ViewHr], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Dasbor Ketenagaan', 'route' => 'sim.hr.dashboard', 'icon' => 'presentation-chart-bar', 'abilities' => [SimAbility::ViewHrDashboard], 'facilities' => self::HOSPITAL_ONLY],
             ],
             // U-05B: urutan menu = tabel fitur dokumen Bu Arum (Tahap 1 + lanjutan Tahap 2).
             'Keuangan (U-05B)' => [
-                ['label' => 'Akun, Pusat Biaya & Tarif', 'route' => 'sim.finance.setup', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewFinance]],
-                ['label' => 'Rencana Anggaran', 'route' => 'sim.finance.budgets', 'icon' => 'building-library', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.budget', 'sim.finance.budget.create']],
+                ['label' => 'Akun, Pusat Biaya & Tarif', 'route' => 'sim.finance.setup', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewFinance], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Rencana Anggaran', 'route' => 'sim.finance.budgets', 'icon' => 'building-library', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.budget', 'sim.finance.budget.create'], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Tagihan & Kasir', 'route' => 'sim.billing', 'icon' => 'banknotes', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReconciliation]],
                 ['label' => 'Rekap Kas', 'route' => 'sim.billing.cash', 'icon' => 'calculator', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReports]],
-                ['label' => 'Belanja & Utang Pemasok', 'route' => 'sim.finance.invoices', 'icon' => 'document-text', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.invoice']],
-                ['label' => 'Biaya Layanan & Unit', 'route' => 'sim.finance.costs', 'icon' => 'chart-pie', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.cost', 'sim.finance.cost.create']],
-                ['label' => 'Rekonsiliasi & Laporan', 'route' => 'sim.finance.reconciliation', 'icon' => 'scale', 'abilities' => [SimAbility::ViewReconciliation]],
+                ['label' => 'Belanja & Utang Pemasok', 'route' => 'sim.finance.invoices', 'icon' => 'document-text', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.invoice'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Biaya Layanan & Unit', 'route' => 'sim.finance.costs', 'icon' => 'chart-pie', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.cost', 'sim.finance.cost.create'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Rekonsiliasi & Laporan', 'route' => 'sim.finance.reconciliation', 'icon' => 'scale', 'abilities' => [SimAbility::ViewReconciliation], 'facilities' => self::HOSPITAL_ONLY],
             ],
             // U-05C: urutan menu = tabel fitur dokumen Bu Arum. Semua peran logistik (dan Bagian Keuangan)
             // melihat; tombol ubah mengikuti kewenangan per gudang. Pimpinan hanya Dasbor Persediaan.
             'Logistik (U-05C)' => [
-                ['label' => 'Data Barang & Pemasok', 'route' => 'sim.logistics.items', 'icon' => 'archive-box', 'abilities' => [SimAbility::ViewStock]],
-                ['label' => 'Perencanaan & Pengadaan', 'route' => 'sim.logistics.procurement', 'icon' => 'clipboard-document-list', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.plan']],
-                ['label' => 'Penerimaan', 'route' => 'sim.logistics.receipts', 'icon' => 'inbox-arrow-down', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.receive']],
-                ['label' => 'Stok', 'route' => 'sim.logistics.stock', 'icon' => 'cube', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.card']],
-                ['label' => 'Permintaan & Distribusi', 'route' => 'sim.logistics.distribution', 'icon' => 'truck', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.transfer']],
-                ['label' => 'Stok Opname', 'route' => 'sim.logistics.opnames', 'icon' => 'clipboard-document-check', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.opname']],
-                ['label' => 'Retur & Penarikan', 'route' => 'sim.logistics.holds', 'icon' => 'arrow-uturn-left', 'abilities' => [SimAbility::ViewStock]],
-                ['label' => 'Dasbor Persediaan', 'route' => 'sim.logistics.dashboard', 'icon' => 'presentation-chart-bar', 'abilities' => [SimAbility::ViewInventoryDashboard]],
+                ['label' => 'Data Barang & Pemasok', 'route' => 'sim.logistics.items', 'icon' => 'archive-box', 'abilities' => [SimAbility::ViewStock], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Perencanaan & Pengadaan', 'route' => 'sim.logistics.procurement', 'icon' => 'clipboard-document-list', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.plan'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Penerimaan', 'route' => 'sim.logistics.receipts', 'icon' => 'inbox-arrow-down', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.receive'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Stok', 'route' => 'sim.logistics.stock', 'icon' => 'cube', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.card'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Permintaan & Distribusi', 'route' => 'sim.logistics.distribution', 'icon' => 'truck', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.transfer'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Stok Opname', 'route' => 'sim.logistics.opnames', 'icon' => 'clipboard-document-check', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.opname'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Retur & Penarikan', 'route' => 'sim.logistics.holds', 'icon' => 'arrow-uturn-left', 'abilities' => [SimAbility::ViewStock], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Dasbor Persediaan', 'route' => 'sim.logistics.dashboard', 'icon' => 'presentation-chart-bar', 'abilities' => [SimAbility::ViewInventoryDashboard], 'facilities' => self::HOSPITAL_ONLY],
             ],
             // Data induk bersama: semua peran boleh membaca (abilities kosong = selalu tampil).
             'Bersama' => [

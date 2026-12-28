@@ -28,6 +28,7 @@ use App\Models\Simulation\SimPayer;
 use App\Models\Simulation\SimPayment;
 use App\Models\Simulation\SimRecordCode;
 use App\Models\Simulation\SimRecordFile;
+use App\Models\Simulation\SimReferral;
 use App\Models\Simulation\SimServiceType;
 use App\Models\Simulation\SimServiceUnit;
 use App\Models\Simulation\SimTariff;
@@ -38,6 +39,8 @@ use App\Models\SimWorkspace;
 use App\Simulation\Finance\FinanceDataCopier;
 use App\Simulation\Hr\HrDataCopier;
 use App\Simulation\Logistics\LogisticsDataCopier;
+use App\Simulation\Puskesmas\PuskesmasDataCopier;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +61,7 @@ class SimWorkspaceSeeder
         private LogisticsDataCopier $logistics,
         private FinanceDataCopier $finance,
         private HrDataCopier $hr,
+        private PuskesmasDataCopier $puskesmas,
     ) {}
 
     public function seed(SimWorkspace $workspace, SimDataset $dataset): void
@@ -82,7 +86,7 @@ class SimWorkspaceSeeder
     {
         $facilities = [];
         foreach ($this->rows($payload, 'facilities') as $row) {
-            $facilities[$row['code']] = SimFacility::query()->create(Arr::only($row, ['type', 'code', 'name', 'address', 'logo_path']))->id;
+            $facilities[$row['code']] = SimFacility::query()->create(Arr::only($row, ['type', 'code', 'name', 'address', 'profile', 'logo_path']))->id;
         }
 
         $units = [];
@@ -159,6 +163,8 @@ class SimWorkspaceSeeder
         foreach ($this->rows($payload, 'patients') as $row) {
             $patients[$row['rm_number']] = $patient = SimPatient::query()->create([
                 ...Arr::only($row, ['rm_number', 'name', 'nik', 'birth_date', 'sex', 'address', 'phone', 'jkn_number']),
+                // Umur relatif (paket Puskesmas: balita tetap balita kapan pun data dimuat).
+                ...(isset($row['birth_months_ago']) ? ['birth_date' => now()->subMonthsNoOverflow((int) $row['birth_months_ago'])->toDateString()] : []),
                 'default_payer_id' => isset($row['payer']) ? $payers[$row['payer']] : null,
             ]);
 
@@ -208,6 +214,10 @@ class SimWorkspaceSeeder
             'employees' => $employees,
             'patients' => $patients,
         ]);
+
+        // U-06 Puskesmas: wilayah, jejaring, sasaran, program, rencana, dan kegiatan (setelah kunjungan
+        // riwayat, karena peserta kegiatan dalam gedung menunjuk kunjungan poli).
+        $this->puskesmas->copy($workspace, $payload, $facilityId, $units);
     }
 
     /**
@@ -219,7 +229,11 @@ class SimWorkspaceSeeder
     private function copyHistoryVisit(SimWorkspace $workspace, array $row, array $maps): void
     {
         $patient = $maps['patients'][$row['rm_number']];
-        $registeredAt = now()->subDays((int) $row['days_ago'])->setTime(8, 30);
+        // Tanggal riwayat: 'days_ago' (n hari lalu) atau 'months_ago' + 'day' (hari ke-n bulan kalender itu,
+        // dipakai paket Puskesmas agar kunjungan jatuh di bulan yang sama dengan kegiatan program).
+        $registeredAt = isset($row['months_ago'])
+            ? PuskesmasDataCopier::date(['months_ago' => $row['months_ago'], 'day' => $row['day'] ?? 1], CarbonImmutable::now()->startOfDay())->toMutable()->setTime(8, 30)
+            : now()->subDays((int) $row['days_ago'])->setTime(8, 30);
         $admission = $row['admission'] ?? null;
         $finishedAt = $admission !== null
             ? $registeredAt->copy()->addDays((int) $admission['days'])->setTime(10, 0)
@@ -258,6 +272,15 @@ class SimWorkspaceSeeder
         }
 
         $this->copyHistoryServices($visit, $row['services'] ?? [], $registeredAt, $finishedAt);
+
+        if (isset($row['referral'])) {
+            SimReferral::query()->create([
+                'sim_visit_id' => $visit->id,
+                'destination' => $row['referral']['destination'],
+                'reason' => $row['referral']['reason'],
+                'referred_at' => $finishedAt->copy()->subMinutes(5),
+            ]);
+        }
 
         if (isset($row['bill'])) {
             $this->copyHistoryBill($workspace, $visit, (array) $row['bill'], $finishedAt);

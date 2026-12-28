@@ -1,7 +1,7 @@
 # 14 — U-06 Manajemen Puskesmas & Program Kesehatan (Tahap 2)
 
 > Langkah 18. Acuan: dokumen Bu Arum (bagian **U-06 Manajemen Puskesmas dan Program Kesehatan**: paragraf pembuka, tabel 7 fitur, peran, bukti praktik; baris **Mode demonstrasi** di U-03; tabel aliran **U-06 ke U-03**; uji penerimaan **U-06**; urutan pengembangan "… serta satu program Puskesmas"; sumber rujukan *Permenkes 19 Tahun 2024 tentang Penyelenggaraan Puskesmas*), `AGENT.md` §1 (pilar A: dua fasilitas fiktif), §4.2 (peran U-06), §5.5 (U-06), §8.2 (sidebar "Puskesmas Sukamaju"), §9 (paket "Puskesmas Sukamaju"), rancangan Tahap 1 `03-simulasi-data-induk.md` & `04-u01-pelayanan.md`, rancangan U-03 `06-u05b-tagihan-u03-laporan.md` (laporan draf/final).
-> Status: **disetujui user 29 Des 2026** (empat keputusan, lihat *Keputusan*). Pembangunan: 18-2 backend inti → 18-3 tampilan inti → 18-4 backend lanjutan → 18-5 tampilan lanjutan.
+> Status: **disetujui user 29 Des 2026** (empat keputusan, lihat *Keputusan*). Pembangunan: **18-2 backend inti selesai** (lihat *Catatan pembangunan 18-2*) → 18-3 tampilan inti → 18-4 backend lanjutan → 18-5 tampilan lanjutan.
 
 ## Gambaran singkat
 
@@ -233,7 +233,7 @@ erDiagram
         bigint sim_region_id FK "nullable"
         bigint sim_network_unit_id FK "nullable"
         string location
-        int planned_month "RUK"
+        json planned_months "RUK: bulan 1–12"
         date planned_on "RPK"
         bigint executor_employee_id FK "pelaksana"
         decimal cost_estimate "kebutuhan biaya"
@@ -389,3 +389,27 @@ Dijawab user 29 Des 2026 (semuanya memilih usulan):
 2. ✅ **Pendaftaran & pelayanan dasar memakai ulang halaman U-01** (Pendaftaran, Antrean & Poli) yang disesuaikan untuk Puskesmas, ditambah register kunjungan & rujukan dan tombol *Catat ke program* di menu U-06.
 3. ✅ **Kepala Puskesmas menyetujui RUK & RPK.** Laporan bulanan difinalkan Pengelola Data, lembar evaluasi difinalkan PJ Program; cetakannya memuat "Mengetahui, Kepala Puskesmas".
 4. ✅ **Sumber penyebut dipilih per indikator** (sasaran terdaftar atau angka sasaran profil wilayah). Indikator D/S di paket memakai sasaran terdaftar.
+
+## Catatan pembangunan 18-2 (backend inti)
+
+- **Tabel** (migrasi `2026_12_29_000100_create_sim_puskesmas_tables`): kolom `sim_facilities.profile`; tabel `sim_regions`, `sim_network_units`, `sim_target_estimates`, `sim_program_targets`, `sim_programs`, `sim_program_indicators`, `sim_activity_plans`, `sim_activity_plan_lines`, `sim_program_activities`, `sim_activity_participants`. Tabel rencana, kegiatan, dan peserta **sudah dibuat di 18-2** karena paket data memuat kegiatan bulan lalu (bukti praktik 45/50 dan 33/50); tindakannya (susun/ajukan/setujui RUK-RPK, catat kegiatan) menyusul di 18-4 bersama tabel lembar evaluasi & RTL. Semua tabel ikut arsip & reset (`SimTables`).
+- **Kolom tambahan dari rancangan**: `sim_program_targets.address` + `recorded_by`; `sim_activity_plans.notes`, `preparer_sim_role`, `submitted_at`; `sim_activity_plan_lines.position`. Baris RUK memakai **`planned_months`** (daftar bulan 1–12), bukan satu bulan, agar satu baris RUK bisa berlaku tiap bulan (mis. penimbangan bulanan); baris RPK tetap bertanggal (`planned_on`).
+- **Peran & izin**: peran `puskesmas_officer`, `program_pic`, `data_manager`, `puskesmas_head` (unit U-06). Izin 18-2: `view_puskesmas` (keempat peran), `manage_puskesmas_profile` (Pengelola Data), `register_targets` (Petugas Puskesmas, Pengelola Data), `manage_programs` (PJ Program). Petugas Puskesmas juga memegang izin pendaftaran/pelayanan U-01; Pengelola Data membuka menu U-03 (lihat, susun laporan, data sumber); Kepala Puskesmas melihat laporan U-03. Izin rencana, kegiatan, laporan, dan evaluasi ditambahkan di 18-4.
+- **Layanan** (`app/Simulation/Puskesmas`): `PuskesmasSettings` (kelompok sasaran + daftar klaster dari paket), `CoverageCalculator` + `CoverageRow`/`CoverageResult` (aturan cakupan di atas; status tercapai memakai cakupan yang ditampilkan, satu desimal), `TargetDuplicates` (V-3), `PuskesmasDataCopier`. Penomoran `SimNumberGenerator::puskesmasNumber()` (`SAS-`, `RUK-`, `RPK-`, `KGT-`).
+- **Tafsiran cakupan**: hanya sasaran **aktif** yang dihitung (pembilang & penyebut). Sasaran yang dinonaktifkan (pindah, ganda) tidak dihitung di bulan mana pun; riwayat status per bulan tidak disimpan (penyederhanaan latihan).
+- **Action** (`app/Actions/Simulation/Puskesmas`): `SaveFacilityProfile`, `SaveRegion`, `SaveNetworkUnit`, `SaveTargetEstimate` (simpan ulang desa × kelompok × tahun = memperbarui), `SaveProgramTarget`, `DeactivateProgramTarget`, `ReactivateProgramTarget`, `SaveProgram`, `SaveProgramIndicator`. Semua menolak dijalankan di ruang rumah sakit (`PuskesmasRules::facility()`), mencatat jejak aktivitas, dan memakai aturan teks/tanggal/angka yang sama dengan SDM (`HrRules`).
+- **Tambahan kecil (disebut terang-terangan)**:
+  - mendata sasaran baru yang nama + tanggal lahir + desanya sama dengan sasaran aktif **ditolak**, kecuali petugas menyatakan orangnya berbeda (pola cek calon duplikasi pasien U-01);
+  - menonaktifkan sasaran sebagai **ganda** memindahkan riwayat pelayanannya ke sasaran asli (catatan ganda di kegiatan yang sama dibuang), supaya orang itu tidak hilang dari pembilang;
+  - jenis kegiatan yang sudah dipakai indikator atau kegiatan tidak bisa dihapus dari program; periode hitung indikator latihan selalu bulanan.
+- **Ruang Puskesmas**:
+  - menu menyesuaikan jenis fasilitas (`SimNavigation::for(..., $facility)`): di ruang Puskesmas disembunyikan Rawat Inap, grup SDM (U-05A), grup Logistik (U-05C), dan menu keuangan lanjutan; **Tagihan & Kasir** dan **Rekap Kas** tetap tampil karena paket punya tarif retribusi fiktif. Grup Pelayanan (U-01) tetap tampil (Pendaftaran, Antrean & Poli, Penunjang); menu U-06 masuk di 18-3. Rute menu yang disembunyikan tidak diblokir; halamannya hanya kosong;
+  - logo dan gambar gedung dipilih menurut jenis fasilitas (`SimFacility::logoSlot()`/`imageSlot()`; slot baru `logo-puskesmas-simulasi` dan `fasilitas-puskesmas`, SVG orisinal) di sidebar, beranda ruang, Data Induk, cetak, dan kartu pasien;
+  - **petugas pemeriksa**: paket boleh menambah profesi selain dokter lewat `examiner_professions` (`App\Simulation\Examiners`); paket Puskesmas: Bidan dan Perawat. Ruang RS tetap hanya dokter.
+- **Paket "Puskesmas Sukamaju – Program Gizi Balita"** (`PuskesmasSukamajuDataset`, didaftarkan `SimDatasetSeeder`, jenis fasilitas `puskesmas`):
+  - 7 unit, 12 pegawai fiktif, jadwal petugas (Poli KIA-KB dilayani bidan; Poli Umum juga dibuka hari Minggu agar praktik bisa berjalan kapan saja), 2 penjamin, 7 jenis layanan + tarif retribusi fiktif, 15 pasien, 6 kunjungan riwayat (1 rujukan keluar);
+  - Desa A & B, 6 jejaring, tabel sasaran (balita 50 & 50), 101 sasaran balita (`SAS-0001`–`SAS-0101`), program `PRG-01` + indikator `IND-01` (D/S, target 85%), `RUK-0001` & `RPK-0001` disetujui, 6 kegiatan bulan lalu.
+  - Tanggal ditulis relatif terhadap saat data dimuat: kegiatan `{months_ago, day}`, jadwal RPK ke depan `{days_from_now}`, umur balita `birth_months_ago` (juga untuk pasien). Kunjungan riwayat kini boleh memakai `months_ago` + `day` dan `referral`. RPK paket hanya memuat jadwal bulan lalu dan beberapa hari ke depan. Tahun rencana = tahun saat data dimuat; bila dimuat bulan Januari, kegiatan "bulan lalu" (Desember) tetap berada di RPK tahun berjalan (penyederhanaan).
+  - Jebakan: `duplicate_target` (`SAS-0101` = `SAS-0057`, penyebut Desa B 51 → 33/51 = 64,7%) dan `double_visit` (`SAS-0003`/`SIM-000011`, Desa A 46 kunjungan, 45 orang). `expected_results['U-06']` memuat angka bukti praktik. Kunci jawaban dosen untuk U-06 disusun di 18-4.
+- **Test** `tests/Feature/Simulation/U06/PuskesmasCoreTest.php` (12 test): isi paket; cakupan bukti praktik sebelum/sesudah merapikan sasaran ganda; dihitung ulang per wilayah, periode, sasaran, dan sumber penyebut; tabel sasaran kosong (V-1); calon ganda; nonaktif & aktif kembali; profil/wilayah/jejaring/tabel sasaran; program & kamus indikator; pemisahan tugas; ditolak di ruang RS; bidan sebagai petugas pemeriksa; menu & logo ruang Puskesmas; data dimuat awal Januari.
+

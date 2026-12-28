@@ -23,6 +23,7 @@ use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
 use App\Simulation\CurrentWorkspace;
 use App\Simulation\DoctorSchedules;
+use App\Simulation\Examiners;
 use App\Simulation\SimGate;
 use Flux\Flux;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -150,7 +151,7 @@ class Registration extends Component
     public function doctors(): Collection
     {
         return $this->unitId !== ''
-            ? SimEmployee::query()->doctors()->where('sim_service_unit_id', $this->unitId)->where('is_active', true)->orderBy('name')->get()
+            ? Examiners::constrain(SimEmployee::query(), $this->workspace)->where('sim_service_unit_id', $this->unitId)->where('is_active', true)->orderBy('name')->get()
             : new Collection;
     }
 

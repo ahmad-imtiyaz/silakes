@@ -4,10 +4,10 @@
         <div class="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div class="max-w-xl">
                 <p class="text-sm font-medium text-primary-200">{{ $workspace->session->scenario->title }}</p>
-                <h1 class="mt-1 text-2xl font-extrabold sm:text-3xl">Selamat bertugas di {{ \App\Models\Simulation\SimFacility::query()->value('name') }}</h1>
+                <h1 class="mt-1 text-2xl font-extrabold sm:text-3xl">Selamat bertugas di {{ $facility?->name }}</h1>
                 <p class="mt-2 text-sm text-primary-100">Semua pasien, pegawai, dan tarif di sini fiktif. Kerjakan langkah praktik sesuai peran Anda.</p>
             </div>
-            <x-ui.image name="fasilitas-rs" alt="" eager class="hidden h-32 w-auto sm:block" width="228" height="128" />
+            <x-ui.image :name="$facility?->imageSlot() ?? 'fasilitas-rs'" alt="" eager class="hidden h-32 w-auto sm:block" width="228" height="128" />
         </div>
     </div>
 

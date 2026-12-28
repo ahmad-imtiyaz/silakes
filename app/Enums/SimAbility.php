@@ -77,6 +77,12 @@ enum SimAbility: string
     case ApproveLeave = 'approve_leave';
     case ViewHrDashboard = 'view_hr_dashboard';
 
+    // U-06 Puskesmas (docs/erd/14-u06-puskesmas.md)
+    case ViewPuskesmas = 'view_puskesmas';
+    case ManagePuskesmasProfile = 'manage_puskesmas_profile';
+    case RegisterTargets = 'register_targets';
+    case ManagePrograms = 'manage_programs';
+
     public function label(): string
     {
         return match ($this) {
@@ -132,6 +138,10 @@ enum SimAbility: string
             self::RequestLeave => 'mengajukan cuti dan lembur atas nama pegawai fiktif',
             self::ApproveLeave => 'menyetujui atau menolak cuti dan lembur',
             self::ViewHrDashboard => 'melihat dasbor ketenagaan dan laporan SDM per periode',
+            self::ViewPuskesmas => 'melihat profil wilayah, register sasaran, program, rencana, kegiatan, dan laporan Puskesmas',
+            self::ManagePuskesmasProfile => 'mengubah profil Puskesmas, wilayah, jejaring, dan tabel sasaran serta merapikan register sasaran',
+            self::RegisterTargets => 'menambah dan mengubah data sasaran program (pendataan)',
+            self::ManagePrograms => 'menyusun profil program dan kamus indikator',
         };
     }
 
@@ -150,6 +160,7 @@ enum SimAbility: string
             self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard => 'Logistik (U-05C)',
             self::ViewHr, self::ViewHrPlanning, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload,
             self::ViewSchedule, self::ManageSchedule, self::ViewAttendance, self::ManageAttendance, self::RequestLeave, self::ApproveLeave, self::ViewHrDashboard => 'SDM (U-05A)',
+            self::ViewPuskesmas, self::ManagePuskesmasProfile, self::RegisterTargets, self::ManagePrograms => 'Puskesmas (U-06)',
         };
     }
 }

@@ -41,7 +41,9 @@ Jadi ada dua cara mengganti gambar tanpa mengubah kode:
 | `sambutan-laboran` | Banner beranda laboran | 240×160 | idem |
 | `sambutan-kepala_lab` | Banner beranda kepala lab | 240×160 | idem |
 | `fasilitas-rs` | Beranda ruang simulasi | 228×128 | Gedung rumah sakit fiktif, latar transparan |
+| `fasilitas-puskesmas` | Beranda ruang simulasi Puskesmas | 228×128 | Gedung Puskesmas fiktif, latar transparan |
 | `logo-rs-simulasi` | Sidebar ruang simulasi | 44×44 (persegi) | Logo RS fiktif "RSU Sehat Bersama" |
+| `logo-puskesmas-simulasi` | Sidebar ruang simulasi Puskesmas | 44×44 (persegi) | Logo Puskesmas fiktif "Puskesmas Sukamaju" |
 
 ## Keadaan kosong dan lainnya
 

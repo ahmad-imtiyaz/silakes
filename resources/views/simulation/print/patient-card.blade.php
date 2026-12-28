@@ -5,7 +5,7 @@
     {{-- Ukuran kartu mengikuti kartu identitas standar (85,6 × 54 mm). --}}
     <div class="mx-auto overflow-hidden rounded-2xl border-2 border-primary-200 bg-white shadow-sm print:shadow-none" style="width: 85.6mm; height: 54mm;">
         <div class="flex items-center gap-2 bg-primary-900 px-3 py-1.5 text-white">
-            <img src="{{ site_image('logo-rs-simulasi') }}" alt="" class="size-6 rounded-full bg-white p-0.5" width="24" height="24">
+            <img src="{{ site_image($facility?->logoSlot() ?? 'logo-rs-simulasi') }}" alt="" class="size-6 rounded-full bg-white p-0.5" width="24" height="24">
             <div class="min-w-0 leading-tight">
                 <div class="truncate text-[10px] font-extrabold">{{ $facility?->name ?? 'Fasilitas simulasi' }}</div>
                 <div class="text-[7px] uppercase tracking-wide text-primary-200">Kartu berobat · simulasi</div>

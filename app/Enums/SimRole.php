@@ -7,7 +7,7 @@ use App\Enums\Concerns\HasOptions;
 /**
  * Peran yang DIPERANKAN mahasiswa di dalam simulasi (AGENT.md §4.2).
  * Berbeda dengan peran aplikasi (AppRole). Peran Tahap 2 ditambahkan saat modulnya dibangun
- * (logistik: langkah 15; SDM: langkah 17; Puskesmas menyusul).
+ * (logistik: langkah 15; SDM: langkah 17; Puskesmas: langkah 18).
  */
 enum SimRole: string
 {
@@ -44,6 +44,12 @@ enum SimRole: string
     case UnitHead = 'unit_head';
     case Employee = 'employee';
 
+    // U-06 Puskesmas (docs/erd/14-u06-puskesmas.md).
+    case PuskesmasOfficer = 'puskesmas_officer';
+    case ProgramPic = 'program_pic';
+    case DataManager = 'data_manager';
+    case PuskesmasHead = 'puskesmas_head';
+
     public function label(): string
     {
         return match ($this) {
@@ -66,6 +72,10 @@ enum SimRole: string
             self::HrOfficer => 'Bagian SDM',
             self::UnitHead => 'Kepala Unit',
             self::Employee => 'Pegawai',
+            self::PuskesmasOfficer => 'Petugas Puskesmas',
+            self::ProgramPic => 'Penanggung Jawab Program',
+            self::DataManager => 'Pengelola Data',
+            self::PuskesmasHead => 'Kepala Puskesmas',
         };
     }
 
@@ -81,6 +91,7 @@ enum SimRole: string
             self::HrOfficer, self::UnitHead, self::Employee => 'U-05',
             self::MedicalRecords, self::Coder, self::CareProvider => 'U-02',
             self::DataOperator, self::Analyst, self::Executive => 'U-03',
+            self::PuskesmasOfficer, self::ProgramPic, self::DataManager, self::PuskesmasHead => 'U-06',
         };
     }
 
@@ -119,6 +130,13 @@ enum SimRole: string
                 SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ManageAttendance, SimAbility::ViewHrDashboard],
             self::UnitHead => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ApproveLeave, SimAbility::ViewHrDashboard],
             self::Employee => [SimAbility::ViewSchedule, SimAbility::ViewAttendance, SimAbility::RequestLeave],
+            // U-06: Petugas Puskesmas mendaftarkan & melayani kunjungan (halaman U-01) dan mendata sasaran;
+            // PJ Program menyusun program & indikator; Pengelola Data merawat profil wilayah, register sasaran,
+            // dan membuka menu U-03; Kepala Puskesmas melihat semuanya (rancangan 14).
+            self::PuskesmasOfficer => [SimAbility::RegisterPatient, SimAbility::RegisterVisit, SimAbility::ServeVisit, SimAbility::ViewPuskesmas, SimAbility::RegisterTargets],
+            self::ProgramPic => [SimAbility::ViewPuskesmas, SimAbility::ManagePrograms],
+            self::DataManager => [SimAbility::ViewPuskesmas, SimAbility::ManagePuskesmasProfile, SimAbility::RegisterTargets, SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData],
+            self::PuskesmasHead => [SimAbility::ViewPuskesmas, SimAbility::ViewReports],
         };
     }
 

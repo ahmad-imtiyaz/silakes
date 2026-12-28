@@ -30,6 +30,7 @@ use App\Models\SimWorkspace;
 use App\Models\Unit;
 use App\Models\User;
 use App\Simulation\CurrentWorkspace;
+use App\Simulation\Datasets\PuskesmasSukamajuDataset;
 use App\Simulation\Datasets\RsuSehatBersamaDataset;
 use App\Simulation\SimWorkspaceSeeder;
 use Database\Seeders\SimDatasetSeeder;
@@ -161,6 +162,30 @@ function seededWorkspace(string $label = 'A'): SimWorkspace
     $workspace = createWorkspace($label);
     $workspace->session->scenario->update(['sim_dataset_id' => rsuDataset()->id]);
     app(SimWorkspaceSeeder::class)->seed($workspace, rsuDataset());
+
+    return $workspace->refresh();
+}
+
+/**
+ * Paket data Puskesmas Sukamaju (U-06, dibuat bila belum ada).
+ */
+function puskesmasDataset(): SimDataset
+{
+    if (! SimDataset::query()->where('name', PuskesmasSukamajuDataset::NAME)->exists()) {
+        app(SimDatasetSeeder::class)->run();
+    }
+
+    return SimDataset::query()->where('name', PuskesmasSukamajuDataset::NAME)->firstOrFail();
+}
+
+/**
+ * Workspace ruang Puskesmas yang sudah diisi paket Puskesmas Sukamaju.
+ */
+function puskesmasWorkspace(string $label = 'A'): SimWorkspace
+{
+    $workspace = createWorkspace($label);
+    $workspace->session->scenario->update(['sim_dataset_id' => puskesmasDataset()->id, 'facility_type' => 'puskesmas']);
+    app(SimWorkspaceSeeder::class)->seed($workspace, puskesmasDataset());
 
     return $workspace->refresh();
 }

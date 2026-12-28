@@ -24,7 +24,7 @@
 
             <header class="mb-6 flex items-center justify-between gap-4 border-b border-line pb-4">
                 <div class="flex items-center gap-3">
-                    <img src="{{ site_image('logo-rs-simulasi') }}" alt="" class="size-12" width="48" height="48">
+                    <img src="{{ site_image($facility?->logoSlot() ?? 'logo-rs-simulasi') }}" alt="" class="size-12" width="48" height="48">
                     <div>
                         <div class="font-display text-lg font-extrabold text-primary-900">{{ $facility?->name ?? 'Fasilitas simulasi' }}</div>
                         <div class="text-xs text-muted">Fasilitas fiktif untuk praktikum · {{ config('app.name') }}</div>

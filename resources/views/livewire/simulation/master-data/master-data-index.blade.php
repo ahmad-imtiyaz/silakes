@@ -23,7 +23,7 @@
             <div class="grid gap-6 xl:grid-cols-3">
                 <x-ui.card class="xl:col-span-1">
                     <div class="flex items-start gap-4">
-                        <x-ui.image name="logo-rs-simulasi" alt="Logo fasilitas simulasi" class="size-14 shrink-0" width="56" height="56" />
+                        <x-ui.image :name="$facility?->logoSlot() ?? 'logo-rs-simulasi'" alt="Logo fasilitas simulasi" class="size-14 shrink-0" width="56" height="56" />
                         <div class="min-w-0">
                             <p class="text-xs font-semibold uppercase tracking-wide text-muted">Fasilitas</p>
                             <h2 class="font-extrabold text-primary-900">{{ $facility?->name ?? '–' }}</h2>

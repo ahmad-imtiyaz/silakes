@@ -29,6 +29,8 @@ final class SiteImageSlots
         'sambutan-laboran' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan laboran', 'used' => 'Banner beranda laboran', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
         'fasilitas-rs' => ['group' => 'Ruang simulasi', 'label' => 'Gedung rumah sakit fiktif', 'used' => 'Beranda ruang simulasi', 'size' => '228×128, latar transparan', 'default' => true, 'photo' => false],
         'logo-rs-simulasi' => ['group' => 'Ruang simulasi', 'label' => 'Logo RS fiktif', 'used' => 'Menu samping ruang simulasi', 'size' => '44×44, persegi', 'default' => true, 'photo' => false],
+        'fasilitas-puskesmas' => ['group' => 'Ruang simulasi', 'label' => 'Gedung Puskesmas fiktif', 'used' => 'Beranda ruang simulasi Puskesmas', 'size' => '228×128, latar transparan', 'default' => true, 'photo' => false],
+        'logo-puskesmas-simulasi' => ['group' => 'Ruang simulasi', 'label' => 'Logo Puskesmas fiktif', 'used' => 'Menu samping ruang simulasi Puskesmas', 'size' => '44×44, persegi', 'default' => true, 'photo' => false],
         'skenario-wizard' => ['group' => 'Lainnya', 'label' => 'Wizard skenario', 'used' => 'Panel samping wizard skenario dosen', 'size' => '280×160', 'default' => true, 'photo' => false],
         'rme-terkunci' => ['group' => 'Lainnya', 'label' => 'RME terkunci', 'used' => 'Isi klinis RME untuk peran tanpa hak', 'size' => '192×128', 'default' => true, 'photo' => false],
         'kosong-data' => ['group' => 'Keadaan kosong', 'label' => 'Data kosong (umum)', 'used' => 'Daftar yang belum berisi data', 'size' => '192×128', 'default' => true, 'photo' => false],

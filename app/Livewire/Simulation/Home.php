@@ -7,6 +7,7 @@ use App\Enums\QueueStatus;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimBed;
+use App\Models\Simulation\SimFacility;
 use App\Models\Simulation\SimQueueTicket;
 use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
@@ -29,6 +30,7 @@ class Home extends Component
     public function render(): View
     {
         $today = now()->toDateString();
+        $facility = SimFacility::query()->orderBy('id')->first();
 
         return $this->simView('livewire.simulation.home', 'Beranda fasilitas', [
             'stats' => [
@@ -38,7 +40,8 @@ class Home extends Component
                 'freeBeds' => SimBed::query()->where('status', BedStatus::Available->value)->count(),
             ],
             'recent' => SimVisit::query()->with(['patient', 'serviceUnit'])->latest('registered_at')->limit(8)->get(),
-            'shortcuts' => SimNavigation::for(app(SimGate::class), app(CurrentWorkspace::class)->isSupervisor()),
+            'facility' => $facility,
+            'shortcuts' => SimNavigation::for(app(SimGate::class), app(CurrentWorkspace::class)->isSupervisor(), $facility?->type),
             'steps' => $this->workspace->session->scenario->steps()->orderBy('position')->get(),
         ]);
     }
