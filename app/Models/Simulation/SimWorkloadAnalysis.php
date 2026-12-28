@@ -85,4 +85,12 @@ class SimWorkloadAnalysis extends Model
     {
         return $this->belongsTo(User::class, 'prepared_by');
     }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function finalizer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'finalized_by');
+    }
 }

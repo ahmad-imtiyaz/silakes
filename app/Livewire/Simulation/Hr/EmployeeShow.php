@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Livewire\Simulation\Hr;
+
+use App\Enums\JobDescriptionStatus;
+use App\Livewire\Concerns\InteractsWithSimulation;
+use App\Livewire\Simulation\Hr\Concerns\ManagesEmployeeDocuments;
+use App\Livewire\Simulation\Hr\Concerns\ManagesEmployeeForm;
+use App\Models\Simulation\SimEmployee;
+use App\Models\SimWorkspace;
+use App\Simulation\Hr\EmployeeDocuments;
+use App\Simulation\Hr\HrAccess;
+use App\Simulation\Hr\HrSettings;
+use App\Simulation\Hr\JobDescriptionState;
+use App\Simulation\Hr\JobDescriptionVersions;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+
+/**
+ * Detail satu pegawai: identitas & penempatan, pusat biaya, dokumen beserta keadaannya, dokumen wajib
+ * yang belum ada, dan uraian jabatan yang berlaku untuk jabatannya. Jadwal dan cuti/lembur menyusul (17-5).
+ */
+class EmployeeShow extends Component
+{
+    use InteractsWithSimulation;
+    use ManagesEmployeeDocuments;
+    use ManagesEmployeeForm;
+
+    #[Locked]
+    public int $employeeId;
+
+    public function mount(SimWorkspace $workspace, int $employee): void
+    {
+        $this->workspace = $workspace;
+        $this->enterWorkspace();
+        abort_unless(HrAccess::canOpen(), 403, 'Halaman ini untuk Bagian SDM dan Kepala Unit (U-05A).');
+
+        $this->employeeId = SimEmployee::query()->findOrFail($employee)->id;
+    }
+
+    public function render(EmployeeDocuments $documents, JobDescriptionVersions $versions): View
+    {
+        $employee = SimEmployee::query()->with([
+            'serviceUnit', 'costCenter',
+            'documents' => fn ($q) => $q->with('verifier:id,name')->orderBy('type')->orderByDesc('issued_on')->orderByDesc('id'),
+        ])->findOrFail($this->employeeId);
+        $settings = HrSettings::for($this->workspace);
+
+        $jobs = $employee->position !== null ? $versions->versionsOf($employee->position, $employee->sim_service_unit_id) : collect();
+        $jobStates = $versions->states($jobs);
+        $currentJob = $jobs->first(fn ($job) => ($jobStates[$job->id] ?? null) === JobDescriptionState::Current);
+
+        return $this->simView('livewire.simulation.hr.employee-show', $employee->name, [
+            'employee' => $employee,
+            'documents' => $employee->documents,
+            'states' => $documents->states($employee->documents, $settings->reminderDays),
+            'missing' => $documents->missingRequired($employee, $settings),
+            'required' => $settings->requiredDocuments($employee->profession, $employee->employment_type),
+            'reminderDays' => $settings->reminderDays,
+            'currentJob' => $currentJob,
+            'openJob' => $jobs->first(fn ($job) => $job->status !== JobDescriptionStatus::Approved),
+            ...$this->employeeFormOptions(),
+            ...$this->documentFormOptions(),
+        ]);
+    }
+}

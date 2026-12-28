@@ -63,6 +63,14 @@ final class SimNavigation
                 ['label' => 'Kamus Data', 'route' => 'sim.imports.dictionary', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewReports]],
                 ['label' => 'Pertukaran Data', 'route' => 'sim.exchange.index', 'icon' => 'arrows-right-left', 'abilities' => [SimAbility::ViewReports, SimAbility::ExchangeData]],
             ],
+            // U-05A: urutan menu = tabel fitur dokumen Bu Arum. Jadwal & Shift, Kehadiran, Cuti & Lembur,
+            // dan Dasbor Ketenagaan menyusul di langkah 17-5 (rancangan 13).
+            'SDM (U-05A)' => [
+                ['label' => 'Data Pegawai & Organisasi', 'route' => 'sim.hr.employees', 'icon' => 'user-group', 'abilities' => [SimAbility::ViewHr], 'also' => ['sim.hr.employee']],
+                ['label' => 'Analisis Jabatan', 'route' => 'sim.hr.jobs', 'icon' => 'briefcase', 'abilities' => [SimAbility::ViewHrPlanning], 'also' => ['sim.hr.job', 'sim.hr.job.create']],
+                ['label' => 'Analisis Beban Kerja', 'route' => 'sim.hr.workloads', 'icon' => 'calculator', 'abilities' => [SimAbility::ViewHrPlanning], 'also' => ['sim.hr.workload', 'sim.hr.workload.create']],
+                ['label' => 'Dokumen & Kompetensi', 'route' => 'sim.hr.documents', 'icon' => 'document-check', 'abilities' => [SimAbility::ViewHr]],
+            ],
             // U-05B: urutan menu = tabel fitur dokumen Bu Arum (Tahap 1 + lanjutan Tahap 2).
             'Keuangan (U-05B)' => [
                 ['label' => 'Akun, Pusat Biaya & Tarif', 'route' => 'sim.finance.setup', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewFinance]],

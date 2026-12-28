@@ -104,7 +104,7 @@ enum SimRole: string
             self::DataOperator => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::ImportData, SimAbility::ExchangeData],
             self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::VerifyImport],
             // Pimpinan juga mengesahkan uraian jabatan U-05A (keputusan user 28 Des 2026).
-            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ApproveJobDescriptions],
+            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ViewHrPlanning, SimAbility::ApproveJobDescriptions],
             // U-05C: yang mencatat tidak menyetujui transaksinya sendiri (keputusan user 28 Des 2026).
             self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::ViewInventoryDashboard],
             self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ViewInventoryDashboard],
@@ -112,8 +112,8 @@ enum SimRole: string
             self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance],
             self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ApproveFinance, SimAbility::ApprovePaymentCorrection],
             // U-05A: Bagian SDM menyusun, Pimpinan mengesahkan uraian jabatan; Kepala Unit (17-2) baru membaca.
-            self::HrOfficer => [SimAbility::ViewHr, SimAbility::ManageEmployees, SimAbility::ManageJobDescriptions, SimAbility::ManageWorkload],
-            self::UnitHead => [SimAbility::ViewHr],
+            self::HrOfficer => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ManageEmployees, SimAbility::ManageJobDescriptions, SimAbility::ManageWorkload],
+            self::UnitHead => [SimAbility::ViewHr, SimAbility::ViewHrPlanning],
         };
     }
 

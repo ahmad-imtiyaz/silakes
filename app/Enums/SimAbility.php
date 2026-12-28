@@ -64,6 +64,7 @@ enum SimAbility: string
 
     // U-05A SDM (docs/erd/13-u05a-sdm.md)
     case ViewHr = 'view_hr';
+    case ViewHrPlanning = 'view_hr_planning';
     case ManageEmployees = 'manage_employees';
     case ManageJobDescriptions = 'manage_job_descriptions';
     case ApproveJobDescriptions = 'approve_job_descriptions';
@@ -111,7 +112,8 @@ enum SimAbility: string
             self::ManageProcurement => 'mengelola pemasok, rencana kebutuhan, dan pesanan',
             self::ApproveLogistics => 'menyetujui permintaan barang, rencana kebutuhan, koreksi opname, dan pemusnahan',
             self::ViewInventoryDashboard => 'melihat dasbor persediaan dan laporan persediaan bulanan',
-            self::ViewHr => 'melihat data pegawai, dokumen, uraian jabatan, dan analisis beban kerja',
+            self::ViewHr => 'melihat data pegawai, organisasi, dan dokumen pegawai',
+            self::ViewHrPlanning => 'melihat uraian jabatan dan lembar analisis beban kerja',
             self::ManageEmployees => 'mengubah data pegawai serta mencatat dan memverifikasi dokumen pegawai',
             self::ManageJobDescriptions => 'menyusun dan mengajukan uraian jabatan',
             self::ApproveJobDescriptions => 'menyetujui atau menolak uraian jabatan',
@@ -132,7 +134,7 @@ enum SimAbility: string
             self::ViewFinance, self::ManageFinanceSetup, self::ProposeBudget, self::ManageSupplierInvoices, self::ApproveFinance,
             self::RequestBillAdjustment, self::ManageCostSheets, self::ViewReconciliation, self::ManageReconciliation => 'Keuangan (U-05B)',
             self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard => 'Logistik (U-05C)',
-            self::ViewHr, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload => 'SDM (U-05A)',
+            self::ViewHr, self::ViewHrPlanning, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload => 'SDM (U-05A)',
         };
     }
 }

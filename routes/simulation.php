@@ -3,6 +3,7 @@
 use App\Http\Controllers\SimExchangeController;
 use App\Http\Controllers\SimFinanceController;
 use App\Http\Controllers\SimFinanceReportController;
+use App\Http\Controllers\SimHrController;
 use App\Http\Controllers\SimImportController;
 use App\Http\Controllers\SimLogisticsController;
 use App\Http\Controllers\SimPrintController;
@@ -23,6 +24,13 @@ use App\Livewire\Simulation\Finance\ReconciliationIndex;
 use App\Livewire\Simulation\Finance\SupplierInvoiceIndex;
 use App\Livewire\Simulation\Finance\SupplierInvoiceShow;
 use App\Livewire\Simulation\Home;
+use App\Livewire\Simulation\Hr\DocumentIndex;
+use App\Livewire\Simulation\Hr\EmployeeIndex;
+use App\Livewire\Simulation\Hr\EmployeeShow;
+use App\Livewire\Simulation\Hr\JobDescriptionIndex;
+use App\Livewire\Simulation\Hr\JobDescriptionShow;
+use App\Livewire\Simulation\Hr\WorkloadIndex;
+use App\Livewire\Simulation\Hr\WorkloadShow;
 use App\Livewire\Simulation\Imports\DataDictionary;
 use App\Livewire\Simulation\Imports\ImportIndex;
 use App\Livewire\Simulation\Imports\ImportShow;
@@ -86,6 +94,21 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     // Data induk bersama (fasilitas, unit, bangsal, pegawai, penjamin, tarif, kode)
     Route::livewire('data-induk', MasterDataIndex::class)->name('master');
     Route::livewire('hak-akses', AccessMatrix::class)->name('access');
+
+    // U-05A SDM (Tahap 2, docs/erd/13-u05a-sdm.md)
+    Route::livewire('sdm/pegawai', EmployeeIndex::class)->name('hr.employees');
+    Route::get('sdm/pegawai/cetak', [SimHrController::class, 'employees'])->name('hr.employees.print');
+    Route::livewire('sdm/pegawai/{employee}', EmployeeShow::class)->name('hr.employee')->whereNumber('employee');
+    Route::livewire('sdm/jabatan', JobDescriptionIndex::class)->name('hr.jobs');
+    Route::livewire('sdm/jabatan/baru', JobDescriptionShow::class)->name('hr.job.create');
+    Route::livewire('sdm/jabatan/{job}', JobDescriptionShow::class)->name('hr.job')->whereNumber('job');
+    Route::get('sdm/jabatan/{job}/cetak', [SimHrController::class, 'job'])->name('hr.job.print')->whereNumber('job');
+    Route::livewire('sdm/beban-kerja', WorkloadIndex::class)->name('hr.workloads');
+    Route::livewire('sdm/beban-kerja/baru', WorkloadShow::class)->name('hr.workload.create');
+    Route::livewire('sdm/beban-kerja/{analysis}', WorkloadShow::class)->name('hr.workload')->whereNumber('analysis');
+    Route::get('sdm/beban-kerja/{analysis}/cetak', [SimHrController::class, 'workload'])->name('hr.workload.print')->whereNumber('analysis');
+    Route::livewire('sdm/dokumen', DocumentIndex::class)->name('hr.documents');
+    Route::get('sdm/dokumen/cetak', [SimHrController::class, 'documents'])->name('hr.documents.print');
 
     // U-05B Tagihan & Kasir
     Route::livewire('keuangan/tagihan', BillIndex::class)->name('billing');

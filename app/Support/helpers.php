@@ -24,3 +24,20 @@ if (! function_exists('rupiah')) {
         return ($value < 0 ? '-' : '').'Rp'.number_format(abs($value), 0, ',', '.');
     }
 }
+
+if (! function_exists('angka')) {
+    /**
+     * Format angka Indonesia: 79.200 · 1,25 · 0,2. Dengan $trim, nol di belakang koma dibuang
+     * (4,00 → 4); tanpa $trim jumlah desimal tetap (5,00).
+     */
+    function angka(float|int|string|null $value, int $decimals = 2, bool $trim = true): string
+    {
+        $formatted = number_format((float) $value, $decimals, ',', '.');
+
+        if ($trim && $decimals > 0) {
+            $formatted = rtrim(rtrim($formatted, '0'), ',');
+        }
+
+        return $formatted === '-0' ? '0' : $formatted;
+    }
+}

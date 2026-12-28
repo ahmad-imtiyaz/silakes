@@ -129,7 +129,12 @@
                     </table>
                 </div>
             </x-ui.card>
-            <p class="mt-3 text-xs text-muted">Pengelolaan pegawai (jadwal, cuti, beban kerja) tersedia di modul SDM pada tahap berikutnya.</p>
+            <p class="mt-3 text-xs text-muted">
+                Daftar ini hanya untuk dibaca. Pegawai dikelola Bagian SDM di menu SDM (U-05A) › Data Pegawai &amp; Organisasi.
+                @if (\App\Simulation\Hr\HrAccess::canOpen())
+                    <a href="{{ route('sim.hr.employees', $workspace) }}" wire:navigate class="font-semibold text-primary hover:text-primary-700">Buka Data Pegawai &amp; Organisasi</a>
+                @endif
+            </p>
             @break
 
         @case('jadwal')

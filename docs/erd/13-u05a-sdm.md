@@ -2,7 +2,7 @@
 
 > Langkah 17. Acuan: dokumen Bu Arum (bagian **U-05A Manajemen SDM**: paragraf pembuka, tabel 7 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-05A ke U-05B**; uji penerimaan **U-05**; sumber rujukan *Permenkes 13 Tahun 2025, bagian Analisis Beban Kerja Kesehatan*), `AGENT.md` §4.2 & §5.5 (U-05A), rancangan Tahap 1 `03-simulasi-data-induk.md` (tabel `sim_employees`), rancangan keuangan `12-u05b-keuangan-lanjutan.md` (lembar biaya, pusat biaya).
 > Status: **disetujui user 28 Des 2026** (empat keputusan ✅). Keputusan: rumus ABK = **pola ABK Kes** (SBK, FTP, STP); pegawai fiktif **dipilih saat mengajukan**; cuti & lembur disetujui **Kepala Unit** saja; uraian jabatan disetujui **Pimpinan**.
-> Pembangunan: **17-2 backend inti selesai** (lihat *Catatan pembangunan 17-2*). Berikutnya 17-3 tampilan inti → 17-4 backend lanjutan (jadwal, kehadiran, cuti, lembur, rekap ke keuangan, dasbor) → 17-5 tampilan lanjutan.
+> Pembangunan: **17-2 backend inti** dan **17-3 tampilan inti selesai** (lihat *Catatan pembangunan 17-2* dan *17-3*). Berikutnya 17-4 backend lanjutan (jadwal, kehadiran, cuti, lembur, rekap ke keuangan, dasbor) → 17-5 tampilan lanjutan.
 
 ## Gambaran singkat
 
@@ -451,6 +451,51 @@ Semua layar memakai layout simulasi (banner label). Semua cetak dan ekspor memua
   - kasus ABK = 5 orang, finalisasi dengan tersedia 3 dan usulan +2;
   - uji penerimaan hitung ulang;
   - lembar yang tidak bisa dihitung, dan usulan beda hitungan yang wajib berketerangan.
+
+## Catatan pembangunan 17-3 (tampilan inti)
+
+- **Menu**: grup **SDM (U-05A)** ditempatkan sebelum Keuangan (U-05B). Isinya empat menu pertama sesuai urutan tabel Bu Arum: Data Pegawai & Organisasi, Analisis Jabatan, Analisis Beban Kerja, Dokumen & Kompetensi. Jadwal & Shift, Kehadiran, Cuti & Lembur, dan Dasbor Ketenagaan menyusul di 17-4/17-5. Komponen Livewire ada di `app/Livewire/Simulation/Hr`, cetak di `SimHrController`.
+- **Hak akses** (tafsiran, disebut terang-terangan):
+  - **Izin baru `view_hr_planning`**: melihat uraian jabatan dan lembar ABK. Dipegang Bagian SDM, Kepala Unit, dan Pimpinan. Izin ini perlu karena tabel peran memberi Pimpinan akses ke uraian jabatan & ABK (untuk menyetujui uraian jabatan), tetapi **tidak** ke daftar pegawai dan dokumennya.
+  - `view_hr` (Pegawai, Organisasi, Dokumen) dipegang **Bagian SDM dan Kepala Unit**. Kepala Unit hanya membaca. Ia perlu melihat pegawai dan dokumennya untuk menyusun jadwal dan memeriksa kompetensi wajib shift (17-4).
+  - **Pimpinan** hanya melihat Analisis Jabatan dan Analisis Beban Kerja, dengan pemberitahuan "uraian jabatan menunggu persetujuan Anda" dan tombol Setujui/Tolak.
+  - Dosen membaca semua halaman.
+- **Data Pegawai & Organisasi**:
+  - Tab **Pegawai**: cari, saring unit/profesi/status; tambah dan ubah lewat jendela formulir, dengan profesi dipilih dari daftar paket dan pusat biaya boleh "ikut unit penempatan".
+  - Tab **Organisasi**: kartu per unit → pusat biaya → jumlah pegawai aktif per profesi, plus jumlah yang tidak aktif.
+  - **Detail pegawai** menampilkan identitas, uraian jabatan yang berlaku untuk jabatannya, dan dokumen dengan keadaan serta chip "wajib belum ada". Jadwal dan cuti/lembur di halaman ini ditampilkan setelah menunya tersedia (17-5); sementara itu halaman memberi keterangan singkat.
+  - Cetak **daftar pegawai per unit**.
+- **Analisis Jabatan**:
+  - Daftar dengan saringan berlaku/akan berlaku/menunggu/draf/ditolak/digantikan.
+  - Formulir enam bagian, dengan isian *satu baris = satu butir*, tanggal berlaku, *Simpan draf* / *Ajukan ke Pimpinan*.
+  - Halaman detail: catatan penolakan, riwayat versi, tombol *Buat versi baru* untuk versi disetujui yang terakhir.
+  - Cetak uraian jabatan dengan kolom tanda tangan "Disusun (Bagian SDM)" dan "Disetujui (Pimpinan)".
+- **Analisis Beban Kerja**:
+  - Kartu **kasus latihan** hanya menampilkan **soal** (asumsi dan kegiatan), **tanpa jawaban** 5 orang. Tombol *Susun dari kasus latihan* mengisi formulir dengan angka kasus.
+  - Kartu **Hasil hitung** di samping formulir diperbarui langsung saat mengetik. Isinya: hari tersedia, WKT, SBK dan kebutuhan per kegiatan pokok, FTP, STP, kebutuhan dibulatkan, tersedia, selisih, dan usulan.
+  - Baris kegiatan yang belum lengkap dilewati dengan peringatan.
+  - Pada draf, tenaga tersedia = pegawai aktif saat ini. Pada lembar final, angka yang dibekukan saat finalisasi yang ditampilkan.
+  - Cetak lembar perhitungan & usulan tenaga, dengan bagian A asumsi, B kegiatan pokok, C tugas penunjang, D hasil & usulan.
+- **Dokumen & Kompetensi**:
+  - Saringan Register / Pengingat (kedaluwarsa + segera berakhir, urut tanggal akhir) / Menunggu verifikasi / Wajib belum ada (per pegawai aktif).
+  - Tombol *Catat pengganti* mengisi pegawai, jenis, dan nama dokumen lama.
+  - Verifikasi/tolak, dengan alasan penolakan minimal 5 karakter.
+  - Daftar "Dokumen wajib per profesi" yang bisa dibuka-tutup.
+  - Cetak sesuai saringan: register, daftar pengingat, atau daftar dokumen wajib belum ada.
+- **Data Induk › Pegawai** tetap baca saja dan kini menautkan ke menu SDM (hanya untuk peran yang bisa membukanya).
+- **Kecil-kecil**:
+  - Helper `angka()` untuk angka gaya Indonesia, dengan nol di belakang koma dibuang (79.200; 1,25; 4,00 tetap dua desimal di rumus).
+  - Contoh nomor di formulir dokumen memakai nomor yang tidak ada di paket.
+- **Uji**: `tests/Feature/Ui/HrPagesTest.php` (7 uji) mencakup:
+  - urutan menu dan batas halaman per peran;
+  - formulir pegawai dan tab organisasi;
+  - pengingat dokumen, pengganti, dan cetak;
+  - alur uraian jabatan sampai disetujui Pimpinan;
+  - lembar ABK dari kasus latihan (5 orang, tersedia 3, selisih −2) sampai final;
+  - usulan berbeda yang wajib berketerangan;
+  - cetak daftar pegawai.
+
+  Tampilan diperiksa di browser (Bagian SDM dan Pimpinan) pada salinan database.
 
 ## Keputusan (dijawab user 28 Des 2026)
 
