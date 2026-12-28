@@ -1,0 +1,391 @@
+# 14 — U-06 Manajemen Puskesmas & Program Kesehatan (Tahap 2)
+
+> Langkah 18. Acuan: dokumen Bu Arum (bagian **U-06 Manajemen Puskesmas dan Program Kesehatan**: paragraf pembuka, tabel 7 fitur, peran, bukti praktik; baris **Mode demonstrasi** di U-03; tabel aliran **U-06 ke U-03**; uji penerimaan **U-06**; urutan pengembangan "… serta satu program Puskesmas"; sumber rujukan *Permenkes 19 Tahun 2024 tentang Penyelenggaraan Puskesmas*), `AGENT.md` §1 (pilar A: dua fasilitas fiktif), §4.2 (peran U-06), §5.5 (U-06), §8.2 (sidebar "Puskesmas Sukamaju"), §9 (paket "Puskesmas Sukamaju"), rancangan Tahap 1 `03-simulasi-data-induk.md` & `04-u01-pelayanan.md`, rancangan U-03 `06-u05b-tagihan-u03-laporan.md` (laporan draf/final).
+> Status: **disetujui user 29 Des 2026** (empat keputusan, lihat *Keputusan*). Pembangunan: 18-2 backend inti → 18-3 tampilan inti → 18-4 backend lanjutan → 18-5 tampilan lanjutan.
+
+## Gambaran singkat
+
+Sampai Langkah 17, semua latihan berlangsung di **rumah sakit fiktif** (RSU Sehat Bersama). Langkah ini membuka **ruang simulasi kedua: Puskesmas fiktif** ("Puskesmas Sukamaju"). Di sini mahasiswa tidak hanya melayani pasien yang datang, tetapi juga mengurus **penduduk satu wilayah**: berapa balita di tiap desa, Posyandu mana yang melayani mereka, kegiatan apa yang direncanakan, berapa yang benar-benar dilayani, dan apakah target program tercapai.
+
+Inti pelajarannya (kalimat pembuka Bu Arum): simulasi SIMPUS menekankan **sasaran penduduk, wilayah kerja, jejaring, dan capaian program**. Mahasiswa mengikuti **satu program** sejak **perencanaan kegiatan sampai evaluasi per wilayah**.
+
+**Analogi:** rumah sakit itu seperti **toko** yang menunggu pembeli datang. Puskesmas lebih mirip **pengantar koran berlangganan**: ia punya daftar pelanggan per kompleks (sasaran per desa), jadwal antar (rencana kegiatan), catatan siapa yang sudah menerima (pencatatan kegiatan), dan di akhir bulan menghitung "berapa persen pelanggan di tiap kompleks sudah terlayani" (cakupan). Kalau satu kompleks rendah, ia mencari sebabnya dan menetapkan perbaikan (evaluasi & tindak lanjut).
+
+**Satu istilah penting, cakupan:** cakupan = jumlah **orang** sasaran yang dilayani ÷ jumlah **orang** sasaran × 100%. Yang dihitung **orang**, bukan kunjungan. Balita yang ditimbang dua kali dalam sebulan tetap dihitung satu orang. Karena itu setiap sasaran punya **pengenal sasaran** (nomor `SAS-…`).
+
+## Pencocokan dengan teks dokumen Bu Arum
+
+| Teks Bu Arum | Di SILAKES | Catatan |
+|---|---|---|
+| Pembuka: "Simulasi SIMPUS menekankan sasaran penduduk, wilayah kerja, jejaring, dan capaian program. Mahasiswa mengikuti satu program sejak perencanaan kegiatan sampai evaluasi per wilayah." | Ruang simulasi **Puskesmas Sukamaju** dengan grup menu **Puskesmas (U-06)** berisi 7 menu sesuai tabel. Paket memuat **satu program lengkap** (pemantauan pertumbuhan balita) dari rencana sampai evaluasi | ✅ Keputusan 1: paket terpisah |
+| **Profil fasilitas dan wilayah**: "Catat identitas Puskesmas, wilayah kerja, desa atau kelurahan, Posyandu dan jejaring, jumlah penduduk, kelompok sasaran, serta sumber dan periode data." · Keluaran: "Profil wilayah dan tabel sasaran." | **Identitas Puskesmas** (nama, kode, alamat, kecamatan fiktif, kategori, kepala Puskesmas, luas wilayah); **wilayah kerja** = daftar desa/kelurahan (kode, nama, jumlah penduduk, jumlah KK); **jejaring** per desa (Posyandu, Puskesmas Pembantu, Poskesdes); **tabel sasaran** per desa × kelompok sasaran (balita, bayi, ibu hamil, lansia, …) dengan **sumber data** dan **periode (tahun)**. Diubah Pengelola Data. Cetak **profil wilayah & tabel sasaran** | — |
+| **Pendaftaran dan pelayanan dasar**: "Catat kunjungan fiktif, jenis pelayanan, petugas, status, dan rujukan keluar. Hubungkan kunjungan pasien dengan catatan program bila relevan." · Keluaran: "Register kunjungan dan rujukan." | Kunjungan Puskesmas memakai alur **pendaftaran & antrean U-01** yang sudah ada (pasien, nomor RM `SIM-`, kunjungan `KJ-`, poli = jenis pelayanan, petugas pemeriksa, status, **rujukan keluar**). Disesuaikan untuk Puskesmas: petugas pemeriksa boleh **dokter, dokter gigi, bidan, atau perawat**; tanpa rawat inap. Halaman baru **Register kunjungan & rujukan** (saring periode, poli, petugas, status; tab rujukan keluar; cetak). Kunjungan pasien yang juga **sasaran program** (mis. balita) diberi tanda dan tombol **"Catat ke program"** → menjadi peserta kegiatan dalam gedung | ✅ Keputusan 2: pakai ulang U-01 |
+| **Profil program dan indikator**: "Definisikan masalah prioritas, klaster atau program, sasaran, target, wilayah, indikator, pembilang, penyebut, sumber verifikasi, dan penanggung jawab." · Keluaran: "Profil program dan kamus indikator." | **Profil program**: kode, nama, **klaster** (daftar klaster di paket), **masalah prioritas**, **kelompok sasaran**, **wilayah** (semua desa atau desa tertentu), **penanggung jawab** (pegawai fiktif), jenis kegiatan program. **Indikator** per program (kamus indikator): kode, nama, definisi, **pembilang**, **penyebut** + sumber penyebut, **target** (%), periode (bulanan), **sumber verifikasi**, penanggung jawab, jenis kegiatan yang dihitung. Cetak **profil program & kamus indikator** | ✅ Keputusan 4: dipilih per indikator |
+| **Perencanaan kegiatan**: "Susun Rencana Usulan Kegiatan (RUK) dan Rencana Pelaksanaan Kegiatan (RPK) latihan. Isi jadwal, lokasi, pelaksana, kebutuhan biaya, dan target." · Keluaran: "RUK, RPK, dan kalender kegiatan." | **RUK** (`RUK-`, per program per tahun): baris kegiatan dengan tujuan, **target**, **lokasi** (desa/jejaring), **jadwal** (bulan), **pelaksana**, **kebutuhan biaya**. **RPK** (`RPK-`): disusun dari RUK yang disetujui, tiap baris diberi **tanggal** pelaksanaan. Keduanya: draf → diajukan → disetujui/dikembalikan. **Kalender kegiatan** per bulan: baris RPK + status realisasi (terlaksana/belum). Cetak RUK, RPK, kalender | ✅ Keputusan 3: Kepala Puskesmas |
+| **Pencatatan kegiatan dan sasaran**: "Catat kegiatan dalam dan luar gedung, peserta fiktif, hasil, rujukan, dan tindak lanjut. Gunakan pengenal sasaran untuk membedakan jumlah orang yang dilayani dari jumlah kunjungan." · Keluaran: "Register kegiatan dan sasaran." | **Kegiatan** (`KGT-`): program, jenis kegiatan, **dalam/luar gedung**, tanggal, desa, jejaring (mis. Posyandu Melati 1), pelaksana, baris RPK yang dilaksanakan, **hasil**, **tindak lanjut**. **Peserta**: dipilih dari **register sasaran** (pengenal `SAS-`) atau diketik bila belum terdaftar; per peserta: dilayani ya/tidak, catatan hasil, **dirujuk** + tujuan, tindak lanjut, tautan kunjungan (bila dari poli). **Register sasaran**: daftar orang per kelompok sasaran, desa, dan Posyandu. Register kegiatan menampilkan **kunjungan** dan **orang** berdampingan. Cetak register kegiatan & register sasaran | — |
+| **Pelaporan dan profil Puskesmas**: "Rekap data per periode, program, dan wilayah. Validasi kelengkapan angka dan penyebut. Susun ringkasan profil wilayah, layanan, dan capaian program." · Keluaran: "Laporan bulanan dan profil ringkas." | **Laporan bulanan**: saring periode, program/indikator, desa → pembilang, penyebut, cakupan, target, selisih per desa + **gabungan**; ringkasan kegiatan (terencana vs terlaksana, kunjungan vs orang). **Pemeriksaan V-1–V-5** (lihat *Aturan*) sebelum laporan bisa difinalkan. Laporan disimpan **draf → final**. **Profil ringkas Puskesmas**: profil wilayah, layanan (kunjungan per poli, rujukan keluar), capaian program. Cetak + ekspor `.xlsx`/`.csv` | ✅ Keputusan 3: Pengelola Data |
+| **Evaluasi dan tindak lanjut**: "Bandingkan target dengan realisasi per wilayah. Catat kendala, hasil lokakarya mini, tindakan perbaikan, penanggung jawab, tenggat, dan status." · Keluaran: "Lembar evaluasi dan rencana tindak lanjut." | **Lembar evaluasi** (`EVL-`, per indikator per bulan): target vs realisasi per desa (dihitung, dibekukan saat final), **kendala** per desa, tanggal & **hasil lokakarya mini**. **Rencana tindak lanjut** (`RTL-`): masalah, **tindakan perbaikan**, **penanggung jawab**, **tenggat**, **status** (direncanakan/berjalan/selesai). Desa di bawah target wajib punya minimal satu RTL sebelum lembar difinalkan. Status RTL tetap bisa diperbarui sesudahnya. Cetak lembar evaluasi & RTL | — |
+| **Peran**: "Petugas Puskesmas, penanggung jawab program, pengelola data, serta kepala Puskesmas simulasi." | Empat peran baru sesuai AGENT.md §4.2: **Petugas Puskesmas** `puskesmas_officer`, **Penanggung Jawab Program** `program_pic`, **Pengelola Data** `data_manager`, **Kepala Puskesmas** `puskesmas_head`. Lihat *Peran dan hak akses* | — |
+| **Bukti praktik**: "Pada periode yang sama, Desa A menimbang 45 dari 50 balita sasaran dan Desa B menimbang 33 dari 50 balita sasaran. Hitung cakupan per desa dan gabungan, bandingkan dengan target latihan 85%, lalu tetapkan tindak lanjut untuk Desa B." | Paket: **Desa A** dan **Desa B** masing-masing **50 balita sasaran terdaftar**; kegiatan penimbangan **bulan lalu** sudah tercatat: **45** balita Desa A dan **33** balita Desa B. Indikator D/S target **85%**. Hasil: Desa A **90,0%**, Desa B **66,0%**, gabungan **78/100 = 78,0%**. Mahasiswa menyusun laporan bulanan, lembar evaluasi, dan **RTL untuk Desa B** | Dijadikan test & kunci jawaban dosen. Nama desa sengaja sama dengan teks |
+| **U-06 ke U-03**: "Rekap kegiatan dan cakupan program masuk ke analisis dengan penanda fasilitas Puskesmas." · Pengenal: "Kode fasilitas, program, wilayah, periode." | Di ruang Puskesmas, menu U-03 **Rekap & Indikator** mendapat indikator **Cakupan program (U-06)** (saring program, wilayah, periode). **Dasbor** U-03 menampilkan contoh indikator program. Laporan U-03 jenis **Cakupan program** disimpan dengan kode fasilitas, program, wilayah, dan periode; angka sama dengan laporan bulanan U-06 | Teks U-03 Dasbor juga menyebut "contoh indikator mutu atau program" |
+| **U-03 Mode demonstrasi**: "Sediakan pilihan fasilitas rumah sakit dan Puskesmas, akun sesuai peran, serta paket kasus …" | Paket **Puskesmas Sukamaju** bisa dipilih dosen di wizard skenario, berdampingan dengan paket RS. Menu U-03 bekerja dengan data Puskesmas | Menutup baris yang di manual masih 🟡 "Puskesmas ikut U-06" |
+| **Uji penerimaan U-06**: "Satu kegiatan dapat ditelusuri dari rencana hingga laporan. Cakupan dapat dihitung kembali menurut sasaran, wilayah, dan periode." | (1) Panel **Telusuri** di detail kegiatan: RUK → RPK (tanggal) → kegiatan → laporan bulanan final; (2) cakupan dihitung ulang dari data peserta per sasaran, desa, dan bulan (bukan angka yang diketik). Keduanya jadi feature test | — |
+| **Komponen bersama**: "Setiap transaksi ditautkan pada fasilitas dan sesi praktik …"; Data induk "fasilitas, unit, poli, … pegawai …" | Ruang Puskesmas punya fasilitas bertipe `puskesmas` sendiri; semua transaksi menyimpan `sim_facility_id`. Data Induk menampilkan poli, pegawai, penjamin, dan tarif Puskesmas | — |
+| **Urutan pengembangan**: "Tambahkan … serta satu program Puskesmas." | Paket berisi satu program lengkap; mahasiswa boleh menambah program lain lewat formulir | — |
+| **Sumber rujukan**: Permenkes 19/2024 tentang Penyelenggaraan Puskesmas | Istilah RUK, RPK, lokakarya mini, jejaring, dan klaster dipakai sebagai **istilah latihan**. Daftar klaster disimpan sebagai **data paket** (bukan di kode), karena teks lampiran Permenkes belum diperiksa langsung saat rancangan ini disusun | Pola yang sama dengan angka ABK di U-05A |
+
+## Ruang simulasi Puskesmas (✅ Keputusan 1)
+
+Saat ini seluruh kode menganggap **satu ruang simulasi = satu fasilitas** (dari paket data yang dipilih dosen di skenario). Disepakati:
+
+- Paket baru **"Puskesmas Sukamaju – Program Gizi Balita"** dengan fasilitas bertipe `puskesmas`. Dosen memilihnya di wizard skenario seperti memilih paket RS. Satu ruang tetap satu fasilitas, sehingga modul yang sudah jadi tidak perlu diubah besar.
+- **Menu menyesuaikan jenis fasilitas ruang:**
+  - ruang RS: seperti sekarang; grup Puskesmas tidak tampil;
+  - ruang Puskesmas: grup **Puskesmas (U-06)** (7 menu), **Sistem Informasi (U-03)**, **Rekam Medis (U-02)** bila perannya diberikan, dan **Bersama**. Menu khusus RS (Rawat Inap, Logistik U-05C, SDM U-05A, Keuangan lanjutan U-05B, indikator tempat tidur) **disembunyikan**, karena paket Puskesmas tidak memuat datanya.
+- **Logo dan gambar fasilitas** dipilih menurut jenis fasilitas: slot baru `logo-puskesmas-simulasi` dan `fasilitas-puskesmas` (SVG orisinal, aksen teal sesuai §8.1 "fasilitas Puskesmas"), bisa diganti lewat /admin/tampilan.
+
+## Peran dan hak akses
+
+| Peran simulasi | Yang boleh dilakukan di U-06 |
+|---|---|
+| **Petugas Puskesmas** `puskesmas_officer` | Pendaftaran pasien & kunjungan, antrean & pelayanan poli, **rujukan keluar** (izin U-01 yang sudah ada); **mencatat kegiatan & peserta** (dalam/luar gedung); **"Catat ke program"** dari kunjungan; **menambah sasaran** baru (pendataan); melihat profil, program, rencana |
+| **Penanggung Jawab Program** `program_pic` | **Menyusun profil program & indikator**; **menyusun RUK/RPK** dan mengajukannya; mencatat kegiatan; **menyusun lembar evaluasi & RTL**, memperbarui status RTL; melihat laporan |
+| **Pengelola Data** `data_manager` | **Mengubah profil fasilitas, wilayah, jejaring, tabel sasaran**; **merapikan register sasaran** (menonaktifkan sasaran ganda dengan alasan); menjalankan **pemeriksaan V-1–V-5**; **menyusun laporan bulanan** dan profil ringkas; membuka menu U-03 (rekap, dasbor, laporan) |
+| **Kepala Puskesmas** `puskesmas_head` | **Menyetujui/mengembalikan RUK & RPK** (✅ Keputusan 3); melihat semua menu U-06, dasbor U-03, laporan, dan evaluasi (akses pimpinan) |
+| Dosen pengampu | Membaca semua halaman |
+
+**Pemisahan tugas** (pola modul lain): yang menyusun rencana tidak menyetujuinya sendiri.
+
+Peran RS (Petugas Loket, Kasir, dan lain-lain) tetap bisa diberikan dosen di ruang Puskesmas, tetapi menu yang tidak relevan tetap tersembunyi.
+
+## Aturan perhitungan
+
+### Cakupan
+
+- **Pembilang** (per desa, per indikator, per bulan) = jumlah **orang berbeda** (pengenal `SAS-`) yang:
+  - aktif di register sasaran dan termasuk kelompok sasaran indikator;
+  - berdomisili di desa itu (**desa dihitung dari domisili sasaran, bukan lokasi kegiatan**; balita Desa A yang ditimbang di Poli KIA tetap masuk Desa A);
+  - tercatat **dilayani** minimal sekali pada kegiatan berjenis yang dihitung indikator (mis. "Penimbangan"), bertanggal di bulan itu.
+- **Penyebut** (✅ Keputusan 4: dipilih per indikator):
+  - **sasaran terdaftar** = jumlah orang aktif di register sasaran untuk kelompok & desa itu (yang terdaftar paling lambat akhir bulan); atau
+  - **angka sasaran di profil wilayah** = angka tabel sasaran desa itu untuk tahun periode.
+
+  Indikator D/S di paket memakai **sasaran terdaftar**.
+- **Cakupan** = pembilang ÷ penyebut × 100, ditampilkan satu desimal.
+- **Gabungan** = Σ pembilang ÷ Σ penyebut (bukan rata-rata persen tiap desa).
+- **Status**: cakupan ≥ target → **tercapai**; di bawahnya → **belum tercapai**. Selisih = cakupan − target (poin persen).
+- **Kunjungan vs orang**: register kegiatan menampilkan **kunjungan** (jumlah kehadiran yang dilayani) dan **orang** (jumlah pengenal sasaran berbeda).
+
+**Contoh bukti praktik** (dijadikan test):
+
+| Desa | Pembilang | Penyebut | Cakupan | Target | Status |
+|---|---|---|---|---|---|
+| Desa A | 45 | 50 | 90,0% | 85% | tercapai (+5,0) |
+| Desa B | 33 | 50 | 66,0% | 85% | belum (−19,0) |
+| **Gabungan** | **78** | **100** | **78,0%** | 85% | belum (−7,0) |
+
+### Pemeriksaan sebelum laporan final (V-1 sampai V-5)
+
+"Validasi kelengkapan angka dan penyebut" dijabarkan menjadi:
+
+| Kode | Pemeriksaan | Akibat |
+|---|---|---|
+| **V-1** | Penyebut kosong atau nol untuk suatu desa | Laporan **tidak bisa** difinalkan |
+| **V-2** | Pembilang lebih besar dari penyebut | **Tidak bisa** difinalkan |
+| **V-3** | Kemungkinan **sasaran ganda**: nama (tanpa beda huruf besar/kecil) + tanggal lahir + desa sama | Peringatan; final boleh bila diberi catatan |
+| **V-4** | Peserta kegiatan **tanpa pengenal sasaran** (tidak ikut dihitung) | Peringatan; final boleh bila diberi catatan |
+| **V-5** | **Jejaring belum melapor**: baris RPK bulan itu yang tanggalnya sudah lewat tetapi belum ada kegiatannya | Peringatan; final boleh bila diberi catatan |
+
+Laporan final dibekukan (angka, saringan, catatan, waktu, penyusun). Koreksi data sesudahnya = laporan baru, laporan lama tetap tersimpan (pola laporan U-03).
+
+### Rencana kegiatan
+
+- **RUK** (per program, per tahun): baris = jenis kegiatan, nama, tujuan, target (angka + satuan), lokasi (desa, jejaring), bulan pelaksanaan, pelaksana, kebutuhan biaya (Rp, fiktif).
+- **RPK** (per program, per tahun): tombol **"Susun dari RUK disetujui"** menyalin baris RUK, lalu tiap baris diberi **tanggal**. Baris tambahan di luar RUK boleh, dengan keterangan, dan ditandai "tidak ada di RUK".
+- Status: **draf → diajukan → disetujui / dikembalikan** (alasan wajib bila dikembalikan). Rencana yang sudah disetujui tidak diubah.
+- **Kalender kegiatan**: per bulan, setiap baris RPK dengan status **terlaksana** (ada kegiatan yang menunjuk baris itu), **belum** (tanggal belum lewat), atau **terlewat** (tanggal lewat tanpa kegiatan; sama dengan V-5).
+
+### Kegiatan dan penelusuran
+
+- Kegiatan boleh menunjuk satu baris RPK; kegiatan tanpa baris RPK ditandai **"di luar rencana"**.
+- **"Catat ke program"** dari kunjungan poli: menambahkan pasien (yang terhubung ke sasaran) sebagai peserta kegiatan **dalam gedung** hari itu untuk program & jenis kegiatan yang dipilih. Kegiatan dibuat otomatis bila belum ada.
+- **Telusuri** (detail kegiatan): program → baris RUK → baris RPK (tanggal) → kegiatan `KGT-` → laporan bulanan final yang memuat bulan & program itu.
+
+### Evaluasi dan RTL
+
+- Lembar evaluasi dibuat per **indikator + bulan**. Angka per desa dihitung langsung (aturan cakupan di atas) dan **dibekukan saat final**.
+- Desa yang **belum tercapai** wajib punya **kendala** dan minimal **satu RTL** untuk desa itu sebelum lembar difinalkan.
+- RTL: masalah, tindakan perbaikan, penanggung jawab (pegawai fiktif), tenggat, status **direncanakan → berjalan → selesai**. Status **selesai** wajib diberi catatan hasil. Status tetap bisa diperbarui setelah lembar final (dicatat di jejak aktivitas).
+
+## Tabel baru dan kolom tambahan
+
+> Semua tabel punya `sim_workspace_id` (tidak digambar), ikut diarsipkan dan di-reset. Status/jenis disimpan sebagai string + enum PHP. Nomor dibuat `SimNumberGenerator` per workspace.
+
+```mermaid
+erDiagram
+    sim_facilities ||--o{ sim_regions : "wilayah kerja"
+    sim_regions ||--o{ sim_network_units : "jejaring"
+    sim_regions ||--o{ sim_target_estimates : "tabel sasaran"
+    sim_regions ||--o{ sim_program_targets : "domisili"
+    sim_network_units ||--o{ sim_program_targets : "Posyandu"
+    sim_patients ||--o| sim_program_targets : "bila juga pasien"
+    sim_programs ||--|{ sim_program_indicators : "kamus indikator"
+    sim_programs ||--o{ sim_activity_plans : "RUK / RPK"
+    sim_activity_plans ||--|{ sim_activity_plan_lines : ""
+    sim_activity_plan_lines ||--o{ sim_activity_plan_lines : "RPK dari RUK"
+    sim_programs ||--o{ sim_program_activities : ""
+    sim_activity_plan_lines ||--o{ sim_program_activities : "dilaksanakan"
+    sim_program_activities ||--o{ sim_activity_participants : ""
+    sim_program_targets ||--o{ sim_activity_participants : "pengenal sasaran"
+    sim_visits ||--o{ sim_activity_participants : "dari poli"
+    sim_program_indicators ||--o{ sim_program_evaluations : ""
+    sim_program_evaluations ||--|{ sim_program_evaluation_lines : "per desa"
+    sim_program_evaluations ||--o{ sim_follow_up_actions : "RTL"
+
+    sim_regions {
+        bigint sim_facility_id FK
+        string code UK "DS-A"
+        string name "Desa A"
+        enum type "village | urban_village"
+        int population "jumlah penduduk"
+        int households "jumlah KK"
+        string data_source
+        int data_year "periode data"
+    }
+    sim_network_units {
+        bigint sim_region_id FK
+        enum type "posyandu | pustu | poskesdes | other"
+        string code UK "PSY-01"
+        string name "Posyandu Melati 1"
+        string address
+        int cadre_count "jumlah kader (Posyandu)"
+        boolean is_active
+    }
+    sim_target_estimates {
+        bigint sim_region_id FK
+        string target_group "balita | bayi | ibu_hamil | lansia ..."
+        int year
+        int estimated_count
+        string data_source
+    }
+    sim_program_targets {
+        string target_number UK "SAS-0001 (pengenal sasaran)"
+        string target_group
+        string name "fiktif"
+        enum sex
+        date birth_date
+        string guardian_name "orang tua/wali (fiktif)"
+        bigint sim_region_id FK
+        bigint sim_network_unit_id FK "nullable"
+        bigint sim_patient_id FK "nullable"
+        date registered_on
+        boolean is_active
+        bigint duplicate_of_id FK "nullable"
+        text inactive_reason
+    }
+    sim_programs {
+        string code UK "PRG-01"
+        string name
+        string cluster "klaster (daftar di paket)"
+        text priority_problem "masalah prioritas"
+        string target_group
+        json region_ids "kosong = semua desa"
+        json activity_kinds "jenis kegiatan program"
+        bigint pic_employee_id FK "penanggung jawab"
+        boolean is_active
+    }
+    sim_program_indicators {
+        bigint sim_program_id FK
+        string code UK "IND-01"
+        string name "Cakupan balita ditimbang (D/S)"
+        text definition
+        text numerator_definition "pembilang"
+        text denominator_definition "penyebut"
+        enum denominator_source "registered | estimate"
+        string target_group
+        json counted_kinds "jenis kegiatan yang dihitung"
+        decimal target_percent "85"
+        string frequency "monthly"
+        string verification_source "sumber verifikasi"
+        bigint pic_employee_id FK
+    }
+    sim_activity_plans {
+        string plan_number UK "RUK-0001 / RPK-0001"
+        enum type "ruk | rpk"
+        bigint sim_program_id FK
+        int year
+        bigint source_plan_id FK "RPK: RUK asal"
+        enum status "draft | submitted | approved | returned"
+        bigint prepared_by FK
+        bigint decided_by FK
+        string decider_sim_role
+        datetime decided_at
+        text decision_note
+    }
+    sim_activity_plan_lines {
+        bigint sim_activity_plan_id FK
+        bigint ruk_line_id FK "nullable, baris RPK"
+        string activity_kind
+        string name
+        text objective "tujuan"
+        decimal target_value
+        string target_unit "balita, kali"
+        bigint sim_region_id FK "nullable"
+        bigint sim_network_unit_id FK "nullable"
+        string location
+        int planned_month "RUK"
+        date planned_on "RPK"
+        bigint executor_employee_id FK "pelaksana"
+        decimal cost_estimate "kebutuhan biaya"
+        text notes
+    }
+    sim_program_activities {
+        string activity_number UK "KGT-0001"
+        bigint sim_program_id FK
+        bigint sim_activity_plan_line_id FK "nullable"
+        string activity_kind
+        enum setting "inside | outside (dalam/luar gedung)"
+        date held_on
+        bigint sim_region_id FK "nullable"
+        bigint sim_network_unit_id FK "nullable"
+        bigint sim_service_unit_id FK "nullable, poli"
+        bigint executor_employee_id FK
+        text result_summary "hasil"
+        text follow_up "tindak lanjut"
+        bigint recorded_by FK
+        string recorder_sim_role
+    }
+    sim_activity_participants {
+        bigint sim_program_activity_id FK
+        bigint sim_program_target_id FK "nullable"
+        string participant_name "bila belum terdaftar"
+        boolean served "dilayani"
+        text result_note
+        boolean referred
+        string referral_destination
+        text follow_up
+        bigint sim_visit_id FK "nullable"
+    }
+    sim_program_evaluations {
+        string evaluation_number UK "EVL-0001"
+        bigint sim_program_indicator_id FK
+        date period_start "bulan"
+        date meeting_on "lokakarya mini"
+        text meeting_notes "hasil lokakarya mini"
+        enum status "draft | final"
+        bigint prepared_by FK
+        datetime finalized_at
+    }
+    sim_program_evaluation_lines {
+        bigint sim_program_evaluation_id FK
+        bigint sim_region_id FK
+        decimal target_percent
+        int numerator "dibekukan saat final"
+        int denominator "dibekukan saat final"
+        decimal coverage "dibekukan saat final"
+        text constraints "kendala"
+    }
+    sim_follow_up_actions {
+        string action_number UK "RTL-0001"
+        bigint sim_program_evaluation_id FK
+        bigint sim_region_id FK "nullable"
+        text problem
+        text action "tindakan perbaikan"
+        bigint pic_employee_id FK "penanggung jawab"
+        date due_on "tenggat"
+        enum status "planned | in_progress | done"
+        text status_note
+        date done_on
+    }
+```
+
+**Kolom tambahan pada tabel yang sudah ada:**
+
+- `sim_facilities.profile` (JSON, nullable): kecamatan/kabupaten fiktif, kategori, kepala Puskesmas (pegawai), telepon fiktif, luas wilayah, sumber & periode data.
+- `sim_reports`: tidak ada kolom baru. Jenis laporan baru **Cakupan program** (`program_coverage`); saringan program, indikator, desa, periode, dan catatan pemeriksaan disimpan di `filters`.
+
+**Pengaturan dari paket** (dibaca seperti `HrSettings`): daftar **kelompok sasaran** (kode, nama, keterangan umur), daftar **klaster**, profesi yang boleh menjadi **petugas pemeriksa** di Puskesmas.
+
+## Paket data (Puskesmas Sukamaju)
+
+- **Fasilitas**: Puskesmas Sukamaju (`PKM-SKM`), Puskesmas non-rawat inap fiktif di Kecamatan Sukamaju, Kabupaten Fiktif.
+- **Poli** (jenis pelayanan): Poli Umum, Poli KIA-KB, Poli Gigi, Laboratorium, Farmasi, Unit Rekam Medis.
+- **Pegawai** (±12, fiktif): kepala Puskesmas (dokter), dokter umum, dokter gigi, **bidan koordinator** (penanggung jawab program), bidan Desa A, bidan Desa B, perawat, nutrisionis, analis laboratorium, tenaga kefarmasian, petugas pendaftaran, pengelola data.
+- **Jadwal petugas** per poli (Poli KIA-KB dilayani bidan), penjamin Umum & JKN (tiruan), jenis layanan & tarif retribusi fiktif.
+- **Pasien** ±15 (`SIM-`), sebagian balita yang juga terdaftar sebagai sasaran; riwayat kunjungan bulan lalu (termasuk rujukan keluar).
+- **Wilayah**: **Desa A** dan **Desa B** (penduduk, KK); jejaring: Posyandu Melati 1 & 2 + Poskesdes (Desa A), Posyandu Anggrek 1 & 2 + Puskesmas Pembantu (Desa B).
+- **Tabel sasaran** tahun berjalan per desa: balita 50, bayi, ibu hamil, lansia (angka fiktif, sumber "Pendataan kader (fiktif)").
+- **Register sasaran**: **50 balita per desa** (25 per Posyandu), pengenal `SAS-`.
+- **Program**: `PRG-01` *Pemantauan Pertumbuhan Balita* (klaster Ibu & Anak), masalah prioritas fiktif, penanggung jawab bidan koordinator. Jenis kegiatan: penimbangan (dihitung), penyuluhan gizi (tidak dihitung). Indikator `IND-01` *Cakupan balita ditimbang (D/S)*, penyebut sasaran terdaftar, target **85%**, bulanan.
+- **Rencana**: `RUK-0001` dan `RPK-0001` tahun berjalan sudah disetujui. RPK berisi jadwal penimbangan bulanan tiap Posyandu.
+- **Kegiatan bulan lalu**: 4 sesi Posyandu: Desa A **45** balita dilayani, Desa B **33** balita dilayani.
+- **Kegiatan bulan ini**: baris RPK yang tanggalnya belum lewat (bahan mahasiswa mencatat kegiatan dan menelusurinya sampai laporan).
+- **Jebakan** (`traps`):
+  1. `duplicate_target`: satu balita Desa B **terdaftar dua kali** (nama, tanggal lahir, dan orang tua sama), sehingga penyebut Desa B **51** dan cakupan tampak 33/51 = 64,7%. Diharapkan: V-3 menandainya, Pengelola Data menonaktifkan duplikat dengan alasan, dan cakupan menjadi **33/50 = 66,0%**.
+  2. `double_visit`: satu balita Desa A ditimbang di Posyandu **dan** lagi di Poli KIA bulan lalu (dari kunjungan yang dicatat ke program). Register menunjukkan **46 kunjungan, 45 orang**. Diharapkan: cakupan tetap memakai **45** orang, dan mahasiswa bisa menjelaskan selisihnya.
+- **Hasil yang diharapkan** (`expected_results['U-06']`), disandingkan di kunci jawaban dosen:
+  - cakupan bulan lalu Desa A 90,0%, Desa B 66,0%, gabungan 78,0%;
+  - laporan bulanan bulan lalu final;
+  - lembar evaluasi final dengan **RTL untuk Desa B**;
+  - dua jebakan selesai;
+  - satu kegiatan bulan ini tercatat pada baris RPK dan bisa ditelusuri.
+
+## Tambahan di luar teks (disebut terang-terangan)
+
+| Tambahan | Alasan |
+|---|---|
+| **Menu menyesuaikan jenis fasilitas** (menu khusus RS disembunyikan di ruang Puskesmas) | Ruang Puskesmas tidak memuat data RS; menu kosong membingungkan |
+| **Logo & gambar fasilitas Puskesmas** sendiri | Sidebar dan cetak saat ini selalu memakai logo RS |
+| Petugas pemeriksa di pendaftaran Puskesmas boleh **bidan, perawat, dokter gigi** | Teks menyebut "petugas"; Poli KIA dilayani bidan |
+| Tombol **"Catat ke program"** dari kunjungan poli | Wujud kalimat "hubungkan kunjungan pasien dengan catatan program bila relevan" |
+| **Pemeriksaan V-1–V-5** dengan aturan blok/peringatan | Wujud "validasi kelengkapan angka dan penyebut" yang bisa diuji |
+| **Desa dihitung dari domisili sasaran** | Agar cakupan per wilayah tidak berubah karena tempat layanan |
+| Tombol **"Susun dari RUK disetujui"** dan tanda "tidak ada di RUK" | Menyambungkan RUK → RPK sehingga kegiatan bisa ditelusuri dari rencana |
+| Panel **Telusuri** di detail kegiatan | Wujud uji penerimaan "satu kegiatan dapat ditelusuri dari rencana hingga laporan" |
+| **Wajib RTL** untuk desa di bawah target sebelum evaluasi final | Wujud kalimat bukti praktik "tetapkan tindak lanjut untuk Desa B" |
+| **Dua jebakan** (`duplicate_target`, `double_visit`) | Pola yang sama dengan unit lain; melatih "pengenal sasaran" dan "validasi penyebut" |
+| Kartu **Hasil kerja**: "Kegiatan program dicatat (U-06)", "Rencana disetujui (U-06)", "Laporan bulanan final (U-06)", "Evaluasi final (U-06)" | Pola yang sama dengan unit lain |
+
+## Halaman
+
+Grup menu **Puskesmas (U-06)**, hanya di ruang Puskesmas, urutannya mengikuti tabel fitur Bu Arum:
+
+| Menu | Isi | Bisa mengubah |
+|---|---|---|
+| **Profil Fasilitas & Wilayah** (`puskesmas/profil`) | Tab Identitas, Wilayah & jejaring, Tabel sasaran; cetak profil wilayah & tabel sasaran | Pengelola Data |
+| **Pendaftaran & Pelayanan Dasar** (`puskesmas/pelayanan`) | Register kunjungan (saring periode, poli, petugas, status; tanda "sasaran program" + *Catat ke program*), tab Rujukan keluar; tombol menuju **Pendaftaran** dan **Antrean & Poli** (halaman U-01 yang disesuaikan); cetak register kunjungan & rujukan | Petugas Puskesmas |
+| **Profil Program & Indikator** (`puskesmas/program`) | Daftar program; detail profil + kamus indikator; formulir; cetak profil program & kamus indikator | Penanggung Jawab Program |
+| **Perencanaan Kegiatan** (`puskesmas/perencanaan`) | Tab RUK, RPK, Kalender; detail rencana dengan baris; ajukan, setujui/kembalikan; cetak RUK, RPK, kalender | PJ Program (susun), Kepala Puskesmas (setujui) |
+| **Pencatatan Kegiatan & Sasaran** (`puskesmas/kegiatan`) | Tab Kegiatan (register: kunjungan vs orang) dan Sasaran (register per orang, pengenal `SAS-`); detail kegiatan dengan peserta (pilih dari sasaran Posyandu itu) + panel Telusuri; cetak register kegiatan & register sasaran | Petugas Puskesmas, PJ Program (kegiatan); Pengelola Data (rapikan sasaran) |
+| **Pelaporan & Profil Puskesmas** (`puskesmas/laporan`) | Laporan bulanan (saringan + pemeriksaan V-1–V-5 → simpan draf → final), daftar laporan, tab Profil ringkas; cetak + ekspor | Pengelola Data |
+| **Evaluasi & Tindak Lanjut** (`puskesmas/evaluasi`) | Daftar lembar evaluasi; detail: target vs realisasi per desa, kendala, lokakarya mini, RTL (tambah, perbarui status); cetak lembar evaluasi & RTL | PJ Program |
+
+Di U-03 (ruang Puskesmas): **Rekap & Indikator** mendapat indikator **Cakupan program (U-06)**, **Dasbor** mendapat kartu cakupan program, **Laporan** bisa menyimpan jenis **Cakupan program**. Indikator tempat tidur disembunyikan.
+
+Semua layar memakai layout simulasi (banner label). Semua cetak dan ekspor memuat `DATA SIMULASI – BUKAN DATA PASIEN NYATA`. Jejak aktivitas (log `sim`) dicatat untuk: ubah profil & wilayah, nonaktifkan sasaran, ubah program/indikator, ajukan/setujui/kembalikan rencana, catat kegiatan & peserta, finalisasi laporan, finalisasi evaluasi, dan perubahan status RTL.
+
+## Yang sengaja **tidak** dibuat
+
+- **Interpretasi status gizi** (grafik pertumbuhan/KMS, naik/tidak naik, status stunting): termasuk keputusan klinis (AGENT.md §2.3). Penimbangan hanya dicatat "dilayani" + catatan teks.
+- Format laporan resmi (LB1, SP2TP, aplikasi pelaporan Kemenkes) dan integrasi aplikasi Puskesmas nyata.
+- Klaim kapitasi JKN dan keuangan Puskesmas (BLUD/BOK); kebutuhan biaya di RUK/RPK hanya angka fiktif.
+- Penilaian Kinerja Puskesmas lengkap, peta/GIS wilayah, dan lebih dari satu Puskesmas dalam satu ruang.
+- Satu ruang berisi RS dan Puskesmas sekaligus (Keputusan 1: paket terpisah).
+
+## Rencana sub-langkah
+
+| Langkah | Isi |
+|---|---|
+| **18-2** backend inti | Ruang Puskesmas (menu per jenis fasilitas, logo, petugas pemeriksa), tabel wilayah, jejaring, tabel sasaran, register sasaran, program & indikator, penghitung cakupan, peran + izin, paket **Puskesmas Sukamaju**, test angka bukti praktik |
+| **18-3** tampilan inti | Profil Fasilitas & Wilayah, Pendaftaran & Pelayanan Dasar (register + *Catat ke program*), Profil Program & Indikator, register sasaran; cetak |
+| **18-4** backend lanjutan | RUK/RPK, kegiatan & peserta, pemeriksaan V-1–V-5, laporan bulanan + profil ringkas, evaluasi & RTL, penelusuran, aliran U-06 → U-03, kunci jawaban |
+| **18-5** tampilan lanjutan | Perencanaan (RUK, RPK, kalender), Pencatatan Kegiatan, Pelaporan & Profil, Evaluasi & RTL, cakupan program di U-03, cetak & ekspor, kunci jawaban, Hasil kerja |
+
+## Keputusan
+
+Dijawab user 29 Des 2026 (semuanya memilih usulan):
+
+1. ✅ **Ruang Puskesmas = paket terpisah** "Puskesmas Sukamaju". Satu ruang tetap satu fasilitas; dosen memilih paket Puskesmas di wizard skenario. Menu khusus RS disembunyikan di ruang Puskesmas.
+2. ✅ **Pendaftaran & pelayanan dasar memakai ulang halaman U-01** (Pendaftaran, Antrean & Poli) yang disesuaikan untuk Puskesmas, ditambah register kunjungan & rujukan dan tombol *Catat ke program* di menu U-06.
+3. ✅ **Kepala Puskesmas menyetujui RUK & RPK.** Laporan bulanan difinalkan Pengelola Data, lembar evaluasi difinalkan PJ Program; cetakannya memuat "Mengetahui, Kepala Puskesmas".
+4. ✅ **Sumber penyebut dipilih per indikator** (sasaran terdaftar atau angka sasaran profil wilayah). Indikator D/S di paket memakai sasaran terdaftar.
