@@ -35,7 +35,7 @@ class DemoReadySeeder extends Seeder
         ['course' => 'ADK-204', 'nim' => '9926010021', 'roles' => [SimRole::DataOperator, SimRole::Analyst, SimRole::Executive]],
         // Tahap 2 (Modul Cara Pakai Tahap 2, Lampiran B): satu mahasiswa memegang semua peran modulnya.
         ['course' => 'ADK-208', 'nim' => '9926010001', 'roles' => [SimRole::PharmacyWarehouse, SimRole::GeneralWarehouse, SimRole::RequestingUnit, SimRole::Procurement, SimRole::Approver]],
-        ['course' => 'ADK-207', 'nim' => '9926010001', 'roles' => [SimRole::FinanceOfficer, SimRole::Procurement, SimRole::Approver, SimRole::Cashier]],
+        ['course' => 'ADK-207', 'nim' => '9926010001', 'roles' => [SimRole::PharmacyWarehouse, SimRole::GeneralWarehouse, SimRole::FinanceOfficer, SimRole::Procurement, SimRole::Approver, SimRole::Cashier]],
         ['course' => 'ADK-206', 'nim' => '9926010001', 'roles' => [SimRole::HrOfficer, SimRole::UnitHead, SimRole::Employee, SimRole::Executive]],
         ['course' => 'ADK-209', 'nim' => '9926010022', 'roles' => [SimRole::PuskesmasOfficer, SimRole::ProgramPic, SimRole::DataManager, SimRole::PuskesmasHead]],
     ];

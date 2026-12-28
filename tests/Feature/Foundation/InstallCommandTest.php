@@ -46,7 +46,7 @@ it('memasang data dasar, data demo, dan sesi demo sesuai modul dalam satu perint
         expect(demoSessionStatus($course))->toBe(SessionStatus::Running);
     }
     expect(demoRolesOf('9926010001', 'ADK-208'))->toBe(['approver', 'general_warehouse', 'pharmacy_warehouse', 'procurement', 'requesting_unit'])
-        ->and(demoRolesOf('9926010001', 'ADK-207'))->toBe(['approver', 'cashier', 'finance_officer', 'procurement'])
+        ->and(demoRolesOf('9926010001', 'ADK-207'))->toBe(['approver', 'cashier', 'finance_officer', 'general_warehouse', 'pharmacy_warehouse', 'procurement'])
         ->and(demoRolesOf('9926010001', 'ADK-206'))->toBe(['employee', 'executive', 'hr_officer', 'unit_head'])
         ->and(demoRolesOf('9926010022', 'ADK-209'))->toBe(['data_manager', 'program_pic', 'puskesmas_head', 'puskesmas_officer']);
 

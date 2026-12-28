@@ -201,22 +201,20 @@ class DemoSeeder extends Seeder
             [
                 'course' => 'ADK-207', 'owner' => $lecturers[0], 'units' => ['U-05'],
                 'title' => 'Keuangan RSU: anggaran, tagihan pemasok, biaya layanan, dan rekonsiliasi',
-                'briefing' => '**Kasus.** Bagian Keuangan RSU Sehat Bersama menutup bulan: tagihan pemasok perlu dicocokkan, biaya pemeriksaan laboratorium perlu dihitung, dan penerimaan kasir perlu direkonsiliasi.
-
-**Yang perlu diperhatikan:**
-
-- Bayar tagihan pemasok hanya bila cocok dengan pesanan dan penerimaan (pencocokan tiga arah).
-- Biaya per layanan = (biaya langsung + alokasi biaya bersama) ÷ volume.
-- Koreksi pembayaran harus beralasan dan disetujui.',
-                'objective' => 'Mencocokkan tagihan pemasok, membayar utang, menghitung biaya satuan layanan, dan menemukan selisih lewat rekonsiliasi.',
-                'roles' => [SimRole::FinanceOfficer, SimRole::Procurement, SimRole::Approver, SimRole::Cashier],
+                'briefing' => "**Kasus.** Bagian Keuangan RSU Sehat Bersama menutup bulan: barang pesanan baru tiba di gudang, tagihan pemasok perlu dicocokkan, biaya pemeriksaan laboratorium perlu dihitung, dan penerimaan kasir perlu direkonsiliasi.\n\n**Yang perlu diperhatikan:**\n\n- Bayar tagihan pemasok hanya bila cocok dengan pesanan dan penerimaan (pencocokan tiga arah).\n- Biaya per layanan = (biaya langsung + alokasi biaya bersama) ÷ volume.\n- Koreksi pembayaran harus beralasan dan disetujui.",
+                'objective' => 'Mencocokkan tagihan pemasok dengan pesanan dan penerimaan logistik, membayar utang, menghitung biaya satuan layanan, dan menemukan selisih lewat rekonsiliasi.',
+                'roles' => [SimRole::PharmacyWarehouse, SimRole::GeneralWarehouse, SimRole::FinanceOfficer, SimRole::Procurement, SimRole::Approver, SimRole::Cashier],
                 'steps' => [
-                    [SimRole::FinanceOfficer, 'Catat tagihan masuk ANF/INV/0417 dan periksa pencocokan tiga arah. Harga tidak cocok? Kembalikan ke pemasok.'],
+                    [SimRole::PharmacyWarehouse, 'Terima pesanan PO-0001 (kasa dan spuit) di Gudang Farmasi sesuai jumlah yang lolos pemeriksaan.'],
+                    [SimRole::GeneralWarehouse, 'Terima pesanan PO-0002 (kertas HVS) di Gudang Umum.'],
+                    [SimRole::FinanceOfficer, 'Catat kedua tagihan pemasok yang masuk dan periksa pencocokan tiga arah. Tagihan yang harganya tidak cocok dikembalikan ke pemasok.'],
                     [SimRole::FinanceOfficer, 'Ajukan pembayaran tagihan yang cocok.'],
-                    [SimRole::Approver, 'Setujui pembayaran, lalu catat bukti kas keluar.'],
+                    [SimRole::Approver, 'Setujui pembayaran tagihan yang cocok.'],
+                    [SimRole::FinanceOfficer, 'Bayar tagihan dan catat bukti kas keluar (BKK). Periksa realisasi di Rencana Anggaran.'],
                     [SimRole::FinanceOfficer, 'Susun lembar biaya pemeriksaan darah lengkap dari kasus latihan. Bandingkan biaya satuan dengan tarif.'],
-                    [SimRole::Cashier, 'Jalankan rekonsiliasi kas dan temukan pembayaran ganda pasien SIM-000014.'],
-                    [SimRole::Approver, 'Setujui koreksi salah satu kuitansi ganda.'],
+                    [SimRole::FinanceOfficer, 'Jalankan rekonsiliasi bulan berjalan dan temukan pembayaran ganda pasien SIM-000014.'],
+                    [SimRole::Approver, 'Koreksi salah satu kuitansi ganda (koreksi pembayaran berotorisasi).'],
+                    [SimRole::FinanceOfficer, 'Periksa ulang rekonsiliasi sampai saldo kunjungan cocok, lalu finalisasi berita rekonsiliasi.'],
                 ],
             ],
             [
