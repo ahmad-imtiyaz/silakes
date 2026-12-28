@@ -9,6 +9,8 @@ use App\Models\PracticumSession;
 use App\Models\Room;
 use App\Models\User;
 use App\Simulation\CurrentWorkspace;
+use App\Simulation\Exchange\ExchangeReceiver;
+use App\Simulation\Exchange\MockExchangeReceiver;
 use App\Support\HostingSetup;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -27,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Satu instance per request (aman juga untuk Octane/queue).
         $this->app->scoped(CurrentWorkspace::class);
+
+        // U-03 demo pertukaran data: hanya penerima tiruan (AGENT.md §2 butir 4).
+        $this->app->bind(ExchangeReceiver::class, MockExchangeReceiver::class);
     }
 
     /**

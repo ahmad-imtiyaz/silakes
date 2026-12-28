@@ -59,6 +59,8 @@ final class SimTables
             // U-03 Impor & validasi (Tahap 2)
             'sim_imports',
             'sim_import_rows',
+            // U-03 Demo pertukaran data (Tahap 2)
+            'sim_exchange_logs',
             // Penomoran
             'sim_number_sequences',
         ];

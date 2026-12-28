@@ -28,6 +28,14 @@ class RsuSehatBersamaDataset
             'label' => self::LABEL,
             // U-03: paket ini menyediakan berkas latihan impor (App\Simulation\Imports\PracticeFiles).
             'import_practice' => true,
+            // Data milik penerima tiruan (App\Simulation\Exchange\MockExchangeReceiver), bukan milik RS:
+            // kartu JKN tiruan yang kepesertaannya tidak aktif. 9999000000012 = pasien SIM-000012,
+            // selaras dengan jebakan inactive_jkn.
+            'mock_services' => [
+                'jkn_inactive' => [
+                    ['card_number' => '9999000000012', 'reason' => 'Iuran peserta tertunggak (tiruan)'],
+                ],
+            ],
             'facilities' => [
                 ['code' => 'RSSB', 'type' => 'hospital', 'name' => 'RSU Sehat Bersama', 'address' => 'Jl. Simulasi No. 1, Kota Fiktif'],
             ],

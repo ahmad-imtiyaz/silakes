@@ -104,12 +104,13 @@ Nilai pengenal memakai sistem lokal `urn:silakes:…` (bukan alamat resmi Kemenk
 
 | Data di SILAKES | Asal | Elemen pesan | Aturan |
 |---|---|---|---|
-| Kode diagnosis (terverifikasi) | Rekam Medis › Klasifikasi & kode (U-02) | `Condition.code` | sistem `urn:silakes:kode-latihan`; satu pesan `Condition` per kode terverifikasi |
+| Kode diagnosis | Rekam Medis › Klasifikasi & kode (U-02) | `Condition.code` | sistem `urn:silakes:kode-latihan`; satu pesan `Condition` per kode (kode yang **ditolak** verifikator tidak dikirim) |
+| Status verifikasi kode | Rekam Medis › Klasifikasi & kode | `Condition.verificationStatus` | Terverifikasi → `confirmed`, Menunggu → `provisional` |
 | Deskripsi kode | Daftar kode latihan | `Condition.code.display` | apa adanya |
 | Diagnosis utama | Rekam Medis | `Encounter.diagnosis.rank` | utama → 1, lainnya → 2, 3, … |
 | Pasien, kunjungan | — | `Condition.subject`, `Condition.encounter` | rujukan ke bagian Pasien dan Kunjungan |
 
-Syarat: minimal **satu diagnosis utama yang sudah diverifikasi**. Kode tindakan tidak dikirim (teks Bu Arum hanya menyebut pasien, kunjungan, dan diagnosis).
+Syarat: ada **diagnosis utama**, dan **semua** kode diagnosis yang dikirim sudah diverifikasi. Kode tindakan tidak dikirim (teks Bu Arum hanya menyebut pasien, kunjungan, dan diagnosis).
 
 ## Penerima tiruan (respons tiruan)
 
@@ -122,7 +123,7 @@ Penerima tiruan memeriksa pesan dengan aturan tetap. **Semua** pelanggaran dilap
 | K-1 | Kunjungan | dokter kosong | "Dokter penanggung jawab kunjungan belum tercatat." |
 | K-2 | Kunjungan | waktu selesai kosong atau sebelum waktu daftar | "Waktu selesai kunjungan tidak valid." |
 | D-1 | Diagnosis | tidak ada diagnosis utama berkode | "Diagnosis utama belum dikode." |
-| D-2 | Diagnosis | diagnosis utama belum diverifikasi | "Kode diagnosis utama belum diverifikasi." |
+| D-2 | Diagnosis | ada kode diagnosis yang belum diverifikasi (`provisional`) | "Kode diagnosis belum diverifikasi: …" |
 
 Hasil:
 
@@ -144,7 +145,7 @@ Di halaman **Pendaftaran**, saat penjamin kunjungan yang dipilih adalah JKN (tir
 | Tercantum di daftar tidak aktif paket data | **Peserta tidak aktif** + keterangan tiruan (mis. "Iuran tertunggak (tiruan)") |
 | Selain itu | **Peserta aktif** |
 
-- Daftar peserta tidak aktif disimpan di **paket data** (`payload.mock_services.jkn_inactive`), bukan di tabel pasien, karena status kepesertaan adalah data milik penerima, bukan milik rumah sakit. Paket RSU Sehat Bersama: kartu milik `SIM-000012` (selaras dengan jebakan yang sudah ada).
+- Daftar peserta tidak aktif disimpan di **paket data** (`payload.mock_services.jkn_inactive`: daftar `card_number` + `reason`), bukan di tabel pasien, karena status kepesertaan adalah data milik penerima, bukan milik rumah sakit. Paket RSU Sehat Bersama: kartu milik `SIM-000012` (selaras dengan jebakan yang sudah ada).
 - Hasil cek **hanya peringatan**: pendaftaran tidak diblokir, supaya mahasiswa sendiri yang memutuskan langkah sesuai SOP (inilah yang dinilai jebakan `inactive_jkn` di kunci jawaban dosen).
 - Setiap cek tercatat di `sim_exchange_logs` (jenis `eligibility`) dan terlihat di log pengiriman U-03.
 - Kunci jawaban dosen untuk jebakan `inactive_jkn` mendapat keterangan tambahan: apakah kepesertaan sempat dicek.
@@ -163,7 +164,7 @@ Izin baru: `exchange_data` (mengirim data ke penerima tiruan) untuk **Operator D
 
 Semua layar ada di layout simulasi (banner label), cetak/PDF dan ekspor log memuat `DATA SIMULASI – BUKAN DATA PASIEN NYATA`. Contoh pesan juga memuat label di `meta.tag`.
 
-Jejak aktivitas (log `sim`): `exchange_sent` dan `eligibility_checked` (pengguna, peran, waktu, hasil). Kartu "Hasil kerja" di lembar penilaian mendapat baris **Data terkirim (U-03)**.
+Jejak aktivitas (log `sim`): `exchange_sent` (terkirim), `exchange_failed` (gagal), dan `eligibility_checked` (pengguna, peran, waktu, hasil). Kartu "Hasil kerja" di lembar penilaian mendapat baris **Data terkirim (U-03)**.
 
 ## Yang sengaja **tidak** dibuat
 
@@ -191,7 +192,7 @@ Jejak aktivitas (log `sim`): `exchange_sent` dan `eligibility_checked` (pengguna
 | Langkah | Isi |
 |---|---|
 | 14-1 | Rancangan ini |
-| 14-2 | Backend: migrasi `sim_exchange_logs`, model, enum, izin, pemeta pesan, penerima tiruan, action kirim & cek kepesertaan, paket data, test |
+| 14-2 | Backend: migrasi `sim_exchange_logs`, model, enum, izin, pemeta pesan, penerima tiruan, action kirim & cek kepesertaan, paket data, test ✅ |
 | 14-3 | Tampilan: menu Pertukaran Data (daftar, pemetaan, contoh pesan, log, ekspor, cetak), tombol cek kepesertaan di Pendaftaran, kunci jawaban & hasil kerja |
 
 [← Daftar ERD](README.md)
