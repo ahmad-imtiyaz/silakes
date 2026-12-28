@@ -1,0 +1,324 @@
+# 12 — U-05B Manajemen Keuangan lanjutan (Tahap 2)
+
+> Langkah 16. Acuan: dokumen Bu Arum (bagian **U-05B Manajemen Keuangan**: paragraf pembuka, tabel 7 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-01/U-05A/U-05C ke U-05B**; uji penerimaan **U-05**), `AGENT.md` §5.5 (U-05B), rancangan Tahap 1 `06-u05b-tagihan-u03-laporan.md`, rancangan logistik `11-u05c-logistik.md`.
+> Status: **empat keputusan dijawab user 28 Des 2026** (✅); rancangan utuh menunggu persetujuan user. Keputusan: komponen tagihan = **per jenis layanan**; petugas unit = peran **Unit Pemakai** yang sudah ada; realisasi anggaran = **saat dibayar**; tagihan pemasok latihan = **tagihan tiruan di aplikasi**.
+> Pembangunan: belum dimulai. Berikutnya 16-2 backend inti.
+
+## Gambaran singkat
+
+Tahap 1 sudah membuat sisi **pendapatan**: layanan selesai → tagihan → kasir → kuitansi → rekap kas. Langkah ini melengkapi sisi **pengeluaran dan pengendalian**: rumah sakit fiktif punya **anggaran** per pusat biaya, **membayar pemasok** untuk barang dari logistik, **menghitung biaya per layanan**, lalu **mencocokkan** semua angka dalam rekonsiliasi dan laporan.
+
+Inti pelajarannya (kalimat pembuka Bu Arum): mahasiswa **membedakan tarif yang ditagihkan kepada pasien dari biaya yang dikeluarkan rumah sakit**. Contohnya di paket data: biaya pemeriksaan darah lengkap ternyata Rp100.000 per pemeriksaan, sedangkan tarifnya Rp90.000.
+
+**Analogi:** anggaran itu seperti **uang saku bulanan yang sudah disetujui orang tua** (pagu). Saat kamu memesan barang online, uangnya belum keluar tetapi sudah "terikat" (komitmen). Saat kamu membayar, baru benar-benar terpakai (realisasi). Sisa = uang saku − yang terikat − yang terpakai.
+
+## Pencocokan dengan teks dokumen Bu Arum
+
+| Teks Bu Arum | Di SILAKES | Catatan |
+|---|---|---|
+| "Mahasiswa berlatih menyusun anggaran, mencatat penerimaan dan belanja, serta membedakan tarif yang ditagihkan kepada pasien dari biaya yang dikeluarkan rumah sakit." | Anggaran (baru), penerimaan (Tahap 1: kasir), belanja (baru: tagihan & pembayaran pemasok), **lembar biaya dengan perbandingan tarif** (baru) | — |
+| **Akun, pusat biaya, dan tarif**: "Catat kode akun, unit atau pusat biaya, jenis penjamin, dan tarif layanan menurut periode berlaku. Simpan nilai tarif pada waktu transaksi." · Keluaran: "Daftar akun, pusat biaya, dan tarif." | **Baru:** daftar **akun** (kode, nama, jenis: kas, piutang, utang, pendapatan, belanja/beban) dan **pusat biaya** (kode, nama, jenis, unit layanan terkait). Akun dipasangkan ke jenis layanan (akun pendapatan) dan barang (akun belanja); pusat biaya dipasangkan ke jenis layanan dan lokasi stok. **Sudah ada (Tahap 1):** tarif per jenis layanan, **penjamin**, kelas, dan **periode berlaku**; harga dibekukan saat layanan dicatat | Menu baru "Akun, Pusat Biaya & Tarif" dengan tiga tab; tab Tarif memakai daftar & formulir tarif Tahap 1 |
+| **Rencana anggaran**: "Isi usulan per unit dan periode, volume, harga satuan, sumber dana, serta persetujuan. Tampilkan pagu, komitmen pesanan, realisasi, dan sisa." · Keluaran: "Anggaran dan ringkasan realisasi." | **Usulan anggaran** per **pusat biaya** dan **tahun anggaran**; tiap baris: akun belanja, uraian, **volume**, satuan, **harga satuan**, jumlah (= volume × harga), **sumber dana** → ajukan → **persetujuan**. Ringkasan per pusat biaya & akun: **pagu** (baris disetujui), **komitmen pesanan** (pesanan logistik yang belum dibayar), **realisasi** (tagihan pemasok yang sudah dibayar), **sisa** | ✅ Keputusan 2 (Unit Pemakai), ✅ Keputusan 3 (realisasi saat dibayar). Cara pesanan dibebankan ke anggaran: lihat *Aturan perhitungan* |
+| **Tagihan layanan**: "Tarik layanan yang selesai dari U-01. Hitung tagihan per kunjungan, pisahkan komponen bila diperlukan, dan catat koreksi melalui transaksi yang dapat dilacak." · Keluaran: "Rincian tagihan dan piutang simulasi." | **Sudah ada (Tahap 1):** tarik layanan selesai, satu tagihan per kunjungan. **Dilengkapi:** (1) rincian dikelompokkan **per jenis layanan** dengan subtotal (layar, kuitansi, cetak); (2) **koreksi rincian tagihan** untuk tagihan yang sudah final: baris koreksi bernomor dengan alasan dan persetujuan, rincian lama tetap tersimpan; (3) **daftar piutang** (sisa tagihan pasien + jaminan penjamin) dengan umur piutang | ✅ Keputusan 1. Tiga hal ini belum ada di Tahap 1 (Tahap 1 hanya punya koreksi **pembayaran**); disebut di sini supaya menu ini benar-benar lengkap |
+| **Kasir dan penerimaan**: "Catat pembayaran tunai atau non-tunai simulasi, pembayaran sebagian, saldo terutang, dan koreksi berotorisasi. Buat kuitansi dan rekap kas." · Keluaran: "Kuitansi dan ringkasan penerimaan." | **Sudah ada (Tahap 1)**: tunai/non-tunai/dijamin penjamin, bayar sebagian, sisa, koreksi baris negatif dengan persetujuan, kuitansi, rekap kas | Tidak diubah, kecuali koreksi pembayaran kini juga bisa disetujui **Pemberi Persetujuan** (lihat *Peran*) |
+| **Belanja dan utang pemasok**: "Cocokkan pesanan dan penerimaan dari logistik dengan tagihan pemasok. Catat utang, persetujuan pembayaran, dan bukti transaksi." · Keluaran: "Register belanja, utang, dan jatuh tempo." | **Tagihan pemasok** dicatat per pesanan logistik (no. tagihan pemasok, tanggal, **jatuh tempo**, baris jumlah × harga) → **pencocokan tiga arah** per baris: pesanan (harga, jumlah) vs penerimaan (jumlah lolos) vs tagihan → bila cocok diajukan → **persetujuan pembayaran** → **pembayaran** dengan **bukti kas keluar** (`BKK-`). Register: tagihan & statusnya, **utang** (belum dibayar) dengan **jatuh tempo**, **belanja** (sudah dibayar) | ✅ Keputusan 4: tagihan pemasok masuk (tiruan) dari paket data |
+| **Biaya layanan dan unit**: "Catat biaya langsung, biaya bersama, dasar alokasi, periode, serta volume layanan. Hitung biaya per layanan dari total biaya yang relevan dibagi volumenya." · Keluaran: "Lembar biaya dan perbandingan tarif." | **Lembar biaya** per layanan, pusat biaya, dan periode (bulan): baris **biaya langsung**, baris **biaya bersama** dengan **dasar alokasi** (nama dasar, nilai unit ini, total) → alokasi, **volume layanan** (diambil dari U-01 atau diisi untuk kasus latihan) → **biaya per layanan = (biaya langsung + alokasi biaya bersama) ÷ volume**, dibandingkan dengan **tarif** yang berlaku | Biaya pemakaian barang bisa ditarik dari logistik (aliran U-05C → U-05B) |
+| **Rekonsiliasi dan laporan**: "Cocokkan kasir, tagihan, dan pembayaran serta periksa transaksi ganda atau kosong. Sajikan anggaran terhadap realisasi, kas, piutang, dan biaya per unit." · Keluaran: "Laporan realisasi dan rekonsiliasi." | **Rekonsiliasi** per periode: total tagihan vs pembayaran vs kas kasir, saldo per kunjungan, dan pemeriksaan otomatis (**pembayaran ganda**, **tagihan kosong/Rp0**, layanan selesai yang belum ditagih, kelebihan bayar, ketidakcocokan jumlah). Hasilnya bisa difinalisasi sebagai **berita rekonsiliasi** (`REK-`). **Laporan**: realisasi anggaran, kas (masuk dari kasir, keluar ke pemasok), piutang, biaya per unit; cetak & ekspor | — |
+| **Peran**: "Petugas unit, kasir, pengadaan, bagian keuangan, dan pejabat pemberi persetujuan." | Lihat *Peran dan hak akses* | ✅ Keputusan 2 |
+| **Bukti praktik**: "Dengan biaya langsung Rp8 juta dan alokasi biaya bersama Rp2 juta untuk 100 layanan pada periode yang sama, biaya latihan menjadi Rp100.000 per layanan. Cocokkan tagihan, pembayaran, dan saldo kunjungan." | Kasus biaya latihan di paket data (pemeriksaan darah lengkap) → lembar biaya **Rp100.000**; tabel **saldo per kunjungan** di rekonsiliasi (tagihan, dibayar, sisa) | Dijadikan test |
+| **U-01 ke U-05B**: "Layanan yang tercatat selesai menjadi rincian tagihan sesuai tarif yang berlaku." | Sudah ada (Tahap 1) | — |
+| **U-05A ke U-05B**: "Rekap lembur atau biaya tenaga yang disetujui menjadi bahan perhitungan biaya dan pembebanan unit." | Lembar biaya menyediakan jenis sumber baris **"lembur disetujui (U-05A)"**; tombol tariknya dibuat saat U-05A dibangun. Sampai saat itu biaya tenaga diisi manual | U-05A belum dibangun (urutan Tahap 2) |
+| **U-05C ke U-05B**: "Pesanan, penerimaan, dan tagihan terkait untuk pencocokan belanja. Catatan pemakaian mendukung perhitungan biaya unit." | Tagihan pemasok menunjuk **nomor pesanan** dan dicocokkan dengan **penerimaan** per **kode barang**; lembar biaya bisa **menarik nilai pemakaian barang** unit dari kartu stok (nomor `PKI-` tercatat sebagai rujukan) | — |
+| **Uji penerimaan U-05**: "Tagihan cocok dengan transaksi." | Test: tagihan = layanan × tarif (Tahap 1) **+** koreksi rincian; rekonsiliasi tanpa temuan setelah pembayaran ganda dikoreksi; tagihan pemasok = pesanan = penerimaan | — |
+| **Pengembangan**: "Jurnal berpasangan, buku besar, laporan keuangan, penggajian, dan pengelolaan klaim dalam simulasi." | **Tidak dibuat** (Tahap 3). Akun hanya dipakai untuk mengelompokkan angka, bukan jurnal | — |
+
+## Peran dan hak akses
+
+| Peran simulasi | Yang boleh dilakukan di U-05B lanjutan |
+|---|---|
+| **Bagian Keuangan** `finance_officer` (sudah ada) | Ubah akun, pusat biaya, dan tarif; susun usulan anggaran; catat & cocokkan tagihan pemasok, ajukan pembayaran, kembalikan tagihan ke pemasok, catat pembayaran (BKK); susun & finalisasi lembar biaya; rekonsiliasi & laporan |
+| **Unit Pemakai** `requesting_unit` (sudah ada, U-05C) | **Usulan anggaran** untuk pusat biaya unitnya (dipilih di formulir); melihat ringkasan realisasi |
+| **Kasir** `cashier` (sudah ada) | Tagihan & kasir (Tahap 1); **ajukan koreksi rincian tagihan**; melihat daftar piutang dan rekonsiliasi |
+| **Petugas Pengadaan** `procurement` (sudah ada) | **Melihat** ringkasan anggaran (sisa sebelum memesan) dan register tagihan pemasok (menindaklanjuti tagihan yang dikembalikan ke pemasok) |
+| **Pemberi Persetujuan** `approver` (sudah ada) | Setujui/tolak **anggaran**, **pembayaran tagihan pemasok**, dan **koreksi rincian tagihan**; juga boleh menyetujui **koreksi pembayaran** kasir |
+| **Pimpinan** `executive` (sudah ada) | Tetap menyetujui koreksi pembayaran (Tahap 1). Tidak ada akses baru (Pimpinan tidak disebut di peran U-05B) |
+| Dosen pengampu | Membaca semua halaman |
+
+**✅ Keputusan 2 — petugas unit (user, 28 Des 2026): pakai Unit Pemakai.** Petugas unit yang meminta barang di logistik juga mengusulkan anggaran unitnya, jadi tidak ada peran baru yang harus dibagi dosen.
+
+**Pemisahan tugas** (pola yang sama dengan U-05C): yang mencatat tidak menyetujui transaksinya sendiri. Usulan anggaran, tagihan pemasok, dan koreksi rincian tagihan disetujui **Pemberi Persetujuan**.
+
+**Tafsiran (bukan fitur baru; bisa dikoreksi):** Tahap 1 memberi persetujuan koreksi pembayaran kepada **Pimpinan**, karena saat itu belum ada peran Pemberi Persetujuan. Karena teks U-05B menyebut "pejabat pemberi persetujuan", **Pemberi Persetujuan** juga diberi izin itu. Pimpinan tetap bisa, jadi sesi lama tidak berubah.
+
+## Aturan perhitungan
+
+- **Tahun anggaran** = tahun kalender. Satu usulan anggaran = satu pusat biaya + satu tahun. Boleh ada beberapa usulan untuk pasangan yang sama (mis. anggaran tambahan); **pagu** = jumlah semua baris yang **disetujui**. Usulan yang sudah disetujui tidak bisa diubah lagi; perubahan dilakukan lewat usulan baru.
+- **Pesanan dibebankan ke anggaran secara otomatis** (tafsiran, tanpa mengubah layar logistik): pusat biaya = pusat biaya **gudang tujuan** pesanan (Gudang Farmasi → Instalasi Farmasi, Gudang Umum → Bagian Umum); akun = **akun belanja barang** (menurut kategori: obat, BMHP, barang umum); tahun = tahun tanggal pesanan. Daftar nomor pesanan tampil di ringkasan, jadi asal angkanya bisa ditelusuri.
+- **Komitmen pesanan** per baris pesanan = nilai yang dipesan (jumlah × harga; untuk pesanan yang **ditutup** hanya jumlah yang diterima) − nilai yang sudah **dibayar**. Pesanan dibatalkan tidak dihitung.
+- **✅ Keputusan 3 — realisasi (user, 28 Des 2026): saat dibayar.** Realisasi = jumlah baris tagihan pemasok yang **sudah dibayar** (punya bukti kas keluar `BKK-`) pada tahun itu.
+- **Sisa anggaran** = pagu − komitmen − realisasi. Bila negatif, ditandai **melebihi pagu** (hanya peringatan; pesanan tidak diblokir).
+- **Pencocokan tagihan pemasok** (per baris tagihan, terhadap baris pesanan yang sama):
+  - **C-1 Harga** = harga satuan di pesanan.
+  - **C-2 Jumlah** ≤ jumlah lolos yang sudah diterima − jumlah yang sudah ditagih di tagihan lain (yang tidak dikembalikan).
+  - **C-3 Pemasok** tagihan = pemasok pesanan (dipaksa oleh formulir).
+  - Tagihan **cocok** bila semua baris lolos. Hanya tagihan cocok yang bisa diajukan untuk dibayar. Tagihan tidak cocok **dikembalikan ke pemasok** dengan alasan; pemasok fiktif dianggap mengirim tagihan perbaikan yang dicatat sebagai tagihan baru.
+- **Utang pemasok** = tagihan yang sudah dicatat dan belum dibayar (tidak termasuk yang dikembalikan). **Jatuh tempo** dari tagihan; lewat jatuh tempo ditandai merah.
+- **Pembayaran pemasok** sekali lunas per tagihan (jumlah = total tagihan), dengan nomor **BKK-** dan rujukan transfer fiktif.
+- **✅ Keputusan 1 — komponen tagihan (user, 28 Des 2026): per jenis layanan.** Rincian tagihan dikelompokkan menurut kategori jenis layanan (pendaftaran, konsultasi, tindakan/IGD, penunjang, kamar, administrasi) dengan subtotal. Hanya tampilan; data dan total tidak berubah.
+- **Koreksi rincian tagihan**: hanya untuk tagihan **final** (termasuk yang sudah dibayar sebagian atau lunas). Berupa baris bernilai + atau − (mis. jumlah hari kamar salah) dengan alasan → disetujui → total tagihan = jumlah rincian + jumlah koreksi disetujui. Bila setelah koreksi yang dibayar melebihi total, tagihan ditandai **kelebihan bayar** dan kasir mengoreksi pembayaran lewat alur Tahap 1.
+- **Piutang simulasi** per tagihan final: **piutang pasien** = sisa tagihan (total − dibayar) bila > 0; **piutang penjamin** = pembayaran metode "dijamin penjamin" (uangnya belum diterima rumah sakit; penagihan klaim = Pengembangan). Umur piutang dihitung dari tanggal tagihan final: 0–30, 31–60, > 60 hari.
+- **Lembar biaya**:
+  - biaya langsung = jumlah baris langsung;
+  - alokasi tiap baris biaya bersama = biaya bersama × nilai dasar unit ini ÷ total dasar (dibulatkan ke rupiah);
+  - **biaya per layanan = (biaya langsung + jumlah alokasi) ÷ volume**;
+  - **perbandingan tarif** = tarif berlaku (penjamin umum) − biaya per layanan, dalam rupiah dan persen.
+
+  Contoh bukti praktik: (8.000.000 + 2.000.000) ÷ 100 = **Rp100.000** (dijadikan test). Kasus di paket data: alokasi listrik, air & kebersihan Rp10.000.000 × 20 m² ÷ 100 m² = Rp2.000.000.
+- **Volume layanan** di lembar biaya: tombol **"Ambil dari U-01"** menghitung layanan jenis itu yang **selesai** pada periode tersebut, atau diisi manual (mis. angka kasus latihan) dengan keterangan sumber.
+- **Tarik pemakaian dari logistik**: nilai pemakaian barang di lokasi milik pusat biaya pada periode itu (jumlah × harga bets) menjadi satu baris biaya langsung, dengan rujukan jumlah transaksi `PKI-`.
+- **Rekonsiliasi** per periode (rentang tanggal):
+  - **R-1 Pembayaran ganda**: dua pembayaran atau lebih pada tagihan yang sama dengan jumlah dan metode sama dalam selang ≤ 10 menit, dan belum dikoreksi.
+  - **R-2 Tagihan kosong**: tagihan tanpa rincian atau bertotal Rp0.
+  - **R-3 Layanan selesai belum ditagih**: kunjungan selesai yang punya layanan selesai tetapi belum masuk tagihan.
+  - **R-4 Kelebihan bayar**: dibayar > total tagihan.
+  - **R-5 Jumlah tidak cocok**: kolom "sudah dibayar" ≠ jumlah baris pembayaran (pemeriksaan keutuhan data).
+  - **R-6 Kas kasir**: jumlah penerimaan per hari di rekap kas = jumlah kuitansi hari itu.
+
+  Ditampilkan juga **saldo per kunjungan** (no. kunjungan, total tagihan, dibayar, sisa) untuk bukti praktik.
+
+## Tabel baru dan kolom tambahan
+
+> Semua tabel punya `sim_workspace_id` (tidak digambar), ikut diarsipkan dan di-reset. Transaksi juga menyimpan `sim_facility_id`. Status/jenis disimpan sebagai string + enum PHP. Nomor dibuat `SimNumberGenerator` per workspace.
+
+```mermaid
+erDiagram
+    sim_accounts ||--o{ sim_service_types : "akun pendapatan"
+    sim_accounts ||--o{ sim_items : "akun belanja"
+    sim_cost_centers ||--o{ sim_service_types : "pusat biaya layanan"
+    sim_cost_centers ||--o{ sim_stock_locations : "pusat biaya lokasi"
+    sim_cost_centers ||--o{ sim_budgets : ""
+    sim_budgets ||--|{ sim_budget_lines : ""
+    sim_accounts ||--o{ sim_budget_lines : ""
+    sim_suppliers ||--o{ sim_supplier_invoices : ""
+    sim_purchase_orders ||--o{ sim_supplier_invoices : "dicocokkan"
+    sim_supplier_invoices ||--|{ sim_supplier_invoice_lines : ""
+    sim_purchase_order_lines ||--o{ sim_supplier_invoice_lines : ""
+    sim_supplier_invoices ||--o| sim_supplier_payments : "dibayar"
+    sim_cost_centers ||--o{ sim_cost_sheets : ""
+    sim_service_types ||--o{ sim_cost_sheets : ""
+    sim_cost_sheets ||--|{ sim_cost_sheet_lines : ""
+    sim_bills ||--o{ sim_bill_adjustments : "koreksi rincian"
+    sim_bill_items ||--o{ sim_bill_adjustments : ""
+
+    sim_accounts {
+        string code UK "5.1.02"
+        string name "Belanja BMHP"
+        enum type "cash | receivable | payable | revenue | expense"
+        bool is_active
+        softDeletes deleted_at
+    }
+    sim_cost_centers {
+        string code UK "PB-07"
+        string name "Instalasi Farmasi"
+        enum type "revenue | support | administrative"
+        bigint sim_service_unit_id FK "nullable"
+        bool is_active
+        softDeletes deleted_at
+    }
+    sim_budgets {
+        string budget_number UK "ANG-0001"
+        bigint sim_cost_center_id FK
+        int fiscal_year "2027"
+        enum status "draft | submitted | approved | rejected"
+        bigint proposed_by FK "users"
+        string proposer_sim_role
+        datetime submitted_at
+        bigint decided_by FK "users"
+        datetime decided_at
+        text decision_note
+        text notes
+    }
+    sim_budget_lines {
+        bigint sim_budget_id FK
+        bigint sim_account_id FK "akun belanja"
+        string description "uraian kegiatan/belanja"
+        decimal volume
+        string unit "bulan, paket, rim"
+        decimal unit_price
+        decimal amount "volume x harga"
+        enum funding_source "service_revenue | government_subsidy | grant"
+    }
+    sim_supplier_invoices {
+        string invoice_number UK "TPM-0001 (register)"
+        string supplier_invoice_number "nomor dari pemasok fiktif"
+        bigint sim_supplier_id FK
+        bigint sim_purchase_order_id FK
+        date invoice_date
+        date due_date
+        decimal total_amount
+        enum status "recorded | submitted | approved | returned | paid"
+        bigint recorded_by FK
+        datetime submitted_at
+        bigint decided_by FK
+        datetime decided_at
+        text decision_note
+        text return_reason
+    }
+    sim_supplier_invoice_lines {
+        bigint sim_supplier_invoice_id FK
+        bigint sim_purchase_order_line_id FK
+        int quantity "satuan dasar"
+        decimal unit_price
+        decimal amount
+    }
+    sim_supplier_payments {
+        string payment_number UK "BKK-0001"
+        bigint sim_supplier_invoice_id FK,UK
+        decimal amount
+        enum method "transfer | cash"
+        string reference "no. transfer fiktif"
+        datetime paid_at
+        bigint paid_by FK
+    }
+    sim_cost_sheets {
+        string sheet_number UK "LBY-0001"
+        bigint sim_cost_center_id FK
+        bigint sim_service_type_id FK
+        date period_start
+        date period_end
+        int volume
+        enum volume_source "services | manual"
+        string volume_note
+        decimal tariff_amount "dibekukan saat final"
+        enum status "draft | final"
+        bigint prepared_by FK
+        datetime finalized_at
+    }
+    sim_cost_sheet_lines {
+        bigint sim_cost_sheet_id FK
+        enum kind "direct | shared"
+        bigint sim_account_id FK "nullable"
+        string description
+        decimal amount "langsung: nilai; bersama: total biaya bersama"
+        string allocation_base "bersama: mis. luas ruangan (m2)"
+        decimal base_value "bersama: nilai unit ini"
+        decimal base_total "bersama: total dasar"
+        decimal allocated_amount "langsung = amount"
+        enum source "manual | stock_usage | overtime"
+        json source_meta "rujukan PKI-, periode"
+    }
+    sim_bill_adjustments {
+        string adjustment_number UK "KTG-0001"
+        bigint sim_bill_id FK
+        bigint sim_bill_item_id FK "nullable"
+        string description
+        decimal amount "+ atau -"
+        text reason
+        enum status "requested | approved | rejected"
+        bigint requested_by FK
+        string requester_sim_role
+        bigint decided_by FK
+        string decider_sim_role
+        datetime decided_at
+        text decision_note
+    }
+    sim_reconciliations {
+        string reconciliation_number UK "REK-0001"
+        date period_start
+        date period_end
+        json summary "total tagihan, pembayaran, kas, piutang"
+        json findings "hasil R-1 sampai R-6 saat final"
+        text notes
+        bigint prepared_by FK
+        datetime finalized_at
+    }
+```
+
+**Kolom tambahan di tabel yang sudah ada** (semua boleh kosong):
+
+| Tabel | Kolom | Untuk apa |
+|---|---|---|
+| `sim_service_types` | `sim_account_id` | Akun pendapatan layanan (laporan penerimaan per akun) |
+| `sim_service_types` | `sim_cost_center_id` | Pusat biaya yang menghasilkan layanan (saran di lembar biaya) |
+| `sim_items` | `sim_account_id` | Akun belanja barang (pembebanan pesanan ke anggaran) |
+| `sim_stock_locations` | `sim_cost_center_id` | Pusat biaya lokasi (gudang untuk anggaran, unit untuk tarik pemakaian) |
+
+**Beda dengan rencana kasar di `AGENT.md` §5.5:** di sana tertulis `sim_cost_entries (direct|shared, allocation_base, period)`. Di rancangan ini isinya sama, tetapi disimpan sebagai **baris lembar biaya** (`sim_cost_sheet_lines`) di bawah lembar biaya per layanan dan periode. Dengan begitu satu lembar = satu perhitungan yang bisa dicetak dan dinilai, seperti keluaran "lembar biaya" di teks. `sim_bill_adjustments`, `sim_supplier_invoice_lines`, `sim_supplier_payments`, `sim_cost_sheets`, dan `sim_reconciliations` adalah tabel tambahan untuk koreksi rincian, pencocokan per baris, bukti kas keluar, lembar biaya, dan berita rekonsiliasi.
+
+## Paket data (RSU Sehat Bersama)
+
+- **Akun (±16)**: Kas, Bank, Piutang pasien, Piutang penjamin, Utang pemasok; Pendapatan jasa rawat jalan, IGD, penunjang, rawat inap, administrasi; Belanja obat, Belanja BMHP, Belanja barang umum; Beban pegawai, Beban listrik, air & kebersihan, Beban pemeliharaan alat. Kode sederhana bergaya 1.1.01, 4.1.01, 5.1.02 (fiktif, bukan bagan akun resmi).
+- **Pusat biaya (12)**: Poli Umum, Poli Anak, Poli Penyakit Dalam, IGD, Laboratorium, Radiologi, **Instalasi Farmasi** (termasuk Gudang Farmasi), Rawat Inap, Rekam Medis, **Bagian Umum** (termasuk Gudang Umum), Keuangan & Kasir, Direksi & Administrasi Umum. Jenis: pusat pendapatan, penunjang, administrasi.
+- **Pemasangan**: setiap jenis layanan → akun pendapatan (+ pusat biaya bila jelas); setiap barang → akun belanja menurut kategori; setiap lokasi stok → pusat biaya (Area Karantina tidak).
+- **Anggaran disetujui** tahun berjalan (plus tahun sebelumnya bila riwayat paket melewati pergantian tahun):
+  - `ANG-0001` Instalasi Farmasi: Belanja obat 12 bulan × Rp1.500.000 = Rp18.000.000; Belanja BMHP 12 bulan × Rp1.000.000 = **Rp12.000.000**;
+  - `ANG-0002` Bagian Umum: Belanja barang umum 12 bulan × Rp600.000 = Rp7.200.000.
+
+  Pesanan awal logistik langsung tampil sebagai **komitmen**: `PO-0001` Rp930.000 (BMHP, Instalasi Farmasi), `PO-0002` Rp550.000 (barang umum, Bagian Umum).
+- **Tagihan pemasok masuk (tiruan)** (`supplier_invoices`, ✅ Keputusan 4; tampil di menu Belanja & Utang Pemasok, seperti pemberitahuan penarikan di logistik):
+  1. CV Alkes Nusantara Fiktif untuk `PO-0001`: kasa 100 × **Rp8.000** (harga pesanan Rp7.500) + spuit 100 × Rp1.800, jatuh tempo 30 hari → **jebakan `invoice_price_mismatch`**. Diharapkan: tidak cocok (C-1) → dikembalikan ke pemasok, tidak dibayar.
+  2. Toko Alat Tulis Simulasi untuk `PO-0002`: HVS 10 rim × Rp55.000 = Rp550.000 → **cocok** setelah barangnya diterima → ajukan → setujui → bayar (`BKK-0001`) → realisasi Bagian Umum Rp550.000.
+- **Riwayat tagihan dengan jebakan `duplicate_payment`**: kunjungan riwayat 4 hari lalu pasien **SIM-000014** (Umum, Poli Umum, REG + KONS-UMUM = Rp100.000), tagihan final, dibayar tunai **dua kali** Rp100.000 berselang 2 menit (dua kuitansi). Diharapkan: muncul di rekonsiliasi (R-1, R-4), lalu satu pembayaran dikoreksi dengan persetujuan.
+- **Kasus biaya latihan** (`cost_case`, tampil di menu Biaya Layanan & Unit): pemeriksaan darah lengkap (`LAB-DL`), pusat biaya Laboratorium, bulan lalu; biaya langsung reagen & BMHP laboratorium Rp5.000.000 + jasa petugas laboratorium Rp3.000.000; biaya bersama listrik, air & kebersihan Rp10.000.000 dengan dasar luas ruangan (Laboratorium 20 m² dari 100 m²); volume **100** pemeriksaan; tarif Rp90.000.
+- **Hasil yang diharapkan** (`expected_results['U-05B']`, ditambahkan ke yang sudah ada): biaya per layanan kasus latihan **Rp100.000** (selisih tarif −Rp10.000); pembayaran ganda SIM-000014 dikoreksi sehingga saldo kunjungan Rp0; tagihan pemasok `PO-0001` dikembalikan dan tidak dibayar; tagihan `PO-0002` dibayar Rp550.000; ringkasan awal Instalasi Farmasi BMHP: pagu Rp12.000.000, komitmen Rp930.000. Disandingkan di **kunci jawaban dosen**.
+
+## Tambahan di luar teks (disebut terang-terangan)
+
+| Tambahan | Alasan |
+|---|---|
+| **Tagihan pemasok masuk (tiruan)** di aplikasi (✅ Keputusan 4) | Supaya pencocokan tagihan bisa dilatih tanpa lembar terpisah, dan jebakan harga terlihat di aplikasi |
+| **Kasus biaya latihan** ditampilkan di menu Biaya | Angka bukti praktik (Rp8 juta, Rp2 juta, 100 layanan) tersedia di aplikasi |
+| **Tagihan dikembalikan ke pemasok** (status `returned`) | Tindak lanjut tagihan yang tidak cocok; teks hanya meminta pencocokan |
+| **Berita rekonsiliasi** bernomor (`REK-`) yang difinalisasi | Keluaran "laporan rekonsiliasi" tersimpan dan tidak berubah lagi, seperti laporan final U-03 |
+| Peringatan **melebihi pagu** | Bantuan baca; pesanan tidak diblokir |
+| Kartu **Hasil kerja**: "Anggaran disetujui (U-05B)", "Tagihan pemasok dibayar (U-05B)", "Lembar biaya final (U-05B)", "Rekonsiliasi final (U-05B)" | Pola yang sama dengan unit lain |
+
+## Halaman
+
+Grup menu **Keuangan (U-05B)** di ruang simulasi, urutannya mengikuti tabel fitur Bu Arum:
+
+| Menu | Isi | Bisa mengubah |
+|---|---|---|
+| **Akun, Pusat Biaya & Tarif** (`keuangan/akun`, baru) | Tab Akun, Pusat biaya (+ pemasangan ke layanan, barang, lokasi), Tarif (daftar & formulir Tahap 1) | Bagian Keuangan |
+| **Rencana Anggaran** (`keuangan/anggaran`, baru) | Ringkasan per tahun: pagu, komitmen (dengan nomor pesanan), realisasi (dengan nomor BKK), sisa; daftar usulan; detail usulan (baris volume × harga, sumber dana, ajukan, setujui/tolak); cetak usulan & ringkasan realisasi | Unit Pemakai & Bagian Keuangan (usulan), Pemberi Persetujuan |
+| **Tagihan & Kasir** (`keuangan/tagihan`, sudah ada) | + rincian per jenis layanan dengan subtotal; + **koreksi rincian tagihan** (`KTG-`); + tab **Piutang** (pasien & penjamin, umur piutang, cetak) | Kasir (ajukan koreksi), Pemberi Persetujuan |
+| **Rekap Kas** (`keuangan/rekap-kas`, sudah ada) | Tidak berubah | — |
+| **Belanja & Utang Pemasok** (`keuangan/belanja`, baru) | Tagihan pemasok masuk (tiruan); register tagihan; tab **Utang & jatuh tempo**; tab **Belanja** (sudah dibayar); detail tagihan dengan tabel pencocokan pesanan vs penerimaan vs tagihan; cetak bukti kas keluar & register | Bagian Keuangan, Pemberi Persetujuan |
+| **Biaya Layanan & Unit** (`keuangan/biaya`, baru) | Kasus biaya latihan; daftar lembar biaya; detail: baris langsung & bersama (dasar alokasi), tarik pemakaian logistik, volume dari U-01/manual, biaya per layanan vs tarif; cetak lembar biaya | Bagian Keuangan |
+| **Rekonsiliasi & Laporan** (`keuangan/rekonsiliasi`, baru) | Tab Rekonsiliasi (periode, temuan R-1 sampai R-6, saldo per kunjungan, finalisasi `REK-`), Realisasi anggaran, Kas, Piutang, Biaya per unit; cetak & ekspor `.xlsx`/`.csv` | Bagian Keuangan |
+
+Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DATA SIMULASI – BUKAN DATA PASIEN NYATA`. Jejak aktivitas (log `sim`) untuk usulan & persetujuan anggaran, pencatatan/pengembalian/persetujuan/pembayaran tagihan pemasok, koreksi rincian tagihan, finalisasi lembar biaya, dan finalisasi rekonsiliasi.
+
+## Yang sengaja **tidak** dibuat
+
+- Fitur "Pengembangan": jurnal berpasangan, buku besar, laporan keuangan (neraca, laba rugi), penggajian, pengelolaan klaim JKN/asuransi.
+- Pembayaran tagihan pemasok sebagian atau bertahap (satu tagihan dibayar sekali lunas).
+- Tagihan pemasok tanpa pesanan (mis. listrik); biaya seperti itu dicatat sebagai baris biaya bersama di lembar biaya.
+- Revisi anggaran yang sudah disetujui (diganti usulan tambahan).
+- Pemblokiran pesanan saat anggaran habis (hanya peringatan).
+- Alokasi biaya bertingkat (step-down/double distribution); lembar biaya memakai alokasi langsung per baris.
+- Penarikan lembur dari U-05A (dibuat bersama U-05A).
+- Keuangan Puskesmas (menyusul bersama U-06).
+
+## Uji (Pest) yang harus lolos
+
+- **Bukti praktik**: lembar biaya (8.000.000 + 2.000.000) ÷ 100 = **Rp100.000**; alokasi 10.000.000 × 20 ÷ 100 = 2.000.000; perbandingan dengan tarif Rp90.000 = −Rp10.000.
+- Anggaran: jumlah baris = volume × harga; pagu hanya dari yang disetujui; komitmen dari pesanan gudang (PO-0001 Rp930.000) turun menjadi realisasi setelah tagihan dibayar; pesanan ditutup hanya menghitung yang diterima; sisa = pagu − komitmen − realisasi.
+- Tagihan pemasok: harga beda → tidak cocok (C-1); jumlah melebihi penerimaan atau sudah ditagih → tidak cocok (C-2); hanya tagihan cocok yang bisa diajukan; utang & jatuh tempo; bayar → `BKK-` dan status lunas.
+- Koreksi rincian tagihan: hanya pada tagihan final, wajib alasan, total berubah setelah disetujui, rincian lama tetap; kelebihan bayar terdeteksi.
+- Piutang: sisa pasien dan jaminan penjamin dihitung benar, umur piutang benar.
+- Rekonsiliasi: pembayaran ganda SIM-000014 terdeteksi (R-1, R-4) dan hilang setelah dikoreksi; tagihan Rp0 (R-2); layanan selesai belum ditagih (R-3); saldo per kunjungan = tagihan − pembayaran; angka laporan = angka layar = ekspor.
+- Hak akses: Unit Pemakai hanya mengusulkan anggaran; yang mencatat tidak bisa menyetujui; Pengadaan hanya melihat; peran U-01/U-02/U-03 tidak membuka menu baru; dosen hanya membaca.
+- Isolasi kelompok, arsip, dan reset memulihkan data awal (termasuk tabel baru dan kolom pemasangan).
+
+## Pembagian langkah
+
+| Langkah | Isi |
+|---|---|
+| 16-1 | Rancangan ini |
+| 16-2 | Backend inti: akun & pusat biaya + pemasangan, anggaran & ringkasan realisasi, tagihan pemasok (pencocokan, persetujuan, pembayaran, utang), paket data, test |
+| 16-3 | Tampilan inti: Akun, Pusat Biaya & Tarif; Rencana Anggaran; Belanja & Utang Pemasok (+ cetak) |
+| 16-4 | Backend lanjutan: komponen & koreksi rincian tagihan, piutang, lembar biaya (tarik pemakaian & volume U-01), rekonsiliasi & laporan, jebakan pembayaran ganda |
+| 16-5 | Tampilan lanjutan + kunci jawaban dosen + hasil kerja |
+
+[← Daftar ERD](README.md)
