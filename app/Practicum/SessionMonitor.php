@@ -227,6 +227,16 @@ final class SessionMonitor
             ])->all());
     }
 
+    /** Jam saja bila hari ini, tanggal + jam bila hari lain. */
+    public static function clock(?CarbonInterface $time): string
+    {
+        if ($time === null) {
+            return '–';
+        }
+
+        return $time->isSameDay(CarbonImmutable::now()) ? $time->format('H:i') : $time->translatedFormat('d M H:i');
+    }
+
     public static function groupName(SimWorkspace $workspace): string
     {
         return match (true) {
@@ -278,8 +288,8 @@ final class SessionMonitor
         } else {
             if ($idle) {
                 $attention[] = $last === null
-                    ? 'Belum ada tindakan sejak '.$idleSince->format('H:i')
-                    : 'Tidak ada tindakan sejak '.$idleSince->format('H:i');
+                    ? 'Belum ada tindakan sejak '.self::clock($idleSince)
+                    : 'Tidak ada tindakan sejak '.self::clock($idleSince);
             }
             if ($live && $stepsTotal > 0 && $stepsDone === 0 && $reference->lte($this->now->subMinutes(self::NO_STEP_MINUTES))) {
                 $attention[] = 'Belum ada langkah yang dicentang';

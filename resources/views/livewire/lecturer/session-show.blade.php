@@ -15,6 +15,7 @@
                 <flux:button variant="danger" icon="stop-circle" x-on:click="$flux.modal('close-session').show()">Tutup sesi</flux:button>
             @endif
             @if ($this->workspaces->isNotEmpty())
+                <flux:button icon="signal" :href="route('lecturer.monitor.show', $session)" wire:navigate>Pantau langsung</flux:button>
                 <flux:button icon="clipboard-document-check" :href="route('lecturer.grading.index', ['sesi' => $session->id, 'status' => 'semua'])" wire:navigate>Penilaian</flux:button>
             @endif
         </x-slot:actions>
@@ -89,7 +90,7 @@
                             @endif
                         </div>
                         <div class="flex gap-2">
-                            <flux:button size="sm" variant="ghost" icon="eye" :href="route('sim.home', $workspace)">Pantau</flux:button>
+                            <flux:button size="sm" variant="ghost" icon="eye" :href="route('sim.home', $workspace)">Buka ruang</flux:button>
                             @if (in_array($status, [\App\Enums\SessionStatus::Ready, \App\Enums\SessionStatus::Running], true))
                                 <flux:button size="sm" variant="ghost" icon="arrow-path" wire:click="confirmReset({{ $workspace->id }})">Reset</flux:button>
                             @endif

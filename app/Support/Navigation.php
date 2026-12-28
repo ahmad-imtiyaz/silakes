@@ -27,6 +27,7 @@ final class Navigation
                 ['label' => 'Beranda', 'route' => 'lecturer.home', 'icon' => 'home', 'active' => 'lecturer.home'],
                 ['label' => 'Kelas', 'route' => 'lecturer.classes.index', 'icon' => 'user-group', 'active' => 'lecturer.classes.*'],
                 ['label' => 'Sesi Praktikum', 'route' => 'lecturer.sessions.index', 'icon' => 'calendar-days', 'active' => 'lecturer.sessions.*'],
+                ['label' => 'Pantau Sesi', 'route' => 'lecturer.monitor.index', 'icon' => 'signal', 'active' => 'lecturer.monitor.*'],
                 ['label' => 'Skenario', 'route' => 'lecturer.scenarios.index', 'icon' => 'document-text', 'active' => 'lecturer.scenarios.*'],
                 ['label' => 'Templat Rubrik', 'route' => 'lecturer.rubrics.index', 'icon' => 'clipboard-document-list', 'active' => 'lecturer.rubrics.*'],
                 ['label' => 'Penilaian', 'route' => 'lecturer.grading.index', 'icon' => 'clipboard-document-check', 'active' => 'lecturer.grading.*'],

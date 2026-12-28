@@ -1,7 +1,7 @@
 <div>
     <x-ui.welcome-banner role="dosen" :name="auth()->user()->name">
         @if ($stats['running'] > 0)
-            Ada <strong>{{ $stats['running'] }} sesi</strong> yang sedang berjalan. Pantau kelompok dari halaman sesi.
+            Ada <strong>{{ $stats['running'] }} sesi</strong> yang sedang berjalan. <a href="{{ route('lecturer.monitor.index') }}" wire:navigate class="font-semibold underline underline-offset-2">Pantau kelompok sekarang</a>.
         @else
             {{ $upcoming->count() }} sesi praktikum terjadwal untuk kelas Anda.
         @endif

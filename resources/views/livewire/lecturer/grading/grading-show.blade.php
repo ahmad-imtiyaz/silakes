@@ -150,6 +150,21 @@
                 @endif
             </x-ui.card>
 
+            @if ($this->observations->isNotEmpty())
+                <x-ui.card>
+                    <h2 class="text-base font-extrabold text-primary-900">Catatan observasi saat sesi</h2>
+                    <p class="text-xs text-muted">Ditulis dosen di halaman Pantau Sesi; tidak terlihat mahasiswa.</p>
+                    <ul class="mt-3 divide-y divide-line">
+                        @foreach ($this->observations as $obs)
+                            <li class="py-2 text-sm">
+                                <span class="text-xs text-muted">{{ $obs->created_at->format('H:i') }} · {{ $obs->sim_workspace_id ? 'Kelompok ini' : 'Seluruh kelas' }}</span>
+                                <p class="whitespace-pre-line text-ink-2">{{ $obs->note }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                </x-ui.card>
+            @endif
+
             <x-ui.card padding="p-0" class="overflow-hidden">
                 <div class="flex items-center justify-between px-6 pt-5 pb-3">
                     <h2 class="text-base font-extrabold text-primary-900">Jejak aktivitas terbaru</h2>

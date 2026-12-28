@@ -1,6 +1,6 @@
 # 15 · Pantau Sesi Langsung (Langkah 19)
 
-> Status: **rancangan (19-1), keputusan diambil dengan opsi rekomendasi secara otomatis** (arahan user 29 Des 2026: Tahap 2 diselesaikan tanpa bertanya, semua keputusan ditulis di dokumen). Pembangunan: **19-2 backend selesai** (lihat *Catatan pembangunan 19-2*) → 19-3 tampilan.
+> Status: **selesai** (keputusan diambil dengan opsi rekomendasi secara otomatis; arahan user 29 Des 2026: Tahap 2 diselesaikan tanpa bertanya, semua keputusan ditulis di dokumen). 19-1 rancangan, 19-2 backend, 19-3 tampilan (lihat *Catatan pembangunan 19-2* dan *19-3*).
 
 ## Gambaran singkat
 
@@ -102,4 +102,13 @@ Indeks `activity_log_log_name_created_at_index` (`log_name`, `created_at`) ditam
 - **Hasil kerja satu sumber**: `WorkSummary::tally()` (baru) menggabungkan peristiwa alias ke kartunya; dipakai `WorkSummary::outputs()` dan `SessionMonitor::outputs()`, jadi angka pantau = kartu lembar penilaian.
 - **Action** `RecordSessionObservation` (dosen pengampu; sesi siap/berjalan/ditutup; catatan wajib, maks. 2.000 karakter, dirapikan spasinya; kelompok harus milik sesi itu) dan `DeleteSessionObservation` (hanya penulis, sebelum sesi dinilai).
 - **Test** `tests/Feature/Practicum/SessionMonitorTest.php` (6 test): presensi + langkah + status + tanda perhatian + urutan, diam setelah 15 menit dan tanpa langkah setelah 30 menit, hasil kerja = kartu penilaian (termasuk alias), aliran aktivitas + saringan, hanya percobaan setelah reset, kelompok sudah mengumpulkan, aturan observasi, daftar hadir, sesi belum disiapkan.
+
+## Catatan pembangunan 19-3 (tampilan)
+
+- **Menu dosen "Pantau Sesi"** (`/dosen/pantau`, `MonitorIndex`): kartu sesi berjalan dan siap dibuka (sesi berjalan dulu) dengan angka hadir, mengumpulkan, dan perlu perhatian (diperbarui tiap 30 detik bila ada sesi berjalan), plus daftar sesi yang ditutup 7 hari terakhir (*Rekap pantau*). Beranda dosen menautkan ke menu ini saat ada sesi berjalan; halaman kelola sesi mendapat tombol **Pantau langsung**, dan tombol lama "Pantau" per ruang diganti nama menjadi **Buka ruang** (isinya memang membuka ruang simulasi).
+- **Halaman pantau** (`/dosen/sesi/{session}/pantau`, `SessionMonitorPage`): polling `wire:poll.10s` dipasang pada elemen tersembunyi yang hanya dirender saat sesi berjalan dan tidak dijeda (tombol **Jeda pembaruan / Lanjutkan pembaruan**); pita status dengan **hitung mundur** di browser (format `jj:mm:dd`, atau "n hari n jam" bila lebih dari sehari; "lewat …" setelah jam selesai), kode presensi, dan jam pembaruan terakhir; kartu angka utama; kartu kelompok (bingkai kuning bila perlu perhatian; langkah, tindakan terakhir + pelaku + peran, tanda perhatian, anggota dengan jam hadir & peran & jumlah tindakan; tombol *Buka ruang* di tab baru, *Catat observasi*, *Aktivitas* yang menyaring aliran dan menggulir ke sana); progres per langkah; catatan observasi (tambah, hapus milik sendiri); tabel hasil kerja per kelompok; aliran aktivitas dengan saringan kelompok (`?kelompok=`). Jam ditulis tanpa tanggal bila hari ini, dengan tanggal bila hari lain (`SessionMonitor::clock`).
+- **Status sesi**: *Siap* → pesan kesiapan tanpa polling; *Ditutup/Dinilai* → pesan rekap akhir tanpa polling; *Terencana* → arahan menyiapkan sesi.
+- **Lembar penilaian**: kartu **Catatan observasi saat sesi** (catatan kelompok itu + catatan seluruh kelas) di atas jejak aktivitas, hanya tampil bila ada catatan.
+- **Cetak daftar hadir & observasi** (`/dosen/sesi/{session}/pantau/cetak`, `SessionMonitorController`, tata letak `x-print.document` karena bukan data simulasi): identitas sesi, jumlah hadir, tabel mahasiswa (NIM, nama, kelompok, jam hadir / "Tidak hadir", cara presensi, kolom paraf), tabel catatan observasi, tanda tangan dosen pengampu.
+- **Test** `tests/Feature/Ui/SessionMonitorPagesTest.php` (5 test): menu + daftar + tombol di halaman kelola; isi halaman pantau, jeda polling, saringan aliran, diam setelah 20 menit; observasi lewat layar + validasi + lembar penilaian + cetak + hapus; penolakan dosen lain/mahasiswa/laboran; kesiapan & rekap tanpa polling. Dicek di browser pada DB salinan (`silakes_uicheck`, sesi #1, Dosen Demo 1).
 

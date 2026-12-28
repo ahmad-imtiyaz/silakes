@@ -12,6 +12,7 @@ use App\Grading\GradeRecap;
 use App\Grading\RubricCalculator;
 use App\Grading\WorkSummary;
 use App\Models\RubricCriterion;
+use App\Models\SessionObservation;
 use App\Models\SimWorkspace;
 use App\Models\Submission;
 use Flux\Flux;
@@ -31,6 +32,7 @@ use Spatie\Activitylog\Models\Activity;
  * @property-read WorkSummary $summary
  * @property-read AnswerKey $answerKey
  * @property-read \Illuminate\Support\Collection<int, Activity> $activities
+ * @property-read Collection<int, SessionObservation> $observations
  * @property-read array{prev: ?int, next: ?int, position: int, total: int} $neighbors
  * @property-read ?float $liveScore
  */
@@ -107,6 +109,20 @@ class GradingShow extends Component
     public function activities(): \Illuminate\Support\Collection
     {
         return $this->summary->currentAttempt()->with('causer')->latest('id')->limit(12)->get();
+    }
+
+    /**
+     * Catatan observasi dosen saat sesi untuk kelompok ini dan untuk seluruh kelas (Pantau Sesi).
+     *
+     * @return Collection<int, SessionObservation>
+     */
+    #[Computed]
+    public function observations(): Collection
+    {
+        return SessionObservation::query()
+            ->where('practicum_session_id', $this->workspace->practicum_session_id)
+            ->where(fn ($q) => $q->where('sim_workspace_id', $this->workspace->id)->orWhereNull('sim_workspace_id'))
+            ->orderBy('created_at')->orderBy('id')->get();
     }
 
     /** @return array{prev: ?int, next: ?int, position: int, total: int} */
