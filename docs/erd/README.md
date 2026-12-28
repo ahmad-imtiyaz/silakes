@@ -103,6 +103,7 @@ Secara teknis: setiap tabel `sim_*` punya kolom `sim_workspace_id`, dan Laravel 
 | [12-u05b-keuangan-lanjutan.md](12-u05b-keuangan-lanjutan.md) | U-05B keuangan lanjutan (akun & pusat biaya, anggaran & realisasi, tagihan & utang pemasok, koreksi rincian tagihan & piutang, lembar biaya / unit cost, rekonsiliasi & laporan) | 2 |
 | [13-u05a-sdm.md](13-u05a-sdm.md) | U-05A manajemen SDM (pegawai & organisasi, uraian jabatan, analisis beban kerja pola ABK Kes, jadwal & shift + pengganti, kehadiran/cuti/lembur + rekap lembur ke keuangan, dokumen & kompetensi, dasbor ketenagaan) | 2 |
 | [14-u06-puskesmas.md](14-u06-puskesmas.md) | U-06 manajemen Puskesmas & program kesehatan (ruang simulasi Puskesmas, profil fasilitas & wilayah + tabel sasaran, register kunjungan & rujukan, profil program & kamus indikator, RUK/RPK & kalender, kegiatan & register sasaran, laporan bulanan + validasi V-1–V-5, evaluasi & RTL, cakupan ke U-03) | 2 |
+| [15-pantau-sesi.md](15-pantau-sesi.md) | Pantau sesi langsung (progres langkah & hasil kerja per kelompok, aktivitas terakhir, tanda perlu perhatian, catatan observasi dosen, cetak daftar hadir & observasi) | 2 |
 
 ## Yang sengaja belum ada di ERD ini
 
