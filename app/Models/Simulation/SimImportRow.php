@@ -19,8 +19,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property array<string, string> $original_data
  * @property array<string, string> $data
  * @property list<ImportError>|null $errors
+ * @property list<ImportError>|null $initial_errors
  */
-#[Fillable(['sim_workspace_id', 'sim_import_id', 'row_number', 'original_data', 'data', 'errors', 'status', 'corrected_by', 'corrected_at', 'correction_note', 'exclusion_note'])]
+#[Fillable(['sim_workspace_id', 'sim_import_id', 'row_number', 'original_data', 'data', 'errors', 'initial_errors', 'status', 'corrected_by', 'corrected_at', 'correction_note', 'exclusion_note'])]
 class SimImportRow extends Model
 {
     use BelongsToWorkspace;
@@ -34,6 +35,7 @@ class SimImportRow extends Model
             'original_data' => 'array',
             'data' => 'array',
             'errors' => 'array',
+            'initial_errors' => 'array',
             'status' => ImportRowStatus::class,
             'corrected_at' => 'datetime',
         ];

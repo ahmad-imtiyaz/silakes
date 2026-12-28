@@ -16,7 +16,31 @@ final class SimNavigation
      */
     public static function for(SimGate $gate, bool $supervisor = false): array
     {
-        $groups = [
+        $menu = [];
+
+        foreach (self::groups() as $heading => $items) {
+            // Dosen pengampu (mode pantau) melihat semua menu dalam mode baca.
+            $visible = array_values(array_filter($items, fn (array $item) => $supervisor || $item['abilities'] === [] || collect($item['abilities'])->contains(fn (SimAbility $a) => $gate->canView($a))));
+
+            if ($visible !== []) {
+                $menu[] = [
+                    'heading' => $heading,
+                    'items' => array_map(fn (array $item) => ['label' => $item['label'], 'route' => $item['route'], 'icon' => $item['icon']], $visible),
+                ];
+            }
+        }
+
+        return $menu;
+    }
+
+    /**
+     * Seluruh menu per grup beserta izin yang membukanya (abilities kosong = selalu tampil).
+     *
+     * @return array<string, list<array{label: string, route: string, icon: string, abilities: list<SimAbility>}>>
+     */
+    private static function groups(): array
+    {
+        return [
             'Pelayanan (U-01)' => [
                 ['label' => 'Pendaftaran', 'route' => 'sim.registration', 'icon' => 'identification', 'abilities' => [SimAbility::RegisterPatient, SimAbility::RegisterVisit]],
                 ['label' => 'Antrean & Poli', 'route' => 'sim.queue', 'icon' => 'queue-list', 'abilities' => [SimAbility::ServeVisit, SimAbility::RegisterVisit, SimAbility::ViewClinicalContent]],
@@ -34,6 +58,8 @@ final class SimNavigation
                 ['label' => 'Rekap & Indikator', 'route' => 'sim.reports.recap', 'icon' => 'table-cells', 'abilities' => [SimAbility::ViewReports]],
                 ['label' => 'Laporan', 'route' => 'sim.reports.index', 'icon' => 'document-chart-bar', 'abilities' => [SimAbility::ViewReports]],
                 ['label' => 'Data Sumber', 'route' => 'sim.reports.source', 'icon' => 'magnifying-glass-circle', 'abilities' => [SimAbility::ViewSourceData]],
+                ['label' => 'Impor & Validasi', 'route' => 'sim.imports.index', 'icon' => 'arrow-up-tray', 'abilities' => [SimAbility::ViewReports, SimAbility::ImportData, SimAbility::VerifyImport]],
+                ['label' => 'Kamus Data', 'route' => 'sim.imports.dictionary', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewReports]],
             ],
             'Keuangan (U-05B)' => [
                 ['label' => 'Tagihan & Kasir', 'route' => 'sim.billing', 'icon' => 'banknotes', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection]],
@@ -45,21 +71,5 @@ final class SimNavigation
                 ['label' => 'Peran & Hak Akses', 'route' => 'sim.access', 'icon' => 'key', 'abilities' => []],
             ],
         ];
-
-        $menu = [];
-
-        foreach ($groups as $heading => $items) {
-            // Dosen pengampu (mode pantau) melihat semua menu dalam mode baca.
-            $visible = array_values(array_filter($items, fn (array $item) => $supervisor || $item['abilities'] === [] || collect($item['abilities'])->contains(fn (SimAbility $a) => $gate->canView($a))));
-
-            if ($visible !== []) {
-                $menu[] = [
-                    'heading' => $heading,
-                    'items' => array_map(fn (array $item) => ['label' => $item['label'], 'route' => $item['route'], 'icon' => $item['icon']], $visible),
-                ];
-            }
-        }
-
-        return $menu;
     }
 }

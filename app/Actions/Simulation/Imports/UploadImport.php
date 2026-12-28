@@ -72,6 +72,8 @@ class UploadImport
             }
 
             $this->checker->check($import);
+            // Simpan kesalahan awal untuk "Daftar kesalahan per baris" (tetap ada walau baris sudah dikoreksi).
+            DB::table('sim_import_rows')->where('sim_import_id', $import->id)->whereNotNull('errors')->update(['initial_errors' => DB::raw('errors')]);
             $counts = $import->statusCounts();
 
             $this->sim->activity->log(

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SimImportController;
 use App\Http\Controllers\SimPrintController;
 use App\Http\Controllers\SimReportController;
 use App\Http\Controllers\SimRoleController;
@@ -8,6 +9,9 @@ use App\Livewire\Simulation\Billing\BillIndex;
 use App\Livewire\Simulation\Billing\BillShow;
 use App\Livewire\Simulation\Billing\CashSummary;
 use App\Livewire\Simulation\Home;
+use App\Livewire\Simulation\Imports\DataDictionary;
+use App\Livewire\Simulation\Imports\ImportIndex;
+use App\Livewire\Simulation\Imports\ImportShow;
 use App\Livewire\Simulation\MasterData\MasterDataIndex;
 use App\Livewire\Simulation\Records\CaseIndex;
 use App\Livewire\Simulation\Records\PatientIndex;
@@ -72,4 +76,11 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::get('sim-data/laporan/{report}/ekspor/{format}', [SimReportController::class, 'reportExport'])->name('reports.export')->whereNumber('report')->whereIn('format', ['xlsx', 'csv']);
     Route::get('sim-data/laporan/{report}/cetak', [SimReportController::class, 'reportPrint'])->name('reports.print')->whereNumber('report');
     Route::livewire('sim-data/sumber', SourceData::class)->name('reports.source');
+    // U-03 impor, kamus data, validasi & koreksi (Tahap 2, docs/erd/09-u03-impor-validasi.md)
+    Route::livewire('sim-data/impor', ImportIndex::class)->name('imports.index');
+    Route::livewire('sim-data/impor/{import}', ImportShow::class)->name('imports.show')->whereNumber('import');
+    Route::get('sim-data/impor/{import}/daftar-kesalahan', [SimImportController::class, 'errors'])->name('imports.errors')->whereNumber('import');
+    Route::livewire('sim-data/kamus', DataDictionary::class)->name('imports.dictionary');
+    Route::get('sim-data/kamus/templat/{format}', [SimImportController::class, 'template'])->name('imports.template')->whereIn('format', ['xlsx', 'csv']);
+    Route::get('sim-data/kamus/latihan/{slug}/{format}', [SimImportController::class, 'practice'])->name('imports.practice')->whereIn('slug', ['dasar', 'lengkap'])->whereIn('format', ['xlsx', 'csv']);
 });

@@ -52,7 +52,8 @@ erDiagram
         int row_number "nomor baris di berkas Excel"
         json original_data "isi asli dari berkas, tidak pernah diubah"
         json data "isi terkini, setelah koreksi"
-        json errors "daftar kesalahan: kolom, jenis, pesan"
+        json errors "kesalahan terkini: kolom, jenis, pesan"
+        json initial_errors "kesalahan saat pertama diunggah (untuk daftar kesalahan)"
         enum status "accepted, rejected, corrected, excluded"
         bigint corrected_by FK "users.id, boleh kosong"
         datetime corrected_at
@@ -224,7 +225,9 @@ Satu halaman `sim-data/kamus` dengan tiga bagian:
 2. **Kode referensi**: daftar kode unit layanan, penjamin, dan kode diagnosis latihan yang berlaku di kelompok itu (dibaca dari Data Induk dan daftar kode referensi).
 3. Tautan ke **definisi indikator** yang sudah ada di Rekap & Indikator › Kamus.
 
-Unduhan: templat kosong `.xlsx` (lembar "Data" berisi judul kolom + satu contoh, lembar "Kamus Data") dan `.csv` (judul kolom saja).
+Unduhan: templat kosong `.xlsx` (lembar "Data" berisi label simulasi + judul kolom, lembar "Kamus Data" berisi arti kolom, **contoh isi**, catatan, dan kode referensi) dan `.csv` (label + judul kolom). Contoh isi sengaja hanya di lembar "Kamus Data", bukan sebagai baris di lembar "Data", agar tidak ikut terimpor bila templat diunggah tanpa diubah.
+
+Susunan halaman mengikuti urutan teks dokumen: 1 Templat, 2 Definisi kolom, 3 Kode referensi, 4 Pengenal unik, 5 Format tanggal, 6 Periode laporan, ditambah 7 Jenis kesalahan (penjelasan tiap jenis) dan tautan ke definisi indikator.
 
 ## Berkas latihan (paket data)
 
@@ -242,7 +245,7 @@ Tombol unduh berkas latihan tampil di halaman impor bila paket datanya menyediak
 | Alamat | Isi |
 |---|---|
 | `/simulasi/ws/{ws}/sim-data/impor` | Daftar impor (nomor, templat, periode, nama berkas, jumlah baris per status, status). Tombol **Impor berkas**, unduh templat & berkas latihan. State kosong bergambar |
-| `/simulasi/ws/{ws}/sim-data/impor/{impor}` | **Pemeriksaan awal**: kartu jumlah (total, diterima, gagal, dikoreksi, dibuang), tab *Baris gagal* / *Semua baris*. Koreksi lewat jendela kecil (sel salah ditandai, alasan wajib). Tombol finalisasi untuk Analis. Ekspor daftar kesalahan. Setelah final: tombol **Olah di Rekap & Indikator** (langsung membuka rekap dengan sumber dan periode impor ini) |
+| `/simulasi/ws/{ws}/sim-data/impor/{impor}` | **Pemeriksaan awal**: kartu jumlah (total, diterima, gagal, dikoreksi, dibuang), tab *Baris gagal* / *Semua baris* / *Dikoreksi & dibuang* (tab ketiga **tambahan**, agar Analis mudah memeriksa hasil koreksi sebelum finalisasi). Koreksi lewat jendela kecil (sel salah ditandai, alasan wajib); sel yang dikoreksi ditandai dengan isi asli dicoret. Tombol finalisasi untuk Analis (nonaktif selama masih ada baris gagal). Ekspor **daftar kesalahan per baris** (.xlsx: kesalahan awal, isi asli, isi koreksi, alasan, pengoreksi, waktu). Pimpinan hanya melihat kartu jumlah. Setelah final (langkah 13-4): tombol **Olah di Rekap & Indikator** (langsung membuka rekap dengan sumber dan periode impor ini) |
 | `/simulasi/ws/{ws}/sim-data/kamus` | Kamus data + kode referensi + unduh templat |
 | Rekap & Indikator, Laporan, Data Sumber (sudah ada) | Saringan **Sumber data** + ekspor data di Data Sumber (lihat bagian di atas) |
 
