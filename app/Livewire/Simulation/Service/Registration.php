@@ -2,8 +2,11 @@
 
 namespace App\Livewire\Simulation\Service;
 
+use App\Actions\Simulation\Exchange\CheckJknEligibility;
 use App\Actions\Simulation\Registration\RegisterPatient;
 use App\Actions\Simulation\Registration\RegisterVisit;
+use App\Enums\ExchangeType;
+use App\Enums\PayerType;
 use App\Enums\ServiceUnitType;
 use App\Enums\Sex;
 use App\Enums\SimAbility;
@@ -12,6 +15,7 @@ use App\Exceptions\DuplicatePatientException;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimDoctorSchedule;
 use App\Models\Simulation\SimEmployee;
+use App\Models\Simulation\SimExchangeLog;
 use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimPayer;
 use App\Models\Simulation\SimServiceUnit;
@@ -38,6 +42,7 @@ use Livewire\Component;
  * @property-read ?Collection<int, SimDoctorSchedule> $schedules
  * @property-read Collection<int, SimPayer> $payers
  * @property-read ?SimVisit $lastVisit
+ * @property-read ?SimExchangeLog $eligibility
  */
 class Registration extends Component
 {
@@ -178,6 +183,50 @@ class Registration extends Component
     public function payers(): Collection
     {
         return SimPayer::query()->orderBy('id')->get();
+    }
+
+    /**
+     * Hasil cek kepesertaan JKN tiruan terakhir untuk pasien terpilih, selama nomor kartunya
+     * masih sama (tambahan Langkah 14, docs/erd/10-u03-pertukaran-data.md).
+     */
+    #[Computed]
+    public function eligibility(): ?SimExchangeLog
+    {
+        $patient = $this->patient;
+        if ($patient === null || blank($patient->jkn_number)) {
+            return null;
+        }
+
+        return SimExchangeLog::query()
+            ->with('sender:id,name')
+            ->where('type', ExchangeType::Eligibility->value)
+            ->where('sim_patient_id', $patient->id)
+            ->where('reference', trim((string) $patient->jkn_number))
+            ->latest('id')
+            ->first();
+    }
+
+    /** Apakah penjamin kunjungan yang dipilih adalah JKN (tiruan): tombol cek hanya muncul saat itu. */
+    public function jknSelected(): bool
+    {
+        return $this->payers->firstWhere('id', (int) $this->payerId)?->type === PayerType::JknMock;
+    }
+
+    /** Cek kepesertaan hanya peringatan: pendaftaran tidak diblokir apa pun hasilnya. */
+    public function checkEligibility(CheckJknEligibility $check): void
+    {
+        $patient = $this->patient;
+        if ($patient === null) {
+            return;
+        }
+
+        $log = $this->attempt(fn () => $check->handle($patient));
+        unset($this->eligibility);
+
+        if ($log instanceof SimExchangeLog) {
+            $active = $log->response['active'] ?? null;
+            Flux::toast($log->summary, heading: 'Cek kepesertaan JKN (tiruan)', variant: $active === true ? 'success' : 'warning');
+        }
     }
 
     public function selectPatient(int $id): void

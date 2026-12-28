@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SimExchangeController;
 use App\Http\Controllers\SimImportController;
 use App\Http\Controllers\SimPrintController;
 use App\Http\Controllers\SimReportController;
@@ -8,6 +9,8 @@ use App\Livewire\Simulation\Access\AccessMatrix;
 use App\Livewire\Simulation\Billing\BillIndex;
 use App\Livewire\Simulation\Billing\BillShow;
 use App\Livewire\Simulation\Billing\CashSummary;
+use App\Livewire\Simulation\Exchange\ExchangeIndex;
+use App\Livewire\Simulation\Exchange\ExchangeShow;
 use App\Livewire\Simulation\Home;
 use App\Livewire\Simulation\Imports\DataDictionary;
 use App\Livewire\Simulation\Imports\ImportIndex;
@@ -84,4 +87,9 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::livewire('sim-data/kamus', DataDictionary::class)->name('imports.dictionary');
     Route::get('sim-data/kamus/templat/{format}', [SimImportController::class, 'template'])->name('imports.template')->whereIn('format', ['xlsx', 'csv']);
     Route::get('sim-data/kamus/latihan/{slug}/{format}', [SimImportController::class, 'practice'])->name('imports.practice')->whereIn('slug', ['dasar', 'lengkap'])->whereIn('format', ['xlsx', 'csv']);
+    // U-03 demo pertukaran data, respons tiruan (Tahap 2, docs/erd/10-u03-pertukaran-data.md)
+    Route::livewire('sim-data/pertukaran', ExchangeIndex::class)->name('exchange.index');
+    Route::livewire('sim-data/pertukaran/{visit}', ExchangeShow::class)->name('exchange.show')->whereNumber('visit');
+    Route::get('sim-data/pertukaran/{visit}/cetak', [SimExchangeController::class, 'print'])->name('exchange.print')->whereNumber('visit');
+    Route::get('sim-data/pertukaran/log/ekspor/{format}', [SimExchangeController::class, 'export'])->name('exchange.export')->whereIn('format', ['xlsx', 'csv']);
 });

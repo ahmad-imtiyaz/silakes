@@ -142,6 +142,16 @@ class SimVisit extends Model
     }
 
     /**
+     * Percobaan kirim data kunjungan ini ke penerima tiruan (U-03 demo pertukaran data).
+     *
+     * @return HasMany<SimExchangeLog, $this>
+     */
+    public function exchangeLogs(): HasMany
+    {
+        return $this->hasMany(SimExchangeLog::class);
+    }
+
+    /**
      * @return HasOne<SimBill, $this>
      */
     public function bill(): HasOne

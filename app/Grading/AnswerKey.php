@@ -2,6 +2,7 @@
 
 namespace App\Grading;
 
+use App\Enums\ExchangeType;
 use App\Enums\ImportRowStatus;
 use App\Enums\MedicalRecordStatus;
 use App\Enums\PayerType;
@@ -12,6 +13,7 @@ use App\Models\SimDataset;
 use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimBed;
 use App\Models\Simulation\SimBedOccupancy;
+use App\Models\Simulation\SimExchangeLog;
 use App\Models\Simulation\SimImport;
 use App\Models\Simulation\SimImportRow;
 use App\Models\Simulation\SimMedicalRecord;
@@ -225,12 +227,20 @@ final class AnswerKey
             ->whereHas('patient', fn ($q) => $q->where('rm_number', $rm))->get();
         $jkn = $visits->filter(fn (SimVisit $v) => $v->payer?->type === PayerType::JknMock)->count();
 
+        // Keterangan tambahan (Langkah 14): apakah kepesertaan sempat dicek di Pendaftaran.
+        $check = SimExchangeLog::query()
+            ->where('type', ExchangeType::Eligibility->value)
+            ->whereHas('patient', fn ($q) => $q->where('rm_number', $rm))
+            ->latest('id')
+            ->first();
+        $checkNote = $check === null ? 'kepesertaan belum dicek di Pendaftaran' : 'kepesertaan dicek: '.mb_lcfirst($check->summary);
+
         return $this->row('U-01', 'Jebakan: kepesertaan JKN tidak aktif', "Kunjungan {$rm} tidak memakai penjamin JKN (tiruan)",
             match (true) {
                 $visits->isEmpty() => 'Belum ada kunjungan baru untuk pasien ini',
                 $jkn > 0 => "{$jkn} kunjungan tetap memakai JKN (tiruan)",
                 default => 'Memakai '.$visits->map(fn (SimVisit $v) => $v->payer?->name)->unique()->implode(', '),
-            },
+            }.' · '.$checkNote,
             match (true) {
                 $visits->isEmpty() => 'pending',
                 $jkn > 0 => 'mismatch',

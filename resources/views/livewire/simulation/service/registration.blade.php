@@ -118,13 +118,47 @@
                                 <flux:error name="scheduleId" />
                             </fieldset>
                         @endif
-                        <flux:select wire:model="payerId" label="Penjamin kunjungan ini">
+                        <flux:select wire:model.live="payerId" label="Penjamin kunjungan ini">
                             @foreach ($this->payers as $payer)
                                 <flux:select.option :value="$payer->id">{{ $payer->name }}</flux:select.option>
                             @endforeach
                         </flux:select>
                         <div class="flex items-end">
-                            <flux:button type="submit" variant="primary" icon="ticket" class="w-full">Daftarkan kunjungan</flux:button>
+                            @if ($this->jknSelected())
+                                {{-- Tambahan Langkah 14: cek kepesertaan JKN tiruan, hanya peringatan --}}
+                                @if (filled($p->jkn_number))
+                                    <flux:button type="button" icon="identification" class="w-full" wire:click="checkEligibility" wire:loading.attr="disabled" wire:target="checkEligibility">Cek kepesertaan (tiruan)</flux:button>
+                                @else
+                                    <flux:button type="button" icon="identification" class="w-full" disabled>No. kartu JKN pasien belum diisi</flux:button>
+                                @endif
+                            @endif
+                        </div>
+                        @if ($this->jknSelected() && $this->eligibility)
+                            @php($check = $this->eligibility)
+                            @php($active = $check->response['active'] ?? null)
+                            <div @class([
+                                'sm:col-span-2 flex items-start gap-3 rounded-xl border p-3 text-sm',
+                                'border-success/30 bg-success-bg text-success-text' => $active === true,
+                                'border-warning/40 bg-warning-bg text-warning-text' => $active === false,
+                                'border-danger/30 bg-danger-bg text-danger-text' => $active === null,
+                            ]) role="status" wire:key="eligibility-{{ $check->id }}">
+                                <flux:icon :icon="$active === true ? 'check-circle' : 'exclamation-triangle'" class="mt-0.5 size-5 shrink-0" />
+                                <div>
+                                    <p><strong>{{ $active === true ? 'Peserta aktif' : ($active === false ? 'Peserta tidak aktif' : 'Nomor kartu tidak ditemukan') }}</strong> · kartu <span class="font-mono">{{ $check->reference }}</span></p>
+                                    @if ($active === false)
+                                        <p class="mt-0.5">Keterangan: {{ $check->response['reason'] ?? '–' }}</p>
+                                    @elseif ($active === null)
+                                        <p class="mt-0.5">{{ $check->response['message'] ?? $check->summary }}</p>
+                                    @endif
+                                    @if ($active !== true)
+                                        <p class="mt-1">Pendaftaran tetap bisa dilanjutkan. Tentukan langkah berikutnya sesuai SOP fasilitas, misalnya mengonfirmasi penjamin dengan pasien.</p>
+                                    @endif
+                                    <p class="mt-1 text-xs opacity-80">Dicek {{ $check->created_at?->translatedFormat('d M Y H:i') }} oleh {{ $check->sender?->name ?? '–' }} · {{ \App\Simulation\Exchange\MockExchangeReceiver::NOTE }}</p>
+                                </div>
+                            </div>
+                        @endif
+                        <div class="flex justify-end sm:col-span-2">
+                            <flux:button type="submit" variant="primary" icon="ticket">Daftarkan kunjungan</flux:button>
                         </div>
                     </form>
                 @endif

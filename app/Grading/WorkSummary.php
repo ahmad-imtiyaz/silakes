@@ -42,6 +42,7 @@ final class WorkSummary
         'bill_generated' => 'Tagihan dibuat',
         'payment_recorded' => 'Pembayaran dicatat',
         'report_finalized' => 'Laporan final (U-03)',
+        'exchange_sent' => 'Data terkirim (U-03)',
     ];
 
     /**

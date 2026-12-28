@@ -60,6 +60,7 @@ final class SimNavigation
                 ['label' => 'Data Sumber', 'route' => 'sim.reports.source', 'icon' => 'magnifying-glass-circle', 'abilities' => [SimAbility::ViewSourceData]],
                 ['label' => 'Impor & Validasi', 'route' => 'sim.imports.index', 'icon' => 'arrow-up-tray', 'abilities' => [SimAbility::ViewReports, SimAbility::ImportData, SimAbility::VerifyImport]],
                 ['label' => 'Kamus Data', 'route' => 'sim.imports.dictionary', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewReports]],
+                ['label' => 'Pertukaran Data', 'route' => 'sim.exchange.index', 'icon' => 'arrows-right-left', 'abilities' => [SimAbility::ViewReports, SimAbility::ExchangeData]],
             ],
             'Keuangan (U-05B)' => [
                 ['label' => 'Tagihan & Kasir', 'route' => 'sim.billing', 'icon' => 'banknotes', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection]],

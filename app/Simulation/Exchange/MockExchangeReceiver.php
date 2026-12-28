@@ -117,7 +117,7 @@ final class MockExchangeReceiver implements ExchangeReceiver
         $reason = $this->inactiveCards()[$card] ?? null;
 
         return $reason !== null
-            ? new ExchangeResult(ExchangeStatus::Success, Str::limit("Peserta tidak aktif: {$reason}", 250), [...$base, 'found' => true, 'active' => false, 'message' => "Peserta tidak aktif. Keterangan: {$reason}"])
+            ? new ExchangeResult(ExchangeStatus::Success, Str::limit("Peserta tidak aktif: {$reason}", 250), [...$base, 'found' => true, 'active' => false, 'reason' => $reason, 'message' => "Peserta tidak aktif. Keterangan: {$reason}"])
             : new ExchangeResult(ExchangeStatus::Success, 'Peserta aktif', [...$base, 'found' => true, 'active' => true, 'message' => 'Peserta aktif.']);
     }
 

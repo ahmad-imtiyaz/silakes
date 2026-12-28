@@ -1,7 +1,7 @@
 # 10 — U-03 Demo Pertukaran Data + Cek Kepesertaan JKN Tiruan (Tahap 2)
 
 > Langkah 14. Acuan: dokumen Bu Arum (U-03, baris "Demo pertukaran data"; pengantar "Integrasi eksternal dapat didemonstrasikan melalui lingkungan uji dan contoh data"), `AGENT.md` §2 butir 4 dan §5.5 (`sim_exchange_logs`).
-> Status: **draf, tiga keputusan dijawab user 28 Des 2026**: hanya Operator Data yang mengirim; cek kepesertaan hanya peringatan (tidak memblokir); bagian Contoh pesan ada dan bisa dibuka-tutup.
+> Status: **selesai dibangun 28 Des 2026** (14-2 backend, 14-3 tampilan). Tiga keputusan user: hanya Operator Data yang mengirim; cek kepesertaan hanya peringatan (tidak memblokir); bagian Contoh pesan ada dan bisa dibuka-tutup.
 
 ## Gambaran singkat
 
@@ -193,6 +193,15 @@ Jejak aktivitas (log `sim`): `exchange_sent` (terkirim), `exchange_failed` (gaga
 |---|---|
 | 14-1 | Rancangan ini |
 | 14-2 | Backend: migrasi `sim_exchange_logs`, model, enum, izin, pemeta pesan, penerima tiruan, action kirim & cek kepesertaan, paket data, test ✅ |
-| 14-3 | Tampilan: menu Pertukaran Data (daftar, pemetaan, contoh pesan, log, ekspor, cetak), tombol cek kepesertaan di Pendaftaran, kunci jawaban & hasil kerja |
+| 14-3 | Tampilan: menu Pertukaran Data (daftar, pemetaan, contoh pesan, log, ekspor, cetak), tombol cek kepesertaan di Pendaftaran, kunci jawaban & hasil kerja ✅ |
+
+## Catatan implementasi (14-2, 14-3)
+
+- Kode: `app/Simulation/Exchange` (`VisitMessageMapper`, `ExchangeReceiver` → `MockExchangeReceiver`, `ExchangeOverview` untuk kartu jumlah/saringan, `ExchangeLogExporter`), action `app/Actions/Simulation/Exchange`, halaman `app/Livewire/Simulation/Exchange` (`ExchangeIndex`, `ExchangeShow`), cetak & ekspor `SimExchangeController`.
+- Alamat: `sim-data/pertukaran` (saringan URL `tab`, `status`=terkirim/gagal/belum, `cari`, `jenis`, `hasil`, `dari`, `sampai`), `sim-data/pertukaran/{id kunjungan}`, `…/{id}/cetak`, `sim-data/pertukaran/log/ekspor/{xlsx|csv}` (saringan sama dengan tab Log).
+- Kartu jumlah: terkirim + gagal (pernah dicoba, belum ada yang berhasil) + belum dikirim = semua kunjungan selesai; dipakai halaman dan ekspor dari kelas yang sama.
+- Bagian **Contoh pesan** menampilkan pesan yang akan dikirim; setelah terkirim, salinan yang tersimpan di log (bukan hasil pemetaan ulang).
+- Tombol **Cek kepesertaan (tiruan)** di Pendaftaran muncul saat penjamin yang dipilih JKN (tiruan); hasil terakhir untuk nomor kartu yang sama tampil di bawahnya beserta waktu dan petugas. Kunci jawaban `inactive_jkn` menambahkan "kepesertaan dicek: …" atau "kepesertaan belum dicek di Pendaftaran"; statusnya tetap dinilai dari penjamin kunjungan.
+- Kartu Hasil kerja: `exchange_sent` → **Data terkirim (U-03)** (percobaan gagal tidak dihitung).
 
 [← Daftar ERD](README.md)
