@@ -26,27 +26,27 @@ final class UnitCatalog
             ['Pengodean diagnosis dan tindakan dari daftar kode latihan', true],
             ['Finalisasi, adendum, kerahasiaan, dan log akses', true],
         ]],
-        'U-03' => ['status' => 'Sebagian siap', 'tone' => 'info', 'features' => [
+        'U-03' => ['status' => 'Siap dipakai', 'tone' => 'success', 'features' => [
             ['Dasbor operasional dan indikator (BOR, ALOS, BTO, TOI)', true],
             ['Rekap, laporan draf/final, ekspor Excel, CSV, dan PDF', true],
-            ['Impor, validasi, dan kamus data', false],
-            ['Demo pertukaran data dengan respons tiruan', false],
+            ['Impor, validasi, dan kamus data', true],
+            ['Demo pertukaran data dengan respons tiruan', true],
         ]],
         'U-04' => ['status' => 'Ditunda', 'tone' => 'warning', 'features' => [
             ['Indikator mutu, audit internal, register risiko', false],
             ['Pelaporan insiden, RCA, FMEA, dan tindak lanjut', false],
         ]],
-        'U-05' => ['status' => 'Sebagian siap', 'tone' => 'info', 'features' => [
+        'U-05' => ['status' => 'Siap dipakai', 'tone' => 'success', 'features' => [
             ['Tarif layanan per periode berlaku', true],
             ['Tagihan dari layanan, kasir, kuitansi, dan rekap kas', true],
-            ['SDM: analisis jabatan, beban kerja, jadwal dinas', false],
-            ['Keuangan: anggaran, belanja, unit cost, rekonsiliasi', false],
-            ['Logistik: pengadaan, stok FEFO/FIFO, distribusi, opname', false],
+            ['SDM: analisis jabatan, beban kerja, jadwal dinas', true],
+            ['Keuangan: anggaran, belanja, unit cost, rekonsiliasi', true],
+            ['Logistik: pengadaan, stok FEFO/FIFO, distribusi, opname', true],
         ]],
-        'U-06' => ['status' => 'Tahap berikutnya', 'tone' => 'gray', 'features' => [
-            ['Profil wilayah, sasaran, dan pelayanan dasar Puskesmas', false],
-            ['Profil program, indikator, RUK/RPK', false],
-            ['Pencatatan kegiatan, pelaporan, dan evaluasi program', false],
+        'U-06' => ['status' => 'Siap dipakai', 'tone' => 'success', 'features' => [
+            ['Profil wilayah, sasaran, dan pelayanan dasar Puskesmas', true],
+            ['Profil program, indikator, RUK/RPK', true],
+            ['Pencatatan kegiatan, pelaporan, dan evaluasi program', true],
         ]],
     ];
 

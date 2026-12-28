@@ -6,6 +6,7 @@ use App\Livewire\Lecturer\Scenarios\ScenarioShow;
 use App\Livewire\Lecturer\Scenarios\ScenarioWizard;
 use App\Models\Room;
 use App\Models\Scenario;
+use App\Models\Unit;
 use App\Models\User;
 use Livewire\Livewire;
 
@@ -110,4 +111,23 @@ it('menampilkan briefing Markdown dan lampiran di halaman praktikum mahasiswa', 
         ->assertOk()
         ->assertSee('<strong>Kasus penting.</strong>', false)
         ->assertSee('SOP Loket.pdf');
+});
+
+it('wizard menawarkan unit U-06 Puskesmas, tetapi tidak U-04 yang ditunda', function () {
+    $lecturer = User::factory()->dosen()->create();
+    $course = wizardCourse('ADK-209');
+    $puskesmas = Unit::query()->firstOrCreate(['code' => 'U-06'], ['name' => 'Manajemen Puskesmas dan Program Kesehatan']);
+    Unit::query()->firstOrCreate(['code' => 'U-04'], ['name' => 'Manajemen Mutu dan Keselamatan Pasien']);
+    $course->units()->sync([$puskesmas->id]);
+
+    $wizard = Livewire::actingAs($lecturer)->test(ScenarioWizard::class);
+    expect($wizard->instance()->units->pluck('code')->all())->toContain('U-06')->not->toContain('U-04');
+
+    $wizard->set('title', 'Program gizi balita')
+        ->set('courseId', (string) $course->id)
+        ->assertSet('unitIds', [(string) $puskesmas->id])
+        ->call('save', true)
+        ->assertHasNoErrors();
+
+    expect(Scenario::query()->first()->units->pluck('code')->all())->toBe(['U-06']);
 });

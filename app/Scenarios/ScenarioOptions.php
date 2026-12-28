@@ -7,10 +7,9 @@ use App\Enums\SimRole;
 final class ScenarioOptions
 {
     /**
-     * Unit yang modul simulasinya sudah tersedia. U-04 ditunda (menunggu konfirmasi mitra),
-     * U-06 menyusul di Tahap 2.
+     * Unit yang modul simulasinya sudah tersedia. U-04 ditunda (menunggu konfirmasi mitra).
      */
-    public const UNIT_CODES = ['U-01', 'U-02', 'U-03', 'U-05'];
+    public const UNIT_CODES = ['U-01', 'U-02', 'U-03', 'U-05', 'U-06'];
 
     /**
      * Peran simulasi dikelompokkan per unit, untuk pilihan di wizard.

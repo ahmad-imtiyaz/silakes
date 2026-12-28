@@ -6,7 +6,7 @@
         ['key' => 'rs', 'href' => route('public.unit', 'u-01'), 'title' => 'RSU Sehat Bersama', 'dot' => 'bg-primary', 'text' => 'text-primary-800',
             'detail' => 'Loket, poli, rawat inap, rekam medis, dan kasir.', 'cta' => 'Buka unit U-01'],
         ['key' => 'pkm', 'href' => route('public.unit', 'u-06'), 'title' => 'Puskesmas Sukamaju', 'dot' => 'bg-teal', 'text' => 'text-teal-text',
-            'detail' => 'Pelayanan dasar dan program kesehatan masyarakat. Menyusul di tahap berikutnya.', 'cta' => 'Buka unit U-06'],
+            'detail' => 'Pelayanan dasar, sasaran wilayah, dan program kesehatan dari rencana sampai evaluasi.', 'cta' => 'Buka unit U-06'],
         ['key' => 'dash', 'href' => route('public.unit', 'u-03'), 'title' => 'Dasbor & laporan', 'dot' => 'bg-warning', 'text' => 'text-warning-text',
             'detail' => 'Data dari rumah sakit dan Puskesmas mengalir ke sini menjadi indikator dan laporan.', 'cta' => 'Buka unit U-03'],
     ];
