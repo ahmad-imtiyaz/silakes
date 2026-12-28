@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\UserImportTemplateController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\GradeRecapController;
 use App\Http\Controllers\InventoryDocumentController;
 use App\Http\Controllers\InventoryLabelController;
@@ -12,6 +13,8 @@ use App\Http\Controllers\SessionMonitorController;
 use App\Http\Controllers\SiteImageController;
 use App\Livewire\Academic\AcademicData;
 use App\Livewire\Admin\Appearance;
+use App\Livewire\Admin\Backups\BackupIndex;
+use App\Livewire\Admin\Backups\BackupShow;
 use App\Livewire\Admin\Classes\ClassOverview;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Users\UserImport;
@@ -148,6 +151,10 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::get('pengguna/template-impor', UserImportTemplateController::class)->name('users.template');
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
         Route::livewire('tampilan', Appearance::class)->name('appearance');
+        Route::livewire('cadangan', BackupIndex::class)->name('backups.index');
+        Route::livewire('cadangan/{backup}', BackupShow::class)->whereNumber('backup')->name('backups.show');
+        Route::get('cadangan/{backup}/unduh', [BackupController::class, 'download'])->whereNumber('backup')->name('backups.download');
+        Route::get('cadangan/uji/{restoreTest}/cetak', [BackupController::class, 'printTest'])->whereNumber('restoreTest')->name('backups.test-print');
     });
 
     require __DIR__.'/simulation.php';

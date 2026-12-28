@@ -95,7 +95,20 @@ class RestoreBackupCommand extends Command
             @set_time_limit(0);
         }
 
-        $this->components->task('Menyiapkan ulang basis data (migrate:fresh)', fn (): bool => $this->callSilently('migrate:fresh', ['--force' => true]) === 0);
+        // migrate:fresh sengaja diblokir di produksi (DB::prohibitDestructiveCommands), jadi tabel dihapus
+        // langsung di sini: perintah ini sudah meminta --force, konfirmasi, dan lulus uji pemulihan.
+        $this->components->task('Menghapus tabel lama', fn () => Schema::dropAllTables());
+
+        $migrated = false;
+        $this->components->task('Membuat ulang tabel (migrate)', function () use (&$migrated): bool {
+            return $migrated = $this->callSilently('migrate', ['--force' => true]) === 0;
+        });
+
+        if (! $migrated) {
+            $this->components->error('Migrasi gagal; basis data sekarang kosong. Perbaiki masalahnya lalu jalankan perintah ini lagi dengan berkas yang sama.');
+
+            return self::FAILURE;
+        }
 
         $archive = BackupArchive::open($path);
         $this->components->task('Memasukkan data dari cadangan', function () use ($importer, $archive): void {

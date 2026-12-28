@@ -63,6 +63,7 @@ final class Navigation
                 ['label' => 'Laporan Kegiatan', 'route' => 'admin.report', 'icon' => 'document-chart-bar', 'active' => 'admin.report'],
                 ['label' => 'Data Induk', 'route' => 'admin.academic', 'icon' => 'circle-stack', 'active' => 'admin.academic'],
                 ['label' => 'Tampilan', 'route' => 'admin.appearance', 'icon' => 'photo', 'active' => 'admin.appearance'],
+                ['label' => 'Cadangan & Pemulihan', 'route' => 'admin.backups.index', 'icon' => 'archive-box-arrow-down', 'active' => 'admin.backups.*'],
             ],
         };
     }

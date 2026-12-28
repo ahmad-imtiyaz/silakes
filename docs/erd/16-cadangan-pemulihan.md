@@ -1,6 +1,6 @@
 # 16 · Cadangan & Pemulihan (Langkah 20)
 
-> Status: **backend selesai (20-2)**, keputusan diambil dengan opsi rekomendasi secara otomatis (arahan user 29 Des 2026: Tahap 2 diselesaikan tanpa bertanya, semua keputusan ditulis di dokumen). Berikutnya 20-3 tampilan + panduan hosting.
+> Status: **selesai** (20-1 rancangan, 20-2 backend, 20-3 tampilan + panduan hosting). Keputusan diambil dengan opsi rekomendasi secara otomatis (arahan user 29 Des 2026: Tahap 2 diselesaikan tanpa bertanya, semua keputusan ditulis di dokumen).
 
 ## Teks acuan
 
@@ -106,4 +106,13 @@ Perintah `php artisan silakes:restore {berkas} --force` untuk pengelola server: 
 - **Dicoba dengan data sungguhan** (MariaDB dev, 141 tabel, 12.393 baris, 10 dokumen): cadangan ±3 detik (506 KB), uji pemulihan lulus K-1–K-6 dalam ±0,7 detik. Di DB salinan `silakes_uicheck`: pemulihan penuh `--force` mengembalikan 5 pasien yang sengaja dihapus (270 → 275, ±25 detik), pemulihan ruang #17 mengembalikan 2 pasien terhapus (148 baris).
 - `silakes:install --check` memberi peringatan bila `pdo_sqlite` tidak aktif (uji pemulihan tidak bisa jalan, aplikasi tetap jalan).
 - **Test** `tests/Feature/Backup/BackupRestoreTest.php` (5 test): uji penerimaan "cadangan dapat dipulihkan pada ruang uji"; isi cadangan diubah → K-2/K-3/K-5 gagal dan cadangan tidak bisa dipakai; pemulihan ruang dengan arsip lebih dulu, ruang lain tidak tersentuh, penomoran & tanggal muat kembali, jejak percobaan; penolakan (bukan Kepala Lab, alasan kosong, ruang tidak ada di cadangan, sudah dinilai); perintah terminal + simpan 14 cadangan terjadwal + pendaftaran berkas + jadwal 01.00.
+
+## Catatan pembangunan 20-3 (tampilan)
+
+- **Menu Kepala Lab "Cadangan & Pemulihan"** (`/admin/cadangan`, `BackupIndex`): teks Bu Arum sebagai keterangan halaman; tombol **Buat cadangan sekarang**; kartu angka (cadangan tersimpan + total ukuran, cadangan terakhir, uji pemulihan terakhir, jadwal otomatis 01.00); kotak alur tiga langkah (cadangkan → uji pemulihan pada ruang uji → pulihkan sesi praktik) + pengingat mengunduh berkala; daftar cadangan (jenis, pembuat atau "Jadwal otomatis"/"Lewat terminal", isi, ukuran, status uji); riwayat pemulihan sesi praktik. Saat dibuka, berkas zip di folder yang belum tercatat ikut didaftarkan.
+- **Detail cadangan** (`/admin/cadangan/{id}`, `BackupShow`): isi cadangan + ringkasan data praktik; **Uji pemulihan** (modal dengan catatan uji opsional) → hasil K-1–K-6 dengan rincian yang bisa dibuka (otomatis terbuka bila gagal), riwayat uji; **Pulihkan sesi praktik**: ruang simulasi di cadangan dikelompokkan per sesi beserta keadaannya di aplikasi sekarang (bisa dipulihkan / sudah tidak ada / sesi berbeda / belum berisi data / sudah dinilai), tombol **Pulihkan** aktif hanya bila uji terakhir lulus, modal menjelaskan arsip lebih dulu + alasan wajib; pemulihan dari cadangan ini; **Unduh** (tercatat di jejak `app`) dan **Hapus** (konfirmasi).
+- **Cetak catatan uji pemulihan** (`/admin/cadangan/uji/{id}/cetak`, `x-print.document` + label simulasi karena berkas berisi data simulasi): identitas berkas, ruang uji, waktu & penguji, hasil, tabel pemeriksaan K-1–K-6 dengan rincian, tabel jumlah baris per tabel (di cadangan vs di ruang uji), tanda tangan Kepala Laboratorium.
+- **Produksi**: `migrate:fresh` diblokir di server (`DB::prohibitDestructiveCommands`), jadi `silakes:restore --force` menghapus tabel dengan `Schema::dropAllTables()` lalu `migrate`, dan berhenti dengan pesan jelas bila migrasi gagal. Dicoba dengan `APP_ENV=production` pada DB salinan: lulus.
+- **Panduan hosting** (`docs/hosting.md`): cron `schedule:run` tiap menit untuk cadangan otomatis, menu & perintah terminal, pemulihan penuh, `pdo_sqlite`, dua baris tabel kendala.
+- **Test** `tests/Feature/Ui/BackupPagesTest.php` (5 test): menu + halaman + buat cadangan dari layar; uji pemulihan dari layar + cetak + unduh; pulihkan ruang dari layar (alasan wajib, riwayat); hapus + berkas dari folder terdaftar; dosen, laboran, mahasiswa ditolak (403). Dicek di browser pada DB salinan (Kepala Lab Demo).
 

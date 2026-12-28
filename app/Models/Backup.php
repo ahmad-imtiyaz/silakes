@@ -6,6 +6,7 @@ use App\Backup\BackupFormat;
 use App\Enums\BackupKind;
 use App\Enums\BackupStatus;
 use App\Enums\RestoreTestStatus;
+use App\Support\Bytes;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -110,6 +111,16 @@ class Backup extends Model
         $list = array_values((array) ($this->manifest['workspaces'] ?? []));
 
         return $list;
+    }
+
+    public function creatorLabel(): string
+    {
+        return $this->creator->name ?? ($this->kind === BackupKind::Scheduled ? 'Jadwal otomatis' : 'Lewat terminal');
+    }
+
+    public function sizeLabel(): string
+    {
+        return Bytes::label($this->size_bytes);
     }
 
     public function lastMigration(): ?string

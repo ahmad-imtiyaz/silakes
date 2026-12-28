@@ -21,7 +21,8 @@ Ikuti dari atas ke bawah. Semua perintah sudah diuji di komputer pengembang dala
 | Terminal/SSH | Disarankan | Tanpa terminal tetap bisa (lihat **Cara B**) |
 
 Tidak perlu Node.js (aset tampilan sudah ikut di repo, folder `public/build`), tidak perlu Redis,
-tidak perlu queue worker atau cron.
+tidak perlu queue worker. Cron hanya dipakai untuk **cadangan otomatis harian** (bagian 8, boleh
+dilewati), dan ekstensi `pdo_sqlite` dipakai untuk **uji pemulihan cadangan** (biasanya sudah aktif).
 
 ## 2. Pilih cara memasang
 
@@ -189,6 +190,23 @@ Kata sandi semua akun demo = nilai `DEMO_PASSWORD`. Daftar akun lengkap ada di M
   `php artisan silakes:demo-password`.
 - **Mengulang praktik.** Pakai fitur **Arsipkan lalu reset** di halaman sesi (dosen). Menghapus seluruh
   basis data (`migrate:fresh`) sengaja diblokir di server agar data tidak terhapus tidak sengaja.
+- **Cadangan & pemulihan.** Kepala Lab membuka menu **Cadangan & Pemulihan**: buat cadangan (basis data +
+  dokumen dalam satu zip), jalankan **uji pemulihan** (isi cadangan dipulihkan ke basis data uji SQLite yang
+  terpisah lalu dicocokkan K-1–K-6, hasilnya bisa dicetak), lalu bila perlu **pulihkan sesi praktik** per
+  kelompok (hanya dari cadangan yang lulus uji; data kelompok saat ini diarsipkan dulu). Agar cadangan dibuat
+  otomatis tiap hari pukul 01.00, tambahkan satu cron **setiap menit** di panel hosting:
+
+  ```bash
+  cd ~/silakes && php artisan schedule:run >> /dev/null 2>&1
+  ```
+
+  (sesuaikan folder dan pakai PHP 8.4, sama seperti catatan di bagian 4). Hanya 14 cadangan terjadwal terbaru
+  yang disimpan. Berkas ada di `storage/app/private/backups`; **unduh berkala** dari menu itu dan simpan di
+  tempat lain, karena cadangan di server yang sama tidak menolong bila servernya rusak. Lewat terminal:
+  `php artisan silakes:backup`, `php artisan silakes:backup:test`. **Pemulihan penuh** (darurat, mengganti
+  seluruh data): salin berkas cadangan ke `storage/app/private/backups`, lalu
+  `php artisan silakes:restore NAMA-BERKAS.zip` (hanya menampilkan isi) dan
+  `php artisan silakes:restore NAMA-BERKAS.zip --force` (menguji dulu di ruang uji, baru memulihkan).
 - **Pemakaian sungguhan nanti (tanpa data demo).** Siapkan basis data **baru**, isi `.env` dengan
   `SILAKES_DEMO=false` dan `SILAKES_NOINDEX=false`, jalankan `php artisan silakes:install`, lalu buat
   akun Kepala Lab pertama:
@@ -216,6 +234,8 @@ Kata sandi semua akun demo = nilai `DEMO_PASSWORD`. Daftar akun lengkap ada di M
 | Unggah dokumen gagal / "The file failed to upload" | Batas unggah PHP terlalu kecil | **MultiPHP INI Editor**: `upload_max_filesize = 16M`, `post_max_size = 24M` (`public/.user.ini` sudah mencoba menyetelnya) |
 | Isi `.env` diubah tapi tidak berpengaruh | Pernah menjalankan `php artisan optimize` / `config:cache` | `php artisan config:clear` (`silakes:install` sengaja tidak menyimpan cache konfigurasi) |
 | `Isi DEMO_PASSWORD di file .env...` | `DEMO_PASSWORD` kosong atau terlalu pendek | Isi minimal 10 karakter, bukan `password` |
+| Uji pemulihan cadangan gagal "could not find driver" | Ekstensi `pdo_sqlite` belum aktif | Centang `pdo_sqlite` di **Select PHP Version › Extensions**; `silakes:install --check` ikut memperingatkan |
+| Cadangan otomatis tidak muncul | Cron `schedule:run` belum dipasang | Pasang cron setiap menit (bagian 8), atau buat cadangan manual di menu Cadangan & Pemulihan |
 | Tidak bisa login dengan akun demo (Cara B) | `DEMO_PASSWORD` tidak sama dengan saat membuat paket | Jalankan `php artisan silakes:demo-password` (lewat terminal atau trik cron) |
 
 ---
