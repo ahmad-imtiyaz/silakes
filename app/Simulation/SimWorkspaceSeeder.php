@@ -5,7 +5,9 @@ namespace App\Simulation;
 use App\Enums\AdmissionEntrySource;
 use App\Enums\BedClass;
 use App\Enums\BedStatus;
+use App\Enums\BillStatus;
 use App\Enums\MedicalRecordStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\RecordFileStatus;
 use App\Enums\VerificationStatus;
 use App\Enums\VisitStatus;
@@ -15,18 +17,22 @@ use App\Models\SimDataset;
 use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimBed;
 use App\Models\Simulation\SimBedOccupancy;
+use App\Models\Simulation\SimBill;
+use App\Models\Simulation\SimBillItem;
 use App\Models\Simulation\SimDoctorSchedule;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimFacility;
 use App\Models\Simulation\SimMedicalRecord;
 use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimPayer;
+use App\Models\Simulation\SimPayment;
 use App\Models\Simulation\SimRecordCode;
 use App\Models\Simulation\SimRecordFile;
 use App\Models\Simulation\SimServiceType;
 use App\Models\Simulation\SimServiceUnit;
 use App\Models\Simulation\SimTariff;
 use App\Models\Simulation\SimVisit;
+use App\Models\Simulation\SimVisitService;
 use App\Models\Simulation\SimWard;
 use App\Models\SimWorkspace;
 use App\Simulation\Finance\FinanceDataCopier;
@@ -248,6 +254,10 @@ class SimWorkspaceSeeder
 
         $this->copyHistoryServices($visit, $row['services'] ?? [], $registeredAt, $finishedAt);
 
+        if (isset($row['bill'])) {
+            $this->copyHistoryBill($workspace, $visit, (array) $row['bill'], $finishedAt);
+        }
+
         $record = $row['record'];
         $status = MedicalRecordStatus::from($record['status']);
         $closedAt = $finishedAt->copy()->addDay();
@@ -281,6 +291,61 @@ class SimWorkspaceSeeder
         }
 
         $patient->recordFile()->update(['last_activity_at' => $finishedAt]);
+    }
+
+    /**
+     * Tagihan final riwayat beserta kuitansinya, langsung ditulis (tanpa aturan kasir) agar bisa
+     * memuat kesalahan yang sengaja ditanam, mis. pembayaran ganda SIM-000014 (jebakan duplicate_payment).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function copyHistoryBill(SimWorkspace $workspace, SimVisit $visit, array $data, CarbonInterface $finishedAt): void
+    {
+        $finalizedAt = $finishedAt->copy()->addMinutes(5);
+        $bill = new SimBill([
+            'sim_visit_id' => $visit->id,
+            'bill_number' => $this->numbers->billNumber($workspace, $finalizedAt),
+            'sim_payer_id' => $visit->sim_payer_id,
+            'total_amount' => 0,
+            'paid_amount' => 0,
+            'status' => BillStatus::Final,
+            'finalized_at' => $finalizedAt,
+        ]);
+        $bill->created_at = $finalizedAt;
+        $bill->updated_at = $finalizedAt;
+        $bill->save();
+
+        $services = SimVisitService::query()->with('serviceType')->where('sim_visit_id', $visit->id)->orderBy('performed_at')->orderBy('id')->get();
+        foreach ($services as $service) {
+            SimBillItem::query()->create([
+                'sim_bill_id' => $bill->id,
+                'sim_visit_service_id' => $service->id,
+                'description' => $service->serviceType->name,
+                'qty' => $service->qty,
+                'unit_price' => $service->unit_price,
+                'amount' => $service->amount,
+            ]);
+        }
+
+        $paid = 0.0;
+        foreach ((array) ($data['payments'] ?? []) as $row) {
+            $paidAt = $finalizedAt->copy()->addMinutes((int) ($row['minutes_after'] ?? 0));
+            SimPayment::query()->create([
+                'sim_bill_id' => $bill->id,
+                'receipt_number' => $this->numbers->receiptNumber($workspace, $paidAt),
+                'method' => PaymentMethod::from((string) $row['method']),
+                'amount' => (float) $row['amount'],
+                'paid_at' => $paidAt,
+            ]);
+            $paid += (float) $row['amount'];
+        }
+
+        $total = round((float) $services->sum(fn (SimVisitService $service) => (float) $service->amount), 2);
+        $bill->forceFill([
+            'total_amount' => $total,
+            'paid_amount' => round($paid, 2),
+            'status' => SimBill::settledStatus($paid, $total),
+        ])->saveQuietly();
     }
 
     /**

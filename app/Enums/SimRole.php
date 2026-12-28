@@ -86,9 +86,10 @@ enum SimRole: string
             self::FrontDesk => [SimAbility::RegisterPatient, SimAbility::RegisterVisit, SimAbility::ServeVisit],
             self::Admission => [SimAbility::RegisterPatient, SimAbility::RegisterVisit, SimAbility::ManageAdmission],
             self::Ancillary => [SimAbility::ProcessAncillary],
-            self::Cashier => [SimAbility::ManageBilling, SimAbility::RecordPayment],
+            // Kasir mengajukan koreksi rincian tagihan; persetujuannya oleh Pemberi Persetujuan (U-05B lanjutan).
+            self::Cashier => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::RequestBillAdjustment, SimAbility::ViewReconciliation],
             // Bagian Keuangan juga melihat stok & nilainya (bahan pencocokan belanja U-05B).
-            self::FinanceOfficer => [SimAbility::ManageTariffs, SimAbility::ViewStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ManageFinanceSetup, SimAbility::ProposeBudget, SimAbility::ManageSupplierInvoices],
+            self::FinanceOfficer => [SimAbility::ManageTariffs, SimAbility::ViewStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ManageFinanceSetup, SimAbility::ProposeBudget, SimAbility::ManageSupplierInvoices, SimAbility::ManageCostSheets, SimAbility::ViewReconciliation, SimAbility::ManageReconciliation],
             self::MedicalRecords => [SimAbility::ViewClinicalContent, SimAbility::VerifyRecord, SimAbility::AddAddendum, SimAbility::ManageRecordFiles, SimAbility::ApproveRelease],
             self::Coder => [SimAbility::ViewClinicalContent, SimAbility::CodeRecord],
             self::CareProvider => [SimAbility::ServeVisit, SimAbility::OrderAncillary, SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::AddAddendum],

@@ -40,6 +40,10 @@ enum SimAbility: string
     case ProposeBudget = 'propose_budget';
     case ManageSupplierInvoices = 'manage_supplier_invoices';
     case ApproveFinance = 'approve_finance';
+    case RequestBillAdjustment = 'request_bill_adjustment';
+    case ManageCostSheets = 'manage_cost_sheets';
+    case ViewReconciliation = 'view_reconciliation';
+    case ManageReconciliation = 'manage_reconciliation';
 
     // U-03 Laporan
     case ViewReports = 'view_reports';
@@ -82,7 +86,11 @@ enum SimAbility: string
             self::ManageFinanceSetup => 'mengubah akun, pusat biaya, dan pemasangannya ke layanan, barang, dan lokasi',
             self::ProposeBudget => 'menyusun dan mengajukan usulan anggaran',
             self::ManageSupplierInvoices => 'mencatat dan mencocokkan tagihan pemasok, mengajukan, dan membayarnya',
-            self::ApproveFinance => 'menyetujui usulan anggaran dan pembayaran tagihan pemasok',
+            self::ApproveFinance => 'menyetujui usulan anggaran, pembayaran tagihan pemasok, dan koreksi rincian tagihan',
+            self::RequestBillAdjustment => 'mengajukan koreksi rincian tagihan layanan',
+            self::ManageCostSheets => 'menyusun dan memfinalisasi lembar biaya layanan',
+            self::ViewReconciliation => 'melihat rekonsiliasi dan laporan keuangan',
+            self::ManageReconciliation => 'memfinalisasi berita rekonsiliasi',
             self::ViewReports => 'melihat laporan',
             self::ManageReports => 'menyusun dan memfinalisasi laporan',
             self::ViewSourceData => 'menelusuri angka laporan ke data sumber',
@@ -109,7 +117,8 @@ enum SimAbility: string
             self::ViewClinicalContent, self::EditRecordDraft, self::VerifyRecord, self::AddAddendum, self::CodeRecord, self::ManageRecordFiles, self::ApproveRelease => 'Rekam Medis (U-02)',
             self::ViewReports, self::ManageReports, self::ViewSourceData, self::ImportData, self::VerifyImport, self::ExchangeData => 'Sistem Informasi (U-03)',
             self::ManageBilling, self::RecordPayment, self::ApprovePaymentCorrection, self::ManageTariffs,
-            self::ViewFinance, self::ManageFinanceSetup, self::ProposeBudget, self::ManageSupplierInvoices, self::ApproveFinance => 'Keuangan (U-05B)',
+            self::ViewFinance, self::ManageFinanceSetup, self::ProposeBudget, self::ManageSupplierInvoices, self::ApproveFinance,
+            self::RequestBillAdjustment, self::ManageCostSheets, self::ViewReconciliation, self::ManageReconciliation => 'Keuangan (U-05B)',
             self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard => 'Logistik (U-05C)',
         };
     }

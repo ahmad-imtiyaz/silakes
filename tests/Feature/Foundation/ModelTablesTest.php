@@ -30,7 +30,7 @@ function allModelClasses(): array
 it('memiliki tabel untuk setiap model', function () {
     $classes = allModelClasses();
 
-    expect($classes)->toHaveCount(97); // 96 model domain + User
+    expect($classes)->toHaveCount(101); // 100 model domain + User
 
     foreach ($classes as $class) {
         /** @var Model $model */

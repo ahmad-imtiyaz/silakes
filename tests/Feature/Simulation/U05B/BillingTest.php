@@ -133,7 +133,7 @@ describe('membuat tagihan dari layanan selesai (U-01 → U-05B)', function () {
         inWorkspace($this->ws, function () use ($bill, $same) {
             expect($same->id)->toBe($bill->id)
                 ->and((float) $same->total_amount)->toBe(205000.0)
-                ->and(SimBill::query()->count())->toBe(1);
+                ->and(SimBill::query()->where('sim_visit_id', $same->sim_visit_id)->count())->toBe(1);
         });
     });
 
@@ -166,16 +166,17 @@ describe('kasir menerima pembayaran', function () {
         $first = cashier($this->ws, fn () => app(RecordPayment::class)->handle($bill, PaymentMethod::Cash, 100000));
         expect($bill->refresh()->status)->toBe(BillStatus::PartiallyPaid)
             ->and($bill->balance())->toBe(90000.0)
-            ->and($first->receipt_number)->toBe('KW-202702-0001');
+            // KW-202702-0001 & -0002 dipakai kuitansi riwayat SIM-000014 (jebakan pembayaran ganda).
+            ->and($first->receipt_number)->toBe('KW-202702-0003');
 
         $second = cashier($this->ws, fn () => app(RecordPayment::class)->handle($bill, PaymentMethod::NonCash, 90000));
         expect($bill->refresh()->status)->toBe(BillStatus::Paid)
             ->and($bill->balance())->toBe(0.0)
-            ->and($second->receipt_number)->toBe('KW-202702-0002')
+            ->and($second->receipt_number)->toBe('KW-202702-0004')
             ->and($second->received_by)->toBe(auth()->id());
 
         // Tagihan cocok dengan transaksi: total = jumlah layanan = jumlah pembayaran.
-        inWorkspace($this->ws, fn () => expect((float) SimPayment::query()->sum('amount'))->toBe((float) $bill->total_amount));
+        inWorkspace($this->ws, fn () => expect((float) SimPayment::query()->where('sim_bill_id', $bill->id)->sum('amount'))->toBe((float) $bill->total_amount));
     });
 
     it('menolak pembayaran sebelum tagihan difinalisasi', function () {

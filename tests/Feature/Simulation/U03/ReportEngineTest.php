@@ -71,7 +71,7 @@ test('waktu tunggu = jam mulai dilayani dikurangi jam daftar', function () {
 
     $wait = inWorkspace($workspace, fn () => (new OperationalStats(ReportFilters::lastDays(30)))->waitTimes());
 
-    expect($wait['count'])->toBe(5)
+    expect($wait['count'])->toBe(6)
         ->and($wait['median'])->toBe(15.0)
         ->and($wait['max'])->toBe(15);
 });

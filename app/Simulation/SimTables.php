@@ -89,6 +89,10 @@ final class SimTables
             'sim_supplier_invoices',
             'sim_supplier_invoice_lines',
             'sim_supplier_payments',
+            'sim_bill_adjustments',
+            'sim_cost_sheets',
+            'sim_cost_sheet_lines',
+            'sim_reconciliations',
             // Penomoran
             'sim_number_sequences',
         ];

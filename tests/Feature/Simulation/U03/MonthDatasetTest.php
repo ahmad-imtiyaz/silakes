@@ -29,19 +29,21 @@ test('paket data sebulan mengisi riwayat 30 hari yang sudah tuntas', function ()
         // 20 pasien latihan + 40 pasien riwayat.
         expect(SimPatient::query()->count())->toBe(60);
 
-        // 5 kunjungan riwayat paket dasar + riwayat sebulan.
-        expect(SimVisit::query()->count())->toBe(5 + count($history['visits']));
+        // 6 kunjungan riwayat paket dasar + riwayat sebulan.
+        expect(SimVisit::query()->count())->toBe(6 + count($history['visits']));
         expect(SimVisit::query()->where('status', '!=', VisitStatus::Done->value)->count())->toBe(0);
 
-        // Riwayat sebulan sudah lunas; 5 kunjungan paket dasar tetap siap ditagih.
-        expect(SimBill::query()->count())->toBe(count($history['visits']))
+        // Riwayat sebulan sudah lunas; 5 kunjungan paket dasar tetap siap ditagih, tagihan
+        // SIM-000014 (jebakan pembayaran ganda U-05B) sudah lunas dari paket.
+        expect(SimBill::query()->count())->toBe(count($history['visits']) + 1)
             ->and(SimBill::query()->where('status', '!=', BillStatus::Paid->value)->count())->toBe(0);
 
-        // Total tagihan = jumlah layanan setiap kunjungan; pembayaran = total tagihan.
+        // Total tagihan = jumlah layanan setiap kunjungan; pembayaran = total tagihan, kecuali
+        // kelebihan Rp100.000 dari jebakan pembayaran ganda SIM-000014.
         $billed = (float) SimBill::query()->sum('total_amount');
         $services = (float) SimVisitService::query()->whereHas('visit', fn ($q) => $q->has('bill'))->sum('amount');
         expect(round($billed, 2))->toBe(round($services, 2))
-            ->and(round((float) SimPayment::query()->sum('amount'), 2))->toBe(round($billed, 2));
+            ->and(round((float) SimPayment::query()->sum('amount'), 2))->toBe(round($billed + 100000, 2));
 
         // RME riwayat final; sebagian baru lengkap pada cek kedua.
         expect(SimMedicalRecord::query()->where('status', MedicalRecordStatus::Final->value)->count())->toBeGreaterThan(count($history['visits']))

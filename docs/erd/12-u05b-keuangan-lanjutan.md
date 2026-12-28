@@ -2,7 +2,7 @@
 
 > Langkah 16. Acuan: dokumen Bu Arum (bagian **U-05B Manajemen Keuangan**: paragraf pembuka, tabel 7 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-01/U-05A/U-05C ke U-05B**; uji penerimaan **U-05**), `AGENT.md` §5.5 (U-05B), rancangan Tahap 1 `06-u05b-tagihan-u03-laporan.md`, rancangan logistik `11-u05c-logistik.md`.
 > Status: **disetujui user 28 Des 2026** (empat keputusan ✅). Keputusan: komponen tagihan = **per jenis layanan**; petugas unit = peran **Unit Pemakai** yang sudah ada; realisasi anggaran = **saat dibayar**; tagihan pemasok latihan = **tagihan tiruan di aplikasi**.
-> Pembangunan: **16-2 backend inti** dan **16-3 tampilan inti selesai**. Lihat *Catatan pembangunan 16-2* dan *16-3* di bawah. Berikutnya 16-4 backend lanjutan.
+> Pembangunan: **16-2 backend inti**, **16-3 tampilan inti**, dan **16-4 backend lanjutan selesai**. Lihat *Catatan pembangunan 16-2*, *16-3*, dan *16-4* di bawah. Berikutnya 16-5 tampilan lanjutan.
 
 ## Gambaran singkat
 
@@ -339,6 +339,28 @@ Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DA
 - **Tata letak**: kartu statistik berisi rupiah dibuat dua kolom sampai layar sangat lebar agar nilai ratusan juta tetap muat di laptop 1366 px; baris usulan anggaran berbentuk blok dua baris (akun · uraian · sumber dana, lalu volume · satuan · harga · jumlah) supaya tidak perlu digeser ke samping.
 - **Uji**: `tests/Feature/Ui/FinancePagesTest.php` (urutan menu & hak akses per peran, ubah akun & pemasangan + mode lihat, usulan lewat layar → ajukan → setujui + ringkasan + cetak, jebakan harga dikembalikan lalu tagihan cocok → ajukan → setujui → bayar `BKK-0001` + cetak, dosen hanya membaca). Dicek juga di browser (1366 px) dengan semua peran.
 
+## Catatan pembangunan 16-4 (backend lanjutan)
+
+- **Tabel** (migrasi `2026_12_28_000700_create_sim_finance_advanced_tables`): `sim_bill_adjustments` (koreksi rincian `KTG-`), `sim_cost_sheets` + `sim_cost_sheet_lines` (lembar biaya `LBY-`), `sim_reconciliations` (berita rekonsiliasi `REK-`). Semua ikut arsip & reset (`SimTables`). Nama indeks unik dipendekkan karena MySQL/MariaDB membatasi 64 karakter (SQLite di test tidak), dan ditambah test penjaga `tests/Feature/Foundation/IndexNameLengthTest.php` untuk semua indeks & foreign key.
+- **Izin baru**: `request_bill_adjustment` (Kasir), `manage_cost_sheets` dan `manage_reconciliation` (Bagian Keuangan), `view_reconciliation` (Kasir, Bagian Keuangan, dosen pengampu). Keputusan koreksi rincian memakai `approve_finance` (Pemberi Persetujuan). Halaman lembar biaya nanti dibuka dengan `view_finance`, tab Piutang di Tagihan & Kasir untuk peran yang sudah membuka menu itu.
+- **Perbaikan status tagihan Tahap 1**: koreksi pembayaran dulu menentukan status hanya dari "masih ada yang dibayar atau tidak", sehingga mengoreksi satu dari dua pembayaran ganda membuat tagihan berstatus *dibayar sebagian* padahal sisanya sudah melunasi. Sekarang satu aturan `SimBill::settledStatus()` dipakai pembayaran, koreksi pembayaran, dan koreksi rincian: dibayar ≥ total → Lunas, dibayar > 0 → Dibayar sebagian, selain itu Final. **Kelebihan bayar** tetap berstatus Lunas dan ditandai `isOverpaid()`.
+- **Koreksi rincian tagihan** (`RequestBillAdjustment`, `DecideBillAdjustment` di `app/Actions/Simulation/Billing`): hanya tagihan final/dibayar sebagian/lunas (tagihan terbuka diarahkan memperbarui rinciannya langsung); uraian wajib, nilai ≠ 0, alasan ≥ 5 karakter; total + koreksi yang masih diajukan + koreksi baru tidak boleh negatif; bila menunjuk satu rincian, pengurangannya tidak boleh melebihi nilai rincian itu (setelah koreksi lain yang diajukan/disetujui). Disetujui → total = jumlah rincian + jumlah koreksi disetujui, status dihitung ulang; rincian lama tidak diubah. Jejak `bill_adjustment_requested/approved/rejected` mencatat total sebelum & sesudah.
+- **Komponen tagihan** (`App\Simulation\Billing\BillComponents`): rincian dikelompokkan per kategori jenis layanan dengan urutan pendaftaran, konsultasi, penunjang, kamar, tindakan, administrasi; subtotal berjumlah sama dengan total rincian.
+- **Piutang** (`ReceivablesReport`): sesuai aturan rancangan, dengan tanggal acuan yang bisa dipilih (untuk melihat umur piutang). Tagihan lunas atau kelebihan bayar tidak masuk daftar piutang pasien.
+- **Lembar biaya** (`SaveCostSheet`, `FinalizeCostSheet`, `CostSheetCalculator`, `CostSheetSources`):
+  - **Tafsiran periode**: satu lembar = satu pusat biaya + satu jenis layanan + **satu bulan kalender** (teks hanya menyebut "periode"); tidak boleh bulan yang akan datang; pasangan yang sama tidak boleh dobel.
+  - Volume: **ambil dari U-01** = jumlah (qty) layanan jenis itu yang selesai pada bulan itu, atau **manual** dengan keterangan sumber wajib. Draf boleh tanpa volume; finalisasi mewajibkannya.
+  - Baris **pemakaian barang** dihitung ulang dari kartu stok setiap kali disimpan (nilai isian diabaikan), paling banyak satu baris, selalu biaya langsung; rujukan nomor `PKI-` dan nama lokasi disimpan di baris. Sumber "lembur disetujui (U-05A)" ditolak dengan pesan sampai modul SDM dibuat.
+  - Akun di baris boleh kosong; bila diisi harus akun belanja/beban. Baris bersama wajib dasar alokasi, nilai dasar unit ini, dan total dasar (nilai ≤ total).
+  - **Tarif pembanding** = tarif penjamin Umum yang berlaku di akhir periode (kamar: kelas 3). Pada draf dihitung langsung; saat **final dibekukan** di lembar biaya sehingga perubahan tarif sesudahnya tidak mengubah perbandingan.
+- **Rekonsiliasi** (`ReconciliationChecker`, `FinalizeReconciliation`):
+  - **Tafsiran cakupan periode**: tagihan yang diperiksa = tagihan milik kunjungan yang **selesai** dalam rentang tanggal (selaras dengan R-3); pemeriksaan kas (R-6) dan ringkasan kas = kuitansi **bertanggal** dalam rentang. Rentang paling panjang satu tahun dan tidak melewati hari ini.
+  - R-1 membandingkan setiap pasangan pembayaran positif yang belum dikoreksi; R-3 memakai aturan yang sama dengan pembuatan tagihan (layanan selesai yang belum menjadi rincian tagihan mana pun); R-5 dan R-6 adalah pemeriksaan keutuhan data (normalnya selalu nol).
+  - **Tafsiran finalisasi**: bila masih ada temuan, catatan tindak lanjut wajib diisi (≥ 5 karakter); bila bersih, catatan boleh kosong. Berita `REK-` menyalin ringkasan, temuan, dan saldo per kunjungan saat itu dan tidak berubah lagi.
+- **Laporan kas** (`CashFlowSummary`): kas masuk kasir (tunai + non-tunai, bersih setelah koreksi), jaminan penjamin dipisah (bukan kas; menjadi piutang penjamin), kas keluar ke pemasok (`BKK-`).
+- **Paket data**: riwayat SIM-000014 ditaruh **paling akhir** di `record_history` agar nomor kunjungan riwayat lain tidak bergeser. Tagihan dan dua kuitansinya ditulis langsung oleh pengisi workspace (tanpa aturan kasir) supaya kesalahannya bisa ada. Akibatnya nomor kuitansi bulan riwayat itu berlanjut dari `KW-…-0003`, dan jumlah kunjungan riwayat paket dasar menjadi 6 (test lama disesuaikan). `cost_case` ada di `RsuFinanceData::payload()`; `expected_results['U-05B']` ditambah `cost_sheet` dan `duplicate_payment`; jebakan `duplicate_payment` ditambahkan. Kunci jawaban otomatis kedua jebakan U-05B dibuat di 16-5 (sementara tampil sebagai baris "periksa manual").
+- **Uji**: `tests/Feature/Simulation/U05B/FinanceAdvancedTest.php` (18 test): jebakan SIM-000014 terdeteksi R-1 & R-4 lalu hilang setelah koreksi (status Lunas, saldo 0); perbaikan status koreksi pembayaran; komponen per jenis layanan; koreksi rincian (persetujuan, total, kelebihan bayar, sisa, aturan penolakan, pemisahan tugas); piutang pasien & penjamin + umur; bukti praktik Rp100.000 (alokasi Rp2.000.000, selisih −Rp10.000, −11,1%); tarif dibekukan saat final; tarik volume U-01 & pemakaian kartu stok U-05C; validasi lembar biaya; R-2/R-3/R-5; finalisasi `REK-` + salinan tetap; laporan kas; peta izin; reset & isolasi. Migrasi juga dicoba naik-turun-naik di MariaDB, dan pengisian workspace dicoba di MariaDB (lalu dibatalkan).
+
 ## Pembagian langkah
 
 | Langkah | Isi |
@@ -346,7 +368,7 @@ Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DA
 | 16-1 ✅ | Rancangan ini |
 | 16-2 ✅ | Backend inti: akun & pusat biaya + pemasangan, anggaran & ringkasan realisasi, tagihan pemasok (pencocokan, persetujuan, pembayaran, utang), paket data, test |
 | 16-3 ✅ | Tampilan inti: Akun, Pusat Biaya & Tarif; Rencana Anggaran; Belanja & Utang Pemasok (+ cetak) |
-| 16-4 | Backend lanjutan: komponen & koreksi rincian tagihan, piutang, lembar biaya (tarik pemakaian & volume U-01), rekonsiliasi & laporan, jebakan pembayaran ganda |
+| 16-4 ✅ | Backend lanjutan: komponen & koreksi rincian tagihan, piutang, lembar biaya (tarik pemakaian & volume U-01), rekonsiliasi & laporan, jebakan pembayaran ganda |
 | 16-5 | Tampilan lanjutan + kunci jawaban dosen + hasil kerja |
 
 [← Daftar ERD](README.md)

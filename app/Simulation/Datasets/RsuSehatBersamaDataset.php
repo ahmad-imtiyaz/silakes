@@ -411,6 +411,36 @@ class RsuSehatBersamaDataset
                     ],
                 ],
             ],
+            [
+                // JEBAKAN duplicate_payment (U-05B): tagihan Rp100.000 sudah lunas, tetapi kasir
+                // mencatat pembayaran tunai dua kali dalam 2 menit. Ditemukan saat rekonsiliasi (R-1, R-4)
+                // lalu dikoreksi lewat koreksi pembayaran yang disetujui. Ditaruh paling akhir agar
+                // nomor kunjungan riwayat lain tidak bergeser.
+                'rm_number' => 'SIM-000014', 'unit' => 'POLI-UMUM', 'doctor' => 'PGW-001', 'payer' => 'UMUM',
+                'visit_type' => 'outpatient', 'days_ago' => 4,
+                'services' => ['REG', 'KONS-UMUM'],
+                'bill' => [
+                    'payments' => [
+                        ['method' => 'cash', 'amount' => 100000, 'minutes_after' => 15],
+                        ['method' => 'cash', 'amount' => 100000, 'minutes_after' => 17],
+                    ],
+                ],
+                'record' => [
+                    'status' => 'final',
+                    'form' => [
+                        'complaint' => 'Nyeri ulu hati sejak 2 hari (fiktif).',
+                        'examination' => 'Keadaan umum baik (teks latihan).',
+                        'diagnosis_text' => 'Gastritis (teks latihan).',
+                        'procedure_text' => 'Wawancara dan pemeriksaan fisik umum.',
+                        'plan' => 'Edukasi pola makan teratur (teks latihan).',
+                        'provider_name' => 'dr. Andika Pratama (fiktif)',
+                        'signed' => true,
+                    ],
+                    'codes' => [
+                        ['code' => 'K29.7', 'primary' => true],
+                    ],
+                ],
+            ],
         ];
     }
 }

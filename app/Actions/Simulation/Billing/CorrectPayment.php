@@ -2,7 +2,6 @@
 
 namespace App\Actions\Simulation\Billing;
 
-use App\Enums\BillStatus;
 use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Simulation\SimBill;
@@ -57,7 +56,8 @@ class CorrectPayment
             $paid = round((float) $bill->paid_amount - (float) $payment->amount, 2);
             $bill->update([
                 'paid_amount' => $paid,
-                'status' => $paid <= 0 ? BillStatus::Final : BillStatus::PartiallyPaid,
+                // Mis. pembayaran ganda: setelah satu dikoreksi, sisanya tetap melunasi tagihan.
+                'status' => SimBill::settledStatus($paid, (float) $bill->total_amount),
             ]);
 
             $this->sim->activity->log(

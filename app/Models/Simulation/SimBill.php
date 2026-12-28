@@ -2,6 +2,7 @@
 
 namespace App\Models\Simulation;
 
+use App\Enums\BillAdjustmentStatus;
 use App\Enums\BillStatus;
 use App\Models\Concerns\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -63,10 +64,49 @@ class SimBill extends Model
     }
 
     /**
-     * Sisa tagihan = total − sudah dibayar.
+     * Koreksi rincian tagihan (KTG-), termasuk yang masih diajukan atau ditolak.
+     *
+     * @return HasMany<SimBillAdjustment, $this>
+     */
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(SimBillAdjustment::class);
+    }
+
+    /**
+     * Sisa tagihan = total − sudah dibayar (negatif bila kelebihan bayar).
      */
     public function balance(): float
     {
         return round((float) $this->total_amount - (float) $this->paid_amount, 2);
+    }
+
+    /**
+     * Total menurut data: jumlah rincian + jumlah koreksi rincian yang disetujui.
+     */
+    public function computedTotal(): float
+    {
+        $items = (float) $this->items()->sum('amount');
+        $adjustments = (float) $this->adjustments()->where('status', BillAdjustmentStatus::Approved->value)->sum('amount');
+
+        return round($items + $adjustments, 2);
+    }
+
+    public function isOverpaid(): bool
+    {
+        return $this->balance() < 0;
+    }
+
+    /**
+     * Status tagihan final setelah jumlah dibayar atau total berubah (pembayaran, koreksi
+     * pembayaran, koreksi rincian). Kelebihan bayar tetap "Lunas" dan ditandai lewat isOverpaid().
+     */
+    public static function settledStatus(float $paid, float $total): BillStatus
+    {
+        if ($paid > 0 && $paid >= $total) {
+            return BillStatus::Paid;
+        }
+
+        return $paid > 0 ? BillStatus::PartiallyPaid : BillStatus::Final;
     }
 }

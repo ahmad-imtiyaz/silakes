@@ -11,6 +11,11 @@ namespace App\Simulation\Datasets;
  * dari CV Alkes Nusantara Fiktif menagih kasa Rp8.000 padahal harga pesanan Rp7.500
  * (jebakan invoice_price_mismatch) sehingga harus dikembalikan, sedangkan tagihan Toko Alat
  * Tulis Simulasi untuk PO-0002 cocok setelah barangnya diterima lalu dibayar (BKK-0001).
+ *
+ * Biaya layanan (bukti praktik "biaya langsung Rp8.000.000 + alokasi Rp2.000.000, volume 100 →
+ * Rp100.000"): kasus lembar biaya pemeriksaan darah lengkap di Laboratorium bulan lalu, tarif
+ * Rp90.000 sehingga selisihnya −Rp10.000. Jebakan duplicate_payment: tagihan riwayat SIM-000014
+ * dibayar tunai dua kali (lihat record_history paket utama).
  */
 final class RsuFinanceData
 {
@@ -79,6 +84,22 @@ final class RsuFinanceData
                     ['account' => '5.1.03', 'description' => 'Belanja alat tulis & barang umum', 'volume' => 12, 'unit' => 'bulan', 'unit_price' => 600000, 'funding_source' => 'service_revenue'],
                 ]],
             ],
+            // Kasus latihan lembar biaya (angka dari dosen, bukan data nyata); periode = bulan lalu.
+            'cost_case' => [
+                'service' => 'LAB-DL',
+                'cost_center' => 'PB-05',
+                'period' => 'previous_month',
+                'volume' => 100,
+                'volume_note' => 'Kasus latihan: 100 pemeriksaan darah lengkap bulan lalu.',
+                'direct' => [
+                    ['account' => '5.1.02', 'description' => 'Reagen & BMHP pemeriksaan darah', 'amount' => 5000000],
+                    ['account' => '5.2.01', 'description' => 'Jasa petugas laboratorium', 'amount' => 3000000],
+                ],
+                'shared' => [
+                    ['account' => '5.2.02', 'description' => 'Listrik, air & kebersihan gedung', 'amount' => 10000000,
+                        'allocation_base' => 'Luas ruangan (m²)', 'base_value' => 20, 'base_total' => 100],
+                ],
+            ],
             // Tagihan masuk tiruan dari pemasok fiktif (✅ Keputusan 4 rancangan 12).
             'supplier_invoices' => [
                 ['number' => 'ANF/INV/0417', 'supplier' => 'SUP-02', 'po' => 'PO-0001', 'days_ago' => 1, 'due_in_days' => 30,
@@ -110,6 +131,13 @@ final class RsuFinanceData
                 'order_price' => 7500,
                 'message' => 'Tagihan CV Alkes Nusantara Fiktif ANF/INV/0417 menagih kasa steril Rp8.000 per bungkus, padahal harga di pesanan PO-0001 Rp7.500. Tagihan tidak cocok (C-1) dan harus dikembalikan ke pemasok, bukan dibayar.',
             ],
+            [
+                'key' => 'duplicate_payment',
+                'unit' => 'U-05B',
+                'rm_number' => 'SIM-000014',
+                'amount' => 100000,
+                'message' => 'Tagihan kunjungan riwayat pasien SIM-000014 (Rp100.000) tercatat dibayar tunai dua kali dalam 2 menit sehingga kelebihan Rp100.000. Temukan lewat rekonsiliasi (pembayaran ganda dan kelebihan bayar), lalu koreksi salah satu kuitansi dengan persetujuan.',
+            ],
         ];
     }
 
@@ -125,6 +153,13 @@ final class RsuFinanceData
                 'returned' => ['supplier_invoice_number' => 'ANF/INV/0417', 'po_number' => 'PO-0001'],
                 'paid' => ['supplier_invoice_number' => 'TATS-0092', 'po_number' => 'PO-0002', 'amount' => 550000, 'realization_cost_center' => 'PB-10'],
             ],
+            // Biaya per layanan = (8.000.000 + 2.000.000) ÷ 100 = 100.000; tarif 90.000 → selisih −10.000.
+            'cost_sheet' => [
+                'service' => 'LAB-DL', 'cost_center' => 'PB-05', 'direct' => 8000000, 'allocated' => 2000000,
+                'volume' => 100, 'unit_cost' => 100000, 'tariff' => 90000, 'difference' => -10000,
+            ],
+            // Setelah satu kuitansi ganda dikoreksi: dibayar 100.000, sisa 0, status Lunas.
+            'duplicate_payment' => ['rm_number' => 'SIM-000014', 'total' => 100000, 'paid_before' => 200000, 'paid_after' => 100000, 'balance_after' => 0],
         ];
     }
 }
