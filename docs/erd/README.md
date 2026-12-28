@@ -93,10 +93,16 @@ Secara teknis: setiap tabel `sim_*` punya kolom `sim_workspace_id`, dan Laravel 
 
 **Total Tahap 1: ± 70 tabel** (termasuk tabel pivot dan tabel bawaan paket).
 
+### Tahap 2 (ditambah per langkah)
+
+| File | Isi | Jumlah tabel |
+|---|---|---|
+| [09-u03-impor-validasi.md](09-u03-impor-validasi.md) | U-03 impor, kamus data, validasi & koreksi, rekap data impor, berkas latihan | 2 |
+
 ## Yang sengaja belum ada di ERD ini
 
 - **Ditunda:** U-04 Mutu & Keselamatan Pasien, mutu lab (indikator, audit, RTL, survei, dokumen terkendali).
-- **Tahap 2:** U-03 impor & validasi, U-05A SDM, U-05B anggaran/belanja/unit cost, U-05C logistik, U-06 Puskesmas, peminjaman alat, pemeliharaan, laporan kerusakan, cadangan.
+- **Tahap 2** (file terpisah mulai nomor 09, lihat tabel di atas): U-03 impor & validasi, U-05A SDM, U-05B anggaran/belanja/unit cost, U-05C logistik, U-06 Puskesmas, peminjaman alat, pemeliharaan, laporan kerusakan, cadangan.
 
 Desainnya sudah menyiapkan sambungan untuk modul-modul itu (misalnya `sim_employees`, `sim_facilities` bertipe `puskesmas`), jadi nanti cukup ditambah tanpa membongkar yang lama.
 
