@@ -59,16 +59,18 @@ final class SessionMonitor
     {
         $this->now = CarbonImmutable::now();
         $this->workspaces = $session->workspaces()
-            ->with(['owner', 'memberUsers:id,name,nim,avatar_path', 'roleAssignments', 'submission', 'stepProgress'])
+            ->with(['owner', 'memberUsers:id,name,nim,avatar_path', 'roleAssignments', 'submission', 'stepProgress', 'restores'])
             ->orderBy('id')->get();
         $this->steps = $session->scenario->steps()->orderBy('position')->get();
         $this->attendances = $session->attendances()->get()->keyBy('user_id');
         $this->activities = $this->loadActivities();
 
         foreach ($this->workspaces as $workspace) {
+            $windows = $workspace->discardedWindows();
             $this->attempts[$workspace->id] = array_values($this->activities->filter(fn (Activity $activity) => (int) $activity->getProperty('sim_workspace_id') === $workspace->id
-                && $activity->event !== 'workspace_reset'
-                && ($workspace->seeded_at === null || $activity->created_at?->gte($workspace->seeded_at)))->all());
+                && ! in_array($activity->event, ['workspace_reset', 'workspace_restored'], true)
+                && ($workspace->seeded_at === null || $activity->created_at?->gte($workspace->seeded_at))
+                && ! self::inWindows($activity->created_at, $windows))->all());
         }
     }
 
@@ -225,6 +227,22 @@ final class SessionMonitor
                 'group' => $groupOf[$student->id] ?? '–',
                 'attendance' => $this->attendances->get($student->id),
             ])->all());
+    }
+
+    /**
+     * Aktivitas di rentang yang datanya sudah diganti isi cadangan (lihat SimWorkspace::discardedWindows()).
+     *
+     * @param  list<array{0: CarbonInterface, 1: CarbonInterface}>  $windows
+     */
+    private static function inWindows(?CarbonInterface $time, array $windows): bool
+    {
+        foreach ($windows as [$from, $to]) {
+            if ($time !== null && $time->gt($from) && $time->lte($to)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Jam saja bila hari ini, tanggal + jam bila hari lain. */

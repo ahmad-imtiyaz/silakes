@@ -127,15 +127,23 @@ final class WorkSummary
     }
 
     /**
-     * Aktivitas percobaan terakhir: sejak data awal dimuat (ulang), tanpa catatan reset oleh dosen.
+     * Aktivitas percobaan terakhir: sejak data awal dimuat (ulang), tanpa catatan reset/pemulihan dan tanpa
+     * tindakan yang datanya sudah diganti isi cadangan.
      *
      * @return Builder<Activity>
      */
     public function currentAttempt(): Builder
     {
         return $this->activityQuery()
-            ->where('event', '!=', 'workspace_reset')
-            ->when($this->workspace->seeded_at, fn (Builder $q, $since) => $q->where('created_at', '>=', $since));
+            ->whereNotIn('event', ['workspace_reset', 'workspace_restored'])
+            ->when($this->workspace->seeded_at, fn (Builder $q, $since) => $q->where('created_at', '>=', $since))
+            ->when($this->workspace->discardedWindows(), function (Builder $q, array $windows): void {
+                // Data ruang dipulihkan dari cadangan: tindakan sesudah cadangan dibuat sudah tidak berlaku.
+                // Tindakan pada detik yang sama dengan pembuatan cadangan dianggap ikut tercadang.
+                foreach ($windows as [$from, $to]) {
+                    $q->where(fn (Builder $window) => $window->where('created_at', '<=', $from)->orWhere('created_at', '>', $to));
+                }
+            });
     }
 
     /**

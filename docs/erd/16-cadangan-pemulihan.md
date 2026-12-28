@@ -1,6 +1,6 @@
 # 16 · Cadangan & Pemulihan (Langkah 20)
 
-> Status: **rancangan (20-1), keputusan diambil dengan opsi rekomendasi secara otomatis** (arahan user 29 Des 2026: Tahap 2 diselesaikan tanpa bertanya, semua keputusan ditulis di dokumen). Pembangunan: 20-2 backend → 20-3 tampilan + panduan hosting.
+> Status: **backend selesai (20-2)**, keputusan diambil dengan opsi rekomendasi secara otomatis (arahan user 29 Des 2026: Tahap 2 diselesaikan tanpa bertanya, semua keputusan ditulis di dokumen). Berikutnya 20-3 tampilan + panduan hosting.
 
 ## Teks acuan
 
@@ -92,3 +92,18 @@ Perintah `php artisan silakes:restore {berkas} --force` untuk pengelola server: 
 |---|---|
 | **20-2** backend | migrasi 3 tabel, model + enum, `BackupWriter`, `BackupReader`, `RestoreTester` (ruang uji SQLite, K-1–K-6), `BackupImporter`, action `CreateBackup`, `RunRestoreTest`, `RestoreWorkspaceFromBackup`, `DeleteBackup`, perintah `silakes:backup`, `silakes:backup:test`, `silakes:restore`, jadwal, test uji penerimaan |
 | **20-3** tampilan | menu Kepala Lab **Cadangan & Pemulihan** (daftar, detail + hasil uji, pulihkan ruang), unduh, cetak catatan uji, panduan hosting (cron), test & cek browser |
+
+## Catatan pembangunan 20-2 (backend)
+
+- **Kode**: `app/Backup` (`BackupFormat` aturan format & tabel/folder yang dikecualikan, `RowCodec` satu baris JSON per baris tabel dengan nilai biner sebagai base64, `BackupWriter`, `BackupArchive` pembaca zip bertahap, `TableInserter`, `BackupImporter`, `RestoreTester`, `BackupRegistry`), action `app/Actions/Backup` (`CreateBackup`, `RunRestoreTest`, `RestoreWorkspaceFromBackup`, `DeleteBackup`), model `Backup`, `RestoreTest`, `WorkspaceRestore`, enum `BackupKind`, `BackupStatus`, `RestoreTestStatus`, Gate `manage-backups` (Kepala Lab), perintah `silakes:backup [--scheduled]`, `silakes:backup:test [id]`, `silakes:restore {berkas} [--force]`, jadwal harian 01.00 (`routes/console.php`, `withoutOverlapping`).
+- **Kolom terhitung (generated)**, mis. `sim_bed_occupancies.active_bed_id` (penjaga satu tempat tidur satu episode aktif), tetap ikut tertulis di cadangan tetapi **dilewati saat dipulihkan** karena dihitung ulang oleh basis data. Ditemukan saat uji pertama dengan data MariaDB sungguhan.
+- **Ruang uji** dimigrasikan dengan `migrate --database=silakes_restore_test` (semua migrasi aplikasi), kunci asing dimatikan saat memasukkan data lalu diperiksa dengan `PRAGMA foreign_key_check` (K-4), jurnal di memori agar cepat. Berkas ruang uji dan dokumen yang diekstrak dihapus sesudahnya; bila ada langkah yang berhenti, pemeriksaan yang belum sempat dijalankan ditandai gagal beserta pesannya.
+- **Pemulihan ruang simulasi** memakai urutan `SimTables` (induk → turunan) dan urut id, **dengan kunci asing tetap aktif**: bila data cadangan merujuk akun/langkah skenario yang sudah dihapus, pemulihan dibatalkan seluruhnya dengan pesan jelas (data ruang tidak berubah, arsip yang sempat dibuat dihapus). Ruang dicocokkan dengan id + sesi + pemilik; ruang yang belum berisi data saat dicadangkan ditolak. `reset_count` bertambah satu (pemulihan = penggantian data seperti reset), arsip disimpan dengan nama `pulih-NN-…`; arsip reset kini lewat kelas bersama `WorkspaceArchiver`.
+- **Jejak percobaan**: `seeded_at` dikembalikan ke nilai saat dicadangkan (kunci jawaban SDM/Puskesmas/keuangan memakai tanggal muat), dan tindakan **sesudah** cadangan dibuat sampai saat pemulihan tidak lagi dihitung sebagai percobaan berjalan (`SimWorkspace::discardedWindows()`, dipakai `WorkSummary::currentAttempt()` dan Pantau Sesi; tindakan pada detik yang sama dengan pembuatan cadangan dianggap ikut tercadang). Catatan `workspace_restored` dikecualikan seperti `workspace_reset`.
+- **Pemulihan penuh** (`silakes:restore --force`) memeriksa versi migrasi lebih dulu, **menjalankan uji pemulihan otomatis** dan berhenti bila gagal, baru `migrate:fresh` → masukkan data (kunci asing dimatikan) → salin dokumen → daftarkan ulang berkas di folder cadangan (`BackupRegistry::sync`) + simpan catatan ujinya. Tanpa `--force` hanya menampilkan isi.
+- **Berkas di folder** `storage/app/private/backups` yang belum tercatat (mis. sesudah pemulihan penuh atau disalin manual dari server lama) didaftarkan otomatis (tambahan, disebut di sini).
+- **Windows**: nama berkas yang baru dihapus kadang masih terkunci sesaat; penulis mencoba ulang lalu memakai akhiran `-2`/`-3`.
+- **Dicoba dengan data sungguhan** (MariaDB dev, 141 tabel, 12.393 baris, 10 dokumen): cadangan ±3 detik (506 KB), uji pemulihan lulus K-1–K-6 dalam ±0,7 detik. Di DB salinan `silakes_uicheck`: pemulihan penuh `--force` mengembalikan 5 pasien yang sengaja dihapus (270 → 275, ±25 detik), pemulihan ruang #17 mengembalikan 2 pasien terhapus (148 baris).
+- `silakes:install --check` memberi peringatan bila `pdo_sqlite` tidak aktif (uji pemulihan tidak bisa jalan, aplikasi tetap jalan).
+- **Test** `tests/Feature/Backup/BackupRestoreTest.php` (5 test): uji penerimaan "cadangan dapat dipulihkan pada ruang uji"; isi cadangan diubah → K-2/K-3/K-5 gagal dan cadangan tidak bisa dipakai; pemulihan ruang dengan arsip lebih dulu, ruang lain tidak tersentuh, penomoran & tanggal muat kembali, jejak percobaan; penolakan (bukan Kepala Lab, alasan kosong, ruang tidak ada di cadangan, sudah dinilai); perintah terminal + simpan 14 cadangan terjadwal + pendaftaran berkas + jadwal 01.00.
+

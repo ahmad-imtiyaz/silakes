@@ -57,6 +57,8 @@ class AppServiceProvider extends ServiceProvider
         ]));
         Gate::define('manage-site-images', fn (User $user): bool => $user->hasRole(AppRole::KepalaLab->value));
         Gate::define('view-lab-report', fn (User $user): bool => $user->hasAnyRole([AppRole::KepalaLab->value, AppRole::Laboran->value]));
+        // Cadangan & pemulihan hanya untuk Kepala Lab sebagai admin sistem (docs/erd/16-cadangan-pemulihan.md).
+        Gate::define('manage-backups', fn (User $user): bool => $user->hasRole(AppRole::KepalaLab->value));
     }
 
     /**

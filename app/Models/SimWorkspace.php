@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\SimRole;
 use App\Models\Scopes\WorkspaceScope;
 use App\Models\Simulation\SimFacility;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -78,6 +79,30 @@ class SimWorkspace extends Model
     public function submission(): HasOne
     {
         return $this->hasOne(Submission::class);
+    }
+
+    /**
+     * @return HasMany<WorkspaceRestore, $this>
+     */
+    public function restores(): HasMany
+    {
+        return $this->hasMany(WorkspaceRestore::class);
+    }
+
+    /**
+     * Rentang waktu yang aktivitasnya sudah tidak berlaku karena data ruang dipulihkan dari cadangan:
+     * sesudah cadangan dibuat sampai saat pemulihan (tindakan pada detik pembuatan cadangan dianggap ikut tercadang).
+     *
+     * @return list<array{0: CarbonInterface, 1: CarbonInterface}>
+     */
+    public function discardedWindows(): array
+    {
+        $restores = $this->relationLoaded('restores') ? $this->restores : $this->restores()->get();
+
+        return array_values($restores
+            ->filter(fn (WorkspaceRestore $restore): bool => $restore->created_at !== null)
+            ->map(fn (WorkspaceRestore $restore): array => [$restore->backup_created_at, $restore->created_at])
+            ->all());
     }
 
     /**

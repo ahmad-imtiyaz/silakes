@@ -106,6 +106,11 @@ class InstallSilakes extends Command
             'Aktifkan ekstensi berikut di panel hosting: '.implode(', ', $missing).'.',
         );
 
+        $this->warnUnless(
+            extension_loaded('pdo_sqlite'),
+            'Ekstensi pdo_sqlite tidak aktif: aplikasi tetap jalan, tetapi uji pemulihan cadangan (menu Cadangan & Pemulihan) tidak bisa dijalankan. Aktifkan di panel hosting bila tersedia.',
+        );
+
         $this->check(
             'File .env ada',
             is_file($this->laravel->environmentFilePath()),
