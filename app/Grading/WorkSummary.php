@@ -84,11 +84,7 @@ final class WorkSummary
             ->groupBy('event')
             ->pluck('total', 'event');
 
-        $counts = [];
-        foreach ($raw as $event => $total) {
-            $key = self::OUTPUT_ALIASES[$event] ?? $event;
-            $counts[$key] = ($counts[$key] ?? 0) + (int) $total;
-        }
+        $counts = self::tally(array_map(intval(...), $raw->all()));
 
         $rows = [];
         foreach (self::OUTPUTS as $event => $label) {
@@ -96,6 +92,26 @@ final class WorkSummary
         }
 
         return $rows;
+    }
+
+    /**
+     * Jumlah per kartu hasil kerja dari jumlah per peristiwa (peristiwa alias digabung ke kartunya).
+     * Dipakai juga oleh halaman Pantau Sesi agar angkanya sama dengan lembar penilaian.
+     *
+     * @param  array<string, int>  $eventCounts  peristiwa => jumlah
+     * @return array<string, int> kunci OUTPUTS => jumlah
+     */
+    public static function tally(array $eventCounts): array
+    {
+        $counts = [];
+        foreach ($eventCounts as $event => $total) {
+            $key = self::OUTPUT_ALIASES[$event] ?? $event;
+            if (isset(self::OUTPUTS[$key])) {
+                $counts[$key] = ($counts[$key] ?? 0) + $total;
+            }
+        }
+
+        return $counts;
     }
 
     /**

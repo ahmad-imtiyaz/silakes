@@ -91,6 +91,14 @@ class PracticumSession extends Model
     }
 
     /**
+     * @return HasMany<SessionObservation, $this>
+     */
+    public function observations(): HasMany
+    {
+        return $this->hasMany(SessionObservation::class);
+    }
+
+    /**
      * @return HasOne<Booking, $this>
      */
     public function booking(): HasOne

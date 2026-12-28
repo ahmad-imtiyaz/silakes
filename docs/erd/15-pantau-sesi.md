@@ -1,6 +1,6 @@
 # 15 · Pantau Sesi Langsung (Langkah 19)
 
-> Status: **rancangan (19-1), keputusan diambil dengan opsi rekomendasi secara otomatis** (arahan user 29 Des 2026: Tahap 2 diselesaikan tanpa bertanya, semua keputusan ditulis di dokumen). Pembangunan: 19-2 backend → 19-3 tampilan.
+> Status: **rancangan (19-1), keputusan diambil dengan opsi rekomendasi secara otomatis** (arahan user 29 Des 2026: Tahap 2 diselesaikan tanpa bertanya, semua keputusan ditulis di dokumen). Pembangunan: **19-2 backend selesai** (lihat *Catatan pembangunan 19-2*) → 19-3 tampilan.
 
 ## Gambaran singkat
 
@@ -92,3 +92,14 @@ Indeks `activity_log_log_name_created_at_index` (`log_name`, `created_at`) ditam
 |---|---|
 | **19-2** backend | migrasi `session_observations` + indeks jejak, model `SessionObservation`, layanan `App\Practicum\SessionMonitor` (angka utama, progres per langkah, kartu kelompok, hasil kerja per kelompok, aliran aktivitas), action `RecordSessionObservation` / `DeleteSessionObservation`, test |
 | **19-3** tampilan | menu Pantau Sesi + daftar, halaman pantau (polling, jeda, hitung mundur), tombol di halaman kelola sesi, kartu observasi di lembar penilaian, cetak daftar hadir & observasi, test & cek browser |
+
+## Catatan pembangunan 19-2 (backend)
+
+- **Migrasi** `2026_12_29_000300_create_session_observations_table`: tabel `session_observations` sesuai rancangan + indeks `activity_log (log_name, created_at)`. Model `SessionObservation`, relasi `PracticumSession::observations()`.
+- **Layanan** `App\Practicum\SessionMonitor` (dibuat ulang setiap pembaruan halaman): satu kueri jejak `sim` untuk semua ruang sesi sejak data paling awal dimuat (`whereIn('properties->sim_workspace_id')` + `created_at`), lalu dipilah per ruang di PHP. Isi: `totals()`, `stepSummary()`, `groups()` (status `GroupProgressStatus`, langkah, tindakan, tindakan terakhir, anggota + presensi + peran + tindakan, tanda perlu perhatian; yang perlu perhatian di urutan atas), `outputs()`, `feed(?ruang)`, `groupNames()`, `observations()`, `attendanceRows()`.
+- **Status kerja** (enum `GroupProgressStatus`, tidak disimpan): Dinilai / Sudah mengumpulkan (dari pengumpulan) → Belum mulai (tanpa tindakan & langkah) → Diam 15+ menit (sesi berjalan, belum mengumpulkan, tindakan terakhir atau titik awal ≥ 15 menit lalu) → Sedang bekerja. Titik awal = jam mulai sesi atau saat data terakhir dimuat, mana yang lebih akhir (reset ikut memulai ulang hitungan).
+- **Tanda perlu perhatian** hanya untuk kelompok yang belum mengumpulkan: "Belum ada tindakan sejak HH:MM" / "Tidak ada tindakan sejak HH:MM", "Belum ada langkah yang dicentang" (≥ 30 menit), "n anggota belum hadir" (sesi berjalan), "n anggota belum punya peran" (sesi siap/berjalan).
+- **Hasil kerja satu sumber**: `WorkSummary::tally()` (baru) menggabungkan peristiwa alias ke kartunya; dipakai `WorkSummary::outputs()` dan `SessionMonitor::outputs()`, jadi angka pantau = kartu lembar penilaian.
+- **Action** `RecordSessionObservation` (dosen pengampu; sesi siap/berjalan/ditutup; catatan wajib, maks. 2.000 karakter, dirapikan spasinya; kelompok harus milik sesi itu) dan `DeleteSessionObservation` (hanya penulis, sebelum sesi dinilai).
+- **Test** `tests/Feature/Practicum/SessionMonitorTest.php` (6 test): presensi + langkah + status + tanda perhatian + urutan, diam setelah 15 menit dan tanpa langkah setelah 30 menit, hasil kerja = kartu penilaian (termasuk alias), aliran aktivitas + saringan, hanya percobaan setelah reset, kelompok sudah mengumpulkan, aturan observasi, daftar hadir, sesi belum disiapkan.
+
