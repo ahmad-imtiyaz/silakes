@@ -65,6 +65,9 @@ final class SimTables
             'sim_suppliers',
             'sim_stock_locations',
             'sim_items',
+            'sim_demand_proposals',
+            'sim_procurement_plans',
+            'sim_procurement_plan_lines',
             'sim_purchase_orders',
             'sim_purchase_order_lines',
             'sim_goods_receipts',
@@ -74,6 +77,9 @@ final class SimTables
             'sim_stock_transfer_lines',
             'sim_stock_usages',
             'sim_stock_movements',
+            'sim_stock_opnames',
+            'sim_stock_opname_lines',
+            'sim_stock_holds',
             // Penomoran
             'sim_number_sequences',
         ];

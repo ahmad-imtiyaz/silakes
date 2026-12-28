@@ -49,6 +49,7 @@ enum SimAbility: string
     case RequestStock = 'request_stock';
     case ManageProcurement = 'manage_procurement';
     case ApproveLogistics = 'approve_logistics';
+    case ViewInventoryDashboard = 'view_inventory_dashboard';
 
     public function label(): string
     {
@@ -82,6 +83,7 @@ enum SimAbility: string
             self::RequestStock => 'meminta barang ke gudang, menerima kiriman, dan mencatat pemakaian di unit',
             self::ManageProcurement => 'mengelola pemasok, rencana kebutuhan, dan pesanan',
             self::ApproveLogistics => 'menyetujui permintaan barang, rencana kebutuhan, koreksi opname, dan pemusnahan',
+            self::ViewInventoryDashboard => 'melihat dasbor persediaan dan laporan persediaan bulanan',
         };
     }
 
@@ -95,7 +97,7 @@ enum SimAbility: string
             self::ViewClinicalContent, self::EditRecordDraft, self::VerifyRecord, self::AddAddendum, self::CodeRecord, self::ManageRecordFiles, self::ApproveRelease => 'Rekam Medis (U-02)',
             self::ViewReports, self::ManageReports, self::ViewSourceData, self::ImportData, self::VerifyImport, self::ExchangeData => 'Sistem Informasi (U-03)',
             self::ManageBilling, self::RecordPayment, self::ApprovePaymentCorrection, self::ManageTariffs => 'Keuangan (U-05B)',
-            self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics => 'Logistik (U-05C)',
+            self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard => 'Logistik (U-05C)',
         };
     }
 }

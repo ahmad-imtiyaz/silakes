@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Pesanan ke pemasok (U-05C). Nomor pesanan dipakai ulang U-05B untuk pencocokan belanja.
  */
-#[Fillable(['sim_workspace_id', 'sim_facility_id', 'po_number', 'sim_supplier_id', 'sim_stock_location_id', 'status', 'ordered_at', 'created_by', 'creator_sim_role', 'closed_at', 'close_reason', 'notes'])]
+#[Fillable(['sim_workspace_id', 'sim_facility_id', 'po_number', 'sim_supplier_id', 'sim_procurement_plan_id', 'sim_stock_location_id', 'status', 'ordered_at', 'created_by', 'creator_sim_role', 'closed_at', 'close_reason', 'notes'])]
 class SimPurchaseOrder extends Model
 {
     use BelongsToWorkspace;
@@ -42,6 +42,16 @@ class SimPurchaseOrder extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(SimSupplier::class, 'sim_supplier_id')->withTrashed();
+    }
+
+    /**
+     * Rencana kebutuhan yang menjadi dasar pesanan ini (kosong untuk pesanan dari paket data).
+     *
+     * @return BelongsTo<SimProcurementPlan, $this>
+     */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(SimProcurementPlan::class, 'sim_procurement_plan_id');
     }
 
     /**

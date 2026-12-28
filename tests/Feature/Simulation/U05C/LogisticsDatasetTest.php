@@ -3,9 +3,13 @@
 use App\Actions\Practicum\ArchiveAndResetWorkspace;
 use App\Actions\Practicum\PrepareSession;
 use App\Actions\Practicum\StartSession;
+use App\Actions\Simulation\Logistics\HoldStock;
+use App\Actions\Simulation\Logistics\PrepareProcurementPlan;
 use App\Actions\Simulation\Logistics\ReceiveGoods;
+use App\Actions\Simulation\Logistics\StartStockOpname;
 use App\Enums\PurchaseOrderStatus;
 use App\Enums\SimRole;
+use App\Enums\StockHoldReason;
 use App\Enums\StockMovementType;
 use App\Enums\StockTransferStatus;
 use App\Models\Simulation\SimItem;
@@ -21,6 +25,7 @@ use App\Models\User;
 use App\Simulation\Datasets\RsuLogisticsData;
 use App\Simulation\Datasets\RsuSehatBersamaDataset;
 use App\Simulation\Logistics\StockLedger;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -145,8 +150,16 @@ test('gudang tiap kelompok terpisah, ikut diarsipkan, dan reset memulihkan saldo
 
     datasetReceiveKasa($workspace);
 
+    // Data langkah 15-4 ikut diarsipkan dan dihapus saat reset.
+    asSimRole($workspace, SimRole::Procurement, fn () => app(PrepareProcurementPlan::class)->handle(CarbonImmutable::parse('2027-03-01')));
+    asSimRole($workspace, SimRole::GeneralWarehouse, fn () => app(StartStockOpname::class)->handle(SimStockLocation::query()->where('code', 'GU')->firstOrFail()));
+    asSimRole($workspace, SimRole::PharmacyWarehouse, fn () => app(HoldStock::class)->handle(
+        SimStockBatch::query()->where('batch_number', 'SPT-2512X')->firstOrFail(), 30, StockHoldReason::Expired, 'Kedaluwarsa 10 hari lalu'));
+
     expect(datasetBalance($workspace, 'BHP-001', 'GF'))->toBe(120)
-        ->and(datasetBalance($other, 'BHP-001', 'GF'))->toBe(20);
+        ->and(datasetBalance($other, 'BHP-001', 'GF'))->toBe(20)
+        ->and(datasetBalance($workspace, 'BHP-002', 'KRT'))->toBe(30)
+        ->and(datasetBalance($other, 'BHP-002', 'KRT'))->toBe(0);
 
     $archive = app(ArchiveAndResetWorkspace::class)->handle($workspace, $lecturer, 'Mengulang latihan logistik');
     $snapshot = json_decode(Storage::disk('local')->get($archive->snapshot_path), true);
@@ -156,4 +169,12 @@ test('gudang tiap kelompok terpisah, ikut diarsipkan, dan reset memulihkan saldo
         ->and(datasetBalance($workspace, 'BHP-001', 'GF'))->toBe(20)
         ->and(inWorkspace($workspace, fn () => SimPurchaseOrder::query()->where('po_number', 'PO-0001')->first()->status))->toBe(PurchaseOrderStatus::Ordered)
         ->and(DB::table('sim_stock_movements')->where('sim_workspace_id', $workspace->id)->where('type', 'receipt')->count())->toBe(0);
+
+    foreach (['sim_procurement_plans', 'sim_stock_opnames', 'sim_stock_holds'] as $table) {
+        expect(collect($snapshot['tables'][$table]))->toHaveCount(1)
+            ->and(DB::table($table)->where('sim_workspace_id', $workspace->id)->count())->toBe(0);
+    }
+
+    expect(datasetBalance($workspace, 'BHP-002', 'GF'))->toBe(150)
+        ->and(datasetBalance($workspace, 'BHP-002', 'KRT'))->toBe(0);
 });

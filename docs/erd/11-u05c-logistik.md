@@ -2,7 +2,7 @@
 
 > Langkah 15. Acuan: dokumen Bu Arum (bagian **U-05C Manajemen Logistik**: paragraf pembuka, tabel 8 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-05C ke U-05B**; uji penerimaan **U-05**), `AGENT.md` §5.5 (U-05C).
 > Status: **disepakati user 28 Des 2026**. Tiga keputusan (✅): **dua peran gudang** (Farmasi dan Umum); rumus rencana kebutuhan memakai **saldo, konsumsi, dan usulan unit**; semua persetujuan oleh **satu peran Pemberi Persetujuan**.
-> Pembangunan: **15-2 backend inti dan 15-3 tampilan inti selesai** (lihat *Catatan pembangunan 15-2* dan *15-3* di bawah). Berikutnya 15-4 backend lanjutan.
+> Pembangunan: **15-2 backend inti, 15-3 tampilan inti, dan 15-4 backend lanjutan selesai** (lihat *Catatan pembangunan* 15-2, 15-3, 15-4 di bawah). Berikutnya 15-5 tampilan lanjutan.
 
 ## Gambaran singkat
 
@@ -333,6 +333,21 @@ Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DA
 - **Tambahan kecil tampilan** (bantuan baca, bukan aturan baru): kartu ringkasan Stok (di bawah minimum, kosong, kedaluwarsa ≤ 90 hari, ada bets kedaluwarsa, dalam perjalanan) yang bisa diklik sebagai saringan; nilai rupiah stok dan pemakaian (dari harga bets); stok layak gudang ditampilkan saat memilih barang di formulir permintaan dan persetujuan.
 - **Uji**: `tests/Feature/Ui/LogisticsPagesTest.php` (menu & ubah barang per gudang, pemasok oleh Pengadaan, stok + peringatan + kartu stok, terima per kemasan + cetak bukti & sisa pesanan, alur minta → setujui → kirim → terima lewat layar sampai gudang 90 / IGD 35 + cetak serah terima, pemakaian, pembatasan peran & dosen hanya membaca). Dicek juga di browser dengan data paket.
 
+## Catatan pembangunan 15-4 (backend lanjutan)
+
+- **Tabel** (migrasi `2026_12_28_000500_create_sim_logistics_advanced_tables`): `sim_demand_proposals`, `sim_procurement_plans` + `_lines`, kolom `sim_purchase_orders.sim_procurement_plan_id`, `sim_stock_opnames` + `_lines`, `sim_stock_holds`. Nama kolom mengikuti diagram dengan sedikit penyesuaian: `calculated_quantity`/`proposed_quantity` (bukan `_qty`), keputusan di `decided_by`/`decided_at`/`decision_note`, rencana menyimpan `consumption_month`; stok tertahan menyimpan `quarantine_batch_id`, `expires_on`, pemasok retur, serta data pengajuan pemusnahan.
+- **Kode**: enum `ProcurementPlanStatus`, `StockOpnameStatus`, `StockHoldReason`, `StockHoldStatus`; layanan `ProcurementPlanner` (rumus, saldo layak, konsumsi, usulan unit, perkiraan harga, usulan pesanan per pemasok + gudang) dan `InventoryReport` (laporan bulanan, masuk/keluar per jenis, distribusi per unit, saldo per gudang, angka dasbor); action `SaveDemandProposal`, `PrepareProcurementPlan`, `ReviseProcurementPlan` (ubah, hitung ulang, ajukan), `DecideProcurementPlan`, `CreatePurchaseOrder`, `ClosePurchaseOrder`, `StartStockOpname`, `CountStockOpname` (isi hitungan, ajukan, batalkan), `DecideStockOpname`, `HoldStock`, `ResolveStockHold` (retur, ajukan/setujui/tolak pemusnahan). Nomor baru: `RKB-`, `OPN-`, `TTH-`, `RTR-`, `MUS-`. Izin baru `view_inventory_dashboard` (semua peran logistik, Bagian Keuangan, Pimpinan, dosen) supaya Pimpinan bisa membuka dasbor tanpa melihat stok.
+- **Tafsiran operasional** (bukan fitur baru; disebut supaya bisa dikoreksi):
+  1. **Saldo** di rumus rencana = **stok layak** di semua gudang dan unit (tanpa karantina dan bets kedaluwarsa), karena stok itu tidak bisa dipakai.
+  2. **Konsumsi bulan lalu** = pemakaian di semua unit pada **bulan kalender sebelum bulan saat rencana dihitung** (dicatat di `consumption_month`).
+  3. Rencana memuat **semua barang aktif**; jumlah usulan awal = hasil rumus. Satu bulan hanya satu rencana, kecuali rencana sebelumnya ditolak (rencana ditolak tidak bisa diubah lagi; susun rencana baru). Usulan unit bulan itu **terkunci** setelah rencananya diajukan.
+  4. **Pesanan baru dibuat dari rencana yang disetujui**: satu pesanan = satu pemasok + satu gudang tujuan, dan jumlahnya tidak boleh melebihi sisa rencana yang belum dipesan. Pesanan dari paket data (`PO-0001`, `PO-0002`) tidak punya rencana.
+  5. **Opname** membekukan saldo semua bets bersaldo di lokasi itu (termasuk yang kedaluwarsa). Koreksi hanya bisa disetujui bila saldo sistem **belum berubah** sejak opname dibuat; bila ada transaksi baru, opname ditolak lalu diulang. Ada status tambahan **Dibatalkan** (dengan alasan).
+  6. **Tahan stok** boleh sebagian dari saldo bets; penyebab "Kedaluwarsa" hanya untuk bets yang memang sudah kedaluwarsa. Status tambahan **Pemusnahan diajukan**, karena pemusnahan perlu persetujuan Pemberi Persetujuan (ditolak → kembali tertahan). Status "dilepas" di diagram **tidak dibuat** (teks tidak menyebutnya).
+  7. **Retur** dilakukan petugas gudang sesuai kategori barang, juga untuk stok tertahan yang asalnya dari unit.
+  8. **Laporan bulanan** bawaannya per gudang dan bisa untuk lokasi lain. Di dasbor, "keluar" = pemakaian + retur + pemusnahan (barang meninggalkan fasilitas); distribusi gudang → unit ditampilkan terpisah per unit.
+- **Uji**: `tests/Feature/Simulation/U05C/ProcurementTest.php` (rumus 25 dan hasil negatif → 0, usulan unit, rencana dari paket data: cairan infus 35 + 40 − 21 = **54**, alasan wajib, hitung ulang, ajukan → setujui → pesanan per pemasok, sisa rencana, tolak, tutup pesanan, izin dasbor), `OpnameHoldTest.php` (alasan selisih, koreksi setelah disetujui = hitungan fisik, saldo berubah → tolak, tahan jebakan `expired_batch` dan `recalled_batch` ke karantina, retur `RTR-`, pemusnahan `MUS-` dengan persetujuan), `InventoryReportTest.php` (saldo awal + masuk − keluar = saldo akhir = kartu stok; saldo akhir Januari = saldo awal Februari; angka dasbor), dan test reset di `LogisticsDatasetTest.php` diperluas ke tabel 15-4.
+
 ## Pembagian langkah
 
 | Langkah | Isi |
@@ -340,7 +355,7 @@ Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DA
 | 15-1 ✅ | Rancangan ini |
 | 15-2 ✅ | Backend inti: data barang/pemasok/lokasi, bets & kartu stok, FEFO/FIFO, penerimaan dari pesanan, permintaan → persetujuan → kirim → terima, pemakaian, paket data, test bukti praktik |
 | 15-3 ✅ | Tampilan inti: Data Barang & Pemasok, Stok + Kartu Stok, Penerimaan, Permintaan & Distribusi (+ cetak) |
-| 15-4 | Backend lanjutan: usulan unit, rencana kebutuhan, pesanan, stok opname, tahan/retur/pemusnahan, dasbor & laporan bulanan |
+| 15-4 ✅ | Backend lanjutan: usulan unit, rencana kebutuhan, pesanan, stok opname, tahan/retur/pemusnahan, dasbor & laporan bulanan |
 | 15-5 | Tampilan lanjutan + kunci jawaban dosen + hasil kerja |
 
 [← Daftar ERD](README.md)

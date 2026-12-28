@@ -88,20 +88,20 @@ enum SimRole: string
             self::Ancillary => [SimAbility::ProcessAncillary],
             self::Cashier => [SimAbility::ManageBilling, SimAbility::RecordPayment],
             // Bagian Keuangan juga melihat stok & nilainya (bahan pencocokan belanja U-05B).
-            self::FinanceOfficer => [SimAbility::ManageTariffs, SimAbility::ViewStock],
+            self::FinanceOfficer => [SimAbility::ManageTariffs, SimAbility::ViewStock, SimAbility::ViewInventoryDashboard],
             self::MedicalRecords => [SimAbility::ViewClinicalContent, SimAbility::VerifyRecord, SimAbility::AddAddendum, SimAbility::ManageRecordFiles, SimAbility::ApproveRelease],
             self::Coder => [SimAbility::ViewClinicalContent, SimAbility::CodeRecord],
             self::CareProvider => [SimAbility::ServeVisit, SimAbility::OrderAncillary, SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::AddAddendum],
             // Pemisahan tugas impor U-03: operator memasukkan & mengoreksi, analis memverifikasi.
             self::DataOperator => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::ImportData, SimAbility::ExchangeData],
             self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::VerifyImport],
-            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection],
+            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard],
             // U-05C: yang mencatat tidak menyetujui transaksinya sendiri (keputusan user 28 Des 2026).
-            self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock],
-            self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock],
-            self::RequestingUnit => [SimAbility::ViewStock, SimAbility::RequestStock],
-            self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement],
-            self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics],
+            self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::ViewInventoryDashboard],
+            self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ViewInventoryDashboard],
+            self::RequestingUnit => [SimAbility::ViewStock, SimAbility::RequestStock, SimAbility::ViewInventoryDashboard],
+            self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement, SimAbility::ViewInventoryDashboard],
+            self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics, SimAbility::ViewInventoryDashboard],
         };
     }
 
