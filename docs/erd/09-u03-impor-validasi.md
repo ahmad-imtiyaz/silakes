@@ -292,6 +292,6 @@ Menu baru di grup **Sistem Informasi (U-03)**: "Impor & Validasi" dan "Kamus Dat
 | 13-2 | Backend impor: migrasi, model, enum, izin, pemeriksa baris, action, berkas latihan & templat, test |
 | 13-3 | Tampilan impor: daftar impor, pemeriksaan awal & koreksi, kamus data, daftar kesalahan |
 | 13-4 | Sumber data impor di Rekap & Indikator, Laporan, Data Sumber (+ ekspor data), tombol "Olah di Rekap & Indikator", uji penerimaan U-03, kunci jawaban dosen ✅ |
-| 14 | Demo pertukaran data (respons tiruan) + cek kepesertaan JKN tiruan (rancangan terpisah) |
+| 14 | Demo pertukaran data (respons tiruan) + cek kepesertaan JKN tiruan, rancangan terpisah: [10-u03-pertukaran-data.md](10-u03-pertukaran-data.md) |
 
 [← Daftar ERD](README.md)

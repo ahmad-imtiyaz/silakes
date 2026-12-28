@@ -98,6 +98,7 @@ Secara teknis: setiap tabel `sim_*` punya kolom `sim_workspace_id`, dan Laravel 
 | File | Isi | Jumlah tabel |
 |---|---|---|
 | [09-u03-impor-validasi.md](09-u03-impor-validasi.md) | U-03 impor, kamus data, validasi & koreksi, rekap data impor, berkas latihan | 2 |
+| [10-u03-pertukaran-data.md](10-u03-pertukaran-data.md) | U-03 demo pertukaran data (pemetaan, penerima tiruan, log pengiriman) + cek kepesertaan JKN tiruan | 2 |
 
 ## Yang sengaja belum ada di ERD ini
 
