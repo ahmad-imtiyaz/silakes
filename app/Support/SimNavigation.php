@@ -67,9 +67,11 @@ final class SimNavigation
             'Keuangan (U-05B)' => [
                 ['label' => 'Akun, Pusat Biaya & Tarif', 'route' => 'sim.finance.setup', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewFinance]],
                 ['label' => 'Rencana Anggaran', 'route' => 'sim.finance.budgets', 'icon' => 'building-library', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.budget', 'sim.finance.budget.create']],
-                ['label' => 'Tagihan & Kasir', 'route' => 'sim.billing', 'icon' => 'banknotes', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection]],
+                ['label' => 'Tagihan & Kasir', 'route' => 'sim.billing', 'icon' => 'banknotes', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReconciliation]],
                 ['label' => 'Rekap Kas', 'route' => 'sim.billing.cash', 'icon' => 'calculator', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReports]],
                 ['label' => 'Belanja & Utang Pemasok', 'route' => 'sim.finance.invoices', 'icon' => 'document-text', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.invoice']],
+                ['label' => 'Biaya Layanan & Unit', 'route' => 'sim.finance.costs', 'icon' => 'chart-pie', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.cost', 'sim.finance.cost.create']],
+                ['label' => 'Rekonsiliasi & Laporan', 'route' => 'sim.finance.reconciliation', 'icon' => 'scale', 'abilities' => [SimAbility::ViewReconciliation]],
             ],
             // U-05C: urutan menu = tabel fitur dokumen Bu Arum. Semua peran logistik (dan Bagian Keuangan)
             // melihat; tombol ubah mengikuti kewenangan per gudang. Pimpinan hanya Dasbor Persediaan.

@@ -35,7 +35,7 @@
             <x-ui.card padding="p-0" class="overflow-hidden">
                 <div class="px-5 pt-5 pb-3">
                     <h2 class="text-lg font-extrabold text-primary-900">Rincian layanan</h2>
-                    <p class="text-xs text-muted">Harga diambil dari tarif yang berlaku <strong>saat layanan diberikan</strong> (dibekukan), bukan tarif hari ini.</p>
+                    <p class="text-xs text-muted">Dikelompokkan per jenis layanan. Harga diambil dari tarif yang berlaku <strong>saat layanan diberikan</strong> (dibekukan), bukan tarif hari ini.</p>
                 </div>
                 @if ($pending > 0)
                     <div class="mx-5 mb-3 rounded-xl bg-warning-bg p-3 text-sm text-warning-text">
@@ -47,17 +47,33 @@
                         <thead class="bg-surface text-xs font-semibold uppercase tracking-wide text-muted">
                             <tr><th class="px-5 py-2.5">Layanan</th><th class="px-5 py-2.5 text-right">Jumlah</th><th class="px-5 py-2.5 text-right">Harga satuan</th><th class="px-5 py-2.5 text-right">Subtotal</th></tr>
                         </thead>
-                        <tbody class="divide-y divide-line">
-                            @foreach ($bill->items as $item)
-                                <tr wire:key="i-{{ $item->id }}">
-                                    <td class="px-5 py-2.5 text-ink">{{ $item->description }}<div class="text-xs text-muted">{{ $item->visitService->performed_at?->translatedFormat('d M Y H:i') }}</div></td>
-                                    <td class="px-5 py-2.5 text-right">{{ rtrim(rtrim(number_format((float) $item->qty, 2, ',', '.'), '0'), ',') }}</td>
-                                    <td class="px-5 py-2.5 text-right">{{ rupiah($item->unit_price) }}</td>
-                                    <td class="px-5 py-2.5 text-right font-semibold text-ink">{{ rupiah($item->amount) }}</td>
+                        @foreach ($groups as $g => $group)
+                            <tbody wire:key="g-{{ $g }}" class="divide-y divide-line border-t border-line">
+                                <tr class="bg-primary-50/60">
+                                    <th colspan="3" scope="rowgroup" class="px-5 py-2 text-xs font-bold uppercase tracking-wide text-primary-700">{{ $group->label() }}</th>
+                                    <td class="px-5 py-2 text-right text-xs font-bold text-primary-700">Subtotal {{ rupiah($group->subtotal()) }}</td>
                                 </tr>
-                            @endforeach
-                        </tbody>
+                                @foreach ($group->items as $item)
+                                    <tr wire:key="i-{{ $item->id }}">
+                                        <td class="px-5 py-2.5 text-ink">{{ $item->description }}<div class="text-xs text-muted">{{ $item->visitService->performed_at?->translatedFormat('d M Y H:i') }}</div></td>
+                                        <td class="px-5 py-2.5 text-right">{{ rtrim(rtrim(number_format((float) $item->qty, 2, ',', '.'), '0'), ',') }}</td>
+                                        <td class="px-5 py-2.5 text-right">{{ rupiah($item->unit_price) }}</td>
+                                        <td class="px-5 py-2.5 text-right font-semibold text-ink">{{ rupiah($item->amount) }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        @endforeach
                         <tfoot>
+                            @if ($approvedAdjustments != 0)
+                                <tr class="border-t-2 border-line">
+                                    <td colspan="3" class="px-5 py-2 text-right text-ink-2">Jumlah rincian</td>
+                                    <td class="px-5 py-2 text-right text-ink-2">{{ rupiah($itemsTotal) }}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="px-5 py-2 text-right text-ink-2">Koreksi rincian disetujui</td>
+                                    <td @class(['px-5 py-2 text-right', 'text-danger-text' => $approvedAdjustments < 0, 'text-ink-2' => $approvedAdjustments > 0])>{{ $approvedAdjustments > 0 ? '+' : '' }}{{ rupiah($approvedAdjustments) }}</td>
+                                </tr>
+                            @endif
                             <tr class="border-t-2 border-line bg-surface/60">
                                 <td colspan="3" class="px-5 py-3 text-right font-bold text-ink">Total tagihan</td>
                                 <td class="px-5 py-3 text-right text-base font-extrabold text-primary-800">{{ rupiah($bill->total_amount) }}</td>
@@ -67,11 +83,55 @@
                 </div>
             </x-ui.card>
 
+            {{-- Koreksi rincian tagihan (KTG-) --}}
+            @if ($bill->status !== \App\Enums\BillStatus::Open || $bill->adjustments->isNotEmpty())
+                <x-ui.card padding="p-0" class="overflow-hidden">
+                    <div class="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-3">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-primary-900">Koreksi rincian tagihan</h2>
+                            <p class="text-xs text-muted">Rincian final tidak diubah. Kesalahan dicatat sebagai baris koreksi + atau − dengan alasan, dan baru mengubah total setelah disetujui Pemberi Persetujuan.</p>
+                        </div>
+                        @if ($can['adjust'])
+                            <flux:button size="sm" icon="pencil-square" wire:click="openAdjustment">Ajukan koreksi</flux:button>
+                        @endif
+                    </div>
+                    @if ($bill->adjustments->isEmpty())
+                        <p class="px-5 pb-5 text-sm text-muted">Belum ada koreksi rincian.</p>
+                    @else
+                        <ul class="divide-y divide-line border-t border-line">
+                            @foreach ($bill->adjustments as $adjustment)
+                                <li wire:key="adj-{{ $adjustment->id }}" class="flex flex-wrap items-start justify-between gap-3 px-5 py-3">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-mono text-xs font-semibold text-ink">{{ $adjustment->adjustment_number }}</span>
+                                            <x-ui.chip :tone="$adjustment->status->color()" dot>{{ $adjustment->status->label() }}</x-ui.chip>
+                                        </div>
+                                        <div class="mt-1 text-sm text-ink">{{ $adjustment->description }}@if ($adjustment->item)<span class="text-xs text-muted"> · rincian: {{ $adjustment->item->description }}</span>@endif</div>
+                                        <div class="text-xs text-muted">Alasan: {{ $adjustment->reason }}</div>
+                                        <div class="text-xs text-muted">Diajukan {{ $adjustment->requester?->name ?? '–' }}, {{ $adjustment->created_at->translatedFormat('d M Y H:i') }}@if ($adjustment->decided_at) · {{ $adjustment->status->label() }} oleh {{ $adjustment->decider?->name ?? '–' }}, {{ $adjustment->decided_at->translatedFormat('d M Y H:i') }}@endif</div>
+                                        @if ($adjustment->decision_note)<div class="text-xs text-ink-2">Catatan keputusan: {{ $adjustment->decision_note }}</div>@endif
+                                    </div>
+                                    <div class="text-right">
+                                        <div @class(['font-semibold tabular-nums', 'text-danger-text' => (float) $adjustment->amount < 0, 'text-ink' => (float) $adjustment->amount >= 0])>{{ (float) $adjustment->amount > 0 ? '+' : '' }}{{ rupiah($adjustment->amount) }}</div>
+                                        @if ($can['decide'] && $adjustment->status === \App\Enums\BillAdjustmentStatus::Requested)
+                                            <div class="mt-2 flex justify-end gap-1">
+                                                <flux:button size="sm" variant="ghost" icon="no-symbol" wire:click="openRejectAdjustment({{ $adjustment->id }})">Tolak</flux:button>
+                                                <flux:button size="sm" variant="primary" icon="check-badge" wire:click="openApproveAdjustment({{ $adjustment->id }})">Setujui</flux:button>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </x-ui.card>
+            @endif
+
             {{-- Pembayaran --}}
             <x-ui.card padding="p-0" class="overflow-hidden">
                 <div class="px-5 pt-5 pb-3">
                     <h2 class="text-lg font-extrabold text-primary-900">Pembayaran &amp; kuitansi</h2>
-                    <p class="text-xs text-muted">Kesalahan catat dikoreksi dengan baris negatif atas persetujuan Pimpinan; pembayaran lama tidak dihapus.</p>
+                    <p class="text-xs text-muted">Kesalahan catat (mis. pembayaran ganda) dikoreksi dengan baris negatif atas persetujuan Pimpinan atau Pemberi Persetujuan; pembayaran lama tidak dihapus.</p>
                 </div>
                 @if ($bill->payments->isEmpty())
                     <p class="px-5 pb-5 text-sm text-muted">Belum ada pembayaran.</p>
@@ -121,8 +181,15 @@
                 <dl class="mt-4 space-y-3 text-sm">
                     <div class="flex justify-between"><dt class="text-muted">Total tagihan</dt><dd class="font-semibold text-ink">{{ rupiah($bill->total_amount) }}</dd></div>
                     <div class="flex justify-between"><dt class="text-muted">Sudah dibayar</dt><dd class="font-semibold text-success-text">{{ rupiah($bill->paid_amount) }}</dd></div>
-                    <div class="flex items-end justify-between border-t border-line pt-3"><dt class="font-bold text-ink">Sisa</dt><dd class="text-2xl font-extrabold text-primary-800">{{ rupiah($bill->balance()) }}</dd></div>
+                    @if ($bill->isOverpaid())
+                        <div class="flex items-end justify-between border-t border-line pt-3"><dt class="font-bold text-danger-text">Kelebihan bayar</dt><dd class="text-2xl font-extrabold text-danger-text">{{ rupiah(-$bill->balance()) }}</dd></div>
+                    @else
+                        <div class="flex items-end justify-between border-t border-line pt-3"><dt class="font-bold text-ink">Sisa</dt><dd class="text-2xl font-extrabold text-primary-800">{{ rupiah($bill->balance()) }}</dd></div>
+                    @endif
                 </dl>
+                @if ($bill->isOverpaid())
+                    <p class="mt-4 rounded-xl bg-danger-bg p-3 text-xs text-danger-text">Yang dibayar melebihi total tagihan. Periksa kuitansi (mis. tercatat dua kali), lalu koreksi pembayaran yang salah dengan persetujuan.</p>
+                @endif
                 <p class="mt-4 rounded-xl bg-primary-50 p-3 text-xs text-primary-700">
                     @if ($selfPay)
                         Pasien <strong>umum</strong> membayar sendiri: pilih Tunai atau Non-tunai.
@@ -184,6 +251,63 @@
             </div>
         </form>
     </flux:modal>
+
+    @if ($can['adjust'])
+        <flux:modal name="adjustment" class="w-full max-w-lg">
+            <form wire:submit="requestAdjustment" class="space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-primary-900">Ajukan koreksi rincian</h2>
+                    <p class="text-sm text-muted">Total sekarang {{ rupiah($bill->total_amount) }}. Koreksi berlaku setelah disetujui Pemberi Persetujuan.</p>
+                </div>
+                <flux:select wire:model="adjustItem" label="Rincian yang dikoreksi (opsional)">
+                    <flux:select.option value="">— koreksi umum / layanan terlewat —</flux:select.option>
+                    @foreach ($bill->items as $item)
+                        <flux:select.option value="{{ $item->id }}">{{ $item->description }} ({{ rupiah($item->amount) }})</flux:select.option>
+                    @endforeach
+                </flux:select>
+                <flux:radio.group wire:model="adjustDirection" label="Jenis koreksi" variant="segmented">
+                    <flux:radio value="minus" label="Kurangi tagihan" />
+                    <flux:radio value="plus" label="Tambah tagihan" />
+                </flux:radio.group>
+                <flux:input wire:model="adjustAmount" type="number" min="1" step="1" label="Nilai koreksi (Rp)" />
+                <flux:input wire:model="adjustDescription" label="Uraian" placeholder="mis. Kamar rawat inap kelebihan 1 hari" />
+                <flux:textarea wire:model="adjustReason" label="Alasan" rows="2" placeholder="mis. Tanggal pulang di catatan bangsal 2 hari, bukan 3" />
+                <div class="flex justify-end gap-2">
+                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary">Ajukan koreksi</flux:button>
+                </div>
+            </form>
+        </flux:modal>
+    @endif
+
+    @if ($can['decide'])
+        <flux:modal name="approve-adjustment" class="w-full max-w-md">
+            <form wire:submit="approveAdjustment" class="space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-primary-900">Setujui koreksi {{ $deciding?->adjustment_number }}</h2>
+                    @if ($deciding)
+                        <p class="text-sm text-muted">{{ $deciding->description }}: {{ rupiah($deciding->amount) }}. Total tagihan menjadi {{ rupiah((float) $bill->total_amount + (float) $deciding->amount) }}.</p>
+                    @endif
+                </div>
+                <flux:textarea wire:model="decisionNote" label="Catatan (opsional)" rows="2" />
+                <div class="flex justify-end gap-2">
+                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="primary">Setujui</flux:button>
+                </div>
+            </form>
+        </flux:modal>
+
+        <flux:modal name="reject-adjustment" class="w-full max-w-md">
+            <form wire:submit="rejectAdjustment" class="space-y-4">
+                <h2 class="text-lg font-extrabold text-primary-900">Tolak koreksi {{ $deciding?->adjustment_number }}</h2>
+                <flux:textarea wire:model="decisionNote" label="Alasan penolakan" rows="3" placeholder="mis. Tidak ada bukti dari unit pelayanan" />
+                <div class="flex justify-end gap-2">
+                    <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
+                    <flux:button type="submit" variant="danger">Tolak koreksi</flux:button>
+                </div>
+            </form>
+        </flux:modal>
+    @endif
 
     {{-- Koreksi pembayaran --}}
     <flux:modal name="correction" class="w-full max-w-md">

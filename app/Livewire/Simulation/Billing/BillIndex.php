@@ -3,16 +3,19 @@
 namespace App\Livewire\Simulation\Billing;
 
 use App\Actions\Simulation\Billing\GenerateBill;
+use App\Enums\BillAdjustmentStatus;
 use App\Enums\BillStatus;
 use App\Enums\SimAbility;
 use App\Enums\VisitServiceStatus;
 use App\Enums\VisitStatus;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimBill;
+use App\Models\Simulation\SimBillAdjustment;
 use App\Models\Simulation\SimPayment;
 use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
 use App\Simulation\CurrentWorkspace;
+use App\Simulation\Finance\FinanceReports;
 use App\Simulation\SimGate;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,14 +24,15 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * Daftar tagihan (U-05B): kunjungan yang siap ditagih, tagihan belum lunas, dan yang sudah lunas.
+ * Daftar tagihan (U-05B): kunjungan yang siap ditagih, tagihan belum lunas, yang sudah lunas,
+ * koreksi rincian tagihan (KTG-), dan daftar piutang simulasi (U-05B lanjutan).
  */
 class BillIndex extends Component
 {
     use InteractsWithSimulation;
     use WithPagination;
 
-    public const TABS = ['siap' => 'Siap ditagih', 'belum' => 'Belum lunas', 'lunas' => 'Lunas', 'semua' => 'Semua tagihan'];
+    public const TABS = ['siap' => 'Siap ditagih', 'belum' => 'Belum lunas', 'lunas' => 'Lunas', 'semua' => 'Semua tagihan', 'koreksi' => 'Koreksi rincian', 'piutang' => 'Piutang'];
 
     #[Url(as: 'tab')]
     public string $tab = 'siap';
@@ -66,7 +70,7 @@ class BillIndex extends Component
         }
     }
 
-    public function render(): View
+    public function render(FinanceReports $reports): View
     {
         $term = trim($this->search);
 
@@ -84,7 +88,7 @@ class BillIndex extends Component
                 ->paginate(15)
             : null;
 
-        $bills = $this->tab !== 'siap'
+        $bills = in_array($this->tab, ['belum', 'lunas', 'semua'], true)
             ? SimBill::query()
                 ->with(['visit.patient', 'visit.serviceUnit', 'payer'])
                 ->when($this->tab === 'belum', fn (Builder $q) => $q->whereIn('status', [BillStatus::Open->value, BillStatus::Final->value, BillStatus::PartiallyPaid->value]))
@@ -97,11 +101,29 @@ class BillIndex extends Component
                 ->paginate(15)
             : null;
 
+        // Koreksi yang masih diajukan tampil paling atas.
+        $adjustments = $this->tab === 'koreksi'
+            ? SimBillAdjustment::query()
+                ->with(['bill.visit.patient', 'item', 'requester:id,name', 'decider:id,name'])
+                ->when($term !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
+                    ->where('adjustment_number', 'like', "%{$term}%")
+                    ->orWhereHas('bill', fn (Builder $b) => $b->where('bill_number', 'like', "%{$term}%"))
+                    ->orWhereHas('bill.visit.patient', fn (Builder $p) => $p->where('name', 'like', "%{$term}%")->orWhere('rm_number', 'like', "%{$term}%"))))
+                ->orderByRaw('case when status = ? then 0 else 1 end', [BillAdjustmentStatus::Requested->value])
+                ->latest('id')
+                ->paginate(15)
+            : null;
+
         $unpaid = SimBill::query()->whereIn('status', [BillStatus::Open->value, BillStatus::Final->value, BillStatus::PartiallyPaid->value]);
 
         return $this->simView('livewire.simulation.billing.bill-index', 'Tagihan & Kasir', [
             'visits' => $visits,
             'bills' => $bills,
+            'adjustments' => $adjustments,
+            'receivables' => $this->tab === 'piutang' ? $reports->receivables(now()) : null,
+            'pendingAdjustments' => $this->allows(SimAbility::ApproveFinance)
+                ? SimBillAdjustment::query()->where('status', BillAdjustmentStatus::Requested->value)->count()
+                : 0,
             'tabs' => self::TABS,
             'stats' => [
                 'ready' => SimVisit::query()->where('status', VisitStatus::Done->value)->whereDoesntHave('bill')->count(),
@@ -114,14 +136,15 @@ class BillIndex extends Component
     }
 
     /**
-     * Kasir, Pimpinan, Analis/Operator data, dan dosen pengampu boleh membuka halaman keuangan.
+     * Kasir, Pimpinan, Pemberi Persetujuan, Bagian Keuangan (lihat, untuk rekonsiliasi), Analis/Operator
+     * data, dan dosen pengampu boleh membuka halaman tagihan.
      */
     public static function canOpen(): bool
     {
         $gate = app(SimGate::class);
 
         return app(CurrentWorkspace::class)->isSupervisor()
-            || collect([SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReports])
+            || collect([SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReconciliation, SimAbility::ViewReports])
                 ->contains(fn (SimAbility $ability) => $gate->canView($ability));
     }
 }

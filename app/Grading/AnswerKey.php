@@ -13,10 +13,13 @@ use App\Enums\SimRole;
 use App\Enums\StockLocationType;
 use App\Enums\StockMovementType;
 use App\Enums\StockTransferStatus;
+use App\Enums\SupplierInvoiceStatus;
 use App\Models\SimDataset;
 use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimBed;
 use App\Models\Simulation\SimBedOccupancy;
+use App\Models\Simulation\SimBill;
+use App\Models\Simulation\SimCostSheet;
 use App\Models\Simulation\SimExchangeLog;
 use App\Models\Simulation\SimGoodsReceiptLine;
 use App\Models\Simulation\SimImport;
@@ -27,14 +30,17 @@ use App\Models\Simulation\SimPatient;
 use App\Models\Simulation\SimProcurementPlan;
 use App\Models\Simulation\SimRecordCode;
 use App\Models\Simulation\SimReport;
+use App\Models\Simulation\SimServiceType;
 use App\Models\Simulation\SimStockBatch;
 use App\Models\Simulation\SimStockHold;
 use App\Models\Simulation\SimStockLocation;
 use App\Models\Simulation\SimStockMovement;
 use App\Models\Simulation\SimStockTransfer;
+use App\Models\Simulation\SimSupplierInvoice;
 use App\Models\Simulation\SimVisit;
 use App\Models\SimWorkspace;
 use App\Simulation\CurrentWorkspace;
+use App\Simulation\Finance\CostSheetCalculator;
 use App\Simulation\Imports\ImportDateTime;
 use App\Simulation\Imports\PracticeFiles;
 use App\Simulation\Logistics\StockLedger;
@@ -200,6 +206,23 @@ final class AnswerKey
             $rows[] = $this->billCheck((string) $rm, (float) $total);
         }
 
+        // U-05B lanjutan ─ tagihan pemasok (jebakan harga), lembar biaya, pembayaran ganda
+        if ($trap = $traps->pull('invoice_price_mismatch')) {
+            $rows[] = $this->returnedInvoiceCheck($trap);
+        }
+
+        if (is_array($paid = $expected['U-05B']['supplier_invoices']['paid'] ?? null)) {
+            $rows[] = $this->paidInvoiceCheck($paid);
+        }
+
+        if (is_array($sheet = $expected['U-05B']['cost_sheet'] ?? null)) {
+            $rows[] = $this->costSheetCheck($sheet);
+        }
+
+        if ($trap = $traps->pull('duplicate_payment')) {
+            $rows[] = $this->duplicatePaymentCheck($trap, (array) ($expected['U-05B']['duplicate_payment'] ?? []));
+        }
+
         // U-05C ─ bukti praktik logistik, jebakan bets kedaluwarsa & ditarik, rencana kebutuhan
         if (is_array($expected['U-05C'] ?? null)) {
             array_push($rows, ...$this->logisticsPracticeChecks($expected['U-05C']));
@@ -331,6 +354,111 @@ final class AnswerKey
             match (true) {
                 $bill === null => 'pending',
                 abs((float) $bill->total_amount - $total) < 0.5 => 'match',
+                default => 'mismatch',
+            });
+    }
+
+    /**
+     * Jebakan invoice_price_mismatch: tagihan pemasok yang harganya beda dari pesanan harus dikembalikan.
+     *
+     * @param  array<string, mixed>  $trap
+     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     */
+    private function returnedInvoiceCheck(array $trap): array
+    {
+        $number = (string) ($trap['supplier_invoice_number'] ?? '');
+        $invoice = SimSupplierInvoice::query()->where('supplier_invoice_number', $number)->latest('id')->first();
+
+        return $this->row('U-05B', "Jebakan: harga tagihan pemasok {$number} tidak cocok", 'Tidak cocok (C-1), dikembalikan ke pemasok dan tidak dibayar',
+            $invoice === null ? 'Tagihan belum dicatat' : "{$invoice->invoice_number}: {$invoice->status->label()}".($invoice->return_reason ? " ({$invoice->return_reason})" : ''),
+            match ($invoice?->status) {
+                SupplierInvoiceStatus::Returned => 'match',
+                SupplierInvoiceStatus::Approved, SupplierInvoiceStatus::Paid => 'mismatch',
+                default => 'pending',
+            });
+    }
+
+    /**
+     * Tagihan pemasok yang cocok dicatat, disetujui, lalu dibayar (realisasi anggaran saat dibayar).
+     *
+     * @param  array<string, mixed>  $expected
+     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     */
+    private function paidInvoiceCheck(array $expected): array
+    {
+        $number = (string) ($expected['supplier_invoice_number'] ?? '');
+        $amount = (float) ($expected['amount'] ?? 0);
+        $invoice = SimSupplierInvoice::query()->with('payment')->where('supplier_invoice_number', $number)->latest('id')->first();
+        $paid = $invoice?->status === SupplierInvoiceStatus::Paid;
+
+        return $this->row('U-05B', "Tagihan pemasok {$number} dibayar", rupiah($amount).' dibayar dengan bukti kas keluar (BKK-)',
+            match (true) {
+                $invoice === null => 'Tagihan belum dicatat',
+                $paid => rupiah((float) $invoice->total_amount).' dibayar'.($invoice->payment ? ", {$invoice->payment->payment_number}" : ''),
+                default => "{$invoice->invoice_number}: {$invoice->status->label()}",
+            },
+            match (true) {
+                $invoice === null => 'pending',
+                $invoice->status === SupplierInvoiceStatus::Returned => 'mismatch',
+                $paid => abs((float) $invoice->total_amount - $amount) < 0.5 ? 'match' : 'mismatch',
+                default => 'pending',
+            });
+    }
+
+    /**
+     * Kasus lembar biaya: biaya per layanan = (langsung + alokasi) ÷ volume, dibandingkan tarif.
+     *
+     * @param  array<string, mixed>  $expected
+     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     */
+    private function costSheetCheck(array $expected): array
+    {
+        $service = (string) ($expected['service'] ?? '');
+        $unitCost = (float) ($expected['unit_cost'] ?? 0);
+        $tariff = (float) ($expected['tariff'] ?? 0);
+
+        $sheets = SimCostSheet::query()->with(['lines', 'serviceType', 'costCenter'])
+            ->whereHas('serviceType', fn ($q) => $q->where('code', $service))
+            ->whereHas('costCenter', fn ($q) => $q->withTrashed()->where('code', (string) ($expected['cost_center'] ?? '')))
+            ->orderByDesc('id')->get();
+        $final = $sheets->first(fn (SimCostSheet $sheet) => ! $sheet->isDraft());
+        $result = $final !== null ? app(CostSheetCalculator::class)->calculate($final) : null;
+        $name = SimServiceType::query()->where('code', $service)->value('name') ?? $service;
+
+        return $this->row('U-05B', "Lembar biaya {$name}", 'Biaya per layanan '.rupiah($unitCost).' vs tarif '.rupiah($tariff).' (selisih '.rupiah($tariff - $unitCost).')',
+            match (true) {
+                $result !== null => "{$final->sheet_number}: ".($result->unitCost() !== null ? rupiah($result->unitCost()) : 'volume kosong')
+                    .' vs tarif '.($result->tariff !== null ? rupiah($result->tariff) : '–'),
+                $sheets->isNotEmpty() => "{$sheets->first()->sheet_number} masih draf",
+                default => 'Belum ada lembar biaya',
+            },
+            match (true) {
+                $result === null => 'pending',
+                abs(($result->unitCost() ?? 0) - $unitCost) < 0.5 => 'match',
+                default => 'mismatch',
+            });
+    }
+
+    /**
+     * Jebakan duplicate_payment: satu kuitansi ganda dikoreksi sehingga dibayar = total dan sisa 0.
+     *
+     * @param  array<string, mixed>  $trap
+     * @param  array<mixed>  $expected
+     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     */
+    private function duplicatePaymentCheck(array $trap, array $expected): array
+    {
+        $rm = (string) ($trap['rm_number'] ?? '');
+        $total = (float) ($expected['total'] ?? $trap['amount'] ?? 0);
+        $bill = SimBill::query()->whereHas('visit.patient', fn ($q) => $q->where('rm_number', $rm))->orderBy('id')->first();
+        $paid = (float) ($bill->paid_amount ?? 0);
+
+        return $this->row('U-05B', "Jebakan: pembayaran ganda tagihan {$rm}", 'Ditemukan lewat rekonsiliasi, satu kuitansi dikoreksi: dibayar '.rupiah($total).', sisa '.rupiah(0),
+            $bill === null ? 'Tagihan tidak ditemukan' : "{$bill->bill_number}: dibayar ".rupiah($paid).', '.($bill->isOverpaid() ? 'kelebihan '.rupiah(-$bill->balance()) : 'sisa '.rupiah($bill->balance())),
+            match (true) {
+                $bill === null => 'pending',
+                abs($paid - $total) < 0.5 && abs($bill->balance()) < 0.5 => 'match',
+                $bill->isOverpaid() && abs($paid - (float) ($expected['paid_before'] ?? 0)) < 0.5 => 'pending',
                 default => 'mismatch',
             });
     }
