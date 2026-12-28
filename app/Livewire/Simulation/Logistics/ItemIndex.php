@@ -1,0 +1,231 @@
+<?php
+
+namespace App\Livewire\Simulation\Logistics;
+
+use App\Actions\Simulation\Logistics\SaveItem;
+use App\Actions\Simulation\Logistics\SaveSupplier;
+use App\Enums\ItemCategory;
+use App\Enums\SimAbility;
+use App\Enums\StockLocationType;
+use App\Livewire\Concerns\InteractsWithSimulation;
+use App\Models\Simulation\SimItem;
+use App\Models\Simulation\SimStockLocation;
+use App\Models\Simulation\SimSupplier;
+use App\Models\SimWorkspace;
+use App\Simulation\Logistics\LogisticsAccess;
+use App\Simulation\Logistics\StockLedger;
+use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+/**
+ * U-05C "Data barang dan pemasok" (dokumen Bu Arum: "Catat kode, kategori, satuan dan konversi
+ * kemasan, pemasok, gudang, lokasi rak, dan batas stok minimum"; keluaran "Daftar barang dan
+ * pemasok"). Barang diubah petugas gudangnya, pemasok oleh Petugas Pengadaan.
+ */
+class ItemIndex extends Component
+{
+    use InteractsWithSimulation;
+
+    public const TABS = ['barang' => 'Barang', 'pemasok' => 'Pemasok', 'lokasi' => 'Lokasi stok'];
+
+    #[Url(as: 'tab')]
+    public string $tab = 'barang';
+
+    #[Url(as: 'kategori')]
+    public string $category = '';
+
+    #[Url(as: 'cari')]
+    public string $search = '';
+
+    // Formulir barang
+    #[Locked]
+    public ?int $editingItemId = null;
+
+    public string $itemCode = '';
+
+    public string $itemName = '';
+
+    public string $itemCategory = '';
+
+    public string $itemBaseUnit = '';
+
+    public string $itemPackageUnit = '';
+
+    public string $itemPackageSize = '';
+
+    public bool $itemHasExpiry = true;
+
+    public string $itemSupplierId = '';
+
+    public string $itemRack = '';
+
+    public string $itemMinStock = '0';
+
+    public bool $itemActive = true;
+
+    // Formulir pemasok
+    #[Locked]
+    public ?int $editingSupplierId = null;
+
+    public string $supplierCode = '';
+
+    public string $supplierName = '';
+
+    public string $supplierContact = '';
+
+    public string $supplierAddress = '';
+
+    public function mount(SimWorkspace $workspace): void
+    {
+        $this->workspace = $workspace;
+        $this->enterWorkspace();
+        abort_unless(LogisticsAccess::canOpen(), 403, 'Halaman ini untuk peran logistik (U-05C).');
+
+        if (! array_key_exists($this->tab, self::TABS)) {
+            $this->tab = 'barang';
+        }
+    }
+
+    public function openItem(?int $itemId = null): void
+    {
+        $this->resetValidation();
+        $categories = LogisticsAccess::manageableCategories();
+
+        if ($itemId === null) {
+            $this->editingItemId = null;
+            $this->itemCode = $this->itemName = $this->itemBaseUnit = $this->itemPackageUnit = $this->itemPackageSize = $this->itemSupplierId = $this->itemRack = '';
+            $this->itemCategory = ($categories[0] ?? ItemCategory::Bmhp)->value;
+            $this->itemHasExpiry = $this->itemCategory !== ItemCategory::General->value;
+            $this->itemMinStock = '0';
+            $this->itemActive = true;
+        } else {
+            $item = SimItem::query()->findOrFail($itemId);
+            $this->editingItemId = $item->id;
+            $this->itemCode = $item->code;
+            $this->itemName = $item->name;
+            $this->itemCategory = $item->category->value;
+            $this->itemBaseUnit = $item->base_unit;
+            $this->itemPackageUnit = (string) $item->package_unit;
+            $this->itemPackageSize = $item->package_unit === null ? '' : (string) $item->package_size;
+            $this->itemHasExpiry = $item->has_expiry;
+            $this->itemSupplierId = (string) $item->default_supplier_id;
+            $this->itemRack = (string) $item->rack;
+            $this->itemMinStock = (string) $item->min_stock;
+            $this->itemActive = $item->is_active;
+        }
+
+        Flux::modal('item-form')->show();
+    }
+
+    public function saveItem(SaveItem $save): void
+    {
+        $this->validate([
+            'itemCode' => ['required', 'string', 'max:20'],
+            'itemName' => ['required', 'string', 'max:150'],
+            'itemCategory' => ['required', 'in:'.implode(',', ItemCategory::values())],
+            'itemBaseUnit' => ['required', 'string', 'max:20'],
+            'itemPackageUnit' => ['nullable', 'string', 'max:20'],
+            'itemPackageSize' => ['nullable', 'required_with:itemPackageUnit', 'integer', 'min:2', 'max:100000'],
+            'itemRack' => ['nullable', 'string', 'max:30'],
+            'itemMinStock' => ['required', 'integer', 'min:0', 'max:1000000'],
+        ], attributes: [
+            'itemCode' => 'kode barang', 'itemName' => 'nama barang', 'itemCategory' => 'kategori', 'itemBaseUnit' => 'satuan dasar',
+            'itemPackageUnit' => 'satuan kemasan', 'itemPackageSize' => 'isi per kemasan', 'itemRack' => 'lokasi rak', 'itemMinStock' => 'stok minimum',
+        ]);
+
+        $category = ItemCategory::from($this->itemCategory);
+        $warehouse = self::warehouseFor($category);
+
+        $item = $this->attempt(fn () => $save->handle([
+            'code' => $this->itemCode,
+            'name' => $this->itemName,
+            'category' => $category->value,
+            'base_unit' => $this->itemBaseUnit,
+            'package_unit' => $this->itemPackageUnit,
+            'package_size' => (int) $this->itemPackageSize,
+            'has_expiry' => $this->itemHasExpiry,
+            'default_supplier_id' => $this->itemSupplierId === '' ? null : (int) $this->itemSupplierId,
+            'warehouse_id' => (int) $warehouse?->id,
+            'rack' => $this->itemRack,
+            'min_stock' => (int) $this->itemMinStock,
+            'is_active' => $this->itemActive,
+        ], $this->editingItemId === null ? null : SimItem::query()->findOrFail($this->editingItemId)));
+
+        if ($item instanceof SimItem) {
+            Flux::modal('item-form')->close();
+            Flux::toast("Data barang {$item->code} {$item->name} tersimpan.", variant: 'success');
+        }
+    }
+
+    public function openSupplier(?int $supplierId = null): void
+    {
+        $this->resetValidation();
+        $supplier = $supplierId === null ? null : SimSupplier::query()->findOrFail($supplierId);
+        $this->editingSupplierId = $supplier?->id;
+        $this->supplierCode = (string) $supplier?->code;
+        $this->supplierName = (string) $supplier?->name;
+        $this->supplierContact = (string) $supplier?->contact;
+        $this->supplierAddress = (string) $supplier?->address;
+
+        Flux::modal('supplier-form')->show();
+    }
+
+    public function saveSupplier(SaveSupplier $save): void
+    {
+        $this->validate([
+            'supplierCode' => ['required', 'string', 'max:20'],
+            'supplierName' => ['required', 'string', 'max:150'],
+            'supplierContact' => ['nullable', 'string', 'max:100'],
+            'supplierAddress' => ['nullable', 'string', 'max:200'],
+        ], attributes: ['supplierCode' => 'kode pemasok', 'supplierName' => 'nama pemasok', 'supplierContact' => 'kontak', 'supplierAddress' => 'alamat']);
+
+        $supplier = $this->attempt(fn () => $save->handle([
+            'code' => $this->supplierCode,
+            'name' => $this->supplierName,
+            'contact' => $this->supplierContact,
+            'address' => $this->supplierAddress,
+        ], $this->editingSupplierId === null ? null : SimSupplier::query()->findOrFail($this->editingSupplierId)));
+
+        if ($supplier instanceof SimSupplier) {
+            Flux::modal('supplier-form')->close();
+            Flux::toast("Data pemasok {$supplier->code} {$supplier->name} tersimpan.", variant: 'success');
+        }
+    }
+
+    /** Gudang tempat barang kategori ini disimpan (Farmasi & BMHP → Gudang Farmasi, Umum → Gudang Umum). */
+    public static function warehouseFor(ItemCategory $category): ?SimStockLocation
+    {
+        return SimStockLocation::query()
+            ->where('type', StockLocationType::Warehouse->value)
+            ->where('category', $category->warehouseCategory()->value)
+            ->orderBy('id')
+            ->first();
+    }
+
+    public function render(StockLedger $ledger): View
+    {
+        $items = SimItem::query()->with(['warehouse', 'defaultSupplier'])
+            ->when($this->category !== '' && ItemCategory::tryFrom($this->category), fn ($q) => $q->where('category', $this->category))
+            ->when($this->search !== '', fn ($q) => $q->where(fn ($q) => $q->where('code', 'like', "%{$this->search}%")->orWhere('name', 'like', "%{$this->search}%")))
+            ->orderBy('code')
+            ->get();
+
+        $locations = SimStockLocation::query()->with('serviceUnit')->withCount(['batches' => fn ($q) => $q->where('quantity', '>', 0)])->orderBy('id')->get();
+        $formCategory = ItemCategory::tryFrom($this->itemCategory);
+
+        return $this->simView('livewire.simulation.logistics.item-index', 'Data Barang & Pemasok', [
+            'items' => $items,
+            'warehouseBalances' => $items->mapWithKeys(fn (SimItem $item) => [$item->id => $ledger->balance($item, $item->warehouse)]),
+            'suppliers' => SimSupplier::query()->withCount('items')->orderBy('code')->get(),
+            'locations' => $locations,
+            'categories' => ItemCategory::cases(),
+            'manageableCategories' => LogisticsAccess::manageableCategories(),
+            'canManageSuppliers' => LogisticsAccess::allows(SimAbility::ManageProcurement),
+            'formWarehouse' => $formCategory === null ? null : self::warehouseFor($formCategory),
+            'editingItem' => $this->editingItemId === null ? null : SimItem::query()->find($this->editingItemId),
+        ]);
+    }
+}

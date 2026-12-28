@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\SimExchangeController;
 use App\Http\Controllers\SimImportController;
+use App\Http\Controllers\SimLogisticsController;
 use App\Http\Controllers\SimPrintController;
 use App\Http\Controllers\SimReportController;
 use App\Http\Controllers\SimRoleController;
@@ -15,6 +16,13 @@ use App\Livewire\Simulation\Home;
 use App\Livewire\Simulation\Imports\DataDictionary;
 use App\Livewire\Simulation\Imports\ImportIndex;
 use App\Livewire\Simulation\Imports\ImportShow;
+use App\Livewire\Simulation\Logistics\DistributionIndex;
+use App\Livewire\Simulation\Logistics\ItemIndex;
+use App\Livewire\Simulation\Logistics\ReceiptIndex;
+use App\Livewire\Simulation\Logistics\ReceiveOrder;
+use App\Livewire\Simulation\Logistics\StockCard;
+use App\Livewire\Simulation\Logistics\StockIndex;
+use App\Livewire\Simulation\Logistics\TransferShow;
 use App\Livewire\Simulation\MasterData\MasterDataIndex;
 use App\Livewire\Simulation\Records\CaseIndex;
 use App\Livewire\Simulation\Records\PatientIndex;
@@ -68,6 +76,18 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::livewire('keuangan/rekap-kas', CashSummary::class)->name('billing.cash');
     Route::get('keuangan/kuitansi/{payment}', [SimPrintController::class, 'receipt'])->name('billing.receipt')->whereNumber('payment');
     Route::get('keuangan/rekap-kas/cetak', [SimPrintController::class, 'cashSummary'])->name('billing.cash.print');
+
+    // U-05C Logistik (Tahap 2, docs/erd/11-u05c-logistik.md)
+    Route::livewire('logistik/barang', ItemIndex::class)->name('logistics.items');
+    Route::livewire('logistik/stok', StockIndex::class)->name('logistics.stock');
+    Route::livewire('logistik/stok/{item}', StockCard::class)->name('logistics.card')->whereNumber('item');
+    Route::get('logistik/stok/{item}/cetak', [SimLogisticsController::class, 'card'])->name('logistics.card.print')->whereNumber('item');
+    Route::livewire('logistik/penerimaan', ReceiptIndex::class)->name('logistics.receipts');
+    Route::livewire('logistik/penerimaan/pesanan/{order}', ReceiveOrder::class)->name('logistics.receive')->whereNumber('order');
+    Route::get('logistik/penerimaan/{receipt}/cetak', [SimLogisticsController::class, 'receipt'])->name('logistics.receipt.print')->whereNumber('receipt');
+    Route::livewire('logistik/distribusi', DistributionIndex::class)->name('logistics.distribution');
+    Route::livewire('logistik/distribusi/{transfer}', TransferShow::class)->name('logistics.transfer')->whereNumber('transfer');
+    Route::get('logistik/distribusi/{transfer}/cetak', [SimLogisticsController::class, 'transfer'])->name('logistics.transfer.print')->whereNumber('transfer');
 
     // U-03 Sistem Informasi: dasbor, rekap, laporan, data sumber
     Route::livewire('sim-data/dasbor', Dashboard::class)->name('reports.dashboard');

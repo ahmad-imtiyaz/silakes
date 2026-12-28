@@ -12,7 +12,7 @@ use App\Simulation\SimGate;
 final class SimNavigation
 {
     /**
-     * @return list<array{heading: string, items: list<array{label: string, route: string, icon: string}>}>
+     * @return list<array{heading: string, items: list<array{label: string, route: string, icon: string, also: list<string>}>}>
      */
     public static function for(SimGate $gate, bool $supervisor = false): array
     {
@@ -25,7 +25,7 @@ final class SimNavigation
             if ($visible !== []) {
                 $menu[] = [
                     'heading' => $heading,
-                    'items' => array_map(fn (array $item) => ['label' => $item['label'], 'route' => $item['route'], 'icon' => $item['icon']], $visible),
+                    'items' => array_map(fn (array $item) => ['label' => $item['label'], 'route' => $item['route'], 'icon' => $item['icon'], 'also' => $item['also'] ?? []], $visible),
                 ];
             }
         }
@@ -35,8 +35,9 @@ final class SimNavigation
 
     /**
      * Seluruh menu per grup beserta izin yang membukanya (abilities kosong = selalu tampil).
+     * 'also' = rute sub-halaman yang ikut menyalakan menu ini di sidebar.
      *
-     * @return array<string, list<array{label: string, route: string, icon: string, abilities: list<SimAbility>}>>
+     * @return array<string, list<array{label: string, route: string, icon: string, abilities: list<SimAbility>, also?: list<string>}>>
      */
     private static function groups(): array
     {
@@ -65,6 +66,13 @@ final class SimNavigation
             'Keuangan (U-05B)' => [
                 ['label' => 'Tagihan & Kasir', 'route' => 'sim.billing', 'icon' => 'banknotes', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection]],
                 ['label' => 'Rekap Kas', 'route' => 'sim.billing.cash', 'icon' => 'calculator', 'abilities' => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::ApprovePaymentCorrection, SimAbility::ViewReports]],
+            ],
+            // U-05C: semua peran logistik (dan Bagian Keuangan) melihat; tombol ubah mengikuti kewenangan per gudang.
+            'Logistik (U-05C)' => [
+                ['label' => 'Data Barang & Pemasok', 'route' => 'sim.logistics.items', 'icon' => 'archive-box', 'abilities' => [SimAbility::ViewStock]],
+                ['label' => 'Stok', 'route' => 'sim.logistics.stock', 'icon' => 'cube', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.card']],
+                ['label' => 'Penerimaan', 'route' => 'sim.logistics.receipts', 'icon' => 'inbox-arrow-down', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.receive']],
+                ['label' => 'Permintaan & Distribusi', 'route' => 'sim.logistics.distribution', 'icon' => 'truck', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.transfer']],
             ],
             // Data induk bersama: semua peran boleh membaca (abilities kosong = selalu tampil).
             'Bersama' => [

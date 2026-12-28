@@ -50,7 +50,7 @@
                     <div>
                         <div class="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wide text-primary-300">{{ $group['heading'] }}</div>
                         @foreach ($group['items'] as $item)
-                            @php($active = request()->routeIs($item['route']) || ($item['route'] === 'sim.queue' && request()->routeIs('sim.visit')))
+                            @php($active = request()->routeIs($item['route'], ...$item['also']) || ($item['route'] === 'sim.queue' && request()->routeIs('sim.visit')))
                             <a href="{{ route($item['route'], $workspace) }}" wire:navigate @class(['flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition', 'bg-white text-primary-900' => $active, 'text-primary-100 hover:bg-white/10' => ! $active]) @if ($active) aria-current="page" @endif>
                                 <flux:icon :icon="$item['icon']" variant="outline" class="size-5" /> {{ $item['label'] }}
                             </a>

@@ -2,7 +2,7 @@
 
 > Langkah 15. Acuan: dokumen Bu Arum (bagian **U-05C Manajemen Logistik**: paragraf pembuka, tabel 8 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-05C ke U-05B**; uji penerimaan **U-05**), `AGENT.md` §5.5 (U-05C).
 > Status: **disepakati user 28 Des 2026**. Tiga keputusan (✅): **dua peran gudang** (Farmasi dan Umum); rumus rencana kebutuhan memakai **saldo, konsumsi, dan usulan unit**; semua persetujuan oleh **satu peran Pemberi Persetujuan**.
-> Pembangunan: **15-2 backend inti selesai** (lihat *Catatan pembangunan 15-2* di bawah). Berikutnya 15-3 tampilan inti.
+> Pembangunan: **15-2 backend inti dan 15-3 tampilan inti selesai** (lihat *Catatan pembangunan 15-2* dan *15-3* di bawah). Berikutnya 15-4 backend lanjutan.
 
 ## Gambaran singkat
 
@@ -324,13 +324,22 @@ Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DA
   7. Saat dikirim ke unit, bets **membawa identitasnya** (nomor, kedaluwarsa, harga, tanggal masuk), jadi FEFO/FIFO di unit tetap benar.
 - **Uji**: `tests/Feature/Simulation/U05C/StockFlowTest.php` (bukti praktik 90/35 + dalam perjalanan, FEFO, kedaluwarsa & karantina dilewati, FIFO, penerimaan & sisa pesanan, aturan penerimaan, konversi kemasan, alur permintaan, kirim sebagian, pemakaian, kewenangan, data barang & pemasok) dan `LogisticsDatasetTest.php` (kondisi awal, kartu stok konsisten, keselarasan jebakan, isolasi + arsip + reset).
 
+## Catatan pembangunan 15-3 (tampilan inti)
+
+- **Menu** grup sidebar "Logistik (U-05C)" (tampil untuk semua peran logistik + Bagian Keuangan, izin `view_stock`; dosen pengampu hanya membaca): **Data Barang & Pemasok** (`logistik/barang`: tab Barang, Pemasok, Lokasi stok), **Stok** (`logistik/stok`, kartu stok per barang per lokasi `logistik/stok/{id}?lokasi=`), **Penerimaan** (`logistik/penerimaan`, formulir terima per pesanan `logistik/penerimaan/pesanan/{id}`), **Permintaan & Distribusi** (`logistik/distribusi`: tab Permintaan dan Pemakaian di unit; detail `logistik/distribusi/{id}`). Pimpinan dan peran U-01/U-02 tidak bisa membuka (403).
+- **Cetak** (semua memuat label simulasi atas-bawah): kartu stok (`…/stok/{id}/cetak`), bukti penerimaan + **sisa pesanan setelah bukti itu** (`…/penerimaan/{id}/cetak`), **bukti serah terima** gudang → unit dengan rincian bets dan tiga kolom tanda tangan (`…/distribusi/{id}/cetak`, hanya setelah barang dikirim).
+- **Tombol mengikuti kewenangan**: Petugas Gudang Farmasi/Umum hanya mengubah barang & menerima pesanan gudangnya, Petugas Pengadaan mengubah pemasok, Unit Pemakai mengajukan/membatalkan/menerima/mencatat pemakaian, Pemberi Persetujuan menyetujui/menolak. Formulir (modal) hanya dirender untuk peran yang berhak.
+- **Isian satuan kemasan**: jumlah di formulir terima, permintaan, dan pemakaian boleh diisi dalam satuan dasar atau kemasan (mis. 3 box = 30 bungkus); yang disimpan selalu satuan dasar.
+- **Tambahan kecil tampilan** (bantuan baca, bukan aturan baru): kartu ringkasan Stok (di bawah minimum, kosong, kedaluwarsa ≤ 90 hari, ada bets kedaluwarsa, dalam perjalanan) yang bisa diklik sebagai saringan; nilai rupiah stok dan pemakaian (dari harga bets); stok layak gudang ditampilkan saat memilih barang di formulir permintaan dan persetujuan.
+- **Uji**: `tests/Feature/Ui/LogisticsPagesTest.php` (menu & ubah barang per gudang, pemasok oleh Pengadaan, stok + peringatan + kartu stok, terima per kemasan + cetak bukti & sisa pesanan, alur minta → setujui → kirim → terima lewat layar sampai gudang 90 / IGD 35 + cetak serah terima, pemakaian, pembatasan peran & dosen hanya membaca). Dicek juga di browser dengan data paket.
+
 ## Pembagian langkah
 
 | Langkah | Isi |
 |---|---|
 | 15-1 ✅ | Rancangan ini |
 | 15-2 ✅ | Backend inti: data barang/pemasok/lokasi, bets & kartu stok, FEFO/FIFO, penerimaan dari pesanan, permintaan → persetujuan → kirim → terima, pemakaian, paket data, test bukti praktik |
-| 15-3 | Tampilan inti: Data Barang & Pemasok, Stok + Kartu Stok, Penerimaan, Permintaan & Distribusi (+ cetak) |
+| 15-3 ✅ | Tampilan inti: Data Barang & Pemasok, Stok + Kartu Stok, Penerimaan, Permintaan & Distribusi (+ cetak) |
 | 15-4 | Backend lanjutan: usulan unit, rencana kebutuhan, pesanan, stok opname, tahan/retur/pemusnahan, dasbor & laporan bulanan |
 | 15-5 | Tampilan lanjutan + kunci jawaban dosen + hasil kerja |
 
