@@ -2,7 +2,7 @@
 
 > Langkah 16. Acuan: dokumen Bu Arum (bagian **U-05B Manajemen Keuangan**: paragraf pembuka, tabel 7 fitur, peran, bukti praktik, pengembangan; tabel aliran **U-01/U-05A/U-05C ke U-05B**; uji penerimaan **U-05**), `AGENT.md` §5.5 (U-05B), rancangan Tahap 1 `06-u05b-tagihan-u03-laporan.md`, rancangan logistik `11-u05c-logistik.md`.
 > Status: **disetujui user 28 Des 2026** (empat keputusan ✅). Keputusan: komponen tagihan = **per jenis layanan**; petugas unit = peran **Unit Pemakai** yang sudah ada; realisasi anggaran = **saat dibayar**; tagihan pemasok latihan = **tagihan tiruan di aplikasi**.
-> Pembangunan: **16-2 backend inti selesai**. Lihat *Catatan pembangunan 16-2* di bawah. Berikutnya 16-3 tampilan inti.
+> Pembangunan: **16-2 backend inti** dan **16-3 tampilan inti selesai**. Lihat *Catatan pembangunan 16-2* dan *16-3* di bawah. Berikutnya 16-4 backend lanjutan.
 
 ## Gambaran singkat
 
@@ -327,13 +327,25 @@ Semua layar di layout simulasi (banner label). Semua cetak dan ekspor memuat `DA
   8. Rujukan transfer (fiktif) saat membayar boleh dikosongkan.
 - **Uji**: `tests/Feature/Simulation/U05B/FinanceCoreTest.php` (paket data & pemasangan, ringkasan awal pagu/komitmen, usulan → ajukan → setujui/tolak, jebakan harga C-1 + C-2 + pengembalian + tagihan perbaikan, alur cocok → setujui → bayar `BKK-0001` dengan komitmen berpindah ke realisasi, penolakan pembayaran, C-2 sudah ditagih, pesanan ditutup, jatuh tempo, akun & pemasangan, hak akses per peran + dosen, reset + isolasi, sesi awal Januari).
 
+## Catatan pembangunan 16-3 (tampilan inti)
+
+- **Menu** grup *Keuangan (U-05B)*, urut tabel fitur Bu Arum: **Akun, Pusat Biaya & Tarif** (`keuangan/akun`) · **Rencana Anggaran** (`keuangan/anggaran`, detail `keuangan/anggaran/{id}`, susun `keuangan/anggaran/baru`) · Tagihan & Kasir · Rekap Kas · **Belanja & Utang Pemasok** (`keuangan/belanja`, detail `keuangan/belanja/{id}`). *Biaya Layanan & Unit* dan *Rekonsiliasi & Laporan* menyusul di 16-5. Ketiga menu baru terbuka bagi peran ber-izin `view_finance` dan dosen pengampu (hanya baca); Petugas Loket, Kasir, dan peran lain mendapat 403. Komponen di `app/Livewire/Simulation/Finance`, gerbang halaman `App\Simulation\Finance\FinanceAccess`.
+- **Akun, Pusat Biaya & Tarif**: tab Akun (jenis, dipakai di berapa layanan/barang/baris anggaran, ubah/tambah), Pusat Biaya (jenis, unit layanan, jumlah pemakaian), **Pemasangan** (jenis layanan → akun pendapatan & pusat biaya, barang → akun belanja, lokasi stok → pusat biaya; diubah langsung dari pilihan di tabel), Tarif. Peran selain Bagian Keuangan melihat dalam *mode lihat*.
+- **Tafsiran tab Tarif**: rancangan menulis "daftar & formulir Tahap 1". Supaya aturan tarif (periode berlaku, riwayat per penjamin & kelas) tidak punya dua formulir yang bisa berbeda, tab Tarif menampilkan **tarif umum yang berlaku hari ini** beserta akun pendapatan & pusat biayanya, lalu tombol **Kelola tarif** menuju formulir Tahap 1 di *Data Induk & Tarif › Layanan & Tarif* (tetap satu-satunya tempat menetapkan tarif).
+- **Rencana Anggaran**: kartu pagu/komitmen/realisasi/sisa, tab *Ringkasan realisasi* (saringan tahun & pusat biaya, nomor `ANG-`/`PO-`/`BKK-` di bawah angka, tanda melebihi pagu, bilah terpakai) dan tab *Usulan anggaran* (saringan status). Halaman usulan dipakai untuk menyusun (pusat biaya, tahun, baris akun/uraian/volume/satuan/harga/sumber dana, jumlah dihitung langsung), simpan draf, ajukan, hapus draf, serta setujui/tolak (dengan catatan/alasan).
+- **Belanja & Utang Pemasok**: kartu utang, lewat jatuh tempo, menunggu persetujuan, belanja dibayar tahun ini; tab *Tagihan masuk* (dokumen tiruan + status sudah/belum dicatat), *Register tagihan* (saringan status, hasil pencocokan), *Utang & jatuh tempo* (sisa hari/lewat berapa hari), *Belanja (dibayar)* (daftar `BKK-`). Detail tagihan: tabel pencocokan per barang (dipesan, harga pesanan, diterima lolos, ditagih di tagihan lain, ditagih, harga tagihan, C-1, C-2) + C-3 + daftar "yang tidak cocok", lalu Ajukan, Kembalikan ke pemasok (alasan), Setujui/Tolak (Pemberi Persetujuan), Bayar (cara bayar + rujukan fiktif).
+- **Cetak** (`SimFinanceController`, semua berlabel simulasi): usulan anggaran (dengan kolom tanda tangan pengusul & penyetuju), ringkasan realisasi anggaran (ikut saringan tahun & pusat biaya), bukti kas keluar, register tagihan / daftar utang pemasok.
+- **Tambahan tampilan** (bukan fitur baru, disebut terang-terangan): (1) tombol **Catat tagihan** pada tagihan masuk mengisi formulir persis seperti dokumen pemasok, termasuk harga yang salah, supaya mahasiswa menemukan jebakan lewat pencocokan; (2) **Catat tagihan lain** untuk tagihan di luar paket (pilih pesanan → baris terisi jumlah diterima & harga pesanan); (3) kartu **Posisi anggaran** pusat biaya & tahun yang sama di halaman usulan; (4) pemberitahuan jumlah tagihan menunggu persetujuan untuk Pemberi Persetujuan; (5) tombol **Ajukan pembayaran** hanya muncul bila tagihan cocok (aturan di backend tetap menolak); (6) hasil pencocokan ditampilkan untuk semua status di register.
+- **Tata letak**: kartu statistik berisi rupiah dibuat dua kolom sampai layar sangat lebar agar nilai ratusan juta tetap muat di laptop 1366 px; baris usulan anggaran berbentuk blok dua baris (akun · uraian · sumber dana, lalu volume · satuan · harga · jumlah) supaya tidak perlu digeser ke samping.
+- **Uji**: `tests/Feature/Ui/FinancePagesTest.php` (urutan menu & hak akses per peran, ubah akun & pemasangan + mode lihat, usulan lewat layar → ajukan → setujui + ringkasan + cetak, jebakan harga dikembalikan lalu tagihan cocok → ajukan → setujui → bayar `BKK-0001` + cetak, dosen hanya membaca). Dicek juga di browser (1366 px) dengan semua peran.
+
 ## Pembagian langkah
 
 | Langkah | Isi |
 |---|---|
 | 16-1 ✅ | Rancangan ini |
 | 16-2 ✅ | Backend inti: akun & pusat biaya + pemasangan, anggaran & ringkasan realisasi, tagihan pemasok (pencocokan, persetujuan, pembayaran, utang), paket data, test |
-| 16-3 | Tampilan inti: Akun, Pusat Biaya & Tarif; Rencana Anggaran; Belanja & Utang Pemasok (+ cetak) |
+| 16-3 ✅ | Tampilan inti: Akun, Pusat Biaya & Tarif; Rencana Anggaran; Belanja & Utang Pemasok (+ cetak) |
 | 16-4 | Backend lanjutan: komponen & koreksi rincian tagihan, piutang, lembar biaya (tarik pemakaian & volume U-01), rekonsiliasi & laporan, jebakan pembayaran ganda |
 | 16-5 | Tampilan lanjutan + kunci jawaban dosen + hasil kerja |
 

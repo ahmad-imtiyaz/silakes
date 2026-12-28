@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\SimExchangeController;
+use App\Http\Controllers\SimFinanceController;
 use App\Http\Controllers\SimImportController;
 use App\Http\Controllers\SimLogisticsController;
 use App\Http\Controllers\SimPrintController;
@@ -12,6 +13,11 @@ use App\Livewire\Simulation\Billing\BillShow;
 use App\Livewire\Simulation\Billing\CashSummary;
 use App\Livewire\Simulation\Exchange\ExchangeIndex;
 use App\Livewire\Simulation\Exchange\ExchangeShow;
+use App\Livewire\Simulation\Finance\BudgetIndex;
+use App\Livewire\Simulation\Finance\BudgetShow;
+use App\Livewire\Simulation\Finance\FinanceSetupIndex;
+use App\Livewire\Simulation\Finance\SupplierInvoiceIndex;
+use App\Livewire\Simulation\Finance\SupplierInvoiceShow;
 use App\Livewire\Simulation\Home;
 use App\Livewire\Simulation\Imports\DataDictionary;
 use App\Livewire\Simulation\Imports\ImportIndex;
@@ -82,6 +88,18 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::livewire('keuangan/rekap-kas', CashSummary::class)->name('billing.cash');
     Route::get('keuangan/kuitansi/{payment}', [SimPrintController::class, 'receipt'])->name('billing.receipt')->whereNumber('payment');
     Route::get('keuangan/rekap-kas/cetak', [SimPrintController::class, 'cashSummary'])->name('billing.cash.print');
+
+    // U-05B Keuangan lanjutan (Tahap 2, docs/erd/12-u05b-keuangan-lanjutan.md)
+    Route::livewire('keuangan/akun', FinanceSetupIndex::class)->name('finance.setup');
+    Route::livewire('keuangan/anggaran', BudgetIndex::class)->name('finance.budgets');
+    Route::get('keuangan/anggaran/ringkasan/cetak', [SimFinanceController::class, 'budgets'])->name('finance.budgets.print');
+    Route::livewire('keuangan/anggaran/baru', BudgetShow::class)->name('finance.budget.create');
+    Route::livewire('keuangan/anggaran/{budget}', BudgetShow::class)->name('finance.budget')->whereNumber('budget');
+    Route::get('keuangan/anggaran/{budget}/cetak', [SimFinanceController::class, 'budget'])->name('finance.budget.print')->whereNumber('budget');
+    Route::livewire('keuangan/belanja', SupplierInvoiceIndex::class)->name('finance.invoices');
+    Route::get('keuangan/belanja/cetak', [SimFinanceController::class, 'invoices'])->name('finance.invoices.print');
+    Route::livewire('keuangan/belanja/{invoice}', SupplierInvoiceShow::class)->name('finance.invoice')->whereNumber('invoice');
+    Route::get('keuangan/belanja/bkk/{payment}/cetak', [SimFinanceController::class, 'payment'])->name('finance.payment.print')->whereNumber('payment');
 
     // U-05C Logistik (Tahap 2, docs/erd/11-u05c-logistik.md)
     Route::livewire('logistik/barang', ItemIndex::class)->name('logistics.items');
