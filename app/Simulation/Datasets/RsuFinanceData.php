@@ -31,13 +31,18 @@ final class RsuFinanceData
                 ['code' => '1.2.01', 'name' => 'Piutang pasien', 'type' => 'receivable'],
                 ['code' => '1.2.02', 'name' => 'Piutang penjamin', 'type' => 'receivable'],
                 ['code' => '1.3.01', 'name' => 'Aset tetap – peralatan', 'type' => 'fixed_asset'],
-                ['code' => '1.3.02', 'name' => 'Akumulasi penyusutan peralatan', 'type' => 'fixed_asset'],
+                ['code' => '1.3.02', 'name' => 'Akumulasi penyusutan peralatan', 'type' => 'fixed_asset', 'normal_balance' => 'credit'],
                 ['code' => '2.1.01', 'name' => 'Utang pemasok', 'type' => 'payable'],
+                // Tahap 3 (rancangan 20): akun jurnal berpasangan, penggajian, dan klaim.
+                ['code' => '2.1.02', 'name' => 'Utang gaji', 'type' => 'payable'],
+                ['code' => '2.1.03', 'name' => 'Utang potongan gaji', 'type' => 'payable'],
+                ['code' => '3.1.01', 'name' => 'Ekuitas', 'type' => 'equity'],
                 ['code' => '4.1.01', 'name' => 'Pendapatan jasa rawat jalan', 'type' => 'revenue'],
                 ['code' => '4.1.02', 'name' => 'Pendapatan jasa IGD', 'type' => 'revenue'],
                 ['code' => '4.1.03', 'name' => 'Pendapatan jasa penunjang', 'type' => 'revenue'],
                 ['code' => '4.1.04', 'name' => 'Pendapatan jasa rawat inap', 'type' => 'revenue'],
                 ['code' => '4.1.05', 'name' => 'Pendapatan administrasi', 'type' => 'revenue'],
+                ['code' => '4.1.06', 'name' => 'Selisih klaim penjamin', 'type' => 'revenue'],
                 ['code' => '5.1.01', 'name' => 'Belanja obat', 'type' => 'expense'],
                 ['code' => '5.1.02', 'name' => 'Belanja BMHP', 'type' => 'expense'],
                 ['code' => '5.1.03', 'name' => 'Belanja barang umum', 'type' => 'expense'],
@@ -46,6 +51,27 @@ final class RsuFinanceData
                 ['code' => '5.2.03', 'name' => 'Beban pemeliharaan alat', 'type' => 'expense'],
                 ['code' => '5.2.04', 'name' => 'Beban penyusutan', 'type' => 'expense'],
                 ['code' => '5.3.01', 'name' => 'Belanja modal peralatan', 'type' => 'expense'],
+                ['code' => '5.4.01', 'name' => 'Beban piutang tak tertagih', 'type' => 'expense'],
+                ['code' => '5.4.02', 'name' => 'Kerugian penghapusan aset', 'type' => 'expense'],
+            ],
+            // Pemetaan akun jurnal (rancangan 20 bagian A): kunci JournalAccountKey => kode akun.
+            'journal_mappings' => [
+                'cash' => '1.1.01', 'bank' => '1.1.02',
+                'patient_receivable' => '1.2.01', 'payer_receivable' => '1.2.02',
+                'fixed_asset' => '1.3.01', 'accumulated_depreciation' => '1.3.02',
+                'supplier_payable' => '2.1.01', 'salary_payable' => '2.1.02', 'deduction_payable' => '2.1.03',
+                'equity' => '3.1.01',
+                'default_revenue' => '4.1.05', 'claim_difference' => '4.1.06',
+                'salary_expense' => '5.2.01', 'depreciation_expense' => '5.2.04', 'disposal_loss' => '5.4.02',
+            ],
+            // Saldo awal hari pertama bulan lalu (tafsiran bawaan 4): kas & bank fiktif; piutang, utang, aset tetap,
+            // dan akumulasi penyusutan dihitung dari data paket per tanggal itu; ekuitas = penyeimbang.
+            'opening_balances' => ['date' => 'previous_month_start', 'cash' => 25000000, 'bank' => 450000000],
+            // Transaksi tanpa dokumen di aplikasi → latihan jurnal umum (kasus buatan sendiri, angka fiktif).
+            'general_journal_cases' => [
+                ['key' => 'utilities', 'title' => 'Tagihan listrik, air & kebersihan bulan lalu (tiruan)', 'document' => 'UTL-SIM-0001',
+                    'month' => 'previous', 'day' => 20, 'amount' => 4800000, 'debit' => '5.2.02', 'credit' => '1.1.02', 'cost_center' => 'PB-10',
+                    'note' => 'Tagihan utilitas gedung bulan lalu sudah dibayar lewat bank (simulasi) pada tanggal 20. Dokumennya tidak ada di aplikasi, jadi dicatat dengan jurnal umum dan dibebankan ke Bagian Umum.'],
             ],
             'cost_centers' => [
                 ['code' => 'PB-01', 'name' => 'Poli Umum', 'type' => 'revenue', 'unit' => 'POLI-UMUM'],
@@ -168,6 +194,12 @@ final class RsuFinanceData
             ],
             // Setelah satu kuitansi ganda dikoreksi: dibayar 100.000, sisa 0, status Lunas.
             'duplicate_payment' => ['rm_number' => 'SIM-000014', 'total' => 100000, 'paid_before' => 200000, 'paid_after' => 100000, 'balance_after' => 0],
+            // Jurnal berpasangan (Tahap 3, rancangan 20): saldo awal, jurnal penyusutan bulan lalu, jurnal umum utilitas.
+            'ledger' => [
+                'opening' => ['number' => 'SA-0001', 'date' => 'previous_month_start', 'cash' => 25000000, 'bank' => 450000000],
+                'depreciation_journal' => ['period' => 'previous_month', 'debit' => '5.2.04', 'credit' => '1.3.02', 'amount' => 523750],
+                'general_journal' => ['case' => 'utilities', 'debit' => '5.2.02', 'credit' => '1.1.02', 'cost_center' => 'PB-10', 'amount' => 4800000],
+            ],
         ];
     }
 }

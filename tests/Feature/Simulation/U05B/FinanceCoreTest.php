@@ -114,7 +114,7 @@ function finBudgetInput(string $centerCode, string $accountCode, float $volume =
 
 test('paket data menyiapkan akun, pusat biaya, pemasangan, dan anggaran disetujui', function () {
     inWorkspace($this->ws, function () {
-        expect(SimAccount::query()->count())->toBe(20)
+        expect(SimAccount::query()->count())->toBe(26) // 20 akun Tahap 2 + 6 akun jurnal Tahap 3 (rancangan 20)
             ->and(SimCostCenter::query()->count())->toBe(12)
             ->and(SimCostCenter::query()->where('code', 'PB-07')->first()->name)->toBe('Instalasi Farmasi')
             ->and(SimCostCenter::query()->where('code', 'PB-05')->first()->serviceUnit->code)->toBe('LAB');
@@ -442,7 +442,7 @@ test('reset memulihkan akun, pemasangan, dan anggaran awal; workspace lain teris
     inWorkspace($this->ws, function () {
         expect(SimBudget::query()->orderBy('budget_number')->pluck('budget_number')->all())->toBe(['ANG-0001', 'ANG-0002'])
             ->and(SimSupplierInvoice::query()->count())->toBe(0)
-            ->and(SimAccount::query()->count())->toBe(20)
+            ->and(SimAccount::query()->count())->toBe(26)
             ->and(SimStockLocation::query()->where('code', 'GF')->first()->costCenter->code)->toBe('PB-07');
     });
 

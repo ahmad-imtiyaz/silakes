@@ -33,7 +33,7 @@ class FinanceDataCopier
     {
         $accounts = [];
         foreach ($this->rows($payload, 'accounts') as $row) {
-            $accounts[$row['code']] = SimAccount::query()->create(Arr::only($row, ['code', 'name', 'type']))->id;
+            $accounts[$row['code']] = SimAccount::query()->create(Arr::only($row, ['code', 'name', 'type', 'normal_balance']))->id;
         }
 
         if ($accounts === []) {

@@ -1,7 +1,7 @@
 # 20 · U-05B Pengembangan (Langkah 24)
 
 > Acuan: dokumen Bu Arum, bagian **U-05B Manajemen Keuangan** baris *Pengembangan*: "Jurnal berpasangan, buku besar, laporan keuangan, penggajian, dan pengelolaan klaim dalam simulasi." Juga baris *Peran* U-05B ("Petugas unit, kasir, pengadaan, bagian keuangan, dan pejabat pemberi persetujuan"), tabel aliran **U-01 → U-05B**, **U-05A → U-05B**, **U-05C → U-05B**, uji penerimaan U-05 ("Tagihan cocok dengan transaksi"), dan kalimat urutan pengembangan. Melanjutkan rancangan [12 · U-05B keuangan lanjutan](12-u05b-keuangan-lanjutan.md), [18 · U-05C pengembangan](18-u05c-pengembangan.md) (aset & penyusutan), dan [19 · U-05A pengembangan](19-u05a-pengembangan.md) (pegawai baru, mutasi, akhir masa kerja).
-> Status: **rancangan disepakati** (empat keputusan user 29 Des 2026). Rencana sub-langkah: 24-1 rancangan, 24-2 backend jurnal + buku besar, 24-3 tampilannya, 24-4 backend penggajian + klaim + laporan keuangan, 24-5 tampilannya + kunci jawaban + hasil kerja.
+> Status: **rancangan disepakati** (empat keputusan user 29 Des 2026); **backend jurnal + buku besar selesai (24-2)**, lihat *Catatan pembangunan 24-2* di akhir. Rencana sub-langkah: 24-1 rancangan, 24-2 backend jurnal + buku besar, 24-3 tampilannya, 24-4 backend penggajian + klaim + laporan keuangan, 24-5 tampilannya + kunci jawaban + hasil kerja.
 
 ## Gambaran singkat
 
@@ -392,3 +392,21 @@ Halaman lama yang berubah: **Akun, Pusat Biaya & Tarif** (jenis ekuitas, saldo n
 | **24-3** | Tampilan Jurnal + Buku Besar + tab Pemetaan jurnal + cetak/ekspor; test tampilan; cek di browser |
 | **24-4** | Backend penggajian (data gaji pegawai, daftar gaji, bayar, setor, sumber lembar biaya), klaim (tarif paket, kunjungan klaim paket, verifikator tiruan, pembayaran, tindak lanjut, daftar piutang), laporan keuangan (pemeriksaan LK, tutup buku), jurnal dari gaji & klaim, test |
 | **24-5** | Tampilan Penggajian, Klaim Penjamin, Laporan Keuangan + cetak/ekspor; Data Pegawai & halaman lama yang berubah; kunci jawaban; hasil kerja; test tampilan; cek di browser |
+
+## Catatan pembangunan 24-2
+
+Hal yang diputuskan saat membangun (tafsiran kecil, bisa dikoreksi user):
+
+1. **Nama kolom**: kunci "satu dokumen satu jurnal" disimpan di `sim_journals.source_key` (`jenis:id`, unik per ruang), bukan `source_event`. Status jurnal ditambah `draft` (jurnal umum yang belum diajukan). Kolom `support_note` = keterangan dokumen pendukung jurnal umum, `reason` = alasan jurnal balik.
+2. **Penomoran**: usulan otomatis belum bernomor dan mendapat `JU-` saat **diposting**; jurnal umum mendapat `JU-` saat **diajukan**; jurnal balik saat **diajukan**. Saldo awal `SA-0001`. Jadi nomor `JU-` urut waktu kejadian di buku, bukan waktu dokumen.
+3. **Usulan tidak bisa diubah**: bila akunnya salah, hapus usulan, perbaiki pemetaan/pemasangan akun, lalu usulkan ulang. Dokumen yang pemasangan akunnya belum lengkap (jenis layanan tanpa akun pendapatan, barang tanpa akun belanja) **dilewati dan dilaporkan** per dokumen, dokumen lain tetap terusul.
+4. **Jurnal balik disetujui** mengosongkan `source_key` jurnal asal, sehingga dokumennya kembali ke daftar "belum dijurnal" dan bisa dijurnal ulang. Saldo awal dan jurnal balik tidak bisa dibalik; hanya satu jurnal balik yang boleh menunggu per jurnal.
+5. **Bulan tertutup**: dokumen bertanggal di bulan yang sudah ditutup dijurnal pada hari pertama bulan terbuka berikutnya dan ditandai *terlambat* (`is_late`, tanggal asli tetap di `source_date`). Jurnal umum & jurnal balik bertanggal di bulan tertutup, sebelum saldo awal, atau setelah hari ini ditolak. Tutup buku sendiri dibangun di 24-4.
+6. **Tagihan pemasok** dijurnal pada tanggal **disetujui** (`decided_at`), sesuai tabel B. Catatan untuk LK-6 di 24-4: bandingkan saldo `2.1.01` dengan tagihan yang **sudah disetujui** dan belum dibayar, bukan dengan daftar utang menu Belanja (yang juga memuat tagihan tercatat/diajukan).
+7. **Penghapusan aset** memakai akumulasi = nilai perolehan − nilai buku saat disetujui. Ini mengandaikan penyusutan bulan-bulan sebelumnya sudah dijurnal; bila belum, selisihnya akan terlihat di pemeriksaan LK-7 (24-4).
+8. **Pusat biaya** hanya disimpan pada baris akun pendapatan & beban (baris neraca tanpa pusat biaya), juga di jurnal umum.
+9. **Saldo awal `SA-0001`** (hari pertama bulan lalu) disusun saat paket dimuat, setelah semua riwayat: kas Rp25.000.000 & bank Rp450.000.000 dari paket; aset tetap = nilai perolehan aset yang diperoleh sebelum tanggal itu dan belum dihapus; akumulasi = penyusutan s.d. akhir bulan sebelumnya (`DepreciationSchedule`); piutang/utang dari dokumen riwayat bertanggal sebelum saldo awal (aturan jurnal yang sama, hanya baris piutang/utang); ekuitas penyeimbang. Dengan paket RSU: aset tetap Rp33.660.000, akumulasi Rp16.040.000, ekuitas Rp492.620.000.
+10. **Riwayat paket sesudah saldo awal ikut menunggu dijurnal**, mis. tagihan SIM-000014 dan dua kuitansi gandanya. Di buku besar, piutang pasien jadi bersaldo kredit Rp100.000 sampai pembayaran ganda dikoreksi. Ini sengaja: jebakan `duplicate_payment` ikut terlihat di buku besar.
+11. **Neraca saldo**: jurnal saldo awal selalu masuk kolom *saldo awal*, bukan mutasi, walau tanggalnya hari pertama bulan pertama. Bulan buku yang bisa dipilih: dari bulan saldo awal sampai bulan berjalan.
+12. **Izin**: `manage_journals` (Bagian Keuangan: usulkan, posting, jurnal umum, jurnal balik, pemetaan), `approve_journals` (Pemberi Persetujuan), `view_ledger` (keduanya). Kasir dan Pimpinan tidak melihat jurnal; Pimpinan nanti melihat laporan keuangan (24-4).
+13. **Kasus jurnal umum** dibaca dari paket `general_journal_cases`: tagihan utilitas tiruan `UTL-SIM-0001` hari ke-20 bulan lalu, Rp4.800.000, Dr `5.2.02` PB-10 / Cr `1.1.02`. Hasil yang diharapkan disimpan di `expected_results['U-05B']['ledger']` (saldo awal, jurnal penyusutan bulan lalu Rp523.750, jurnal umum utilitas). Baris kunci jawaban dibuat di 24-5.

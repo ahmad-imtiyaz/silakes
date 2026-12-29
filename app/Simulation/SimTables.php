@@ -103,6 +103,11 @@ final class SimTables
             'sim_cost_sheets',
             'sim_cost_sheet_lines',
             'sim_reconciliations',
+            // U-05B pengembangan (Tahap 3): jurnal berpasangan & buku besar.
+            'sim_journal_mappings',
+            'sim_journals',
+            'sim_journal_lines',
+            'sim_accounting_periods',
             // U-05A SDM (Tahap 2)
             'sim_employee_documents',
             'sim_job_descriptions',

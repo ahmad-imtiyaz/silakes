@@ -3,6 +3,7 @@
 namespace App\Models\Simulation;
 
 use App\Enums\AccountType;
+use App\Enums\BalanceSide;
 use App\Models\Concerns\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -10,10 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Akun U-05B (dokumen Bu Arum: "Catat kode akun ..."). Hanya untuk mengelompokkan angka
- * pendapatan, belanja, kas, piutang, dan utang; bukan jurnal berpasangan.
+ * Akun U-05B (dokumen Bu Arum: "Catat kode akun ..."). Tahap 2: mengelompokkan angka pendapatan, belanja,
+ * kas, piutang, dan utang. Tahap 3 (rancangan 20): akun yang sama dipakai jurnal berpasangan & buku besar,
+ * dengan saldo normal dari jenis akun kecuali ditimpa (akun lawan seperti akumulasi penyusutan).
  */
-#[Fillable(['sim_workspace_id', 'code', 'name', 'type', 'is_active'])]
+#[Fillable(['sim_workspace_id', 'code', 'name', 'type', 'normal_balance', 'is_active'])]
 class SimAccount extends Model
 {
     use BelongsToWorkspace, SoftDeletes;
@@ -25,6 +27,7 @@ class SimAccount extends Model
     {
         return [
             'type' => AccountType::class,
+            'normal_balance' => BalanceSide::class,
             'is_active' => 'boolean',
         ];
     }
@@ -32,6 +35,12 @@ class SimAccount extends Model
     public function label(): string
     {
         return "{$this->code} {$this->name}";
+    }
+
+    /** Sisi saldo normal: ditimpa kolom normal_balance, selain itu bawaan jenis akun. */
+    public function normalSide(): BalanceSide
+    {
+        return $this->normal_balance ?? $this->type->normalBalance();
     }
 
     /**

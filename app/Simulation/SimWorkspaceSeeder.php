@@ -38,6 +38,7 @@ use App\Models\Simulation\SimWard;
 use App\Models\SimWorkspace;
 use App\Simulation\Finance\FinanceDataCopier;
 use App\Simulation\Hr\HrDataCopier;
+use App\Simulation\Ledger\LedgerDataCopier;
 use App\Simulation\Logistics\LogisticsDataCopier;
 use App\Simulation\Puskesmas\PuskesmasDataCopier;
 use Carbon\CarbonImmutable;
@@ -62,6 +63,7 @@ class SimWorkspaceSeeder
         private FinanceDataCopier $finance,
         private HrDataCopier $hr,
         private PuskesmasDataCopier $puskesmas,
+        private LedgerDataCopier $ledger,
     ) {}
 
     public function seed(SimWorkspace $workspace, SimDataset $dataset): void
@@ -216,6 +218,10 @@ class SimWorkspaceSeeder
             'employees' => $employees,
             'patients' => $patients,
         ]);
+
+        // U-05B pengembangan: pemetaan akun jurnal + jurnal saldo awal SA-0001 (setelah semua riwayat dimuat,
+        // karena piutang/utang/aset saldo awal dihitung dari data paket).
+        $this->ledger->copy($workspace, $payload);
 
         // U-06 Puskesmas: wilayah, jejaring, sasaran, program, rencana, dan kegiatan (setelah kunjungan
         // riwayat, karena peserta kegiatan dalam gedung menunjuk kunjungan poli).
