@@ -113,6 +113,9 @@ final class SimNavigation
                 ['label' => 'Belanja & Utang Pemasok', 'route' => 'sim.finance.invoices', 'icon' => 'document-text', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.invoice'], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Biaya Layanan & Unit', 'route' => 'sim.finance.costs', 'icon' => 'chart-pie', 'abilities' => [SimAbility::ViewFinance], 'also' => ['sim.finance.cost', 'sim.finance.cost.create'], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Rekonsiliasi & Laporan', 'route' => 'sim.finance.reconciliation', 'icon' => 'scale', 'abilities' => [SimAbility::ViewReconciliation], 'facilities' => self::HOSPITAL_ONLY],
+                // Tahap 3 (rancangan 20): urutan teks Bu Arum "jurnal berpasangan, buku besar, laporan keuangan, penggajian, klaim".
+                ['label' => 'Jurnal', 'route' => 'sim.finance.journals', 'icon' => 'pencil-square', 'abilities' => [SimAbility::ViewLedger], 'also' => ['sim.finance.journal', 'sim.finance.journal.create', 'sim.finance.journal.edit'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Buku Besar', 'route' => 'sim.finance.ledger', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewLedger], 'facilities' => self::HOSPITAL_ONLY],
             ],
             // U-05C: urutan menu = tabel fitur dokumen Bu Arum. Semua peran logistik (dan Bagian Keuangan)
             // melihat; tombol ubah mengikuti kewenangan per gudang. Pimpinan hanya Dasbor Persediaan.

@@ -29,7 +29,7 @@
         <x-ui.card padding="p-0" class="overflow-hidden">
             <div class="border-b border-line px-5 py-3">
                 <h2 class="text-base font-extrabold text-primary-900">Daftar akun</h2>
-                <p class="text-xs text-muted">Kode fiktif untuk latihan, bukan bagan akun resmi. Akun hanya mengelompokkan angka; jurnal dan buku besar termasuk fitur pengembangan.</p>
+                <p class="text-xs text-muted">Kode fiktif untuk latihan, bukan bagan akun resmi. Saldo normal menentukan sisi bertambahnya saldo di jurnal dan buku besar.</p>
             </div>
             @if ($accounts->isEmpty())
                 <x-ui.empty-state title="Belum ada akun" description="Paket data skenario ini belum berisi akun keuangan." />
@@ -37,7 +37,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead class="bg-surface text-xs font-semibold uppercase tracking-wide text-muted">
-                            <tr><th class="px-5 py-2.5">Kode</th><th class="px-5 py-2.5">Nama akun</th><th class="px-5 py-2.5">Jenis</th><th class="px-5 py-2.5">Dipakai di</th><th class="px-5 py-2.5">Status</th><th class="px-5 py-2.5"><span class="sr-only">Aksi</span></th></tr>
+                            <tr><th class="px-5 py-2.5">Kode</th><th class="px-5 py-2.5">Nama akun</th><th class="px-5 py-2.5">Jenis</th><th class="px-5 py-2.5">Saldo normal</th><th class="px-5 py-2.5">Dipakai di</th><th class="px-5 py-2.5">Status</th><th class="px-5 py-2.5"><span class="sr-only">Aksi</span></th></tr>
                         </thead>
                         <tbody class="divide-y divide-line">
                             @foreach ($accounts as $account)
@@ -45,6 +45,7 @@
                                     <td class="whitespace-nowrap px-5 py-3 font-mono text-ink">{{ $account->code }}</td>
                                     <td class="px-5 py-3 font-medium text-ink">{{ $account->name }}</td>
                                     <td class="px-5 py-3"><x-ui.chip :tone="$account->type->color()">{{ $account->type->label() }}</x-ui.chip></td>
+                                    <td class="px-5 py-3 text-ink-2">{{ $account->normalSide()->label() }}@if ($account->normal_balance && $account->normal_balance !== $account->type->normalBalance())<span class="block text-xs text-muted">berbeda dari jenisnya</span>@endif</td>
                                     <td class="px-5 py-3 text-xs text-ink-2">
                                         @php($uses = array_filter([$account->service_types_count ? $account->service_types_count.' layanan' : null, $account->items_count ? $account->items_count.' barang' : null, $account->budget_lines_count ? $account->budget_lines_count.' baris anggaran' : null]))
                                         {{ $uses === [] ? '–' : implode(' · ', $uses) }}
@@ -224,6 +225,48 @@
                 @endif
             </x-ui.card>
         </div>
+    @elseif ($tab === 'pemetaan')
+        <div class="mb-4 rounded-2xl border border-primary-200 bg-primary-50 p-4 text-sm text-primary-800">
+            <strong>Untuk apa pemetaan jurnal?</strong> Saat dokumen sumber diusulkan menjadi jurnal, akun kas, bank, piutang, utang, aset tetap, dan beban tertentu diambil dari pemetaan ini.
+            Akun pendapatan per jenis layanan dan akun belanja per barang tetap memakai tab <strong>Pemasangan</strong>. Perubahan hanya berlaku untuk usulan berikutnya; jurnal yang sudah ada tidak berubah.
+        </div>
+        <x-ui.card padding="p-0" class="overflow-hidden">
+            <div class="border-b border-line px-5 py-3">
+                <h2 class="text-base font-extrabold text-primary-900">Pemetaan akun jurnal</h2>
+                <p class="text-xs text-muted">Setiap kunci hanya bisa dipasang ke akun aktif yang jenisnya sesuai.{{ $canManageMapping ? '' : ' Diubah oleh peran Bagian Keuangan.' }}</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-surface text-xs font-semibold uppercase tracking-wide text-muted">
+                        <tr><th class="px-5 py-2.5">Kunci</th><th class="px-5 py-2.5">Dipakai untuk</th><th class="px-5 py-2.5">Jenis akun</th><th class="px-5 py-2.5">Akun</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-line">
+                        @foreach (\App\Enums\JournalAccountKey::cases() as $key)
+                            @php($mapping = $mappings->get($key->value))
+                            <tr wire:key="mapping-{{ $key->value }}">
+                                <td class="min-w-44 px-5 py-2.5 font-medium text-ink">{{ $key->label() }}</td>
+                                <td class="min-w-60 px-5 py-2.5 text-xs text-ink-2">{{ $key->usage() }}</td>
+                                <td class="px-5 py-2.5"><x-ui.chip :tone="$key->accountType()->color()">{{ $key->accountType()->label() }}</x-ui.chip></td>
+                                <td class="px-5 py-2.5">
+                                    @if ($canManageMapping)
+                                        <select class="{{ $selectClass }} min-w-60" aria-label="Akun untuk {{ $key->label() }}" wire:change="saveMapping('{{ $key->value }}', $event.target.value)">
+                                            @unless ($mapping)<option value="">— belum dipetakan —</option>@endunless
+                                            @foreach ($accounts->filter(fn ($a) => $a->type === $key->accountType() && $a->is_active) as $option)
+                                                <option value="{{ $option->id }}" @selected($mapping?->sim_account_id === $option->id)>{{ $option->label() }}</option>
+                                            @endforeach
+                                        </select>
+                                    @elseif ($mapping)
+                                        <span class="text-ink-2">{{ $mapping->account?->label() }}</span>
+                                    @else
+                                        <x-ui.chip tone="danger">Belum dipetakan</x-ui.chip>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </x-ui.card>
     @else
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary-200 bg-primary-50 p-4 text-sm text-primary-800">
             <span>
@@ -267,6 +310,12 @@
                 <flux:input wire:model="accountName" label="Nama akun" />
                 <flux:select wire:model="accountType" label="Jenis akun">
                     @foreach (\App\Enums\AccountType::cases() as $option)
+                        <flux:select.option value="{{ $option->value }}">{{ $option->label() }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+                <flux:select wire:model="accountNormal" label="Saldo normal" description="Sisi bertambahnya saldo. Ubah hanya untuk akun pengurang, mis. akumulasi penyusutan (kredit).">
+                    <flux:select.option value="">Sesuai jenis akun</flux:select.option>
+                    @foreach (\App\Enums\BalanceSide::cases() as $option)
                         <flux:select.option value="{{ $option->value }}">{{ $option->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>

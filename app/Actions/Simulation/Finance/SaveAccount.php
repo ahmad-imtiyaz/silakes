@@ -3,9 +3,11 @@
 namespace App\Actions\Simulation\Finance;
 
 use App\Enums\AccountType;
+use App\Enums\BalanceSide;
 use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Simulation\SimAccount;
+use App\Models\Simulation\SimJournalLine;
 use App\Simulation\SimContext;
 
 /**
@@ -16,7 +18,7 @@ class SaveAccount
     public function __construct(private SimContext $sim) {}
 
     /**
-     * @param  array{code: string, name: string, type: string, is_active?: bool}  $data
+     * @param  array{code: string, name: string, type: string, is_active?: bool, normal_balance?: ?string}  $data  normal_balance kosong = sesuai jenis akun
      */
     public function handle(array $data, ?SimAccount $account = null): SimAccount
     {
@@ -48,6 +50,13 @@ class SaveAccount
 
         $values = ['code' => $code, 'name' => $name, 'type' => $type, 'is_active' => (bool) ($data['is_active'] ?? true)];
 
+        // Saldo normal hanya disimpan bila berbeda dari bawaan jenis akun (mis. akumulasi penyusutan = kredit).
+        // Bila isian tidak dikirim, saldo normal yang sudah ada dipertahankan.
+        if (array_key_exists('normal_balance', $data)) {
+            $side = BalanceSide::tryFrom((string) $data['normal_balance']);
+            $values['normal_balance'] = $side !== null && $side !== $type->normalBalance() ? $side : null;
+        }
+
         if ($account === null) {
             $account = SimAccount::query()->create($values);
             $this->sim->activity->log('account_created', "Menambah akun {$code} {$name}", $account);
@@ -61,6 +70,7 @@ class SaveAccount
 
     private function isUsed(SimAccount $account): bool
     {
-        return $account->serviceTypes()->exists() || $account->items()->exists() || $account->budgetLines()->exists();
+        return $account->serviceTypes()->exists() || $account->items()->exists() || $account->budgetLines()->exists()
+            || SimJournalLine::query()->where('sim_account_id', $account->id)->exists();
     }
 }

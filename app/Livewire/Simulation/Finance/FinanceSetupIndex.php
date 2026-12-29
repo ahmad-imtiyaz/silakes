@@ -5,9 +5,12 @@ namespace App\Livewire\Simulation\Finance;
 use App\Actions\Simulation\Finance\LinkFinanceCodes;
 use App\Actions\Simulation\Finance\SaveAccount;
 use App\Actions\Simulation\Finance\SaveCostCenter;
+use App\Actions\Simulation\Ledger\SaveJournalMapping;
 use App\Enums\AccountType;
+use App\Enums\BalanceSide;
 use App\Enums\BedClass;
 use App\Enums\CostCenterType;
+use App\Enums\JournalAccountKey;
 use App\Enums\ServiceCategory;
 use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
@@ -15,12 +18,14 @@ use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimAccount;
 use App\Models\Simulation\SimCostCenter;
 use App\Models\Simulation\SimItem;
+use App\Models\Simulation\SimJournalMapping;
 use App\Models\Simulation\SimPayer;
 use App\Models\Simulation\SimServiceType;
 use App\Models\Simulation\SimServiceUnit;
 use App\Models\Simulation\SimStockLocation;
 use App\Models\SimWorkspace;
 use App\Simulation\Finance\FinanceAccess;
+use App\Simulation\Ledger\LedgerAccess;
 use App\Simulation\TariffResolver;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -38,7 +43,7 @@ class FinanceSetupIndex extends Component
 {
     use InteractsWithSimulation;
 
-    public const TABS = ['akun' => 'Akun', 'pusat-biaya' => 'Pusat Biaya', 'pemasangan' => 'Pemasangan', 'tarif' => 'Tarif'];
+    public const TABS = ['akun' => 'Akun', 'pusat-biaya' => 'Pusat Biaya', 'pemasangan' => 'Pemasangan', 'pemetaan' => 'Pemetaan jurnal', 'tarif' => 'Tarif'];
 
     #[Url(as: 'tab')]
     public string $tab = 'akun';
@@ -53,6 +58,9 @@ class FinanceSetupIndex extends Component
     public string $accountType = '';
 
     public bool $accountActive = true;
+
+    /** '' = sesuai jenis akun, atau debit/credit */
+    public string $accountNormal = '';
 
     // Formulir pusat biaya
     public ?int $centerId = null;
@@ -91,6 +99,7 @@ class FinanceSetupIndex extends Component
         $this->accountName = (string) $account?->name;
         $this->accountType = $account->type->value ?? AccountType::Expense->value;
         $this->accountActive = $account->is_active ?? true;
+        $this->accountNormal = (string) $account?->normal_balance?->value;
         Flux::modal('account-form')->show();
     }
 
@@ -100,13 +109,15 @@ class FinanceSetupIndex extends Component
             'accountCode' => ['required', 'string', 'max:20'],
             'accountName' => ['required', 'string', 'max:120'],
             'accountType' => ['required', Rule::enum(AccountType::class)],
-        ], attributes: ['accountCode' => 'kode akun', 'accountName' => 'nama akun', 'accountType' => 'jenis akun']);
+            'accountNormal' => ['nullable', Rule::enum(BalanceSide::class)],
+        ], attributes: ['accountCode' => 'kode akun', 'accountName' => 'nama akun', 'accountType' => 'jenis akun', 'accountNormal' => 'saldo normal']);
 
         $account = $this->attempt(fn () => $save->handle([
             'code' => $this->accountCode,
             'name' => $this->accountName,
             'type' => $this->accountType,
             'is_active' => $this->accountActive,
+            'normal_balance' => $this->accountNormal,
         ], $this->accountId !== null ? SimAccount::query()->findOrFail($this->accountId) : null));
 
         if ($account instanceof SimAccount) {
@@ -179,6 +190,17 @@ class FinanceSetupIndex extends Component
         $this->attempt(fn () => $link->location($location, $this->center($value)), "Pusat biaya {$location->name} disimpan.");
     }
 
+    public function saveMapping(string $key, string $value, SaveJournalMapping $save): void
+    {
+        $mappingKey = JournalAccountKey::tryFrom($key);
+
+        if ($mappingKey === null || $value === '') {
+            return;
+        }
+
+        $this->attempt(fn () => $save->handle($mappingKey, SimAccount::query()->findOrFail((int) $value)), "Pemetaan {$mappingKey->label()} disimpan. Berlaku untuk usulan jurnal berikutnya.");
+    }
+
     private function account(string $value): ?SimAccount
     {
         return $value === '' ? null : SimAccount::query()->findOrFail((int) $value);
@@ -217,6 +239,8 @@ class FinanceSetupIndex extends Component
             'generalTariffs' => $general,
             'canManage' => FinanceAccess::allows(SimAbility::ManageFinanceSetup),
             'canManageTariffs' => FinanceAccess::allows(SimAbility::ManageTariffs),
+            'canManageMapping' => LedgerAccess::allows(SimAbility::ManageJournals),
+            'mappings' => $this->tab === 'pemetaan' ? SimJournalMapping::query()->with('account')->get()->keyBy(fn (SimJournalMapping $m) => $m->key->value) : collect(),
             'revenueAccounts' => $accounts->filter(fn (SimAccount $a) => $a->type === AccountType::Revenue && $a->is_active),
             'expenseAccounts' => $accounts->filter(fn (SimAccount $a) => $a->type === AccountType::Expense && $a->is_active),
             'activeCenters' => $centers->filter(fn (SimCostCenter $c) => $c->is_active),

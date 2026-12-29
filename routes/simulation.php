@@ -7,6 +7,7 @@ use App\Http\Controllers\SimHrController;
 use App\Http\Controllers\SimHrDevelopmentController;
 use App\Http\Controllers\SimHrLifecycleController;
 use App\Http\Controllers\SimImportController;
+use App\Http\Controllers\SimLedgerController;
 use App\Http\Controllers\SimLogisticsController;
 use App\Http\Controllers\SimPrintController;
 use App\Http\Controllers\SimPuskesmasController;
@@ -23,6 +24,10 @@ use App\Livewire\Simulation\Finance\BudgetShow;
 use App\Livewire\Simulation\Finance\CostSheetIndex;
 use App\Livewire\Simulation\Finance\CostSheetShow;
 use App\Livewire\Simulation\Finance\FinanceSetupIndex;
+use App\Livewire\Simulation\Finance\GeneralJournalForm;
+use App\Livewire\Simulation\Finance\JournalIndex;
+use App\Livewire\Simulation\Finance\JournalShow;
+use App\Livewire\Simulation\Finance\LedgerIndex;
 use App\Livewire\Simulation\Finance\ReconciliationIndex;
 use App\Livewire\Simulation\Finance\SupplierInvoiceIndex;
 use App\Livewire\Simulation\Finance\SupplierInvoiceShow;
@@ -102,6 +107,7 @@ use App\Livewire\Simulation\Service\Queue;
 use App\Livewire\Simulation\Service\Registration;
 use App\Livewire\Simulation\Service\VisitShow;
 use App\Simulation\Finance\FinanceReports;
+use App\Simulation\Ledger\LedgerReports;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -240,6 +246,16 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::get('keuangan/laporan/{report}/cetak', [SimFinanceReportController::class, 'report'])->name('finance.reports.print')->whereIn('report', array_keys(FinanceReports::REPORTS));
     Route::get('keuangan/laporan/{report}/ekspor/{format}', [SimFinanceReportController::class, 'export'])->name('finance.reports.export')->whereIn('report', array_keys(FinanceReports::REPORTS))->whereIn('format', ['xlsx', 'csv']);
     Route::get('keuangan/tagihan/piutang/cetak', [SimFinanceReportController::class, 'receivables'])->name('billing.receivables.print');
+
+    // U-05B pengembangan (Tahap 3, docs/erd/20-u05b-pengembangan.md): jurnal & buku besar
+    Route::livewire('keuangan/jurnal', JournalIndex::class)->name('finance.journals');
+    Route::livewire('keuangan/jurnal/umum/baru', GeneralJournalForm::class)->name('finance.journal.create');
+    Route::livewire('keuangan/jurnal/{journal}', JournalShow::class)->name('finance.journal')->whereNumber('journal');
+    Route::livewire('keuangan/jurnal/{journal}/ubah', GeneralJournalForm::class)->name('finance.journal.edit')->whereNumber('journal');
+    Route::get('keuangan/jurnal/{journal}/cetak', [SimLedgerController::class, 'journal'])->name('finance.journal.print')->whereNumber('journal');
+    Route::livewire('keuangan/buku-besar', LedgerIndex::class)->name('finance.ledger');
+    Route::get('keuangan/buku-besar/{report}/cetak', [SimLedgerController::class, 'report'])->name('finance.ledger.print')->whereIn('report', array_keys(LedgerReports::REPORTS));
+    Route::get('keuangan/buku-besar/{report}/ekspor/{format}', [SimLedgerController::class, 'export'])->name('finance.ledger.export')->whereIn('report', array_keys(LedgerReports::REPORTS))->whereIn('format', ['xlsx', 'csv']);
 
     // U-05C Logistik (Tahap 2, docs/erd/11-u05c-logistik.md)
     Route::livewire('logistik/barang', ItemIndex::class)->name('logistics.items');
