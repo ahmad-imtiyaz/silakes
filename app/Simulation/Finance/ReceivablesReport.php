@@ -3,8 +3,10 @@
 namespace App\Simulation\Finance;
 
 use App\Enums\BillStatus;
+use App\Enums\ClaimResult;
 use App\Enums\PaymentMethod;
 use App\Models\Simulation\SimBill;
+use App\Models\Simulation\SimClaimItem;
 use App\Models\Simulation\SimPayment;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -12,8 +14,8 @@ use Carbon\CarbonInterface;
 /**
  * Daftar piutang simulasi (keluaran "Rincian tagihan dan piutang simulasi"):
  * piutang pasien = sisa tagihan final (total − dibayar) bila > 0; piutang penjamin = jumlah
- * pembayaran "dijamin penjamin" (penagihan klaim termasuk Pengembangan). Umur dihitung dari
- * tanggal tagihan final: 0–30, 31–60, > 60 hari.
+ * pembayaran "dijamin penjamin" (setelah koreksinya) dikurangi bagian penjamin kunjungan layak yang klaimnya
+ * sudah dibayar (Tahap 3, rancangan 20 bagian F). Umur dihitung dari tanggal tagihan final: 0–30, 31–60, > 60 hari.
  */
 class ReceivablesReport
 {
@@ -43,11 +45,13 @@ class ReceivablesReport
             ->orderBy('id')
             ->get();
 
+        $claimed = $this->claimedShares($bills->pluck('id')->all(), $date);
+
         $rows = [];
         foreach ($bills as $bill) {
             $guarantor = round((float) $bill->payments
                 ->filter(fn (SimPayment $p) => $p->method === PaymentMethod::Guarantor && $p->paid_at->lessThanOrEqualTo($date))
-                ->sum(fn (SimPayment $p) => (float) $p->amount), 2);
+                ->sum(fn (SimPayment $p) => (float) $p->amount) - ($claimed[$bill->id] ?? 0.0), 2);
             $patient = max(0.0, $bill->balance());
 
             if ($patient <= 0 && $guarantor <= 0) {
@@ -59,6 +63,28 @@ class ReceivablesReport
         }
 
         return $rows;
+    }
+
+    /**
+     * Bagian penjamin kunjungan layak yang klaimnya sudah dibayar sampai tanggal itu, per tagihan.
+     *
+     * @param  list<int>  $billIds
+     * @return array<int, float>
+     */
+    private function claimedShares(array $billIds, CarbonImmutable $date): array
+    {
+        if ($billIds === []) {
+            return [];
+        }
+
+        return SimClaimItem::query()
+            ->whereIn('sim_bill_id', $billIds)
+            ->where('result', ClaimResult::Eligible->value)
+            ->whereHas('claim', fn ($query) => $query->whereNotNull('receipt_number')->whereDate('paid_on', '<=', $date->toDateString()))
+            ->get(['sim_bill_id', 'guarantor_amount'])
+            ->groupBy('sim_bill_id')
+            ->map(fn ($items) => round((float) $items->sum(fn (SimClaimItem $item) => (float) $item->guarantor_amount), 2))
+            ->all();
     }
 
     /**

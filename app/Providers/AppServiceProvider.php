@@ -8,6 +8,8 @@ use App\Models\PracticumGroup;
 use App\Models\PracticumSession;
 use App\Models\Room;
 use App\Models\User;
+use App\Simulation\Claims\ClaimVerifier;
+use App\Simulation\Claims\MockClaimVerifier;
 use App\Simulation\CurrentWorkspace;
 use App\Simulation\Exchange\ExchangeReceiver;
 use App\Simulation\Exchange\MockExchangeReceiver;
@@ -34,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
 
         // U-03 demo pertukaran data: hanya penerima tiruan (AGENT.md §2 butir 4).
         $this->app->bind(ExchangeReceiver::class, MockExchangeReceiver::class);
+        // Verifikator klaim penjamin tiruan (Tahap 3, rancangan 20 bagian F); tidak ada sambungan BPJS/asuransi asli.
+        $this->app->bind(ClaimVerifier::class, MockClaimVerifier::class);
         $this->app->bind(TemperatureSensor::class, MockTemperatureSensor::class);
     }
 

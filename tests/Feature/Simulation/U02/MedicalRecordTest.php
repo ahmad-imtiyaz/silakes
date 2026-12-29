@@ -76,12 +76,14 @@ function formWith(SimMedicalRecord $record, array $changes): array
 describe('isi paket data untuk latihan U-02', function () {
     it('menyalin riwayat kunjungan lampau beserta RME-nya', function () {
         inWorkspace($this->ws, function () {
-            expect(SimVisit::query()->count())->toBe(6)
-                ->and(SimMedicalRecord::query()->count())->toBe(6);
+            // 6 kunjungan latihan U-02/U-05B + 7 kunjungan kasus klaim bulan lalu (U-05B).
+            expect(SimVisit::query()->count())->toBe(13)
+                ->and(SimMedicalRecord::query()->count())->toBe(13);
 
             // Tiga RME final di paket: SIM-000004 (dengan kode prosedur), SIM-000002 (latihan kasir),
             // dan SIM-000014 (tagihannya memuat jebakan pembayaran ganda U-05B).
-            expect(SimMedicalRecord::query()->where('status', MedicalRecordStatus::Final)->count())->toBe(3);
+            // Ditambah 6 RME final kasus klaim (SIM-000019 sengaja masih draf).
+            expect(SimMedicalRecord::query()->where('status', MedicalRecordStatus::Final)->count())->toBe(9);
             $final = SimMedicalRecord::query()->where('status', MedicalRecordStatus::Final)->whereRelation('visit.patient', 'rm_number', 'SIM-000004')->sole();
             expect($final->visit->patient->rm_number)->toBe('SIM-000004')
                 ->and($final->codes()->count())->toBe(2)

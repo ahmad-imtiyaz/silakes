@@ -29,13 +29,13 @@ test('paket data sebulan mengisi riwayat 30 hari yang sudah tuntas', function ()
         // 20 pasien latihan + 40 pasien riwayat.
         expect(SimPatient::query()->count())->toBe(60);
 
-        // 6 kunjungan riwayat paket dasar + riwayat sebulan.
-        expect(SimVisit::query()->count())->toBe(6 + count($history['visits']));
+        // 6 kunjungan riwayat paket dasar + 7 kunjungan klaim bulan lalu (U-05B) + riwayat sebulan.
+        expect(SimVisit::query()->count())->toBe(13 + count($history['visits']));
         expect(SimVisit::query()->where('status', '!=', VisitStatus::Done->value)->count())->toBe(0);
 
         // Riwayat sebulan sudah lunas; 5 kunjungan paket dasar tetap siap ditagih, tagihan
-        // SIM-000014 (jebakan pembayaran ganda U-05B) sudah lunas dari paket.
-        expect(SimBill::query()->count())->toBe(count($history['visits']) + 1)
+        // SIM-000014 (jebakan pembayaran ganda U-05B) dan 7 tagihan kunjungan klaim bulan lalu sudah lunas dari paket.
+        expect(SimBill::query()->count())->toBe(count($history['visits']) + 8)
             ->and(SimBill::query()->where('status', '!=', BillStatus::Paid->value)->count())->toBe(0);
 
         // Total tagihan = jumlah layanan setiap kunjungan; pembayaran = total tagihan, kecuali

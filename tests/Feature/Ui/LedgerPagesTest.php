@@ -56,7 +56,8 @@ it('menu Jurnal & Buku Besar tampil setelah Rekonsiliasi untuk Bagian Keuangan d
         ->assertOk()
         ->assertSee('DATA SIMULASI – BUKAN DATA PASIEN NYATA')
         ->assertSeeInOrder(['Rekonsiliasi &amp; Laporan', 'Jurnal', 'Buku Besar'], false)
-        ->assertSee(['Belum dijurnal', 'TG-202702-0001', 'KW-202702-0002', 'Usulkan semua (3)']);
+        // 3 dokumen riwayat Februari + 14 dokumen kasus klaim Januari (7 tagihan + 7 pembayaran penjamin).
+        ->assertSee(['Belum dijurnal', 'TG-202701-0001', 'TG-202702-0001', 'Usulkan semua (17)']);
 
     lpAs($this->ws, SimRole::Approver);
     $this->actingAs($this->student)->get(route('sim.finance.ledger', $this->ws))->assertOk()->assertSee(['Buku besar per akun', '1.1.01 Kas']);
@@ -79,6 +80,7 @@ it('usulkan semua → periksa → posting, lalu buku besar & neraca saldo memuat
 
     Livewire::actingAs($this->student)->test(JournalIndex::class, ['workspace' => $this->ws])
         ->assertSee(['Dokumen sumber belum dijurnal', 'Tagihan pasien'])
+        ->set('month', '2027-02') // kasus klaim Januari tidak ikut
         ->call('proposeAll')
         ->assertSee(['Usulan menunggu posting', '3 usulan', '1.2.01 Piutang pasien', 'Posting semua (3)'])
         ->assertSee('Semua dokumen sudah dijurnal')

@@ -24,6 +24,9 @@ final class AccountingPeriods
     /** @var list<string>|null */
     private ?array $closed = null;
 
+    /** @var list<string>|null */
+    private ?array $submitted = null;
+
     /** Tanggal jurnal saldo awal (null = paket tanpa jurnal berpasangan). */
     public function openingDate(): ?CarbonImmutable
     {
@@ -41,6 +44,24 @@ final class AccountingPeriods
         $this->closed ??= SimAccountingPeriod::query()->where('status', AccountingPeriodStatus::Closed->value)->pluck('period')->all();
 
         return in_array($period, $this->closed, true);
+    }
+
+    /** Laporan bulan itu sedang diajukan penetapannya: jurnal baru ditahan sampai dikembalikan atau ditetapkan. */
+    public function isSubmitted(string $period): bool
+    {
+        $this->submitted ??= SimAccountingPeriod::query()->where('status', AccountingPeriodStatus::Submitted->value)->pluck('period')->all();
+
+        return in_array($period, $this->submitted, true);
+    }
+
+    /** Tolak jurnal baru di bulan yang laporannya sedang diajukan (angka yang diperiksa tidak boleh berubah). */
+    public function assertNotSubmitted(CarbonInterface $date): void
+    {
+        $date = CarbonImmutable::instance($date);
+
+        if ($this->isSubmitted($date->format('Y-m'))) {
+            throw new BusinessRuleException("Laporan keuangan {$date->translatedFormat('F Y')} sedang diajukan penetapannya. Jurnal baru di bulan itu menunggu sampai laporan dikembalikan atau ditetapkan.");
+        }
     }
 
     /**
@@ -83,6 +104,8 @@ final class AccountingPeriods
         if ($this->isClosed($date->format('Y-m'))) {
             throw new BusinessRuleException("Buku {$date->translatedFormat('F Y')} sudah ditutup. Pakai tanggal di bulan yang masih terbuka.");
         }
+
+        $this->assertNotSubmitted($date);
     }
 
     /**

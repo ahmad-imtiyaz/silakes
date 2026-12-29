@@ -302,7 +302,8 @@ describe('piutang', function () {
         $rows = inWorkspace($this->ws, fn () => app(ReceivablesReport::class)->rows());
         $byRm = collect($rows)->keyBy(fn ($row) => $row->bill->visit->patient->rm_number);
 
-        expect($byRm->keys()->sort()->values()->all())->toBe(['SIM-000001', 'SIM-000002']) // SIM-000014 lunas (lebih bayar) bukan piutang
+        // SIM-000014 lunas (lebih bayar) bukan piutang; 7 kunjungan kasus klaim bulan lalu = piutang penjamin yang belum diklaim.
+        expect($byRm->keys()->sort()->values()->all())->toBe(['SIM-000001', 'SIM-000002', 'SIM-000006', 'SIM-000007', 'SIM-000008', 'SIM-000010', 'SIM-000012', 'SIM-000017', 'SIM-000019'])
             ->and($byRm['SIM-000002']->patient)->toBe(190000.0)
             ->and($byRm['SIM-000002']->guarantor)->toBe(0.0)
             ->and($byRm['SIM-000001']->patient)->toBe(0.0)
@@ -544,8 +545,8 @@ describe('hak akses dan isolasi', function () {
             expect(SimBillAdjustment::query()->count())->toBe(0)
                 ->and(SimCostSheet::query()->count())->toBe(0)
                 ->and(SimReconciliation::query()->count())->toBe(0)
-                ->and(SimBill::query()->count())->toBe(1)
-                ->and(SimVisit::query()->count())->toBe(6);
+                ->and(SimBill::query()->count())->toBe(8) // SIM-000014 + 7 tagihan kasus klaim bulan lalu
+                ->and(SimVisit::query()->count())->toBe(13);
         });
 
         expect((float) faDuplicateBill($this->ws)->paid_amount)->toBe(200000.0)

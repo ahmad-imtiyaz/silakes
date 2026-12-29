@@ -47,6 +47,7 @@ class PostJournals
             foreach ($journals as $journal) {
                 $this->writer->assertBalanced($journal->lines->map(fn ($line) => JournalLineDraft::fromLine($line))->all(), "Usulan {$journal->source_number}");
                 [$date, $late] = $periods->postingDate($journal->source_date ?? $journal->journal_date);
+                $periods->assertNotSubmitted($date);
 
                 $journal->update([
                     'journal_number' => $this->writer->number($this->sim->workspace()),

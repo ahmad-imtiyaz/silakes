@@ -2,6 +2,9 @@
 
 namespace App\Grading;
 
+use App\Enums\ClaimFollowUp;
+use App\Enums\ClaimResult;
+use App\Enums\ClaimStatus;
 use App\Enums\ExchangeType;
 use App\Enums\ImportRowStatus;
 use App\Enums\MedicalRecordStatus;
@@ -20,6 +23,7 @@ use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimBed;
 use App\Models\Simulation\SimBedOccupancy;
 use App\Models\Simulation\SimBill;
+use App\Models\Simulation\SimClaimItem;
 use App\Models\Simulation\SimCostSheet;
 use App\Models\Simulation\SimExchangeLog;
 use App\Models\Simulation\SimGoodsReceiptLine;
@@ -270,6 +274,15 @@ final class AnswerKey
 
         if ($trap = $traps->pull('duplicate_payment')) {
             $rows[] = $this->duplicatePaymentCheck($trap, (array) ($expected['U-05B']['duplicate_payment'] ?? []));
+        }
+
+        // U-05B pengembangan (Tahap 3) ─ jebakan klaim penjamin
+        if ($trap = $traps->pull('claim_record_not_final')) {
+            $rows[] = $this->claimNotFinalCheck($trap);
+        }
+
+        if ($trap = $traps->pull('claim_inactive_member')) {
+            $rows[] = $this->claimInactiveCheck($trap);
         }
 
         // U-05C ─ bukti praktik logistik, jebakan bets kedaluwarsa & ditarik, rencana kebutuhan
@@ -532,6 +545,79 @@ final class AnswerKey
                 $bill->isOverpaid() && abs($paid - (float) ($expected['paid_before'] ?? 0)) < 0.5 => 'pending',
                 default => 'mismatch',
             });
+    }
+
+    /**
+     * Jebakan claim_record_not_final: kunjungan dengan RME draf diverifikasi pending (VK-3), RME difinalkan, lalu
+     * diajukan lagi di berkas susulan sampai layak. Kunjungan yang langsung layak (RME difinalkan sebelum diklaim)
+     * juga dianggap sesuai.
+     *
+     * @param  array<string, mixed>  $trap
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
+     */
+    private function claimNotFinalCheck(array $trap): array
+    {
+        $rm = (string) ($trap['rm_number'] ?? '');
+        $items = $this->claimItemsFor($rm);
+        $eligible = $items->first(fn (SimClaimItem $item) => $item->result === ClaimResult::Eligible);
+        $pending = $items->first(fn (SimClaimItem $item) => $item->result === ClaimResult::Pending);
+
+        return $this->row('trap.claim_record_not_final', "Jebakan: klaim kunjungan {$rm} dengan RME draf",
+            'Verifikasi tiruan pending (VK-3); RME difinalkan, lalu kunjungan diajukan di berkas klaim susulan sampai layak',
+            match (true) {
+                $items->isEmpty() => 'Belum diajukan dalam berkas klaim',
+                $eligible !== null => "Layak di {$eligible->claim?->claim_number} ({$eligible->claim?->kind?->label()}), disetujui ".rupiah((float) $eligible->approved_amount),
+                $pending !== null => "Pending di {$pending->claim?->claim_number}; belum diajukan ulang",
+                default => $items->last()->claim?->claim_number.': '.$items->last()->result?->label(),
+            },
+            match (true) {
+                $eligible !== null => 'match', // juga bila RME sudah difinalkan sebelum diklaim pertama kali
+                $items->isEmpty(), $pending !== null => 'pending',
+                default => 'mismatch',
+            });
+    }
+
+    /**
+     * Jebakan claim_inactive_member: kartu JKN tiruan tidak aktif → tidak layak (VK-1) → dialihkan ke tanggungan pasien.
+     *
+     * @param  array<string, mixed>  $trap
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
+     */
+    private function claimInactiveCheck(array $trap): array
+    {
+        $rm = (string) ($trap['rm_number'] ?? '');
+        $items = $this->claimItemsFor($rm);
+        $rejected = $items->first(fn (SimClaimItem $item) => $item->result === ClaimResult::Rejected);
+        $transferred = $rejected?->follow_up === ClaimFollowUp::TransferredToPatient;
+        $bill = $rejected?->bill;
+
+        return $this->row('trap.claim_inactive_member', "Jebakan: klaim kunjungan {$rm} dengan kartu JKN tidak aktif",
+            'Verifikasi tiruan tidak layak (VK-1); tagihan dialihkan ke tanggungan pasien sehingga menjadi piutang pasien',
+            match (true) {
+                $items->isEmpty() => 'Belum diajukan dalam berkas klaim',
+                $transferred => "Tidak layak di {$rejected->claim?->claim_number}, dialihkan ke pasien; sisa tagihan {$bill?->bill_number} ".rupiah((float) $bill?->balance()),
+                $rejected !== null => "Tidak layak di {$rejected->claim?->claim_number}; belum dialihkan ke pasien",
+                default => $items->last()->claim?->claim_number.': '.$items->last()->result?->label(),
+            },
+            match (true) {
+                $transferred => 'match',
+                $items->isEmpty(), $rejected !== null => 'pending',
+                default => 'mismatch',
+            });
+    }
+
+    /**
+     * Baris berkas klaim (bukan draf) untuk kunjungan pasien itu, urut berkas.
+     *
+     * @return Collection<int, SimClaimItem>
+     */
+    private function claimItemsFor(string $rm): Collection
+    {
+        return SimClaimItem::query()->with(['claim', 'bill'])
+            ->whereHas('visit.patient', fn ($q) => $q->where('rm_number', $rm))
+            ->whereHas('claim', fn ($q) => $q->where('status', '!=', ClaimStatus::Draft->value))
+            ->orderBy('sim_claim_id')
+            ->get();
     }
 
     /**

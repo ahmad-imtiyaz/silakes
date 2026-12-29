@@ -2,11 +2,13 @@
 
 namespace App\Simulation\Finance;
 
+use App\Enums\PayrollStatus;
 use App\Enums\StockMovementType;
 use App\Enums\VisitServiceStatus;
 use App\Models\Simulation\SimAssetDepreciation;
 use App\Models\Simulation\SimCostCenter;
 use App\Models\Simulation\SimDepreciationRun;
+use App\Models\Simulation\SimPayroll;
 use App\Models\Simulation\SimServiceType;
 use App\Models\Simulation\SimStockLocation;
 use App\Models\Simulation\SimStockMovement;
@@ -64,6 +66,36 @@ class CostSheetSources
         $total = $this->overtime->forwardedFor($center->id, $start);
 
         return new OvertimeCost($total['amount'], $total['hours'], $total['numbers'], $total['count']);
+    }
+
+    /**
+     * Gaji & tunjangan (tanpa lembur) dari daftar gaji yang disetujui untuk bulan tanggal mulai lembar biaya, bagian
+     * pusat biaya ini (dibagi menurut hari bila pegawai dimutasi di tengah bulan).
+     */
+    public function payroll(SimCostCenter $center, CarbonInterface $start): PayrollCost
+    {
+        $payrolls = SimPayroll::query()->with('lines')
+            ->whereDate('period', $start->copy()->startOfMonth()->toDateString())
+            ->whereIn('status', [PayrollStatus::Approved->value, PayrollStatus::Paid->value])
+            ->orderBy('id')
+            ->get();
+
+        $amount = 0.0;
+        $employees = [];
+        $numbers = [];
+        foreach ($payrolls as $payroll) {
+            foreach ($payroll->lines as $line) {
+                foreach ((array) $line->cost_split as $part) {
+                    if ((int) ($part['cost_center_id'] ?? 0) === $center->id && (float) ($part['salary'] ?? 0) > 0) {
+                        $amount += (float) $part['salary'];
+                        $employees[$line->sim_employee_id] = true;
+                        $numbers[$payroll->payroll_number] = true;
+                    }
+                }
+            }
+        }
+
+        return new PayrollCost(round($amount, 2), array_keys($numbers), count($employees));
     }
 
     /** Penyusutan aset yang ditetapkan untuk bulan tanggal mulai lembar biaya, bagian pusat biaya ini. */

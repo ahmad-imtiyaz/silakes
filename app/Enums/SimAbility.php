@@ -48,6 +48,13 @@ enum SimAbility: string
     case ManageJournals = 'manage_journals';
     case ApproveJournals = 'approve_journals';
     case ViewLedger = 'view_ledger';
+    case ViewPayroll = 'view_payroll';
+    case ManagePayroll = 'manage_payroll';
+    case ApprovePayroll = 'approve_payroll';
+    case ViewClaims = 'view_claims';
+    case ManageClaims = 'manage_claims';
+    case ViewFinancialStatements = 'view_financial_statements';
+    case CloseBooks = 'close_books';
 
     // U-03 Laporan
     case ViewReports = 'view_reports';
@@ -142,6 +149,13 @@ enum SimAbility: string
             self::ManageJournals => 'mengusulkan dan memposting jurnal dari dokumen sumber, menyusun jurnal umum dan jurnal balik, serta mengatur pemetaan akun jurnal',
             self::ApproveJournals => 'menyetujui atau menolak jurnal umum dan jurnal balik',
             self::ViewLedger => 'melihat jurnal, buku besar, dan neraca saldo',
+            self::ViewPayroll => 'melihat daftar gaji dan slip gaji',
+            self::ManagePayroll => 'menyusun dan mengajukan daftar gaji, membayar gaji, dan menyetor potongan',
+            self::ApprovePayroll => 'menyetujui atau mengembalikan daftar gaji',
+            self::ViewClaims => 'melihat berkas klaim penjamin dan hasil verifikasinya',
+            self::ManageClaims => 'menyusun dan mengajukan berkas klaim penjamin serta mencatat pembayarannya',
+            self::ViewFinancialStatements => 'melihat laporan keuangan (laba rugi, neraca, arus kas)',
+            self::CloseBooks => 'menetapkan laporan keuangan bulanan dan menutup buku',
             self::ViewReports => 'melihat laporan',
             self::ManageReports => 'menyusun dan memfinalisasi laporan',
             self::ViewSourceData => 'menelusuri angka laporan ke data sumber',
@@ -208,7 +222,8 @@ enum SimAbility: string
             self::ManageBilling, self::RecordPayment, self::ApprovePaymentCorrection, self::ManageTariffs,
             self::ViewFinance, self::ManageFinanceSetup, self::ProposeBudget, self::ManageSupplierInvoices, self::ApproveFinance,
             self::RequestBillAdjustment, self::ManageCostSheets, self::ViewReconciliation, self::ManageReconciliation,
-            self::ManageJournals, self::ApproveJournals, self::ViewLedger => 'Keuangan (U-05B)',
+            self::ManageJournals, self::ApproveJournals, self::ViewLedger,
+            self::ViewPayroll, self::ManagePayroll, self::ApprovePayroll, self::ViewClaims, self::ManageClaims, self::ViewFinancialStatements, self::CloseBooks => 'Keuangan (U-05B)',
             self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard, self::ManageSupplierEvaluations, self::MonitorTemperature, self::ManageAssets, self::PostDepreciation => 'Logistik (U-05C)',
             self::ViewHr, self::ViewHrPlanning, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload,
             self::ViewSchedule, self::ManageSchedule, self::ViewAttendance, self::ManageAttendance, self::RequestLeave, self::ApproveLeave, self::ViewHrDashboard,

@@ -53,6 +53,8 @@ final class JournalSourceLinks
                 JournalSourceType::Depreciation => $logistics ? array_fill_keys($list, route('sim.logistics.assets', [$workspace, 'tab' => 'penyusutan'])) : [],
                 JournalSourceType::AssetDisposal => $logistics ? SimAssetDisposal::query()->whereIn('id', $list)->pluck('sim_asset_id', 'id')
                     ->map(fn ($asset) => route('sim.logistics.asset', [$workspace, $asset]))->all() : [],
+                // Halaman Penggajian & Klaim Penjamin dibangun di langkah 24-5.
+                JournalSourceType::Payroll, JournalSourceType::PayrollPayment, JournalSourceType::DeductionRemittance, JournalSourceType::ClaimPayment => [],
             };
 
             foreach ($targets as $id => $url) {

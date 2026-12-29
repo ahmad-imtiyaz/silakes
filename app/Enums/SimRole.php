@@ -110,7 +110,7 @@ enum SimRole: string
             self::Cashier => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::RequestBillAdjustment, SimAbility::ViewReconciliation],
             // Bagian Keuangan juga melihat stok & nilainya (bahan pencocokan belanja U-05B).
             self::FinanceOfficer => [SimAbility::ManageTariffs, SimAbility::ViewStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ManageFinanceSetup, SimAbility::ProposeBudget, SimAbility::ManageSupplierInvoices, SimAbility::ManageCostSheets, SimAbility::ViewReconciliation, SimAbility::ManageReconciliation, SimAbility::PostDepreciation,
-                SimAbility::ManageJournals, SimAbility::ViewLedger],
+                SimAbility::ManageJournals, SimAbility::ViewLedger, SimAbility::ViewPayroll, SimAbility::ManagePayroll, SimAbility::ViewClaims, SimAbility::ManageClaims, SimAbility::ViewFinancialStatements],
             self::MedicalRecords => [SimAbility::ViewClinicalContent, SimAbility::VerifyRecord, SimAbility::AddAddendum, SimAbility::ManageRecordFiles, SimAbility::ApproveRelease],
             self::Coder => [SimAbility::ViewClinicalContent, SimAbility::CodeRecord],
             self::CareProvider => [SimAbility::ServeVisit, SimAbility::OrderAncillary, SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::AddAddendum],
@@ -118,14 +118,16 @@ enum SimRole: string
             self::DataOperator => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::ImportData, SimAbility::ExchangeData],
             self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::VerifyImport],
             // Pimpinan juga mengesahkan uraian jabatan U-05A (keputusan user 28 Des 2026) dan melihat dasbor ketenagaan.
-            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ViewHrPlanning, SimAbility::ApproveJobDescriptions, SimAbility::ViewHrDashboard, SimAbility::ApproveHrDecisions],
+            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ViewHrPlanning, SimAbility::ApproveJobDescriptions, SimAbility::ViewHrDashboard, SimAbility::ApproveHrDecisions,
+                // U-05B pengembangan: Pimpinan membaca laporan keuangan dan bisa mengalihkan klaim tidak layak ke pasien.
+                SimAbility::ViewClaims, SimAbility::ViewFinancialStatements],
             // U-05C: yang mencatat tidak menyetujui transaksinya sendiri (keputusan user 28 Des 2026).
             self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::MonitorTemperature, SimAbility::ViewInventoryDashboard],
             self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ManageAssets, SimAbility::ViewInventoryDashboard],
             self::RequestingUnit => [SimAbility::ViewStock, SimAbility::RequestStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ProposeBudget],
             self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement, SimAbility::ManageSupplierEvaluations, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance],
             self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ApproveFinance, SimAbility::ApprovePaymentCorrection,
-                SimAbility::ApproveJournals, SimAbility::ViewLedger],
+                SimAbility::ApproveJournals, SimAbility::ViewLedger, SimAbility::ViewPayroll, SimAbility::ApprovePayroll, SimAbility::ViewClaims, SimAbility::ViewFinancialStatements, SimAbility::CloseBooks],
             // U-05A: Bagian SDM menyusun & mengoreksi, Pimpinan mengesahkan uraian jabatan, Pegawai mengajukan
             // cuti/lembur, Kepala Unit menyusun jadwal dan memutuskan cuti/lembur (keputusan user 28 Des 2026).
             // Pengembangan (rancangan 19): Bagian SDM menyusun, Pimpinan menetapkan; Kepala Unit mewawancarai

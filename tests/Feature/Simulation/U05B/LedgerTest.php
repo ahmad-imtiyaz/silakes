@@ -185,8 +185,9 @@ describe('dokumen sumber → usulan → posting', function () {
     it('tagihan final menjadi usulan Dr Piutang pasien / Cr pendapatan per jenis layanan, lalu diposting JU-0001', function () {
         $bill = ldgFinalBill($this->ws, 'SIM-000002'); // REG 25.000 + KONS-UMUM 75.000 + LAB-DL 90.000
 
-        // Riwayat paket sesudah saldo awal juga menunggu: tagihan SIM-000014 + dua kuitansi gandanya (11 Feb).
-        inWorkspace($this->ws, fn () => expect(app(PendingDocuments::class)->list()->map(fn ($d) => $d->number)->all())
+        // Riwayat paket sesudah saldo awal juga menunggu: tagihan SIM-000014 + dua kuitansi gandanya (11 Feb);
+        // kasus klaim Januari (7 tagihan + 7 pembayaran penjamin) di luar saringan bulan ini.
+        inWorkspace($this->ws, fn () => expect(app(PendingDocuments::class)->list(null, '2027-02')->map(fn ($d) => $d->number)->all())
             ->toBe(['TG-202702-0001', 'KW-202702-0001', 'KW-202702-0002', $bill->bill_number]));
 
         $result = ldgPropose($this->ws, keys: ["bill:{$bill->id}"]);
@@ -203,7 +204,7 @@ describe('dokumen sumber → usulan → posting', function () {
             ['4.1.05', null, 0.0, 25000.0],
             ['4.1.01', 'PB-01', 0.0, 75000.0],
             ['4.1.03', 'PB-05', 0.0, 90000.0],
-        ])->and(app(PendingDocuments::class)->list()->count())->toBe(3));
+        ])->and(app(PendingDocuments::class)->list(null, '2027-02')->count())->toBe(3));
 
         // Dokumen yang sudah diusulkan tidak bisa diusulkan lagi.
         expect(fn () => ldgPropose($this->ws, keys: ["bill:{$bill->id}"]))->toThrow(BusinessRuleException::class, 'Tidak ada dokumen sumber');
@@ -349,18 +350,18 @@ describe('dokumen sumber → usulan → posting', function () {
         inWorkspace($this->ws, fn () => SimServiceType::query()->where('code', 'LAB-DL')->update(['sim_account_id' => null]));
 
         // Tagihan riwayat SIM-000014 (tanpa LAB-DL) dan kuitansinya tetap terusul; tagihan baru dilewati.
-        $result = ldgPropose($this->ws);
+        $result = ldgPropose($this->ws, period: '2027-02');
         expect(array_map(fn ($journal) => $journal->source_number, $result->created))->toBe(['TG-202702-0001', 'KW-202702-0001', 'KW-202702-0002'])
             ->and($result->problems)->toHaveCount(1)
             ->and($result->problems[0])->toContain($bill->bill_number)->toContain('LAB-DL pada tagihan')->toContain('belum dipasang');
 
         inWorkspace($this->ws, fn () => SimServiceType::query()->where('code', 'LAB-DL')->update(['sim_account_id' => ldgAccount('4.1.03')->id]));
-        $proposal = ldgPropose($this->ws)->created[0];
+        $proposal = ldgPropose($this->ws, period: '2027-02')->created[0];
 
         $deleted = asSimRole($this->ws, SimRole::FinanceOfficer, fn () => app(DeleteJournalProposals::class)->handle([$proposal->id]));
         expect($deleted)->toBe(1)
-            ->and(inWorkspace($this->ws, fn () => app(PendingDocuments::class)->list()->count()))->toBe(1)
-            ->and(ldgPropose($this->ws)->created)->toHaveCount(1);
+            ->and(inWorkspace($this->ws, fn () => app(PendingDocuments::class)->list(null, '2027-02')->count()))->toBe(1)
+            ->and(ldgPropose($this->ws, period: '2027-02')->created)->toHaveCount(1);
     });
 });
 

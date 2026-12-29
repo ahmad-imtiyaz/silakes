@@ -39,6 +39,7 @@ class RsuSehatBersamaDataset
             // U-05C logistik: lokasi stok, pemasok, barang, bets, riwayat, pesanan (RsuLogisticsData).
             ...RsuLogisticsData::payload(),
             ...RsuFinanceData::payload(),
+            ...RsuPayrollClaimData::payload(),
             ...RsuHrData::payload(),
             'facilities' => [
                 ['code' => 'RSSB', 'type' => 'hospital', 'name' => 'RSU Sehat Bersama', 'address' => 'Jl. Simulasi No. 1, Kota Fiktif'],
@@ -117,7 +118,8 @@ class RsuSehatBersamaDataset
             'tariff_valid_from' => '2026-01-01',
             'patients' => self::patients(),
             'case_notes' => self::caseNotes(),
-            'record_history' => self::recordHistory(),
+            // Kunjungan klaim bulan lalu (Tahap 3) di akhir agar nomor riwayat lama tidak bergeser.
+            'record_history' => [...self::recordHistory(), ...RsuPayrollClaimData::claimHistory()],
             'ancillary_results' => [
                 'LAB-DL' => 'Hasil contoh (fiktif): Hb 13,2 g/dL; leukosit 11.800/µL; trombosit 245.000/µL.',
                 'LAB-GDS' => 'Hasil contoh (fiktif): GDS 182 mg/dL.',
@@ -176,6 +178,7 @@ class RsuSehatBersamaDataset
             ],
             ...RsuLogisticsData::traps(),
             ...RsuFinanceData::traps(),
+            ...RsuPayrollClaimData::traps(),
             ...RsuHrData::traps(),
         ];
     }
@@ -226,6 +229,8 @@ class RsuSehatBersamaDataset
                 ],
                 // Keuangan lanjutan (Tahap 2): anggaran & tagihan pemasok.
                 ...RsuFinanceData::expectedResults(),
+                // Pengembangan (Tahap 3): penggajian & klaim penjamin.
+                ...RsuPayrollClaimData::expectedResults(),
             ],
             'U-05C' => RsuLogisticsData::expectedResults(),
             'U-05A' => RsuHrData::expectedResults(),

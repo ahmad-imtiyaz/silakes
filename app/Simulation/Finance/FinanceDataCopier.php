@@ -5,6 +5,7 @@ namespace App\Simulation\Finance;
 use App\Enums\BudgetStatus;
 use App\Models\Simulation\SimAccount;
 use App\Models\Simulation\SimBudget;
+use App\Models\Simulation\SimClaimTariff;
 use App\Models\Simulation\SimCostCenter;
 use App\Models\Simulation\SimItem;
 use App\Models\Simulation\SimPurchaseOrder;
@@ -70,6 +71,20 @@ class FinanceDataCopier
         foreach ($this->budgetYears() as $year) {
             foreach ($this->rows($payload, 'budgets') as $row) {
                 $this->createBudget($workspace, $row, $year, $facilityId, $accounts, $centers);
+            }
+        }
+
+        // Tahap 3 (rancangan 20 bagian F): tarif paket latihan JKN tiruan, satu baris per kelas rawat inap.
+        foreach ($this->rows($payload, 'claim_tariffs') as $row) {
+            foreach ((array) ($row['amounts'] ?? [null => $row['amount'] ?? 0]) as $class => $amount) {
+                SimClaimTariff::query()->create([
+                    'code' => $row['code'],
+                    'name' => $row['name'],
+                    'care_type' => $row['care_type'],
+                    'bed_class' => $class === '' ? null : $class,
+                    'diagnosis_codes' => array_values((array) $row['diagnosis_codes']),
+                    'amount' => (float) $amount,
+                ]);
             }
         }
     }

@@ -200,6 +200,7 @@ class SaveCostSheet
         $hasUsage = false;
         $hasOvertime = false;
         $hasDepreciation = false;
+        $hasPayroll = false;
 
         foreach ($rows as $index => $row) {
             $row = (array) $row;
@@ -240,6 +241,22 @@ class SaveCostSheet
                 $amount = $depreciation->amount;
                 $description ??= 'Penyusutan aset (U-05C)';
                 $meta = ['numbers' => [$depreciation->runNumber], 'assets' => $depreciation->assets, 'count' => count($depreciation->assets), 'period' => $start->format('Y-m')];
+            }
+
+            if ($source === CostLineSource::Payroll) {
+                if ($kind !== CostLineKind::Direct || $hasPayroll) {
+                    throw new BusinessRuleException('Gaji & tunjangan ditarik sebagai satu baris biaya langsung.');
+                }
+
+                $payroll = $this->sources->payroll($center, $start);
+                if ($payroll->isEmpty()) {
+                    throw new BusinessRuleException("Belum ada daftar gaji yang disetujui untuk {$center->name} pada {$start->translatedFormat('F Y')}.");
+                }
+
+                $hasPayroll = true;
+                $amount = $payroll->amount;
+                $description ??= 'Gaji & tunjangan pegawai (penggajian)';
+                $meta = ['numbers' => $payroll->numbers, 'count' => $payroll->employees, 'period' => $start->format('Y-m')];
             }
 
             if ($source === CostLineSource::StockUsage) {

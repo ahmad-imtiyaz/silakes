@@ -4,8 +4,10 @@ namespace App\Simulation\Finance;
 
 use App\Enums\CostSheetStatus;
 use App\Enums\PaymentMethod;
+use App\Models\Simulation\SimClaim;
 use App\Models\Simulation\SimCostSheet;
 use App\Models\Simulation\SimPayment;
+use App\Models\Simulation\SimPayroll;
 use App\Models\Simulation\SimReconciliation;
 use App\Models\Simulation\SimSupplierPayment;
 use Carbon\CarbonImmutable;
@@ -158,19 +160,32 @@ class FinanceReports
 
         $payments = SimPayment::query()->whereBetween('paid_at', [$from, $to])->get(['amount', 'method', 'paid_at']);
         $supplier = SimSupplierPayment::query()->whereBetween('paid_at', [$from, $to])->get(['amount', 'paid_at', 'payment_number']);
+        // Tahap 3: penerimaan klaim penjamin (BKM-), pembayaran gaji & setoran potongan (BKK-).
+        $claims = SimClaim::query()->whereNotNull('receipt_number')
+            ->whereDate('paid_on', '>=', $from->toDateString())->whereDate('paid_on', '<=', $to->toDateString())
+            ->get(['approved_amount', 'paid_on'])
+            ->map(fn (SimClaim $claim) => ['day' => $claim->paid_on->toDateString(), 'amount' => (float) $claim->approved_amount]);
+        $payroll = SimPayroll::query()->whereNotNull('payment_number')->whereBetween('paid_at', [$from, $to])->get(['paid_at', 'total_net'])
+            ->map(fn (SimPayroll $row) => ['day' => $row->paid_at->toDateString(), 'amount' => (float) $row->total_net])
+            ->merge(SimPayroll::query()->whereNotNull('remittance_number')->whereBetween('remitted_at', [$from, $to])->get(['remitted_at', 'total_contribution', 'total_tax'])
+                ->map(fn (SimPayroll $row) => ['day' => $row->remitted_at->toDateString(), 'amount' => $row->deductions()]));
 
         $days = $payments->map(fn (SimPayment $p) => $p->paid_at->toDateString())
             ->merge($supplier->map(fn (SimSupplierPayment $p) => $p->paid_at->toDateString()))
+            ->merge($claims->pluck('day'))
+            ->merge($payroll->pluck('day'))
             ->unique()->sort()->values();
 
         $rows = [];
-        $totals = array_fill(0, 5, 0.0);
+        $totals = array_fill(0, 7, 0.0);
         foreach ($days as $day) {
             $onDay = $payments->filter(fn (SimPayment $p) => $p->paid_at->toDateString() === $day);
             $sum = fn (PaymentMethod $method): float => round((float) $onDay->filter(fn (SimPayment $p) => $p->method === $method)->sum(fn (SimPayment $p) => (float) $p->amount), 2);
             $out = round((float) $supplier->filter(fn (SimSupplierPayment $p) => $p->paid_at->toDateString() === $day)->sum(fn (SimSupplierPayment $p) => (float) $p->amount), 2);
-            $values = [$sum(PaymentMethod::Cash), $sum(PaymentMethod::NonCash), $sum(PaymentMethod::Guarantor), $out];
-            $values[] = round($values[0] + $values[1] - $out, 2);
+            $claimIn = round((float) $claims->where('day', $day)->sum('amount'), 2);
+            $payrollOut = round((float) $payroll->where('day', $day)->sum('amount'), 2);
+            $values = [$sum(PaymentMethod::Cash), $sum(PaymentMethod::NonCash), $sum(PaymentMethod::Guarantor), $claimIn, $out, $payrollOut];
+            $values[] = round($values[0] + $values[1] + $claimIn - $out - $payrollOut, 2);
 
             $rows[] = [CarbonImmutable::parse((string) $day)->translatedFormat('d M Y'), ...$values];
             foreach ($values as $i => $amount) {
@@ -179,9 +194,9 @@ class FinanceReports
         }
 
         return new FinanceReportTable('kas', 'Laporan kas',
-            'Kas masuk kasir = tunai + non-tunai (bersih setelah koreksi). Dijamin penjamin bukan kas (menjadi piutang penjamin). Kas keluar = pembayaran tagihan pemasok (BKK).',
+            'Kas masuk kasir = tunai + non-tunai (bersih setelah koreksi). Dijamin penjamin bukan kas (menjadi piutang penjamin) sampai klaimnya dibayar (BKM). Kas keluar = pembayaran tagihan pemasok, gaji, dan setoran potongan gaji (BKK).',
             ['Periode' => self::period($start, $end)],
-            [new FinanceReportSection('Kas per hari', ['Tanggal', 'Tunai', 'Non-tunai', 'Dijamin penjamin', 'Kas keluar ke pemasok', 'Kas bersih'], $rows, [1, 2, 3, 4, 5],
+            [new FinanceReportSection('Kas per hari', ['Tanggal', 'Tunai', 'Non-tunai', 'Dijamin penjamin', 'Klaim diterima', 'Kas keluar ke pemasok', 'Gaji & setoran potongan', 'Kas bersih'], $rows, [1, 2, 3, 4, 5, 6, 7],
                 ['Jumlah', ...$totals], 'Tidak ada penerimaan atau pengeluaran kas pada periode ini.')]);
     }
 

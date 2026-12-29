@@ -18,8 +18,8 @@ it('menjalankan alur demo U-01 dan bisa diulang', function () {
     $this->artisan('sim:walkthrough')->assertSuccessful();
 
     $workspace = SimWorkspace::query()->orderBy('id')->firstOrFail();
-    // 6 kunjungan riwayat bawaan paket (latihan U-02 & U-05B) + 2 kunjungan demo.
-    expect(SimVisit::query()->forWorkspace($workspace)->count())->toBe(8);
+    // 13 kunjungan riwayat bawaan paket (latihan U-02 & U-05B, termasuk 7 kunjungan klaim) + 2 kunjungan demo.
+    expect(SimVisit::query()->forWorkspace($workspace)->count())->toBe(15);
 });
 
 it('mengarsipkan lalu me-reset workspace demo', function () {
@@ -30,7 +30,7 @@ it('mengarsipkan lalu me-reset workspace demo', function () {
     $this->artisan('sim:walkthrough --reset')->expectsOutputToContain('Arsip disimpan')->assertSuccessful();
 
     $workspace = SimWorkspace::query()->orderBy('id')->firstOrFail();
-    // Setelah reset hanya tersisa 6 kunjungan riwayat bawaan paket data.
-    expect(SimVisit::query()->forWorkspace($workspace)->count())->toBe(6)
+    // Setelah reset hanya tersisa 13 kunjungan riwayat bawaan paket data.
+    expect(SimVisit::query()->forWorkspace($workspace)->count())->toBe(13)
         ->and(SimPatient::query()->forWorkspace($workspace)->count())->toBe(20);
 });

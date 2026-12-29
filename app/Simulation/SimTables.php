@@ -134,6 +134,12 @@ final class SimTables
             'sim_credential_privileges',
             'sim_performance_reviews',
             'sim_performance_goals',
+            // U-05B pengembangan (Tahap 3): penggajian & klaim penjamin.
+            'sim_payrolls',
+            'sim_payroll_lines',
+            'sim_claim_tariffs',
+            'sim_claims',
+            'sim_claim_items',
             // U-06 Puskesmas (Tahap 2)
             'sim_regions',
             'sim_network_units',

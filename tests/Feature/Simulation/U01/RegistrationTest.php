@@ -44,7 +44,8 @@ describe('uji penerimaan U-01', function () {
                 ->and($second->patient->rm_number)->toBe('SIM-000007')
                 ->and($second->visit_number)->not->toBe($first->visit_number)
                 ->and(SimPatient::query()->count())->toBe(20)
-                ->and(simPatient('SIM-000007')->visits()->count())->toBe(2);
+                // 1 kunjungan riwayat bulan lalu (kasus klaim U-05B) + 2 kunjungan baru.
+                ->and(simPatient('SIM-000007')->visits()->count())->toBe(3);
         });
     });
 });

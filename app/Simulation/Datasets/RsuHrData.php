@@ -119,6 +119,8 @@ final class RsuHrData
             'is_active' => $row[7] ?? true,
             'overtime_rate' => self::OVERTIME_RATES[$row[3]],
             'cost_center' => $row[8] ?? null,
+            // Gaji fiktif (Tahap 3, rancangan 20 bagian E).
+            ...RsuPayrollClaimData::salaryFields($row[3], $row[4], $row[5]),
         ], fn (mixed $value) => $value !== null), $rows));
     }
 

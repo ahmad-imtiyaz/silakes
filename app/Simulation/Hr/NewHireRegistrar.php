@@ -11,6 +11,7 @@ use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimEmployeeDocument;
 use App\Models\Simulation\SimStaffRequest;
 use App\Models\SimWorkspace;
+use App\Simulation\Payroll\PayrollSettings;
 use Carbon\CarbonImmutable;
 
 /**
@@ -40,6 +41,8 @@ class NewHireRegistrar
             'started_on' => $startsOn->toDateString(),
             'is_active' => true,
             'overtime_rate' => $settings->overtimeRate($request->profession),
+            // Gaji fiktif dari tabel paket per profesi/jabatan (Tahap 3, rancangan 20 bagian E).
+            ...PayrollSettings::for($workspace)->fieldsFor($request->profession, $request->position, EmploymentType::Contract),
         ]);
 
         $today = CarbonImmutable::today();

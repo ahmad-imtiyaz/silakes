@@ -4,12 +4,14 @@ namespace App\Actions\Simulation\Hr;
 
 use App\Enums\EmploymentEndingStatus;
 use App\Enums\EmploymentType;
+use App\Enums\PayrollGroup;
 use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Simulation\SimCostCenter;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimServiceUnit;
 use App\Simulation\Hr\HrSettings;
+use App\Simulation\Payroll\PayrollSettings;
 use App\Simulation\SimContext;
 use Illuminate\Support\Facades\DB;
 
@@ -72,6 +74,14 @@ class SaveEmployee
             'overtime_rate' => $rate,
         ];
 
+        // Gaji fiktif (Tahap 3, rancangan 20 bagian E): diubah Bagian SDM. Pegawai baru tanpa isian gaji memakai
+        // tabel paket per profesi/jabatan; ubahan tanpa isian gaji tidak menyentuh gajinya.
+        if (array_key_exists('payroll_group', $data)) {
+            $attributes = [...$attributes, ...$this->salary($data)];
+        } elseif ($employee === null) {
+            $attributes = [...$attributes, ...PayrollSettings::for($this->sim->workspace())->fieldsFor($profession, $attributes['position'], $type)];
+        }
+
         return DB::transaction(function () use ($employee, $attributes, $number): SimEmployee {
             $taken = SimEmployee::withTrashed()->where('employee_number', $number)
                 ->when($employee, fn ($q) => $q->whereKeyNot($employee?->id))
@@ -117,6 +127,27 @@ class SaveEmployee
     /**
      * @param  array<string, mixed>  $data
      */
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{payroll_group: PayrollGroup, base_salary: ?float, allowance: ?float}
+     */
+    private function salary(array $data): array
+    {
+        $group = PayrollGroup::tryFrom((string) $data['payroll_group']) ?? throw new BusinessRuleException('Pilih kelompok penggajian.');
+
+        if ($group === PayrollGroup::None) {
+            return ['payroll_group' => $group, 'base_salary' => null, 'allowance' => null];
+        }
+
+        $label = $group === PayrollGroup::Honorarium ? 'Honor tetap' : 'Gaji pokok';
+        $base = HrRules::isBlank($data['base_salary'] ?? null) ? null : HrRules::number($data['base_salary'], $label, 0, 1_000_000_000);
+        $allowance = $group === PayrollGroup::Honorarium || HrRules::isBlank($data['allowance'] ?? null)
+            ? ($group === PayrollGroup::Honorarium ? 0.0 : null)
+            : HrRules::number($data['allowance'], 'Tunjangan tetap', 0, 1_000_000_000);
+
+        return ['payroll_group' => $group, 'base_salary' => $base, 'allowance' => $allowance];
+    }
+
     private function costCenter(array $data, SimServiceUnit $unit): ?SimCostCenter
     {
         $id = (int) ($data['sim_cost_center_id'] ?? 0);

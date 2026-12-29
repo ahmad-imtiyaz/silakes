@@ -19,6 +19,10 @@ enum JournalSourceType: string
     case SupplierPayment = 'supplier_payment';
     case Depreciation = 'depreciation';
     case AssetDisposal = 'asset_disposal';
+    case Payroll = 'payroll';
+    case PayrollPayment = 'payroll_payment';
+    case DeductionRemittance = 'deduction_remittance';
+    case ClaimPayment = 'claim_payment';
 
     public function label(): string
     {
@@ -30,6 +34,10 @@ enum JournalSourceType: string
             self::SupplierPayment => 'Bukti kas keluar pemasok',
             self::Depreciation => 'Penetapan penyusutan',
             self::AssetDisposal => 'Penghapusan aset',
+            self::Payroll => 'Daftar gaji disetujui',
+            self::PayrollPayment => 'Pembayaran gaji',
+            self::DeductionRemittance => 'Setoran potongan gaji',
+            self::ClaimPayment => 'Pembayaran klaim penjamin',
         };
     }
 
@@ -39,6 +47,8 @@ enum JournalSourceType: string
             self::Bill, self::BillAdjustment, self::Payment => 'Tagihan & Kasir',
             self::SupplierInvoice, self::SupplierPayment => 'Belanja & Utang Pemasok',
             self::Depreciation, self::AssetDisposal => 'Aset & Penyusutan (U-05C)',
+            self::Payroll, self::PayrollPayment, self::DeductionRemittance => 'Penggajian',
+            self::ClaimPayment => 'Klaim Penjamin',
         };
     }
 }

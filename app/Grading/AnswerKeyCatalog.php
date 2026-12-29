@@ -56,6 +56,8 @@ final class AnswerKeyCatalog
         'u05b.supplier_invoice_paid' => ['U-05B', [SimAbility::ManageSupplierInvoices]],
         'u05b.cost_sheet' => ['U-05B', [SimAbility::ManageCostSheets]],
         'trap.duplicate_payment' => ['U-05B', [SimAbility::RecordPayment, SimAbility::ManageReconciliation]],
+        'trap.claim_record_not_final' => ['U-05B', [SimAbility::ManageClaims]],
+        'trap.claim_inactive_member' => ['U-05B', [SimAbility::ManageClaims, SimAbility::ApprovePaymentCorrection]],
         // U-05C
         'u05c.receipt' => ['U-05C', [SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
         'u05c.transfer' => ['U-05C', [SimAbility::RequestStock, SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
