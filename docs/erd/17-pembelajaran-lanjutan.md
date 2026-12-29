@@ -1,6 +1,6 @@
 # 17 · Pembelajaran Lanjutan (Langkah 21)
 
-> Status: **rancangan disepakati** (empat keputusan dijawab user 29 Des 2026; Tahap 3 tidak memakai pilihan otomatis). Rencana sub-langkah: 21-1 rancangan, 21-2 backend umpan balik, 21-3 tampilan umpan balik, 21-4 backend analitik & laporan, 21-5 tampilan analitik & laporan.
+> Status: **selesai dibangun** (21-1 – 21-5, 29 Des 2026). Rancangan disepakati dengan empat keputusan user 29 Des 2026 (Tahap 3 tidak memakai pilihan otomatis). Rencana sub-langkah: 21-1 rancangan, 21-2 backend umpan balik, 21-3 tampilan umpan balik, 21-4 backend analitik & laporan, 21-5 tampilan analitik & laporan.
 
 ## Gambaran singkat
 
@@ -212,3 +212,16 @@ Tidak ada tabel baru. Analitik dan laporan dihitung dari tabel yang ada.
   - Cakupan semester = kelas milik semester itu (`academic_term_id`); bagian kegiatan lab memakai rentang tanggal semester.
 - **Test** `tests/Feature/Grading/CpmkAnalyticsTest.php` (7 test): contoh rancangan 85/80/75, penyesuaian per anggota dan mahasiswa keluar kelas, kartu beranda per dosen dan semester, laporan semester (kehadiran 75%, 4 hasil kerja/3 dinilai, CPMK belum dilatih, unit lintas unit), angka ekspor = layar, hak unduh. Seluruh test: 675 lolos.
 - **Dicoba pada DB dev**: rekap kelas 9 kueri, kartu beranda 10 kueri, laporan semester 30 kueri (±50 ms, termasuk laporan kegiatan lab). Jumlah kueri tidak bertambah per mahasiswa atau per sesi.
+
+## Catatan pembangunan 21-5 (tampilan analitik & laporan)
+
+- **Beranda dosen**: bagian *Rata-rata nilai per CPMK* (deck hal. 7), satu kartu per mata kuliah untuk kelas milik dosen di semester aktif. Komponen baru `x-chart.score-columns` (kolom 0–100, angka di atas kolom). Kolom terendah diberi warna `primary-300` seperti mockup deck, hanya sebagai perbandingan antarkolom, bukan batas lulus. Tiap kartu punya tombol *Rekap kelas …*. Dosen tanpa kelas tidak melihat bagian ini.
+- **Halaman kelas** (dosen & Kepala Lab): tab keempat **Nilai & CPMK** berisi angka utama (mahasiswa dinilai, sesi dinilai, rata-rata kelas, tertinggi · terendah), tabel per CPMK dengan batang rata-rata ("Belum dilatih di kelas ini" / "Belum ada nilai"), dan tabel mahasiswa × sesi (S1, S2, … + keterangan sesi), nilai praktikum, rata-rata per CPMK. Tombol *Cetak / PDF*, *Excel*, *CSV*. Rekap hanya dihitung saat tab dibuka. Tautan memakai rute area pembuka (`lecturer.` / `admin.`), disimpan saat halaman dibuka.
+- **Cetak** rekap kelas `…/kelas/{id}/nilai/cetak` (lanskap, tanda tangan dosen pengampu) dan **laporan semester** `admin/laporan/semester/cetak?semester=` (lanskap, tanda tangan Kepala Laboratorium). Layar dan cetak memakai partial yang sama (`grading/_class-recap`, `grading/_semester-report`).
+- **Penilaian**: baris *Rekap kelas & CPMK* berisi tautan ke tab Nilai & CPMK setiap kelas yang punya sesi.
+- **Laporan Kepala Lab**: menu "Laporan Kegiatan" menjadi **Laporan** dengan dua tab, *Kegiatan lab* (halaman lama) dan **Laporan semester** (`admin/laporan/semester`, komponen `Admin\SemesterReportPage`). Isinya: pemilih semester (bawaan aktif), angka utama, bagian A Ringkasan, B Per mata kuliah, C Capaian per CPMK, D Unit praktik, dan E Kegiatan laboratorium (partial laporan kegiatan lab). Tombol *Unduh Excel* dan *Cetak / PDF*. Laboran tetap hanya melihat laporan kegiatan, tanpa tab.
+- **Perbaikan setelah cek browser**:
+  - label "Mata kuliah berpraktikum" menjadi **"Mata kuliah dengan kelas praktikum"**, karena angkanya menghitung mata kuliah yang punya kelas di semester itu;
+  - bagian E diberi catatan bahwa laporan kegiatan lab ikut menghitung sesi yang sedang berjalan, sedangkan bagian A–D hanya sesi ditutup/dinilai (angka bisa berbeda bila ada sesi berjalan).
+- **Test** `tests/Feature/Ui/GradeAnalyticsPagesTest.php` (5 test): kartu beranda + dosen tanpa kelas, tab Nilai & CPMK untuk dosen dan Kepala Lab (tab lain tidak menghitung), cetak + hak akses, tautan Penilaian, laporan semester (ganti semester, cetak, tab hanya untuk Kepala Lab). Pembantu data uji `analyticsSession`/`analyticsWork` dipindah ke `tests/Pest.php`. Seluruh test: 680 lolos.
+- **Dicek di browser** (salinan DB dev, 20 mahasiswa kelas 4A dinilai): beranda, tab Nilai & CPMK, cetak rekap kelas, Penilaian, Laporan (dua tab, menu aktif), laporan semester + cetak, tab Nilai & CPMK dari sisi Kepala Lab.

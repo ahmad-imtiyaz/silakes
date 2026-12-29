@@ -6,6 +6,10 @@
         </x-slot:actions>
     </x-ui.page-header>
 
+    @if (str_starts_with($printRoute, 'admin.'))
+        @include('admin._report-tabs', ['active' => 'kegiatan'])
+    @endif
+
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <div class="inline-flex rounded-xl border border-line bg-white p-1" role="tablist">
             <button type="button" role="tab" aria-selected="{{ $mode === 'bulan' ? 'true' : 'false' }}" wire:click="setMode('bulan')" @class(['rounded-lg px-4 py-2 text-sm font-semibold', 'bg-primary-50 text-primary-700' => $mode === 'bulan', 'text-ink-2 hover:text-ink' => $mode !== 'bulan'])>Per bulan</button>

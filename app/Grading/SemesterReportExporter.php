@@ -25,7 +25,7 @@ final class SemesterReportExporter
             ['Diunduh', now()->translatedFormat('d M Y H:i')],
             [],
             ['Ringkasan', 'Nilai'],
-            ['Mata kuliah berpraktikum', $s['courses']],
+            ['Mata kuliah dengan kelas praktikum', $s['courses']],
             ['Kelas praktikum', $s['classes']],
             ['Mahasiswa', $s['students']],
             ['Dosen', $s['lecturers']],
@@ -125,7 +125,7 @@ final class SemesterReportExporter
         $r = $report->lab;
 
         $lines = [
-            ['Ringkasan kegiatan lab · '.$r->label()],
+            ['Ringkasan kegiatan lab · '.$r->label().' (hitungan laporan kegiatan lab: sesi yang sedang berjalan ikut dihitung terlaksana)'],
             ['Butir', 'Jumlah'],
             ['Sesi dijadwalkan', $r->get('sessions.planned')],
             ['Sesi terlaksana', $r->get('sessions.held')],

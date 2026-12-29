@@ -4,6 +4,8 @@ namespace App\Livewire\Lecturer;
 
 use App\Enums\ScenarioStatus;
 use App\Enums\SessionStatus;
+use App\Grading\CpmkAnalytics;
+use App\Models\AcademicTerm;
 use App\Models\PracticumClass;
 use App\Models\Scenario;
 use App\Support\PracticumSessions;
@@ -19,6 +21,7 @@ class Home extends Component
     {
         $user = auth()->user();
         $classIds = PracticumClass::query()->where('lecturer_id', $user->id)->pluck('id');
+        $term = AcademicTerm::query()->active()->first();
 
         return view('livewire.lecturer.home', [
             'upcoming' => PracticumSessions::forLecturer($user)
@@ -30,6 +33,9 @@ class Home extends Component
                 'scenarios' => Scenario::query()->where('owner_id', $user->id)->where('status', ScenarioStatus::Published->value)->count(),
                 'running' => PracticumSessions::forLecturer($user)->where('status', SessionStatus::Running->value)->count(),
             ],
+            // Rata-rata nilai per CPMK (deck hal. 7, rancangan 17 bagian C): kelas milik dosen di semester aktif.
+            'cpmk' => CpmkAnalytics::forLecturer($user, $term),
+            'term' => $term,
         ]);
     }
 }

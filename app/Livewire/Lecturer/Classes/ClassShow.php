@@ -12,6 +12,7 @@ use App\Actions\Classes\SaveGroup;
 use App\Actions\Classes\SavePracticumClass;
 use App\Enums\AppRole;
 use App\Exceptions\BusinessRuleException;
+use App\Grading\ClassGradeRecap;
 use App\Models\AcademicTerm;
 use App\Models\Attendance;
 use App\Models\Course;
@@ -30,7 +31,8 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Detail kelas: daftar mahasiswa, kelompok, dan sesi. Dosen pengampu bisa mengubah; Kepala Lab hanya melihat.
+ * Detail kelas: daftar mahasiswa, kelompok, sesi, dan rekap nilai & CPMK (rancangan 17 bagian C).
+ * Dosen pengampu bisa mengubah; Kepala Lab hanya melihat.
  *
  * @property-read Collection<int, User> $roster
  * @property-read Collection<int, User> $students
@@ -38,16 +40,21 @@ use Livewire\Component;
  * @property-read Collection<int, PracticumSession> $sessions
  * @property-read Collection<int, User> $candidates
  * @property-read array<int, int> $attendanceCounts
+ * @property-read ClassGradeRecap $gradeRecap
  */
 class ClassShow extends Component
 {
-    public const TABS = ['mahasiswa' => 'Mahasiswa', 'kelompok' => 'Kelompok', 'sesi' => 'Sesi praktikum'];
+    public const TABS = ['mahasiswa' => 'Mahasiswa', 'kelompok' => 'Kelompok', 'sesi' => 'Sesi praktikum', 'nilai' => 'Nilai & CPMK'];
 
     #[Locked]
     public PracticumClass $practicumClass;
 
     #[Url(as: 'tab')]
     public string $tab = 'mahasiswa';
+
+    /** Awalan nama rute (lecturer / admin) untuk tautan cetak & unduh rekap nilai. */
+    #[Locked]
+    public string $area = 'lecturer';
 
     #[Url(as: 'cari')]
     public string $filter = '';
@@ -80,10 +87,18 @@ class ClassShow extends Component
         Gate::authorize('view', $practicumClass);
 
         $this->practicumClass = $practicumClass;
+        $this->area = request()->routeIs('admin.*') ? 'admin' : 'lecturer';
 
         if (! array_key_exists($this->tab, self::TABS)) {
             $this->tab = 'mahasiswa';
         }
+    }
+
+    /** Rekap nilai kelas & CPMK; dihitung hanya saat tab Nilai & CPMK dibuka. */
+    #[Computed]
+    public function gradeRecap(): ClassGradeRecap
+    {
+        return ClassGradeRecap::for($this->practicumClass);
     }
 
     public function setTab(string $tab): void

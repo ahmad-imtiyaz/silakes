@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Grading\SemesterReport;
 use App\Grading\SemesterReportExporter;
 use App\Models\AcademicTerm;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Unduhan laporan semester untuk Prodi/Fakultas (rancangan 17 bagian D): Kepala Lab.
+ * Unduhan dan versi cetak laporan semester untuk Prodi/Fakultas (rancangan 17 bagian D): Kepala Lab.
  */
 class SemesterReportController extends Controller
 {
@@ -23,6 +24,13 @@ class SemesterReportController extends Controller
             ->log('Laporan semester '.$term->name.' diunduh');
 
         return SemesterReportExporter::xlsx(SemesterReport::for($term));
+    }
+
+    public function print(Request $request): View
+    {
+        Gate::authorize('view-semester-report');
+
+        return view('grading.print-semester-report', ['report' => SemesterReport::for(self::term($request))]);
     }
 
     /**

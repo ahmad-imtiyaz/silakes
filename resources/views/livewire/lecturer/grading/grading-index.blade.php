@@ -7,6 +7,17 @@
         <x-ui.stat label="Rata-rata nilai rubrik" :value="\App\Grading\GradeRecap::number($average)" icon="chart-bar" tone="sky" hint="Dari hasil yang sudah dinilai" />
     </div>
 
+    {{-- Rekap per kelas & CPMK (rancangan 17 bagian C, deck hal. 13) --}}
+    @php($classes = $this->sessions->pluck('practicumClass')->unique('id')->sortBy(fn ($c) => $c->course->code.' '.$c->name)->values())
+    @if ($classes->isNotEmpty())
+        <div class="mb-6 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-white px-4 py-3">
+            <span class="mr-1 flex items-center gap-1.5 text-sm font-semibold text-ink"><flux:icon.chart-bar-square variant="mini" class="text-primary-500" /> Rekap kelas &amp; CPMK:</span>
+            @foreach ($classes as $class)
+                <flux:button size="sm" variant="ghost" :href="route('lecturer.classes.show', ['practicumClass' => $class->id, 'tab' => 'nilai'])" wire:navigate>{{ $class->course->code }} · Kelas {{ $class->name }}</flux:button>
+            @endforeach
+        </div>
+    @endif
+
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex flex-wrap rounded-xl border border-line bg-white p-1" role="tablist" aria-label="Saring menurut status">
             @foreach (\App\Livewire\Lecturer\Grading\GradingIndex::TABS as $key => $label)

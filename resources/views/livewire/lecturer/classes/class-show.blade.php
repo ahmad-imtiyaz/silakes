@@ -49,6 +49,12 @@
                 <flux:button icon="sparkles" wire:click="openGenerate">Bagi otomatis</flux:button>
                 <flux:button variant="primary" icon="plus" wire:click="openGroupForm">Tambah kelompok</flux:button>
             </div>
+        @elseif ($tab === 'nilai')
+            <div class="flex flex-wrap gap-2">
+                <flux:button icon="printer" :href="route($area.'.classes.grades.print', $class)" target="_blank">Cetak / PDF</flux:button>
+                <flux:button icon="arrow-down-tray" :href="route($area.'.classes.grades.export', [$class, 'xlsx'])">Excel</flux:button>
+                <flux:button variant="ghost" :href="route($area.'.classes.grades.export', [$class, 'csv'])">CSV</flux:button>
+            </div>
         @endif
     </div>
 
@@ -267,6 +273,29 @@
                         </tbody>
                     </table>
                 </div>
+            @endif
+        </x-ui.card>
+    @endif
+
+    {{-- ===================== Nilai & CPMK ===================== --}}
+    @if ($tab === 'nilai')
+        @php($recap = $this->gradeRecap)
+        @php($n = fn ($v) => \App\Grading\GradeRecap::number($v))
+        <div class="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <x-ui.stat label="Mahasiswa dinilai" :value="$recap->stats['graded_students'].' / '.$recap->stats['students']" icon="users" />
+            <x-ui.stat label="Sesi dinilai" :value="$recap->stats['graded_sessions'].' / '.$recap->stats['sessions']" icon="calendar-days" tone="teal" hint="Sesi dengan minimal satu hasil kerja dinilai" />
+            <x-ui.stat label="Rata-rata kelas" :value="$n($recap->stats['average'])" icon="chart-bar" tone="sky" hint="Rata-rata nilai praktikum mahasiswa" />
+            <x-ui.stat label="Tertinggi · terendah" :value="$n($recap->stats['max']).' · '.$n($recap->stats['min'])" icon="arrows-up-down" tone="warning" />
+        </div>
+        <x-ui.card>
+            @if ($recap->sessions->isEmpty())
+                <x-ui.empty-state image="kosong-nilai" title="Belum ada nilai untuk kelas ini"
+                    description="Rekap nilai & CPMK terisi setelah sesi praktikum kelas ini berjalan dan hasil kerja kelompok dinilai dengan rubrik." />
+            @else
+                @if ($recap->stats['graded_students'] === 0)
+                    <p class="mb-5 flex items-start gap-2 rounded-xl bg-sky-bg p-3 text-sm text-ink-2"><flux:icon.information-circle variant="mini" class="mt-0.5 shrink-0 text-sky" /> Belum ada hasil kerja yang dinilai. Nilai muncul di sini setelah {{ $canManage ? 'Anda menilai hasil kerja di menu Penilaian' : 'dosen pengampu menilai hasil kerja' }}.</p>
+                @endif
+                @include('grading._class-recap', ['recap' => $recap])
             @endif
         </x-ui.card>
     @endif

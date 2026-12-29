@@ -1,23 +1,15 @@
 <?php
 
-use App\Enums\ScenarioStatus;
 use App\Enums\SessionStatus;
-use App\Enums\SubmissionStatus;
 use App\Grading\ClassGradeExporter;
 use App\Grading\ClassGradeRecap;
 use App\Grading\CpmkAnalytics;
 use App\Grading\SemesterReport;
 use App\Grading\SemesterReportExporter;
 use App\Models\AcademicTerm;
-use App\Models\Attendance;
 use App\Models\Course;
 use App\Models\Cpmk;
 use App\Models\PracticumClass;
-use App\Models\PracticumSession;
-use App\Models\Scenario;
-use App\Models\SimWorkspace;
-use App\Models\Submission;
-use App\Models\Unit;
 use App\Models\User;
 
 /*
@@ -25,48 +17,6 @@ use App\Models\User;
  * Contoh uji rancangan: A 80 (CPMK-1, CPMK-2) + 70 (CPMK-2), B 90 (CPMK-1, CPMK-2)
  * → CPMK-1 = 85, CPMK-2 = 80, nilai praktikum A = 75.
  */
-
-/**
- * Sesi praktikum langsung bernilai (tanpa paket data): skenario menautkan CPMK & unit yang diberikan.
- *
- * @param  list<Cpmk>  $cpmks
- * @param  list<string>  $units
- */
-function analyticsSession(PracticumClass $class, array $cpmks, array $units, string $date, SessionStatus $status = SessionStatus::Closed): PracticumSession
-{
-    $scenario = Scenario::query()->create([
-        'owner_id' => $class->lecturer_id, 'course_id' => $class->course_id,
-        'title' => 'Skenario '.$date, 'status' => ScenarioStatus::Published,
-    ]);
-    $scenario->cpmks()->sync(array_map(fn (Cpmk $c) => $c->id, $cpmks));
-    $scenario->units()->sync(array_map(fn (string $code) => Unit::query()->firstOrCreate(['code' => $code], ['name' => 'Unit '.$code])->id, $units));
-
-    return PracticumSession::query()->create([
-        'scenario_id' => $scenario->id, 'practicum_class_id' => $class->id, 'status' => $status,
-        'starts_at' => $date.' 08:00', 'ends_at' => $date.' 10:00',
-    ]);
-}
-
-/**
- * Ruang individu dengan hasil kerja: dinilai (nilai) atau sekadar dikumpulkan (null). Hadir = presensi.
- */
-function analyticsWork(PracticumSession $session, User $student, ?float $score, bool $present = true): Submission
-{
-    $workspace = SimWorkspace::query()->create(['practicum_session_id' => $session->id, 'owner_type' => 'user', 'owner_id' => $student->id, 'seeded_at' => now()]);
-    $workspace->memberUsers()->attach($student->id);
-
-    if ($present) {
-        Attendance::query()->create(['practicum_session_id' => $session->id, 'user_id' => $student->id, 'checked_in_at' => $session->starts_at, 'method' => 'code']);
-    }
-
-    return Submission::query()->create([
-        'sim_workspace_id' => $workspace->id,
-        'status' => $score === null ? SubmissionStatus::Submitted : SubmissionStatus::Graded,
-        'submitted_at' => $session->starts_at,
-        'final_score' => $score,
-        'graded_at' => $score === null ? null : $session->ends_at,
-    ]);
-}
 
 beforeEach(function () {
     $this->term = AcademicTerm::query()->create(['name' => 'Genap Uji 2026/2027', 'starts_on' => '2027-02-01', 'ends_on' => '2027-07-31', 'is_active' => true]);
@@ -212,9 +162,9 @@ it('mengunduh rekap kelas untuk dosen pengampu dan Kepala Lab, menolak yang lain
 it('mengunduh laporan semester hanya untuk Kepala Lab', function () {
     $head = User::factory()->kepalaLab()->create();
 
-    $this->actingAs($head)->get(route('admin.semester-report.export', ['semester' => $this->term->id]))
+    $this->actingAs($head)->get(route('admin.report.semester.export', ['semester' => $this->term->id]))
         ->assertOk()->assertDownload('laporan-semester-genap-uji-20262027-'.now()->format('Ymd').'.xlsx');
 
-    $this->actingAs(User::factory()->laboran()->create())->get(route('admin.semester-report.export'))->assertForbidden();
-    $this->actingAs($this->lecturer)->get(route('admin.semester-report.export'))->assertForbidden();
+    $this->actingAs(User::factory()->laboran()->create())->get(route('admin.report.semester.export'))->assertForbidden();
+    $this->actingAs($this->lecturer)->get(route('admin.report.semester.export'))->assertForbidden();
 });

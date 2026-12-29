@@ -60,7 +60,7 @@ final class Navigation
                 ['label' => 'Pemeliharaan', 'route' => 'admin.maintenance', 'icon' => 'wrench-screwdriver', 'active' => 'admin.maintenance'],
                 ['label' => 'Checklist', 'route' => 'admin.checklist', 'icon' => 'clipboard-document-check', 'active' => 'admin.checklist'],
                 ['label' => 'Logbook', 'route' => 'admin.logbook', 'icon' => 'book-open', 'active' => 'admin.logbook'],
-                ['label' => 'Laporan Kegiatan', 'route' => 'admin.report', 'icon' => 'document-chart-bar', 'active' => 'admin.report'],
+                ['label' => 'Laporan', 'route' => 'admin.report', 'icon' => 'document-chart-bar', 'active' => 'admin.report*'],
                 ['label' => 'Data Induk', 'route' => 'admin.academic', 'icon' => 'circle-stack', 'active' => 'admin.academic'],
                 ['label' => 'Tampilan', 'route' => 'admin.appearance', 'icon' => 'photo', 'active' => 'admin.appearance'],
                 ['label' => 'Cadangan & Pemulihan', 'route' => 'admin.backups.index', 'icon' => 'archive-box-arrow-down', 'active' => 'admin.backups.*'],

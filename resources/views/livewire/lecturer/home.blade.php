@@ -38,4 +38,44 @@
             @endforeach
         </div>
     @endif
+
+    {{-- Rata-rata nilai per CPMK (deck hal. 7) --}}
+    @if ($cpmk !== [])
+        <div class="mt-10 mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+                <h2 class="text-lg font-extrabold text-primary-900">Rata-rata nilai per CPMK</h2>
+                <p class="text-sm text-muted">Kelas Anda{{ $term ? ' di semester '.$term->name : '' }}. Nilai setiap sesi masuk ke CPMK yang ditautkan skenarionya; capaian yang masih lemah terlihat dari kolom terendah.</p>
+            </div>
+        </div>
+        <div class="grid gap-5 lg:grid-cols-2">
+            @foreach ($cpmk as $item)
+                <x-ui.card wire:key="cpmk-{{ $item['course']->id }}">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-muted">{{ $item['course']->code }}</div>
+                            <h3 class="truncate font-bold text-ink">{{ $item['course']->name }}</h3>
+                        </div>
+                        <span class="text-xs text-muted">{{ $item['graded'] }} nilai mahasiswa per sesi</span>
+                    </div>
+                    @if ($item['rows'] === [])
+                        <p class="mt-4 rounded-xl bg-surface p-3 text-sm text-muted">Mata kuliah ini belum punya CPMK. Kepala Lab menambahkannya di Data Induk.</p>
+                    @else
+                        <x-chart.score-columns class="mt-2" low-label="Rata-rata paling rendah di antara CPMK mata kuliah ini"
+                            empty="Belum ada hasil kerja yang dinilai di kelas mata kuliah ini."
+                            :items="collect($item['rows'])->map(fn ($row) => [
+                                'label' => $row['cpmk']->code,
+                                'value' => $row['average'],
+                                'display' => \App\Grading\GradeRecap::number($row['average']),
+                                'hint' => $row['cpmk']->code.' · '.$row['cpmk']->description.' · '.($row['average'] === null ? ($row['sessions'] === 0 ? 'belum dilatih' : 'belum ada nilai') : 'rata-rata '.\App\Grading\GradeRecap::number($row['average']).' dari '.$row['students'].' mahasiswa'),
+                            ])->all()" />
+                    @endif
+                    <div class="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
+                        @foreach ($item['classes'] as $class)
+                            <flux:button size="sm" variant="ghost" icon="table-cells" :href="route('lecturer.classes.show', ['practicumClass' => $class->id, 'tab' => 'nilai'])" wire:navigate>Rekap kelas {{ $class->name }}</flux:button>
+                        @endforeach
+                    </div>
+                </x-ui.card>
+            @endforeach
+        </div>
+    @endif
 </div>
