@@ -3,9 +3,7 @@
 namespace App\Grading;
 
 use App\Models\RubricCriterion;
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Common\Entity\Style\Style;
-use OpenSpout\Writer\XLSX\Writer;
+use App\Support\SheetDownload;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -78,49 +76,11 @@ final class GradeExporter
 
     public static function csv(GradeRecap $recap): StreamedResponse
     {
-        $lines = self::lines($recap);
-
-        return response()->streamDownload(function () use ($lines): void {
-            $out = fopen('php://output', 'w');
-
-            if ($out === false) {
-                return;
-            }
-
-            fwrite($out, "\xEF\xBB\xBF");
-            foreach ($lines as $line) {
-                fputcsv($out, array_map(fn ($v) => is_float($v) ? str_replace('.', ',', (string) round($v, 2)) : $v, $line), ';', '"', '');
-            }
-
-            fclose($out);
-        }, $recap->fileName('csv'), ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return SheetDownload::csv(self::lines($recap), $recap->fileName('csv'));
     }
 
     public static function xlsx(GradeRecap $recap): BinaryFileResponse
     {
-        $base = (string) tempnam(sys_get_temp_dir(), 'nil');
-        @unlink($base);
-        $path = $base.'.xlsx';
-
-        $bold = (new Style)->withFontBold(true);
-        $title = (new Style)->withFontBold(true)->withFontSize(14);
-
-        $writer = new Writer;
-        $writer->openToFile($path);
-        $writer->getCurrentSheet()->setName('Rekap nilai');
-
-        foreach (self::lines($recap) as $index => $line) {
-            $values = array_map(fn ($v) => $v ?? '', $line);
-            $style = match ($index) {
-                0 => $title,
-                10 => $bold,
-                default => null,
-            };
-            $writer->addRow($style !== null ? Row::fromValuesWithStyle($values, $style) : Row::fromValues($values));
-        }
-
-        $writer->close();
-
-        return response()->download($path, $recap->fileName('xlsx'))->deleteFileAfterSend();
+        return SheetDownload::xlsx(['Rekap nilai' => ['lines' => self::lines($recap), 'bold' => [10]]], $recap->fileName('xlsx'));
     }
 }

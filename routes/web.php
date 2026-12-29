@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\UserImportTemplateController;
 use App\Http\Controllers\BackupController;
+use App\Http\Controllers\ClassGradeController;
 use App\Http\Controllers\GradeRecapController;
 use App\Http\Controllers\InventoryDocumentController;
 use App\Http\Controllers\InventoryLabelController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\LabPhotoController;
 use App\Http\Controllers\LabPrintController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScenarioAttachmentController;
+use App\Http\Controllers\SemesterReportController;
 use App\Http\Controllers\SessionMonitorController;
 use App\Http\Controllers\SiteImageController;
 use App\Livewire\Academic\AcademicData;
@@ -89,6 +91,7 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('/', LecturerHome::class)->name('home');
         Route::livewire('kelas', ClassIndex::class)->name('classes.index');
         Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
+        Route::get('kelas/{practicumClass}/nilai/ekspor/{format}', [ClassGradeController::class, 'export'])->whereNumber('practicumClass')->whereIn('format', ['xlsx', 'csv'])->name('classes.grades.export');
         Route::livewire('sesi', SessionIndex::class)->name('sessions.index');
         Route::livewire('sesi/{session}', SessionShow::class)->name('sessions.show');
         Route::livewire('pantau', MonitorIndex::class)->name('monitor.index');
@@ -145,7 +148,9 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::get('logbook/cetak', [LabPrintController::class, 'logbook'])->name('logbook.print');
         Route::livewire('laporan', ActivityReportPage::class)->name('report');
         Route::get('laporan/cetak', [LabPrintController::class, 'report'])->name('report.print');
+        Route::get('laporan/semester/ekspor', [SemesterReportController::class, 'export'])->name('semester-report.export');
         Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
+        Route::get('kelas/{practicumClass}/nilai/ekspor/{format}', [ClassGradeController::class, 'export'])->whereNumber('practicumClass')->whereIn('format', ['xlsx', 'csv'])->name('classes.grades.export');
         Route::livewire('pengguna', UserIndex::class)->name('users.index');
         Route::livewire('pengguna/impor', UserImport::class)->name('users.import');
         Route::get('pengguna/template-impor', UserImportTemplateController::class)->name('users.template');

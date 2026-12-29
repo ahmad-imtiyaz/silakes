@@ -59,6 +59,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-lab-report', fn (User $user): bool => $user->hasAnyRole([AppRole::KepalaLab->value, AppRole::Laboran->value]));
         // Cadangan & pemulihan hanya untuk Kepala Lab sebagai admin sistem (docs/erd/16-cadangan-pemulihan.md).
         Gate::define('manage-backups', fn (User $user): bool => $user->hasRole(AppRole::KepalaLab->value));
+        // Laporan semester berisi nilai: Kepala Lab saja, laboran tidak (docs/erd/17-pembelajaran-lanjutan.md bagian D).
+        Gate::define('view-semester-report', fn (User $user): bool => $user->hasRole(AppRole::KepalaLab->value));
     }
 
     /**
