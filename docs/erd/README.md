@@ -106,6 +106,7 @@ Secara teknis: setiap tabel `sim_*` punya kolom `sim_workspace_id`, dan Laravel 
 | [15-pantau-sesi.md](15-pantau-sesi.md) | Pantau sesi langsung (progres langkah & hasil kerja per kelompok, aktivitas terakhir, tanda perlu perhatian, catatan observasi dosen, cetak daftar hadir & observasi) | 2 |
 | [16-cadangan-pemulihan.md](16-cadangan-pemulihan.md) | Cadangan & pemulihan (cadangan basis data + dokumen, uji pemulihan di ruang uji SQLite K-1–K-6, catatan uji, pemulihan ruang simulasi sesi praktik, pemulihan penuh lewat terminal, jadwal harian) | 2 |
 | [17-pembelajaran-lanjutan.md](17-pembelajaran-lanjutan.md) | Pembelajaran lanjutan (kunci jawaban disaring per unit + peran skenario, umpan balik otomatis ke mahasiswa setelah sesi ditutup, analitik nilai per CPMK + rekap kelas, laporan semester untuk Prodi/Fakultas) | 3 |
+| [18-u05c-pengembangan.md](18-u05c-pengembangan.md) | U-05C pengembangan (kode batang Code 128 + pindai, usulan pemesanan ulang dengan titik pesan ulang, evaluasi pemasok E-1–E-4 dari transaksi, pemantauan suhu dengan sensor tiruan + penyimpangan, integrasi aset: aset dari penerimaan, mutasi, penghapusan, penyusutan → lembar biaya U-05B) | 9 |
 
 ## Yang sengaja belum ada di ERD ini
 
