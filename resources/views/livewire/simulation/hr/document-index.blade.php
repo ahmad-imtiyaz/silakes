@@ -110,7 +110,12 @@
                                     <div class="text-xs text-muted"><span class="font-mono">{{ $document->employee->employee_number }}</span> · {{ $document->employee->serviceUnit?->name }}{{ $document->employee->is_active ? '' : ' · tidak aktif' }}</div>
                                 </td>
                                 <td class="px-4 py-3"><div class="font-medium text-ink">{{ $document->name }}</div><div class="text-xs text-muted">{{ $document->type->label() }}</div></td>
-                                <td class="px-4 py-3 font-mono text-xs text-ink-2">{{ $document->number }}</td>
+                                <td class="px-4 py-3 font-mono text-xs text-ink-2">
+                                    {{ $document->number }}
+                                    @if (str_starts_with((string) $document->number, 'PLT-'))
+                                        <div class="mt-0.5 font-sans"><x-ui.chip tone="teal">Dari pelatihan {{ strtok((string) $document->number, '/') }}</x-ui.chip></div>
+                                    @endif
+                                </td>
                                 <td class="whitespace-nowrap px-4 py-3 text-ink-2">{{ $document->issued_on->translatedFormat('d M Y') }}</td>
                                 <td class="whitespace-nowrap px-4 py-3 text-ink-2">{{ $document->expires_on?->translatedFormat('d M Y') ?? '–' }}</td>
                                 <td class="px-4 py-3">

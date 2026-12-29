@@ -96,6 +96,10 @@ final class SimNavigation
                 ['label' => 'Kehadiran, Cuti & Lembur', 'route' => 'sim.hr.attendance', 'icon' => 'clock', 'abilities' => [SimAbility::ViewAttendance], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Dokumen & Kompetensi', 'route' => 'sim.hr.documents', 'icon' => 'document-check', 'abilities' => [SimAbility::ViewHr], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Dasbor Ketenagaan', 'route' => 'sim.hr.dashboard', 'icon' => 'presentation-chart-bar', 'abilities' => [SimAbility::ViewHrDashboard], 'facilities' => self::HOSPITAL_ONLY],
+                // U-05A pengembangan (Tahap 3, rancangan 19): urut siklus pegawai.
+                ['label' => 'Rekrutmen', 'route' => 'sim.hr.recruitment', 'icon' => 'user-plus', 'abilities' => [SimAbility::ViewHrPlanning], 'also' => ['sim.hr.staff-request', 'sim.hr.staff-request.create'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Orientasi', 'route' => 'sim.hr.orientations', 'icon' => 'map', 'abilities' => [SimAbility::ViewHrPlanning, SimAbility::ViewSchedule], 'also' => ['sim.hr.orientation'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Pelatihan', 'route' => 'sim.hr.trainings', 'icon' => 'academic-cap', 'abilities' => [SimAbility::ViewHrPlanning, SimAbility::ViewSchedule], 'also' => ['sim.hr.training', 'sim.hr.training.create'], 'facilities' => self::HOSPITAL_ONLY],
             ],
             // U-05B: urutan menu = tabel fitur dokumen Bu Arum (Tahap 1 + lanjutan Tahap 2).
             'Keuangan (U-05B)' => [

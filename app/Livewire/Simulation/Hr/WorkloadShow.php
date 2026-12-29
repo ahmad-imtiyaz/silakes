@@ -6,10 +6,12 @@ use App\Actions\Simulation\Hr\FinalizeWorkloadAnalysis;
 use App\Actions\Simulation\Hr\SaveWorkloadAnalysis;
 use App\Enums\SimAbility;
 use App\Enums\SimRole;
+use App\Enums\StaffRequestStatus;
 use App\Enums\WorkloadActivityKind;
 use App\Exceptions\BusinessRuleException;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimServiceUnit;
+use App\Models\Simulation\SimStaffRequest;
 use App\Models\Simulation\SimWorkloadActivity;
 use App\Models\Simulation\SimWorkloadAnalysis;
 use App\Models\SimWorkspace;
@@ -277,6 +279,12 @@ class WorkloadShow extends Component
         return $this->simView('livewire.simulation.hr.workload-show', $analysis ? 'Lembar ABK '.$analysis->analysis_number : 'Susun lembar ABK', [
             'analysis' => $analysis,
             'canEdit' => $canEdit,
+            // U-05A pengembangan: lembar final yang mengusulkan penambahan tenaga menjadi dasar permintaan tenaga.
+            'staffRequest' => $analysis !== null && ! $analysis->isDraft()
+                ? SimStaffRequest::query()->where('sim_workload_analysis_id', $analysis->id)
+                    ->whereNotIn('status', [StaffRequestStatus::Rejected->value, StaffRequestStatus::Cancelled->value])->first()
+                : null,
+            'canRecruit' => $analysis !== null && ! $analysis->isDraft() && (int) $analysis->proposed_change > 0 && HrAccess::allows(SimAbility::ManageRecruitment),
             'result' => $result,
             'error' => $error,
             'skipped' => $skipped,

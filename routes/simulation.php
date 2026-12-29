@@ -4,6 +4,7 @@ use App\Http\Controllers\SimExchangeController;
 use App\Http\Controllers\SimFinanceController;
 use App\Http\Controllers\SimFinanceReportController;
 use App\Http\Controllers\SimHrController;
+use App\Http\Controllers\SimHrDevelopmentController;
 use App\Http\Controllers\SimImportController;
 use App\Http\Controllers\SimLogisticsController;
 use App\Http\Controllers\SimPrintController;
@@ -32,7 +33,13 @@ use App\Livewire\Simulation\Hr\EmployeeShow;
 use App\Livewire\Simulation\Hr\HrDashboardIndex;
 use App\Livewire\Simulation\Hr\JobDescriptionIndex;
 use App\Livewire\Simulation\Hr\JobDescriptionShow;
+use App\Livewire\Simulation\Hr\OrientationIndex;
+use App\Livewire\Simulation\Hr\OrientationShow;
+use App\Livewire\Simulation\Hr\RecruitmentIndex;
 use App\Livewire\Simulation\Hr\ScheduleIndex;
+use App\Livewire\Simulation\Hr\StaffRequestShow;
+use App\Livewire\Simulation\Hr\TrainingIndex;
+use App\Livewire\Simulation\Hr\TrainingShow;
 use App\Livewire\Simulation\Hr\WorkloadIndex;
 use App\Livewire\Simulation\Hr\WorkloadShow;
 use App\Livewire\Simulation\Imports\DataDictionary;
@@ -141,6 +148,22 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::livewire('sdm/dasbor', HrDashboardIndex::class)->name('hr.dashboard');
     Route::get('sdm/dasbor/cetak', [SimHrController::class, 'report'])->name('hr.dashboard.print');
     Route::get('sdm/dasbor/ekspor/{format}', [SimHrController::class, 'reportExport'])->name('hr.dashboard.export')->whereIn('format', ['xlsx', 'csv']);
+
+    // U-05A pengembangan (Tahap 3, docs/erd/19-u05a-pengembangan.md)
+    Route::livewire('sdm/rekrutmen', RecruitmentIndex::class)->name('hr.recruitment');
+    Route::livewire('sdm/rekrutmen/baru', StaffRequestShow::class)->name('hr.staff-request.create');
+    Route::livewire('sdm/rekrutmen/{staffRequest}', StaffRequestShow::class)->name('hr.staff-request')->whereNumber('staffRequest');
+    Route::get('sdm/rekrutmen/{staffRequest}/cetak', [SimHrDevelopmentController::class, 'staffRequest'])->name('hr.staff-request.print')->whereNumber('staffRequest');
+    Route::get('sdm/rekrutmen/{staffRequest}/hasil/cetak', [SimHrDevelopmentController::class, 'selectionResult'])->name('hr.selection.print')->whereNumber('staffRequest');
+    Route::livewire('sdm/orientasi', OrientationIndex::class)->name('hr.orientations');
+    Route::livewire('sdm/orientasi/{orientation}', OrientationShow::class)->name('hr.orientation')->whereNumber('orientation');
+    Route::get('sdm/orientasi/{orientation}/cetak', [SimHrDevelopmentController::class, 'orientation'])->name('hr.orientation.print')->whereNumber('orientation');
+    Route::livewire('sdm/pelatihan', TrainingIndex::class)->name('hr.trainings');
+    Route::get('sdm/pelatihan/cetak', [SimHrDevelopmentController::class, 'trainingNeeds'])->name('hr.training-needs.print');
+    Route::livewire('sdm/pelatihan/baru', TrainingShow::class)->name('hr.training.create');
+    Route::livewire('sdm/pelatihan/{training}', TrainingShow::class)->name('hr.training')->whereNumber('training');
+    Route::get('sdm/pelatihan/{training}/cetak', [SimHrDevelopmentController::class, 'training'])->name('hr.training.print')->whereNumber('training');
+    Route::get('sdm/pelatihan/{training}/sertifikat', [SimHrDevelopmentController::class, 'certificates'])->name('hr.training.certificates')->whereNumber('training');
 
     // U-06 Puskesmas (Tahap 2, docs/erd/14-u06-puskesmas.md); hanya di ruang Puskesmas
     Route::livewire('puskesmas/profil', ProfileIndex::class)->name('puskesmas.profile');

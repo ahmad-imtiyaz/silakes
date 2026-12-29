@@ -44,6 +44,23 @@ final class HrAccess
         return app(SimGate::class)->canView(SimAbility::ViewHrDashboard);
     }
 
+    /** Rekrutmen (Bagian SDM, Kepala Unit, Pimpinan). */
+    public static function canOpenRecruitment(): bool
+    {
+        return app(SimGate::class)->canView(SimAbility::ViewHrPlanning);
+    }
+
+    /**
+     * Orientasi dan Pelatihan: Bagian SDM, Kepala Unit, Pimpinan, dan Pegawai (membaca orientasi & pelatihan
+     * pegawai fiktif yang diperankannya; rancangan 19, *Peran dan hak akses*).
+     */
+    public static function canOpenDevelopment(): bool
+    {
+        $gate = app(SimGate::class);
+
+        return $gate->canView(SimAbility::ViewHrPlanning) || $gate->canView(SimAbility::ViewSchedule);
+    }
+
     public static function allows(SimAbility $ability): bool
     {
         return app(SimGate::class)->allows($ability);

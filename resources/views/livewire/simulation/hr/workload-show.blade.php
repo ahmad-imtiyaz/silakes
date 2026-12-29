@@ -5,6 +5,11 @@
             @if ($analysis)
                 <flux:button icon="printer" :href="route('sim.hr.workload.print', [$workspace, $analysis->id])" target="_blank">Cetak lembar perhitungan</flux:button>
             @endif
+            @if ($staffRequest)
+                <flux:button icon="user-plus" :href="route('sim.hr.staff-request', [$workspace, $staffRequest->id])" wire:navigate>Permintaan tenaga {{ $staffRequest->request_number }}</flux:button>
+            @elseif ($canRecruit)
+                <flux:button variant="primary" icon="user-plus" :href="route('sim.hr.staff-request.create', [$workspace, 'abk' => $analysis->id])" wire:navigate>Buat permintaan tenaga</flux:button>
+            @endif
             @if ($canEdit)
                 @if ($analysis)
                     <flux:button variant="ghost" icon="trash" wire:click="delete" wire:confirm="Hapus draf {{ $analysis->analysis_number }}?">Hapus draf</flux:button>
