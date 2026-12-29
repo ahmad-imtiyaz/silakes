@@ -45,6 +45,10 @@ class RecordSupplierInvoice
         return DB::transaction(function () use ($order, $data, $number, $invoiceDate, $dueDate): SimSupplierInvoice {
             $order = SimPurchaseOrder::query()->with(['lines.item', 'supplier'])->lockForUpdate()->findOrFail($order->id);
 
+            if ($order->is_history) {
+                throw new BusinessRuleException("{$order->po_number} adalah dokumen riwayat sebelum saldo awal, jadi tidak bisa ditagih lagi.");
+            }
+
             $duplicate = SimSupplierInvoice::query()
                 ->where('sim_supplier_id', $order->sim_supplier_id)
                 ->where('supplier_invoice_number', $number)

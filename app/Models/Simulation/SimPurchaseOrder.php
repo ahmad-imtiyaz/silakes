@@ -6,17 +6,24 @@ use App\Enums\PurchaseOrderStatus;
 use App\Models\Concerns\BelongsToWorkspace;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Pesanan ke pemasok (U-05C). Nomor pesanan dipakai ulang U-05B untuk pencocokan belanja.
+ *
+ * `is_history` menandai dokumen riwayat dari paket data (PO-H…) yang terjadi sebelum saldo awal
+ * kartu stok: hanya bahan evaluasi pemasok, tidak dihitung di anggaran, tidak bisa ditagih atau diterima.
  */
-#[Fillable(['sim_workspace_id', 'sim_facility_id', 'po_number', 'sim_supplier_id', 'sim_procurement_plan_id', 'sim_stock_location_id', 'status', 'ordered_at', 'created_by', 'creator_sim_role', 'closed_at', 'close_reason', 'notes'])]
+#[Fillable(['sim_workspace_id', 'sim_facility_id', 'po_number', 'sim_supplier_id', 'sim_procurement_plan_id', 'sim_stock_location_id', 'status', 'is_history', 'ordered_at', 'expected_at', 'created_by', 'creator_sim_role', 'closed_at', 'close_reason', 'notes'])]
 class SimPurchaseOrder extends Model
 {
     use BelongsToWorkspace;
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['is_history' => false];
 
     /**
      * @return array<string, string>
@@ -25,9 +32,21 @@ class SimPurchaseOrder extends Model
     {
         return [
             'status' => PurchaseOrderStatus::class,
+            'is_history' => 'boolean',
             'ordered_at' => 'datetime',
+            'expected_at' => 'date',
             'closed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Hanya pesanan yang dibuat di ruang ini (tanpa dokumen riwayat paket data).
+     *
+     * @param  Builder<SimPurchaseOrder>  $query
+     */
+    public function scopeOperational(Builder $query): void
+    {
+        $query->where('is_history', false);
     }
 
     /** Nilai pesanan (jumlah × harga). */

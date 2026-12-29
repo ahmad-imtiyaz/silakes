@@ -83,6 +83,8 @@ final class SimTables
             'sim_stock_opnames',
             'sim_stock_opname_lines',
             'sim_stock_holds',
+            // U-05C pengembangan (Tahap 3)
+            'sim_supplier_evaluations',
             // U-05B Keuangan lanjutan (Tahap 2)
             'sim_budgets',
             'sim_budget_lines',

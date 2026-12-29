@@ -81,7 +81,7 @@ class FinanceDataCopier
         $current = (int) now()->year;
         $years = [$current];
 
-        foreach (SimPurchaseOrder::query()->pluck('ordered_at') as $orderedAt) {
+        foreach (SimPurchaseOrder::query()->operational()->pluck('ordered_at') as $orderedAt) {
             $years[] = (int) $orderedAt->year;
         }
 

@@ -8,14 +8,15 @@ use App\Models\Simulation\SimSupplier;
 use App\Simulation\SimContext;
 
 /**
- * Petugas Pengadaan menambah atau mengubah data pemasok fiktif.
+ * Petugas Pengadaan menambah atau mengubah data pemasok fiktif. Waktu tunggu (hari) dipakai
+ * titik pesan ulang dan tanggal janji datang pesanan (Tahap 3).
  */
 class SaveSupplier
 {
     public function __construct(private SimContext $sim) {}
 
     /**
-     * @param  array{code: string, name: string, contact?: ?string, address?: ?string}  $data
+     * @param  array{code: string, name: string, contact?: ?string, address?: ?string, lead_time_days?: int|string|null}  $data
      */
     public function handle(array $data, ?SimSupplier $supplier = null): SimSupplier
     {
@@ -32,6 +33,12 @@ class SaveSupplier
             throw new BusinessRuleException('Kode dan nama pemasok wajib diisi.');
         }
 
+        $leadTime = (int) ($data['lead_time_days'] ?? $supplier?->lead_time_days ?? 7);
+
+        if ($leadTime < 0 || $leadTime > 180) {
+            throw new BusinessRuleException('Waktu tunggu pemasok harus antara 0 dan 180 hari.');
+        }
+
         $taken = SimSupplier::withTrashed()->where('code', $code)
             ->when($supplier, fn ($q) => $q->whereKeyNot($supplier?->id))
             ->exists();
@@ -45,6 +52,7 @@ class SaveSupplier
             'name' => $name,
             'contact' => LogisticsRules::text($data['contact'] ?? null),
             'address' => LogisticsRules::text($data['address'] ?? null),
+            'lead_time_days' => $leadTime,
         ];
 
         if ($supplier === null) {

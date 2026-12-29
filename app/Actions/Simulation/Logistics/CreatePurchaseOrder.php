@@ -11,12 +11,16 @@ use App\Models\Simulation\SimPurchaseOrder;
 use App\Models\Simulation\SimSupplier;
 use App\Simulation\Logistics\ProcurementPlanner;
 use App\Simulation\SimContext;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Petugas Pengadaan membuat pesanan ke satu pemasok dari rencana kebutuhan yang sudah disetujui
- * (dokumen Bu Arum: "Catat persetujuan, pesanan, kuantitas, harga, dan status pemenuhan").
+ * Petugas Pengadaan membuat pesanan ke satu pemasok dari rencana kebutuhan atau usulan pemesanan ulang
+ * yang sudah disetujui (dokumen Bu Arum: "Catat persetujuan, pesanan, kuantitas, harga, dan status pemenuhan").
  * Satu pesanan = satu pemasok + satu gudang tujuan; jumlahnya tidak boleh melebihi sisa rencana.
+ *
+ * Tanggal janji datang (Tahap 3, bahan ketepatan waktu evaluasi pemasok) bawaannya = hari ini + waktu tunggu pemasok.
  */
 class CreatePurchaseOrder
 {
@@ -25,8 +29,15 @@ class CreatePurchaseOrder
     /**
      * @param  array<int, array{quantity: int, unit_price: float|int|string}>  $lines  id barang => jumlah (satuan dasar) dan harga satuan
      */
-    public function handle(SimProcurementPlan $plan, SimSupplier $supplier, array $lines, ?string $notes = null): SimPurchaseOrder
+    public function handle(SimProcurementPlan $plan, SimSupplier $supplier, array $lines, ?string $notes = null, ?CarbonInterface $expectedAt = null): SimPurchaseOrder
     {
+        $today = CarbonImmutable::today();
+        $expectedAt = $expectedAt === null ? $today->addDays($supplier->lead_time_days) : CarbonImmutable::instance($expectedAt)->startOfDay();
+
+        if ($expectedAt->lt($today) || $expectedAt->gt($today->addYear())) {
+            throw new BusinessRuleException('Tanggal janji datang harus antara hari ini dan satu tahun ke depan.');
+        }
+
         $this->sim->authorize(SimAbility::ManageProcurement);
         $this->sim->assertInWorkspace($plan, $supplier);
 
@@ -34,11 +45,11 @@ class CreatePurchaseOrder
             throw new BusinessRuleException("Pemasok {$supplier->name} sudah dihapus dan tidak bisa dipesani.");
         }
 
-        return DB::transaction(function () use ($plan, $supplier, $lines, $notes): SimPurchaseOrder {
+        return DB::transaction(function () use ($plan, $supplier, $lines, $notes, $expectedAt): SimPurchaseOrder {
             $plan = SimProcurementPlan::query()->with('lines.item.warehouse')->lockForUpdate()->findOrFail($plan->id);
 
             if ($plan->status !== ProcurementPlanStatus::Approved) {
-                throw new BusinessRuleException("Pesanan dibuat dari rencana kebutuhan yang sudah disetujui. Rencana {$plan->plan_number} berstatus {$plan->status->label()}.");
+                throw new BusinessRuleException("Pesanan dibuat dari {$plan->kind->label()} yang sudah disetujui. {$plan->plan_number} berstatus {$plan->status->label()}.");
             }
 
             $lines = array_filter($lines, fn (array $line) => (int) $line['quantity'] !== 0);
@@ -83,6 +94,7 @@ class CreatePurchaseOrder
                 'sim_stock_location_id' => $warehouse->id,
                 'status' => PurchaseOrderStatus::Ordered,
                 'ordered_at' => now(),
+                'expected_at' => $expectedAt->toDateString(),
                 'created_by' => auth()->id(),
                 'creator_sim_role' => $this->sim->current->role()?->value,
                 'notes' => LogisticsRules::text($notes),

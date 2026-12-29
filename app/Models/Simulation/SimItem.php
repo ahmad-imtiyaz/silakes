@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Data barang U-05C (dokumen Bu Arum: "kode, kategori, satuan dan konversi kemasan, pemasok,
  * gudang, lokasi rak, dan batas stok minimum"). Semua jumlah disimpan dalam satuan dasar.
  */
-#[Fillable(['sim_workspace_id', 'code', 'name', 'category', 'sim_account_id', 'base_unit', 'package_unit', 'package_size', 'has_expiry', 'default_supplier_id', 'warehouse_id', 'rack', 'min_stock', 'is_active'])]
+#[Fillable(['sim_workspace_id', 'code', 'name', 'category', 'sim_account_id', 'base_unit', 'package_unit', 'package_size', 'has_expiry', 'default_supplier_id', 'warehouse_id', 'rack', 'min_stock', 'max_stock', 'is_active'])]
 class SimItem extends Model
 {
     use BelongsToWorkspace, SoftDeletes;
@@ -29,11 +29,18 @@ class SimItem extends Model
             'package_size' => 'integer',
             'has_expiry' => 'boolean',
             'min_stock' => 'integer',
+            'max_stock' => 'integer',
             'is_active' => 'boolean',
         ];
     }
 
     /** Mis. "1 box = 10 bungkus"; null bila barang tidak punya kemasan lain. */
+    /** Isi kode batang label barang (Tahap 3): kode barang. */
+    public function barcode(): string
+    {
+        return $this->code;
+    }
+
     public function conversionLabel(): ?string
     {
         return $this->package_unit !== null && $this->package_size > 1

@@ -122,7 +122,7 @@ enum SimRole: string
             self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::ViewInventoryDashboard],
             self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ViewInventoryDashboard],
             self::RequestingUnit => [SimAbility::ViewStock, SimAbility::RequestStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ProposeBudget],
-            self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance],
+            self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement, SimAbility::ManageSupplierEvaluations, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance],
             self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ApproveFinance, SimAbility::ApprovePaymentCorrection],
             // U-05A: Bagian SDM menyusun & mengoreksi, Pimpinan mengesahkan uraian jabatan, Pegawai mengajukan
             // cuti/lembur, Kepala Unit menyusun jadwal dan memutuskan cuti/lembur (keputusan user 28 Des 2026).

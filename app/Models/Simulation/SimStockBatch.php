@@ -3,6 +3,7 @@
 namespace App\Models\Simulation;
 
 use App\Models\Concerns\BelongsToWorkspace;
+use App\Simulation\Logistics\BarcodeResolver;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -43,6 +44,12 @@ class SimStockBatch extends Model
     public function daysToExpiry(?CarbonInterface $today = null): ?int
     {
         return $this->expires_on === null ? null : (int) ($today ?? now())->copy()->startOfDay()->diffInDays($this->expires_on, false);
+    }
+
+    /** Isi kode batang label bets (Tahap 3): kode barang/nomor bets. */
+    public function barcode(): string
+    {
+        return BarcodeResolver::batchCode($this->item->code, $this->batch_number);
     }
 
     /**

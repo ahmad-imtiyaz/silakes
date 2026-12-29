@@ -65,8 +65,12 @@ test('paket data menyiapkan kondisi awal bukti praktik dan data induk logistik',
             ->and(SimItem::query()->count())->toBe(12)
             ->and(SimItem::query()->where('code', 'BHP-001')->first()->warehouse->code)->toBe('GF')
             ->and(SimStockLocation::query()->where('code', 'IGD')->first()->serviceUnit->code)->toBe('IGD')
-            ->and(SimPurchaseOrder::query()->orderBy('po_number')->pluck('status', 'po_number')->map->value->all())
-            ->toBe(['PO-0001' => 'ordered', 'PO-0002' => 'ordered']);
+            ->and(SimPurchaseOrder::query()->operational()->orderBy('po_number')->pluck('status', 'po_number')->map->value->all())
+            ->toBe(['PO-0001' => 'ordered', 'PO-0002' => 'ordered'])
+            // Dokumen riwayat sebelum saldo awal (Tahap 3, bahan evaluasi pemasok): selesai/ditutup, tanpa kartu stok.
+            ->and(SimPurchaseOrder::query()->where('is_history', true)->orderBy('po_number')->pluck('status', 'po_number')->map->value->all())
+            ->toBe(['PO-H001' => 'completed', 'PO-H002' => 'completed', 'PO-H003' => 'closed', 'PO-H004' => 'completed', 'PO-H005' => 'closed',
+                'PO-H006' => 'completed', 'PO-H007' => 'completed', 'PO-H008' => 'completed', 'PO-H009' => 'completed', 'PO-H010' => 'completed']);
 
         $kasaGf = SimStockBatch::query()->whereHas('location', fn ($q) => $q->where('code', 'GF'))
             ->whereHas('item', fn ($q) => $q->where('code', 'BHP-001'))->orderBy('expires_on')->get();
@@ -164,7 +168,7 @@ test('gudang tiap kelompok terpisah, ikut diarsipkan, dan reset memulihkan saldo
     $archive = app(ArchiveAndResetWorkspace::class)->handle($workspace, $lecturer, 'Mengulang latihan logistik');
     $snapshot = json_decode(Storage::disk('local')->get($archive->snapshot_path), true);
 
-    expect(collect($snapshot['tables']['sim_goods_receipts']))->toHaveCount(1)
+    expect(collect($snapshot['tables']['sim_goods_receipts'])->reject(fn ($row) => str_starts_with($row['receipt_number'], 'PNR-H')))->toHaveCount(1)
         ->and(collect($snapshot['tables']['sim_stock_movements'])->where('type', 'receipt'))->toHaveCount(1)
         ->and(datasetBalance($workspace, 'BHP-001', 'GF'))->toBe(20)
         ->and(inWorkspace($workspace, fn () => SimPurchaseOrder::query()->where('po_number', 'PO-0001')->first()->status))->toBe(PurchaseOrderStatus::Ordered)

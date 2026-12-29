@@ -185,7 +185,7 @@ class SupplierInvoiceIndex extends Component
             'paidThisYear' => round((float) SimSupplierPayment::query()->whereYear('paid_at', (string) $year)->sum('amount'), 2),
             'year' => $year,
             'statuses' => SupplierInvoiceStatus::cases(),
-            'orders' => SimPurchaseOrder::query()->with('supplier')->orderByDesc('id')->get(),
+            'orders' => SimPurchaseOrder::query()->operational()->with('supplier')->orderByDesc('id')->get(),
             'formOrder' => $formOrder,
             'canManage' => FinanceAccess::allows(SimAbility::ManageSupplierInvoices),
             'canApprove' => FinanceAccess::allows(SimAbility::ApproveFinance),

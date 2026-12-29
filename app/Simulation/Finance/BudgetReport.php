@@ -65,6 +65,7 @@ class BudgetReport
         }
 
         $orders = SimPurchaseOrder::query()->with(['lines.item', 'location'])
+            ->operational()
             ->whereYear('ordered_at', (string) $year)
             ->get();
 
@@ -116,7 +117,7 @@ class BudgetReport
             $years[] = (int) $year;
         }
 
-        foreach (SimPurchaseOrder::query()->pluck('ordered_at') as $orderedAt) {
+        foreach (SimPurchaseOrder::query()->operational()->pluck('ordered_at') as $orderedAt) {
             $years[] = (int) $orderedAt->year;
         }
 

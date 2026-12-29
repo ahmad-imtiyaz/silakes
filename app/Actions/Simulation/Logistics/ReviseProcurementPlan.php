@@ -5,19 +5,22 @@ namespace App\Actions\Simulation\Logistics;
 use App\Enums\ProcurementPlanStatus;
 use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
+use App\Models\Simulation\SimItem;
 use App\Models\Simulation\SimProcurementPlan;
 use App\Simulation\Logistics\ProcurementPlanner;
+use App\Simulation\Logistics\ReorderPlanner;
 use App\Simulation\SimContext;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Selama masih draf, Petugas Pengadaan boleh mengubah jumlah usulan dan perkiraan harga.
- * Jumlah yang berbeda dari hasil rumus wajib diberi alasan. Hitung ulang mengambil saldo,
- * konsumsi, dan usulan unit terbaru; baris yang sudah diubah dengan alasan tetap dipertahankan.
+ * Jumlah yang berbeda dari hasil rumus wajib diberi alasan. Hitung ulang mengambil angka terbaru
+ * sesuai jenis rencana (rencana bulanan: saldo, konsumsi, usulan unit; pemesanan ulang: titik pesan
+ * ulang); baris yang sudah diubah dengan alasan tetap dipertahankan.
  */
 class ReviseProcurementPlan
 {
-    public function __construct(private SimContext $sim, private ProcurementPlanner $planner) {}
+    public function __construct(private SimContext $sim, private ProcurementPlanner $planner, private ReorderPlanner $reorder) {}
 
     /**
      * @param  array<int, array{proposed_quantity: int, adjust_reason?: ?string, unit_price?: float|int|string|null}>  $lines  id baris => isian
@@ -87,7 +90,9 @@ class ReviseProcurementPlan
             $consumptionMonth = ProcurementPlanner::consumptionMonth();
 
             foreach ($plan->lines as $line) {
-                $figures = $this->planner->figures($line->item, $plan->period, $consumptionMonth);
+                $figures = $plan->isReorder()
+                    ? $this->reorderFigures($line->item, $plan, $line->max_stock)
+                    : $this->planner->figures($line->item, $plan->period, $consumptionMonth);
                 $keep = $line->adjust_reason !== null && $line->proposed_quantity !== $figures['calculated_quantity'];
 
                 $line->update([
@@ -125,6 +130,22 @@ class ReviseProcurementPlan
 
             return $plan;
         });
+    }
+
+    /**
+     * Angka pemesanan ulang terbaru. Bila stok maksimum barang dikosongkan setelah usulan disusun,
+     * stok maksimum lama di baris tetap dipakai.
+     *
+     * @return array<string, int>
+     */
+    private function reorderFigures(SimItem $item, SimProcurementPlan $plan, ?int $previousMax): array
+    {
+        if ($item->max_stock === null && $previousMax !== null) {
+            $item->max_stock = $previousMax;
+        }
+
+        return $this->reorder->figures($item, $plan)?->lineValues()
+            ?? throw new BusinessRuleException("{$item->name}: stok maksimum belum diisi, jadi titik pesan ulang tidak bisa dihitung.");
     }
 
     private function guard(SimProcurementPlan $plan): void

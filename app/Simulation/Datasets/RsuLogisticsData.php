@@ -32,24 +32,24 @@ final class RsuLogisticsData
                 ['code' => 'KRT', 'name' => 'Area Karantina', 'type' => 'quarantine'],
             ],
             'suppliers' => [
-                ['code' => 'SUP-01', 'name' => 'PT Medika Sejahtera Fiktif', 'contact' => '(000) 111-0001 (fiktif)', 'address' => 'Jl. Contoh Farmasi No. 10, Kota Fiktif'],
-                ['code' => 'SUP-02', 'name' => 'CV Alkes Nusantara Fiktif', 'contact' => '(000) 111-0002 (fiktif)', 'address' => 'Jl. Contoh Alkes No. 22, Kota Fiktif'],
-                ['code' => 'SUP-03', 'name' => 'Toko Alat Tulis Simulasi', 'contact' => '(000) 111-0003 (fiktif)', 'address' => 'Jl. Contoh Niaga No. 5, Kota Fiktif'],
+                ['code' => 'SUP-01', 'name' => 'PT Medika Sejahtera Fiktif', 'contact' => '(000) 111-0001 (fiktif)', 'address' => 'Jl. Contoh Farmasi No. 10, Kota Fiktif', 'lead_time_days' => 5],
+                ['code' => 'SUP-02', 'name' => 'CV Alkes Nusantara Fiktif', 'contact' => '(000) 111-0002 (fiktif)', 'address' => 'Jl. Contoh Alkes No. 22, Kota Fiktif', 'lead_time_days' => 7],
+                ['code' => 'SUP-03', 'name' => 'Toko Alat Tulis Simulasi', 'contact' => '(000) 111-0003 (fiktif)', 'address' => 'Jl. Contoh Niaga No. 5, Kota Fiktif', 'lead_time_days' => 3],
             ],
             // price = harga satuan dasar (Rp) untuk pesanan dan nilai saldo awal.
             'items' => [
-                ['code' => 'FRM-001', 'name' => 'Parasetamol 500 mg tablet', 'category' => 'pharmacy', 'base_unit' => 'tablet', 'package_unit' => 'strip', 'package_size' => 10, 'has_expiry' => true, 'supplier' => 'SUP-01', 'warehouse' => 'GF', 'rack' => 'A-1', 'min_stock' => 300, 'price' => 250],
-                ['code' => 'FRM-002', 'name' => 'Cairan infus NaCl 0,9% 500 ml', 'category' => 'pharmacy', 'base_unit' => 'botol', 'package_unit' => 'dus', 'package_size' => 20, 'has_expiry' => true, 'supplier' => 'SUP-01', 'warehouse' => 'GF', 'rack' => 'A-2', 'min_stock' => 40, 'price' => 12000],
-                ['code' => 'FRM-003', 'name' => 'Oralit sachet', 'category' => 'pharmacy', 'base_unit' => 'sachet', 'package_unit' => 'box', 'package_size' => 10, 'has_expiry' => true, 'supplier' => 'SUP-01', 'warehouse' => 'GF', 'rack' => 'A-3', 'min_stock' => 50, 'price' => 1500],
-                ['code' => 'BHP-001', 'name' => 'Kasa steril 16×16 cm', 'category' => 'bmhp', 'base_unit' => 'bungkus', 'package_unit' => 'box', 'package_size' => 10, 'has_expiry' => true, 'supplier' => 'SUP-02', 'warehouse' => 'GF', 'rack' => 'B-1', 'min_stock' => 15, 'price' => 7500],
-                ['code' => 'BHP-002', 'name' => 'Spuit 3 ml', 'category' => 'bmhp', 'base_unit' => 'pcs', 'package_unit' => 'box', 'package_size' => 100, 'has_expiry' => true, 'supplier' => 'SUP-02', 'warehouse' => 'GF', 'rack' => 'B-2', 'min_stock' => 50, 'price' => 1800],
-                ['code' => 'BHP-003', 'name' => 'Sarung tangan pemeriksaan', 'category' => 'bmhp', 'base_unit' => 'pcs', 'package_unit' => 'box', 'package_size' => 100, 'has_expiry' => true, 'supplier' => 'SUP-02', 'warehouse' => 'GF', 'rack' => 'B-3', 'min_stock' => 100, 'price' => 900],
-                ['code' => 'BHP-004', 'name' => 'Masker medis', 'category' => 'bmhp', 'base_unit' => 'pcs', 'package_unit' => 'box', 'package_size' => 50, 'has_expiry' => true, 'supplier' => 'SUP-02', 'warehouse' => 'GF', 'rack' => 'B-4', 'min_stock' => 100, 'price' => 700],
-                ['code' => 'BHP-005', 'name' => 'Kapas alkohol', 'category' => 'bmhp', 'base_unit' => 'lembar', 'package_unit' => 'box', 'package_size' => 100, 'has_expiry' => true, 'supplier' => 'SUP-02', 'warehouse' => 'GF', 'rack' => 'B-5', 'min_stock' => 100, 'price' => 300],
-                ['code' => 'UMM-001', 'name' => 'Kertas HVS A4 70 gram', 'category' => 'general', 'base_unit' => 'rim', 'package_unit' => 'dus', 'package_size' => 5, 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-1', 'min_stock' => 10, 'price' => 55000],
-                ['code' => 'UMM-002', 'name' => 'Map berkas rekam medis', 'category' => 'general', 'base_unit' => 'lembar', 'package_unit' => 'pak', 'package_size' => 50, 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-2', 'min_stock' => 100, 'price' => 2500],
-                ['code' => 'UMM-003', 'name' => 'Tinta printer hitam', 'category' => 'general', 'base_unit' => 'botol', 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-3', 'min_stock' => 4, 'price' => 85000],
-                ['code' => 'UMM-004', 'name' => 'Sabun cuci tangan cair 500 ml', 'category' => 'general', 'base_unit' => 'botol', 'package_unit' => 'dus', 'package_size' => 12, 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-4', 'min_stock' => 12, 'price' => 25000],
+                ['code' => 'FRM-001', 'name' => 'Parasetamol 500 mg tablet', 'category' => 'pharmacy', 'base_unit' => 'tablet', 'package_unit' => 'strip', 'package_size' => 10, 'has_expiry' => true, 'supplier' => 'SUP-01', 'warehouse' => 'GF', 'rack' => 'A-1', 'min_stock' => 300, 'max_stock' => 1000, 'price' => 250],
+                ['code' => 'FRM-002', 'name' => 'Cairan infus NaCl 0,9% 500 ml', 'category' => 'pharmacy', 'base_unit' => 'botol', 'package_unit' => 'dus', 'package_size' => 20, 'has_expiry' => true, 'supplier' => 'SUP-01', 'warehouse' => 'GF', 'rack' => 'A-2', 'min_stock' => 40, 'max_stock' => 100, 'price' => 12000],
+                ['code' => 'FRM-003', 'name' => 'Oralit sachet', 'category' => 'pharmacy', 'base_unit' => 'sachet', 'package_unit' => 'box', 'package_size' => 10, 'has_expiry' => true, 'supplier' => 'SUP-01', 'warehouse' => 'GF', 'rack' => 'A-3', 'min_stock' => 50, 'max_stock' => 150, 'price' => 1500],
+                ['code' => 'BHP-001', 'name' => 'Kasa steril 16×16 cm', 'category' => 'bmhp', 'base_unit' => 'bungkus', 'package_unit' => 'box', 'package_size' => 10, 'has_expiry' => true, 'supplier' => 'SUP-02', 'warehouse' => 'GF', 'rack' => 'B-1', 'min_stock' => 15, 'max_stock' => 150, 'price' => 7500],
+                ['code' => 'BHP-002', 'name' => 'Spuit 3 ml', 'category' => 'bmhp', 'base_unit' => 'pcs', 'package_unit' => 'box', 'package_size' => 100, 'has_expiry' => true, 'supplier' => 'SUP-02', 'warehouse' => 'GF', 'rack' => 'B-2', 'min_stock' => 50, 'max_stock' => 300, 'price' => 1800],
+                ['code' => 'BHP-003', 'name' => 'Sarung tangan pemeriksaan', 'category' => 'bmhp', 'base_unit' => 'pcs', 'package_unit' => 'box', 'package_size' => 100, 'has_expiry' => true, 'supplier' => 'SUP-02', 'warehouse' => 'GF', 'rack' => 'B-3', 'min_stock' => 100, 'max_stock' => 400, 'price' => 900],
+                ['code' => 'BHP-004', 'name' => 'Masker medis', 'category' => 'bmhp', 'base_unit' => 'pcs', 'package_unit' => 'box', 'package_size' => 50, 'has_expiry' => true, 'supplier' => 'SUP-02', 'warehouse' => 'GF', 'rack' => 'B-4', 'min_stock' => 100, 'max_stock' => 400, 'price' => 700],
+                ['code' => 'BHP-005', 'name' => 'Kapas alkohol', 'category' => 'bmhp', 'base_unit' => 'lembar', 'package_unit' => 'box', 'package_size' => 100, 'has_expiry' => true, 'supplier' => 'SUP-02', 'warehouse' => 'GF', 'rack' => 'B-5', 'min_stock' => 100, 'max_stock' => 600, 'price' => 300],
+                ['code' => 'UMM-001', 'name' => 'Kertas HVS A4 70 gram', 'category' => 'general', 'base_unit' => 'rim', 'package_unit' => 'dus', 'package_size' => 5, 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-1', 'min_stock' => 10, 'max_stock' => 30, 'price' => 55000],
+                ['code' => 'UMM-002', 'name' => 'Map berkas rekam medis', 'category' => 'general', 'base_unit' => 'lembar', 'package_unit' => 'pak', 'package_size' => 50, 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-2', 'min_stock' => 100, 'max_stock' => 500, 'price' => 2500],
+                ['code' => 'UMM-003', 'name' => 'Tinta printer hitam', 'category' => 'general', 'base_unit' => 'botol', 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-3', 'min_stock' => 4, 'max_stock' => 12, 'price' => 85000],
+                ['code' => 'UMM-004', 'name' => 'Sabun cuci tangan cair 500 ml', 'category' => 'general', 'base_unit' => 'botol', 'package_unit' => 'dus', 'package_size' => 12, 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-4', 'min_stock' => 12, 'max_stock' => 48, 'price' => 25000],
             ],
             // Identitas bets (kedaluwarsa, tanggal masuk) ditulis sekali di baris pertama nomor bets itu.
             'stock_batches' => [
@@ -110,6 +110,48 @@ final class RsuLogisticsData
                 ['days_ago' => 4, 'type' => 'usage', 'location' => 'IGD', 'item' => 'FRM-002', 'batch' => 'INF-2702', 'quantity' => 2, 'purpose' => 'Pemakaian harian IGD (simulasi)'],
                 ['days_ago' => 3, 'type' => 'usage', 'location' => 'IGD', 'item' => 'BHP-003', 'batch' => 'SRT-2603R', 'quantity' => 10, 'purpose' => 'Pemakaian harian IGD (simulasi)'],
             ],
+            // Riwayat pesanan & penerimaan SEBELUM saldo awal kartu stok (Tahap 3, rancangan 18): dokumen
+            // riwayat PO-H…/PNR-H… sebagai bahan evaluasi pemasok. Tidak menambah kartu stok (sudah tercakup
+            // di saldo awal), tidak masuk anggaran. Tanggal penerimaan = tanggal masuk bets di atas.
+            'purchase_order_history' => [
+                // CV Alkes Nusantara Fiktif (waktu tunggu 7 hari): satu terlambat, satu ada yang ditolak, satu kurang kirim.
+                ['number' => 'PO-H001', 'supplier' => 'SUP-02', 'location' => 'GF', 'ordered_days_ago' => 85, 'expected_days_ago' => 78, 'lines' => [['item' => 'BHP-001', 'quantity' => 50]],
+                    'receipts' => [['number' => 'PNR-H001', 'days_ago' => 75, 'delivery_note' => 'SJ-ANF-0291 (fiktif)', 'lines' => [['item' => 'BHP-001', 'delivered' => 50, 'accepted' => 50, 'batch' => 'KSA-2611A']]]]],
+                ['number' => 'PO-H002', 'supplier' => 'SUP-02', 'location' => 'GF', 'ordered_days_ago' => 77, 'expected_days_ago' => 70, 'lines' => [['item' => 'BHP-003', 'quantity' => 100]],
+                    'receipts' => [['number' => 'PNR-H002', 'days_ago' => 70, 'delivery_note' => 'SJ-ANF-0304 (fiktif)', 'lines' => [['item' => 'BHP-003', 'delivered' => 100, 'accepted' => 100, 'batch' => 'SRT-2603R']]]]],
+                ['number' => 'PO-H003', 'supplier' => 'SUP-02', 'location' => 'GF', 'ordered_days_ago' => 67, 'expected_days_ago' => 60, 'close_reason' => 'Pengganti 19 pcs yang ditolak tidak dikirim ulang oleh pemasok.', 'lines' => [['item' => 'BHP-002', 'quantity' => 150]],
+                    'receipts' => [['number' => 'PNR-H003', 'days_ago' => 60, 'delivery_note' => 'SJ-ANF-0322 (fiktif)', 'lines' => [['item' => 'BHP-002', 'delivered' => 150, 'accepted' => 131, 'condition_note' => 'Kemasan sobek', 'batch' => 'SPT-2706']]]]],
+                ['number' => 'PO-H004', 'supplier' => 'SUP-02', 'location' => 'GF', 'ordered_days_ago' => 57, 'expected_days_ago' => 50, 'lines' => [['item' => 'BHP-004', 'quantity' => 200], ['item' => 'BHP-005', 'quantity' => 250], ['item' => 'BHP-001', 'quantity' => 50]],
+                    'receipts' => [['number' => 'PNR-H004', 'days_ago' => 50, 'delivery_note' => 'SJ-ANF-0340 (fiktif)', 'lines' => [
+                        ['item' => 'BHP-004', 'delivered' => 200, 'accepted' => 200, 'batch' => 'MSK-2705'],
+                        ['item' => 'BHP-005', 'delivered' => 250, 'accepted' => 250, 'batch' => 'KPS-2706'],
+                        ['item' => 'BHP-001', 'delivered' => 50, 'accepted' => 50, 'batch' => 'KSA-2702B'],
+                    ]]]],
+                ['number' => 'PO-H005', 'supplier' => 'SUP-02', 'location' => 'GF', 'ordered_days_ago' => 52, 'expected_days_ago' => 45, 'close_reason' => 'Pemasok kehabisan stok; sisa 50 pcs tidak dikirim.', 'lines' => [['item' => 'BHP-003', 'quantity' => 200]],
+                    'receipts' => [['number' => 'PNR-H005', 'days_ago' => 45, 'delivery_note' => 'SJ-ANF-0352 (fiktif)', 'lines' => [['item' => 'BHP-003', 'delivered' => 150, 'accepted' => 150, 'batch' => 'SRT-2609']]]]],
+                // PT Medika Sejahtera Fiktif (waktu tunggu 5 hari): semua tepat waktu, lengkap, lolos.
+                ['number' => 'PO-H006', 'supplier' => 'SUP-01', 'location' => 'GF', 'ordered_days_ago' => 65, 'expected_days_ago' => 60, 'lines' => [['item' => 'FRM-001', 'quantity' => 500]],
+                    'receipts' => [['number' => 'PNR-H006', 'days_ago' => 60, 'delivery_note' => 'SJ-MSF-1120 (fiktif)', 'lines' => [['item' => 'FRM-001', 'delivered' => 500, 'accepted' => 500, 'batch' => 'PCT-2609']]]]],
+                ['number' => 'PO-H007', 'supplier' => 'SUP-01', 'location' => 'GF', 'ordered_days_ago' => 60, 'expected_days_ago' => 55, 'lines' => [['item' => 'FRM-003', 'quantity' => 100]],
+                    'receipts' => [['number' => 'PNR-H007', 'days_ago' => 55, 'delivery_note' => 'SJ-MSF-1131 (fiktif)', 'lines' => [['item' => 'FRM-003', 'delivered' => 100, 'accepted' => 100, 'batch' => 'ORL-2705']]]]],
+                ['number' => 'PO-H008', 'supplier' => 'SUP-01', 'location' => 'GF', 'ordered_days_ago' => 55, 'expected_days_ago' => 50, 'lines' => [['item' => 'FRM-002', 'quantity' => 40]],
+                    'receipts' => [['number' => 'PNR-H008', 'days_ago' => 50, 'delivery_note' => 'SJ-MSF-1139 (fiktif)', 'lines' => [['item' => 'FRM-002', 'delivered' => 40, 'accepted' => 40, 'batch' => 'INF-2702']]]]],
+                // Toko Alat Tulis Simulasi (waktu tunggu 3 hari): satu terlambat 2 hari.
+                ['number' => 'PO-H009', 'supplier' => 'SUP-03', 'location' => 'GU', 'ordered_days_ago' => 65, 'expected_days_ago' => 62, 'lines' => [['item' => 'UMM-002', 'quantity' => 300], ['item' => 'UMM-003', 'quantity' => 6], ['item' => 'UMM-004', 'quantity' => 24]],
+                    'receipts' => [['number' => 'PNR-H009', 'days_ago' => 60, 'delivery_note' => 'NOTA-TATS-0781 (fiktif)', 'lines' => [
+                        ['item' => 'UMM-002', 'delivered' => 300, 'accepted' => 300, 'batch' => 'AWAL-1'],
+                        ['item' => 'UMM-003', 'delivered' => 6, 'accepted' => 6, 'batch' => 'AWAL-1'],
+                        ['item' => 'UMM-004', 'delivered' => 24, 'accepted' => 24, 'batch' => 'AWAL-1'],
+                    ]]]],
+                ['number' => 'PO-H010', 'supplier' => 'SUP-03', 'location' => 'GU', 'ordered_days_ago' => 48, 'expected_days_ago' => 45, 'lines' => [['item' => 'UMM-001', 'quantity' => 8]],
+                    'receipts' => [['number' => 'PNR-H010', 'days_ago' => 45, 'delivery_note' => 'NOTA-TATS-0802 (fiktif)', 'lines' => [['item' => 'UMM-001', 'delivered' => 8, 'accepted' => 8, 'batch' => 'AWAL-2']]]]],
+            ],
+            // Aturan evaluasi pemasok (tafsiran rancangan 18; bisa diganti dosen).
+            'supplier_evaluation' => [
+                'weights' => ['E-1' => 30, 'E-2' => 25, 'E-3' => 30, 'E-4' => 15],
+                'thresholds' => ['good' => 85, 'fair' => 70],
+                'period_days' => 90,
+            ],
             'purchase_orders' => [
                 ['supplier' => 'SUP-02', 'location' => 'GF', 'days_ago' => 3, 'notes' => 'Pesanan rutin BMHP (simulasi)', 'lines' => [
                     ['item' => 'BHP-001', 'quantity' => 100],
@@ -164,6 +206,17 @@ final class RsuLogisticsData
             'balances_after_practice' => ['GF' => 90, 'IGD' => 35],
             'held_batches' => ['BHP-002:SPT-2512X', 'BHP-003:SRT-2603R'],
             'below_minimum' => ['FRM-002'],
+            // Tahap 3 (rancangan 18, angka buatan sendiri).
+            // Titik pesan ulang cairan infus: 40 + ⌈6 × 5 ÷ 30⌉ = 41; stok layak 21 ≤ 41 → usulan 100 − 21 = 79.
+            'reorder' => ['item' => 'FRM-002', 'usage_30_days' => 6, 'lead_time_days' => 5, 'reorder_point' => 41, 'stock_on_hand' => 21, 'quantity' => 79],
+            // Evaluasi CV Alkes 90 hari dari riwayat: waktu 4/5, jumlah 950/1000, mutu 931/950.
+            // Tanpa tagihan: (30×80 + 25×95 + 30×98) ÷ 85 = 90,76 (Baik). Dengan tagihan ANF/INV/0417 (harga 1 dari 2 baris sesuai): 84,65 (Cukup).
+            'supplier_evaluation' => [
+                'supplier' => 'SUP-02', 'period_days' => 90,
+                'criteria' => ['E-1' => 80.0, 'E-2' => 95.0, 'E-3' => 98.0],
+                'score' => 90.76, 'rating' => 'good',
+                'invoice' => 'ANF/INV/0417', 'price_percent' => 50.0, 'score_with_invoice' => 84.65, 'rating_with_invoice' => 'fair',
+            ],
         ];
     }
 }

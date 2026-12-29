@@ -11,10 +11,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * Pemasok fiktif (U-05C).
  */
-#[Fillable(['sim_workspace_id', 'code', 'name', 'contact', 'address'])]
+#[Fillable(['sim_workspace_id', 'code', 'name', 'contact', 'address', 'lead_time_days'])]
 class SimSupplier extends Model
 {
     use BelongsToWorkspace, SoftDeletes;
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['lead_time_days' => 7];
 
     /**
      * @return HasMany<SimItem, $this>
@@ -22,6 +25,22 @@ class SimSupplier extends Model
     public function items(): HasMany
     {
         return $this->hasMany(SimItem::class, 'default_supplier_id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['lead_time_days' => 'integer'];
+    }
+
+    /**
+     * @return HasMany<SimSupplierEvaluation, $this>
+     */
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(SimSupplierEvaluation::class);
     }
 
     /**

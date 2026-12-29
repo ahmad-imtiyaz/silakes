@@ -2,6 +2,7 @@
 
 namespace App\Actions\Simulation\Logistics;
 
+use App\Enums\ProcurementPlanKind;
 use App\Enums\ProcurementPlanStatus;
 use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
@@ -34,6 +35,7 @@ class PrepareProcurementPlan
 
         return DB::transaction(function () use ($period, $notes): SimProcurementPlan {
             $existing = SimProcurementPlan::query()
+                ->where('kind', ProcurementPlanKind::Monthly->value)
                 ->whereDate('period', $period->toDateString())
                 ->where('status', '!=', ProcurementPlanStatus::Rejected->value)
                 ->lockForUpdate()
@@ -52,7 +54,8 @@ class PrepareProcurementPlan
             $consumptionMonth = ProcurementPlanner::consumptionMonth();
             $plan = SimProcurementPlan::query()->create([
                 'sim_facility_id' => SimStockLocation::query()->orderBy('id')->value('sim_facility_id'),
-                'plan_number' => $this->sim->numbers->logisticsNumber($this->sim->workspace(), 'RKB'),
+                'plan_number' => $this->sim->numbers->logisticsNumber($this->sim->workspace(), ProcurementPlanKind::Monthly->prefix()),
+                'kind' => ProcurementPlanKind::Monthly,
                 'period' => $period->toDateString(),
                 'consumption_month' => $consumptionMonth->toDateString(),
                 'status' => ProcurementPlanStatus::Draft,

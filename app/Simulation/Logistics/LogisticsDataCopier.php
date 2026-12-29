@@ -5,6 +5,7 @@ namespace App\Simulation\Logistics;
 use App\Enums\PurchaseOrderStatus;
 use App\Enums\StockMovementType;
 use App\Enums\StockTransferStatus;
+use App\Models\Simulation\SimGoodsReceipt;
 use App\Models\Simulation\SimItem;
 use App\Models\Simulation\SimPurchaseOrder;
 use App\Models\Simulation\SimStockBatch;
@@ -42,7 +43,7 @@ class LogisticsDataCopier
     {
         $suppliers = [];
         foreach ($this->rows($payload, 'suppliers') as $row) {
-            $suppliers[$row['code']] = SimSupplier::query()->create(Arr::only($row, ['code', 'name', 'contact', 'address']))->id;
+            $suppliers[$row['code']] = SimSupplier::query()->create(Arr::only($row, ['code', 'name', 'contact', 'address', 'lead_time_days']))->id;
         }
 
         /** @var array<string, SimStockLocation> $locations */
@@ -64,7 +65,7 @@ class LogisticsDataCopier
         $prices = [];
         foreach ($this->rows($payload, 'items') as $row) {
             $items[$row['code']] = SimItem::query()->create([
-                ...Arr::only($row, ['code', 'name', 'category', 'base_unit', 'package_unit', 'has_expiry', 'rack', 'min_stock']),
+                ...Arr::only($row, ['code', 'name', 'category', 'base_unit', 'package_unit', 'has_expiry', 'rack', 'min_stock', 'max_stock']),
                 'package_size' => $row['package_size'] ?? 1,
                 'default_supplier_id' => isset($row['supplier']) ? $suppliers[$row['supplier']] : null,
                 'warehouse_id' => $locations[$row['warehouse']]->id,
@@ -81,14 +82,20 @@ class LogisticsDataCopier
         $this->replayHistory($workspace, $history, $items, $locations, $facilityId, $today);
         $this->assertBalances($this->rows($payload, 'stock_batches'), $items, $locations);
 
+        $this->writeOrderHistory($this->rows($payload, 'purchase_order_history'), $suppliers, $items, $locations, $prices, $identities, $facilityId, $today);
+
+        $leadTimes = SimSupplier::query()->pluck('lead_time_days', 'id');
+
         foreach ($this->rows($payload, 'purchase_orders') as $row) {
+            $orderedAt = $today->subDays((int) $row['days_ago'])->setTime(10, 0);
             $order = SimPurchaseOrder::query()->create([
                 'sim_facility_id' => $facilityId,
                 'po_number' => $this->numbers->logisticsNumber($workspace, 'PO'),
                 'sim_supplier_id' => $suppliers[$row['supplier']],
                 'sim_stock_location_id' => $locations[$row['location']]->id,
                 'status' => PurchaseOrderStatus::Ordered,
-                'ordered_at' => $today->subDays((int) $row['days_ago'])->setTime(10, 0),
+                'ordered_at' => $orderedAt,
+                'expected_at' => $orderedAt->addDays((int) ($leadTimes[$suppliers[$row['supplier']]] ?? 0))->toDateString(),
                 'notes' => $row['notes'] ?? null,
             ]);
 
@@ -98,6 +105,84 @@ class LogisticsDataCopier
                     'quantity' => $line['quantity'],
                     'unit_price' => $line['unit_price'] ?? $prices[$line['item']],
                 ]);
+            }
+        }
+    }
+
+    /**
+     * Dokumen riwayat pesanan & penerimaan sebelum saldo awal (PO-H…, PNR-H…; Tahap 3). Nomor ditulis apa adanya
+     * (tidak memakai penomoran ruang), tanpa baris kartu stok, dan ditandai `is_history`.
+     *
+     * @param  list<array<string, mixed>>  $orders
+     * @param  array<string, int>  $suppliers
+     * @param  array<string, SimItem>  $items
+     * @param  array<string, SimStockLocation>  $locations
+     * @param  array<string, float>  $prices
+     * @param  array<string, BatchData>  $identities
+     */
+    private function writeOrderHistory(array $orders, array $suppliers, array $items, array $locations, array $prices, array $identities, ?int $facilityId, CarbonImmutable $today): void
+    {
+        foreach ($orders as $row) {
+            $accepted = [];
+            $lastReceipt = null; // hari lalu penerimaan terakhir (angka terkecil)
+            foreach ($row['receipts'] as $receipt) {
+                $lastReceipt = min($lastReceipt ?? PHP_INT_MAX, (int) $receipt['days_ago']);
+                foreach ($receipt['lines'] as $line) {
+                    $accepted[$line['item']] = ($accepted[$line['item']] ?? 0) + (int) $line['accepted'];
+                }
+            }
+
+            $closed = isset($row['close_reason']);
+            $order = SimPurchaseOrder::query()->create([
+                'sim_facility_id' => $facilityId,
+                'po_number' => $row['number'],
+                'sim_supplier_id' => $suppliers[$row['supplier']],
+                'sim_stock_location_id' => $locations[$row['location']]->id,
+                'status' => $closed ? PurchaseOrderStatus::Closed : PurchaseOrderStatus::Completed,
+                'is_history' => true,
+                'ordered_at' => $today->subDays((int) $row['ordered_days_ago'])->setTime(10, 0),
+                'expected_at' => $today->subDays((int) $row['expected_days_ago'])->toDateString(),
+                'closed_at' => $closed && $lastReceipt !== null ? $today->subDays($lastReceipt)->setTime(15, 0) : null,
+                'close_reason' => $row['close_reason'] ?? null,
+                'notes' => $row['notes'] ?? 'Dokumen riwayat sebelum saldo awal (paket data)',
+            ]);
+
+            $orderLines = [];
+            foreach ($row['lines'] as $line) {
+                $orderLines[$line['item']] = $order->lines()->create([
+                    'sim_item_id' => $items[$line['item']]->id,
+                    'quantity' => $line['quantity'],
+                    'unit_price' => $line['unit_price'] ?? $prices[$line['item']],
+                    'received_quantity' => $accepted[$line['item']] ?? 0,
+                ]);
+            }
+
+            foreach ($row['receipts'] as $receipt) {
+                $goodsReceipt = SimGoodsReceipt::query()->create([
+                    'sim_facility_id' => $facilityId,
+                    'receipt_number' => $receipt['number'],
+                    'sim_purchase_order_id' => $order->id,
+                    'sim_stock_location_id' => $order->sim_stock_location_id,
+                    'delivery_note' => $receipt['delivery_note'] ?? null,
+                    'received_at' => $today->subDays((int) $receipt['days_ago'])->setTime(10, 0),
+                    'notes' => 'Riwayat paket data',
+                ]);
+
+                foreach ($receipt['lines'] as $line) {
+                    $orderLine = $orderLines[$line['item']];
+                    $identity = $identities[$line['item'].'|'.($line['batch'] ?? '')] ?? null;
+                    $goodsReceipt->lines()->create([
+                        'sim_purchase_order_line_id' => $orderLine->id,
+                        'sim_item_id' => $orderLine->sim_item_id,
+                        'delivered_quantity' => $line['delivered'],
+                        'accepted_quantity' => $line['accepted'],
+                        'rejected_quantity' => (int) $line['delivered'] - (int) $line['accepted'],
+                        'condition_note' => $line['condition_note'] ?? null,
+                        'batch_number' => $line['batch'] ?? null,
+                        'expires_on' => $identity?->expiresOn?->toDateString(),
+                        'unit_cost' => $orderLine->unit_price,
+                    ]);
+                }
             }
         }
     }
