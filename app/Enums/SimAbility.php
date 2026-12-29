@@ -81,6 +81,13 @@ enum SimAbility: string
     case ApproveLeave = 'approve_leave';
     case ViewHrDashboard = 'view_hr_dashboard';
 
+    // U-05A pengembangan (docs/erd/19-u05a-pengembangan.md)
+    case ManageRecruitment = 'manage_recruitment';
+    case InterviewApplicants = 'interview_applicants';
+    case ManageOrientation = 'manage_orientation';
+    case ManageTraining = 'manage_training';
+    case ApproveHrDecisions = 'approve_hr_decisions';
+
     // U-06 Puskesmas (docs/erd/14-u06-puskesmas.md)
     case ViewPuskesmas = 'view_puskesmas';
     case ManagePuskesmasProfile = 'manage_puskesmas_profile';
@@ -150,6 +157,11 @@ enum SimAbility: string
             self::RequestLeave => 'mengajukan cuti dan lembur atas nama pegawai fiktif',
             self::ApproveLeave => 'menyetujui atau menolak cuti dan lembur',
             self::ViewHrDashboard => 'melihat dasbor ketenagaan dan laporan SDM per periode',
+            self::ManageRecruitment => 'menyusun permintaan tenaga, menyeleksi administrasi pelamar, dan mengajukan hasil seleksi',
+            self::InterviewApplicants => 'mengisi nilai wawancara pelamar',
+            self::ManageOrientation => 'mengelola orientasi pegawai baru (kegiatan umum oleh Bagian SDM; pendamping, kegiatan unit, dan evaluasi oleh Kepala Unit)',
+            self::ManageTraining => 'menyusun kegiatan pelatihan dan mencatat hasilnya',
+            self::ApproveHrDecisions => 'menyetujui permintaan tenaga, hasil seleksi, dan kegiatan pelatihan',
             self::ViewPuskesmas => 'melihat profil wilayah, register sasaran, program, rencana, kegiatan, dan laporan Puskesmas',
             self::ManagePuskesmasProfile => 'mengubah profil Puskesmas, wilayah, jejaring, dan tabel sasaran serta merapikan register sasaran',
             self::RegisterTargets => 'menambah dan mengubah data sasaran program (pendataan)',
@@ -175,7 +187,8 @@ enum SimAbility: string
             self::RequestBillAdjustment, self::ManageCostSheets, self::ViewReconciliation, self::ManageReconciliation => 'Keuangan (U-05B)',
             self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard, self::ManageSupplierEvaluations, self::MonitorTemperature, self::ManageAssets, self::PostDepreciation => 'Logistik (U-05C)',
             self::ViewHr, self::ViewHrPlanning, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload,
-            self::ViewSchedule, self::ManageSchedule, self::ViewAttendance, self::ManageAttendance, self::RequestLeave, self::ApproveLeave, self::ViewHrDashboard => 'SDM (U-05A)',
+            self::ViewSchedule, self::ManageSchedule, self::ViewAttendance, self::ManageAttendance, self::RequestLeave, self::ApproveLeave, self::ViewHrDashboard,
+            self::ManageRecruitment, self::InterviewApplicants, self::ManageOrientation, self::ManageTraining, self::ApproveHrDecisions => 'SDM (U-05A)',
             self::ViewPuskesmas, self::ManagePuskesmasProfile, self::RegisterTargets, self::ManagePrograms, self::RecordProgramActivities, self::ManageActivityPlans, self::ApproveActivityPlans, self::ManageProgramEvaluations => 'Puskesmas (U-06)',
         };
     }

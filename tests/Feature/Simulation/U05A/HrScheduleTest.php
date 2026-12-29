@@ -489,11 +489,11 @@ describe('dasbor ketenagaan', function () {
             $igd = collect($data['employees']['units'])->firstWhere('code', 'IGD');
 
             expect($data['period']['start']->toDateString())->toBe('2027-02-01')
-                ->and($data['employees']['active'])->toBe(27)
+                ->and($data['employees']['active'])->toBe(28)
                 ->and($data['employees']['inactive'])->toBe(1)
-                ->and($igd['total'])->toBe(10)
-                ->and($igd['professions'])->toBe(['Dokter umum' => 3, 'Perawat' => 7])
-                ->and($data['employees']['employment']['Kontrak'])->toBe(4)
+                ->and($igd['total'])->toBe(11)
+                ->and($igd['professions'])->toBe(['Dokter umum' => 3, 'Perawat' => 8])
+                ->and($data['employees']['employment']['Kontrak'])->toBe(5)
                 ->and($data['workforce'])->toBe([])
                 ->and($data['leave'])->toMatchArray(['submitted' => 1, 'approved' => 1, 'rejected' => 0, 'approved_days' => 1])
                 ->and($data['attendance'])->toMatchArray(['scheduled' => 154, 'present' => 153, 'late' => 3, 'early' => 1, 'incomplete' => 1, 'absent' => 1, 'on_leave' => 0, 'rate' => 99.4])

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -102,5 +103,31 @@ class SimEmployee extends Model
     public function overtimeRequests(): HasMany
     {
         return $this->hasMany(SimOvertimeRequest::class, 'sim_employee_id');
+    }
+
+    /**
+     * Lamaran asal pegawai ini (pegawai baru hasil rekrutmen U-05A pengembangan).
+     *
+     * @return HasOne<SimApplicant, $this>
+     */
+    public function applicant(): HasOne
+    {
+        return $this->hasOne(SimApplicant::class, 'sim_employee_id');
+    }
+
+    /**
+     * @return HasMany<SimOrientation, $this>
+     */
+    public function orientations(): HasMany
+    {
+        return $this->hasMany(SimOrientation::class, 'sim_employee_id');
+    }
+
+    /**
+     * @return HasMany<SimTrainingParticipant, $this>
+     */
+    public function trainingParticipations(): HasMany
+    {
+        return $this->hasMany(SimTrainingParticipant::class, 'sim_employee_id');
     }
 }

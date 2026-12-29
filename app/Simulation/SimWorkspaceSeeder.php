@@ -118,6 +118,8 @@ class SimWorkspaceSeeder
         foreach ($this->rows($payload, 'employees') as $row) {
             $employees[$row['employee_number']] = SimEmployee::query()->create([
                 ...Arr::only($row, ['employee_number', 'name', 'profession', 'position', 'employment_type', 'started_on', 'is_active', 'overtime_rate']),
+                // Pegawai baru di paket (U-05A pengembangan): mulai kerja relatif terhadap tanggal muat.
+                ...(isset($row['started_days_ago']) ? ['started_on' => now()->startOfDay()->subDays((int) $row['started_days_ago'])->toDateString()] : []),
                 'sim_facility_id' => $facilities[$row['facility']],
                 'sim_service_unit_id' => isset($row['unit']) ? $units[$row['unit']] : null,
             ])->id;

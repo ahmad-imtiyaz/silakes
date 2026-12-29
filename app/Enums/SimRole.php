@@ -117,7 +117,7 @@ enum SimRole: string
             self::DataOperator => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::ImportData, SimAbility::ExchangeData],
             self::Analyst => [SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData, SimAbility::VerifyImport],
             // Pimpinan juga mengesahkan uraian jabatan U-05A (keputusan user 28 Des 2026) dan melihat dasbor ketenagaan.
-            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ViewHrPlanning, SimAbility::ApproveJobDescriptions, SimAbility::ViewHrDashboard],
+            self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ViewHrPlanning, SimAbility::ApproveJobDescriptions, SimAbility::ViewHrDashboard, SimAbility::ApproveHrDecisions],
             // U-05C: yang mencatat tidak menyetujui transaksinya sendiri (keputusan user 28 Des 2026).
             self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::MonitorTemperature, SimAbility::ViewInventoryDashboard],
             self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ManageAssets, SimAbility::ViewInventoryDashboard],
@@ -126,9 +126,13 @@ enum SimRole: string
             self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ApproveFinance, SimAbility::ApprovePaymentCorrection],
             // U-05A: Bagian SDM menyusun & mengoreksi, Pimpinan mengesahkan uraian jabatan, Pegawai mengajukan
             // cuti/lembur, Kepala Unit menyusun jadwal dan memutuskan cuti/lembur (keputusan user 28 Des 2026).
+            // Pengembangan (rancangan 19): Bagian SDM menyusun, Pimpinan menetapkan; Kepala Unit mewawancarai
+            // pelamar dan membimbing orientasi unit (tanpa peran baru).
             self::HrOfficer => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ManageEmployees, SimAbility::ManageJobDescriptions, SimAbility::ManageWorkload,
-                SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ManageAttendance, SimAbility::ViewHrDashboard],
-            self::UnitHead => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ApproveLeave, SimAbility::ViewHrDashboard],
+                SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ManageAttendance, SimAbility::ViewHrDashboard,
+                SimAbility::ManageRecruitment, SimAbility::ManageOrientation, SimAbility::ManageTraining],
+            self::UnitHead => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ApproveLeave, SimAbility::ViewHrDashboard,
+                SimAbility::InterviewApplicants, SimAbility::ManageOrientation],
             self::Employee => [SimAbility::ViewSchedule, SimAbility::ViewAttendance, SimAbility::RequestLeave],
             // U-06: Petugas Puskesmas mendaftarkan & melayani kunjungan (halaman U-01) dan mendata sasaran;
             // PJ Program menyusun program & indikator; Pengelola Data merawat profil wilayah, register sasaran,

@@ -19,6 +19,11 @@ namespace App\Simulation\Datasets;
  * Tanggal ditulis relatif terhadap saat data workspace dimuat: dokumen (issued_days_ago, expires_in_days),
  * jadwal dinas 4 minggu (day = selisih hari dari tanggal muat, -14 sampai +13), cuti (start_day/end_day),
  * presensi tiruan (dibuat untuk shift yang sudah dimulai), dan lembur (bulan lalu / hari ke-n dari tanggal muat).
+ *
+ * Pengembangan U-05A (rancangan docs/erd/19-u05a-pengembangan.md, angka buatan sendiri): syarat rekrutmen per
+ * profesi, 6 lamaran fiktif perekam medis (masuk saat lowongan dibuka; benar diterima PLM-0001 & PLM-0004),
+ * pegawai baru PGW-029 (perawat IGD masa orientasi ORT-0001, belum BTCLS), templat orientasi, dan riwayat
+ * pelatihan PLT-H01/PLT-H02.
  */
 final class RsuHrData
 {
@@ -46,6 +51,11 @@ final class RsuHrData
 
     /** Profesi yang wajib STR & SIP. */
     private const LICENSED = ['Dokter umum', 'Dokter spesialis anak', 'Dokter spesialis penyakit dalam', 'Perawat', 'Perekam medis', 'Analis laboratorium', 'Radiografer', 'Apoteker', 'Tenaga teknis kefarmasian'];
+
+    /** Pegawai baru masa orientasi: mulai kerja sekian hari sebelum tanggal muat. */
+    public const NEW_HIRE = 'PGW-029';
+
+    public const NEW_HIRE_DAYS_AGO = 7;
 
     /** Tarif lembur per jam (fiktif, penyederhanaan latihan biaya; bukan rumus upah lembur resmi). */
     private const OVERTIME_RATES = [
@@ -92,6 +102,8 @@ final class RsuHrData
             ['PGW-026', 'FARM', 'Dimas Ardiansyah (fiktif)', 'Tenaga teknis kefarmasian', 'Petugas Farmasi', 'honorary', '2024-01-02'],
             ['PGW-027', 'KASIR', 'Melati Kusumawati (fiktif)', 'Administrasi keuangan', 'Kasir', 'contract', '2025-02-03'],
             ['PGW-028', 'POLI-ANAK', 'Ayu Lestari (fiktif)', 'Perawat', 'Perawat Poli', 'permanent', '2022-04-01'],
+            // Pengembangan U-05A: perawat IGD baru (kontrak) yang masih menjalani orientasi; belum dijadwalkan.
+            [self::NEW_HIRE, 'IGD', 'Putri Anggraeni (fiktif)', 'Perawat', 'Perawat Pelaksana IGD', 'contract', null, true, null, self::NEW_HIRE_DAYS_AGO],
         ];
 
         return array_values(array_map(fn (array $row) => array_filter([
@@ -103,6 +115,7 @@ final class RsuHrData
             'position' => $row[4],
             'employment_type' => $row[5],
             'started_on' => $row[6],
+            'started_days_ago' => $row[9] ?? null, // pengganti started_on: relatif terhadap tanggal muat
             'is_active' => $row[7] ?? true,
             'overtime_rate' => self::OVERTIME_RATES[$row[3]],
             'cost_center' => $row[8] ?? null,
@@ -157,7 +170,9 @@ final class RsuHrData
                 'name' => $name,
                 'requires_license' => in_array($name, self::LICENSED, true),
                 'documents' => in_array($name, self::LICENSED, true) ? ['diploma', 'str', 'sip'] : ['diploma'],
+                'overtime_rate' => self::OVERTIME_RATES[$name], // tarif lembur pegawai baru hasil rekrutmen
             ], array_keys(self::OVERTIME_RATES)),
+            ...self::development(),
             'employee_documents' => self::documents(),
             'job_descriptions' => [
                 [
@@ -287,33 +302,131 @@ final class RsuHrData
             $seq = substr($number, -3);
             $profession = $employee['profession'];
 
-            $documents[] = ['employee' => $number, 'type' => 'diploma', 'name' => 'Ijazah', 'number' => "IJZ-FIKTIF/{$seq}", 'issued_days_ago' => 3650];
+            $newHire = $number === self::NEW_HIRE;
+            $documents[] = ['employee' => $number, 'type' => 'diploma', 'name' => 'Ijazah', 'number' => "IJZ-FIKTIF/{$seq}", 'issued_days_ago' => $newHire ? 1100 : 3650];
 
             if (in_array($profession, self::LICENSED, true)) {
-                $documents[] = ['employee' => $number, 'type' => 'str', 'name' => 'STR', 'number' => "STR-FIKTIF/{$seq}", 'issued_days_ago' => 2900];
+                $documents[] = ['employee' => $number, 'type' => 'str', 'name' => 'STR', 'number' => "STR-FIKTIF/{$seq}", 'issued_days_ago' => $newHire ? 330 : 2900];
 
                 $sip = ['employee' => $number, 'type' => 'sip', 'name' => 'SIP', 'number' => "SIP-FIKTIF/RSSB/{$seq}", 'issued_days_ago' => 700, 'expires_in_days' => 1125];
                 $sip = match ($number) {
                     'PGW-017' => [...$sip, 'issued_days_ago' => 1835, 'expires_in_days' => -10, 'notes' => 'Perpanjangan SIP belum diserahkan.'],
                     'PGW-015' => [...$sip, 'issued_days_ago' => 1780, 'expires_in_days' => 45],
                     'PGW-021' => [...$sip, 'issued_days_ago' => 20, 'expires_in_days' => 1805, 'verified' => false],
+                    self::NEW_HIRE => [...$sip, 'issued_days_ago' => self::NEW_HIRE_DAYS_AGO + 3, 'expires_in_days' => 1815],
                     default => $sip,
                 };
                 $documents[] = $sip;
             }
 
-            if ($employee['unit'] === 'IGD' && $profession === 'Perawat') {
+            if ($employee['unit'] === 'IGD' && $profession === 'Perawat' && ! $newHire) { // PGW-029 belum ikut BTCLS
                 $documents[] = ['employee' => $number, 'type' => 'certificate', 'name' => 'Sertifikat BTCLS', 'number' => "BTCLS-FIKTIF/{$seq}",
                     'issued_days_ago' => 400, 'expires_in_days' => $number === 'PGW-016' ? 30 : 330];
             }
 
             if ($employee['employment_type'] !== 'permanent' && $number !== 'PGW-019') {
                 $documents[] = ['employee' => $number, 'type' => 'contract', 'name' => 'Kontrak kerja', 'number' => "PKS-FIKTIF/{$seq}",
-                    'issued_days_ago' => 300, 'expires_in_days' => $number === 'PGW-027' ? 50 : 400];
+                    'issued_days_ago' => $newHire ? self::NEW_HIRE_DAYS_AGO : 300,
+                    'expires_in_days' => match ($number) {
+                        'PGW-027' => 50, self::NEW_HIRE => 365 - self::NEW_HIRE_DAYS_AGO - 1, default => 400
+                    }];
             }
         }
 
         return $documents;
+    }
+
+    /**
+     * Data pengembangan U-05A (rancangan 19): aturan latihan, syarat rekrutmen, lamaran fiktif, templat
+     * orientasi, orientasi PGW-029, dan riwayat pelatihan. Semua nama, nilai, dan teks FIKTIF.
+     *
+     * @return array<string, mixed>
+     */
+    private static function development(): array
+    {
+        $rmik = 'Rekam Medis dan Informasi Kesehatan';
+        $applicant = fn (string $code, string $name, string $sex, string $level, string $field, ?string $str, int $years, float $test, float $interview, string $profile, string $brief) => [
+            'code' => $code, 'name' => "{$name} (fiktif)", 'sex' => $sex, 'profession' => 'Perekam medis',
+            'education_level' => $level, 'education_field' => $field, 'str_profession' => $str,
+            'str_number' => $str !== null ? 'STR-FIKTIF/'.$code : null, 'experience_years' => $years, 'test_score' => $test,
+            'interview_reference' => $interview, 'profile_note' => $profile,
+            'interview_brief' => $brief.' Nilai rujukan lembar kasus: '.(int) $interview.'.',
+        ];
+
+        return [
+            // Angka latihan buatan sendiri: bobot tes 40% + wawancara 60%, nilai minimal 70; mulai kerja paling
+            // lambat 30 hari; kontrak pegawai baru 1 tahun; orientasi direncanakan 30 hari; target 20 jam pelatihan/tahun.
+            'hr_development' => [
+                'test_weight' => 40,
+                'interview_weight' => 60,
+                'pass_score' => 70,
+                'max_start_days' => 30,
+                'contract_years' => 1,
+                'orientation_days' => 30,
+                'training_hours_target' => 20,
+            ],
+            'recruitment_requirements' => [
+                ['profession' => 'Perekam medis', 'education_level' => 'd3', 'education_fields' => [$rmik, 'Manajemen Informasi Kesehatan'], 'min_experience_years' => 0],
+                ['profession' => 'Perawat', 'education_level' => 'd3', 'education_fields' => ['Keperawatan', 'Ners'], 'min_experience_years' => 1],
+                ['profession' => 'Analis laboratorium', 'education_level' => 'd3', 'education_fields' => ['Teknologi Laboratorium Medis'], 'min_experience_years' => 0],
+                ['profession' => 'Administrasi keuangan', 'education_level' => 'd3', 'education_fields' => ['Akuntansi', 'Manajemen Keuangan', 'Administrasi Kesehatan'], 'min_experience_years' => 0],
+            ],
+            // Lamaran perekam medis (masuk saat lowongan dibuka). Nilai akhir 40/60: 83,80 · 76,80 · 89,60 · 81,20 · 82,00 · 69,20.
+            // Jebakan: PLM-0003 bernilai tertinggi tetapi belum punya STR; PLM-0005 berijazah D3 Keperawatan.
+            'applicants' => [
+                $applicant('PLM-0001', 'Anisa Rahmawati', 'P', 'd3', $rmik, 'Perekam medis', 2, 82, 85,
+                    'Lulusan D3 RMIK, 2 tahun bekerja di bagian rekam medis klinik pratama.',
+                    'Menjelaskan alur penyediaan dan pengembalian berkas dengan runtut; terbiasa memakai aplikasi rekam medis elektronik.'),
+                $applicant('PLM-0002', 'Bima Aryasena', 'L', 'd3', $rmik, 'Perekam medis', 0, 75, 78,
+                    'Lulusan baru D3 RMIK, praktik kerja lapangan di rumah sakit tipe C.',
+                    'Memahami kerahasiaan rekam medis; masih ragu saat ditanya pengodean kasus gabungan.'),
+                $applicant('PLM-0003', 'Citra Ayuningtyas', 'P', 'd3', $rmik, null, 0, 92, 88,
+                    'Lulusan baru D3 RMIK dengan nilai tes tertinggi; STR masih dalam proses pengurusan.',
+                    'Jawaban pengodean sangat baik; menyatakan STR baru terbit sekitar dua bulan lagi.'),
+                $applicant('PLM-0004', 'Dani Kurniawan', 'L', 'd4', 'Manajemen Informasi Kesehatan', 'Perekam medis', 3, 80, 82,
+                    'Lulusan D4 MIK, 3 tahun bekerja sebagai petugas pengodean di rumah sakit lain.',
+                    'Berpengalaman menyusun laporan kelengkapan rekam medis; siap bekerja dalam shift Pagi dan Siang.'),
+                $applicant('PLM-0005', 'Eka Fitriyani', 'P', 'd3', 'Keperawatan', 'Perawat', 1, 85, 80,
+                    'Lulusan D3 Keperawatan, 1 tahun bekerja sebagai perawat; ingin pindah ke bidang rekam medis.',
+                    'Komunikatif dan teliti; belum pernah mendapat pendidikan rekam medis dan informasi kesehatan.'),
+                $applicant('PLM-0006', 'Fajar Hidayatullah', 'L', 'd3', $rmik, 'Perekam medis', 1, 68, 70,
+                    'Lulusan D3 RMIK, 1 tahun bekerja paruh waktu di puskesmas.',
+                    'Cukup memahami tugas penyimpanan berkas; kurang lancar menjelaskan analisis kelengkapan.'),
+            ],
+            'orientation_template' => [
+                ['category' => 'general', 'title' => 'Visi, misi, struktur organisasi, dan tata tertib rumah sakit (simulasi)'],
+                ['category' => 'general', 'title' => 'Keselamatan dan kesehatan kerja (K3) serta tanggap darurat'],
+                ['category' => 'general', 'title' => 'Pencegahan dan pengendalian infeksi dasar'],
+                ['category' => 'general', 'title' => 'Sasaran keselamatan pasien'],
+                ['category' => 'general', 'title' => 'Sistem informasi rumah sakit dan kerahasiaan data'],
+                ['category' => 'unit', 'title' => 'Alur kerja dan pembagian tugas di unit'],
+                ['category' => 'unit', 'title' => 'SOP utama unit'],
+                ['category' => 'unit', 'title' => 'Pengenalan ruang, alat, dan perlengkapan unit'],
+                ['category' => 'unit', 'title' => 'Praktik kerja terdampingi bersama pendamping'],
+            ],
+            // ORT-0001: PGW-029 sudah menyelesaikan 4 kegiatan umum; pendamping belum ditunjuk.
+            'orientations' => [
+                ['employee' => self::NEW_HIRE, 'done' => 4],
+            ],
+            'training_history' => [
+                ['number' => 'PLT-H01', 'title' => 'Pencegahan dan Pengendalian Infeksi Dasar', 'kind' => 'internal', 'organizer' => 'Komite PPI RSU Sehat Bersama (fiktif)',
+                    'days_ago' => 40, 'hours' => 4, 'participants' => self::numbersOf(fn (array $e) => $e['profession'] === 'Perawat')],
+                ['number' => 'PLT-H02', 'title' => 'Komunikasi Efektif dalam Pelayanan', 'kind' => 'internal', 'organizer' => 'Bagian SDM RSU Sehat Bersama (fiktif)',
+                    'days_ago' => 60, 'hours' => 3, 'participants' => self::numbersOf(fn (array $e) => in_array($e['profession'], ['Perekam medis', 'Administrasi keuangan'], true))],
+            ],
+        ];
+    }
+
+    /**
+     * Nomor pegawai aktif lama (bukan pegawai baru) yang memenuhi syarat.
+     *
+     * @param  callable(array<string, mixed>): bool  $filter
+     * @return list<string>
+     */
+    private static function numbersOf(callable $filter): array
+    {
+        return array_values(array_map(fn (array $e) => $e['employee_number'], array_filter(self::employees(),
+            fn (array $e) => $e['employee_number'] !== self::NEW_HIRE && ($e['is_active'] ?? true) && $filter($e))));
     }
 
     /**
@@ -352,7 +465,7 @@ final class RsuHrData
                 'available' => 3, 'gap' => -2,
             ],
             'job_description' => ['position' => 'Perekam Medis Pelaksana', 'unit' => 'RM'],
-            'employees' => ['total' => 28, 'active' => 27],
+            'employees' => ['total' => 29, 'active' => 28],
             // Bukti praktik cuti: setelah disetujui, 2 shift Malam PGW-014 menjadi "perlu pengganti".
             'leave_case' => ['employee_number' => 'PGW-014', 'leave_type' => 'annual', 'start_day' => 3, 'end_day' => 4, 'days' => 2, 'shifts' => 2, 'unit' => 'IGD'],
             'vacancy' => ['day' => self::VACANCY['day'], 'unit' => 'IGD', 'shift' => 'M', 'profession' => 'Perawat', 'missing' => 1],

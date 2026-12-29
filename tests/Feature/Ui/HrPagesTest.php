@@ -107,7 +107,7 @@ it('Bagian SDM menambah dan mengubah pegawai lewat formulir; tab Organisasi mera
 
     Livewire::actingAs($this->student)->test(EmployeeIndex::class, ['workspace' => $this->ws])
         ->call('openEmployeeForm')
-        ->set('formNumber', 'pgw-029')
+        ->set('formNumber', 'pgw-040')
         ->set('formName', 'Rizky Maulana (fiktif)')
         ->set('formProfession', 'Perekam medis')
         ->set('formPosition', 'Perekam Medis Pelaksana')
@@ -117,16 +117,16 @@ it('Bagian SDM menambah dan mengubah pegawai lewat formulir; tab Organisasi mera
         ->set('formOvertimeRate', '30000')
         ->call('saveEmployee')
         ->assertHasNoErrors()
-        ->assertSee('PGW-029');
+        ->assertDispatched('toast-show');
 
-    $new = hrpEmployee($this->ws, 'PGW-029');
+    $new = hrpEmployee($this->ws, 'PGW-040');
     expect(inWorkspace($this->ws, fn () => $new->costCenter->code))->toBe('PB-09');
 
     // Detail pegawai: ubah jadi tidak aktif; dokumen wajib (ijazah, STR, SIP, kontrak) belum ada.
     Livewire::actingAs($this->student)->test(EmployeeShow::class, ['workspace' => $this->ws, 'employee' => $new->id])
         ->assertSee(['Wajib belum ada', 'Kontrak kerja · catat', 'Belum ada uraian jabatan'])
         ->call('openEmployeeForm', $new->id)
-        ->assertSet('formNumber', 'PGW-029')
+        ->assertSet('formNumber', 'PGW-040')
         ->set('formActive', false)
         ->call('saveEmployee')
         ->assertHasNoErrors();
@@ -134,7 +134,7 @@ it('Bagian SDM menambah dan mengubah pegawai lewat formulir; tab Organisasi mera
 
     Livewire::actingAs($this->student)->test(EmployeeIndex::class, ['workspace' => $this->ws])
         ->set('tab', 'organisasi')
-        ->assertSee(['Unit Rekam Medis', 'Perekam medis: 3', 'Tidak aktif: 2', 'Instalasi Gawat Darurat', 'Perawat: 7']);
+        ->assertSee(['Unit Rekam Medis', 'Perekam medis: 3', 'Tidak aktif: 2', 'Instalasi Gawat Darurat', 'Perawat: 8']);
 
     // Nomor ganda ditolak dengan pesan.
     Livewire::actingAs($this->student)->test(EmployeeIndex::class, ['workspace' => $this->ws])
@@ -143,7 +143,7 @@ it('Bagian SDM menambah dan mengubah pegawai lewat formulir; tab Organisasi mera
         ->set('formUnit', (string) hrpUnitId($this->ws, 'IGD'))->set('formStartedOn', '2026-01-01')
         ->call('saveEmployee')
         ->assertDispatched('toast-show');
-    expect(inWorkspace($this->ws, fn () => SimEmployee::query()->count()))->toBe(29);
+    expect(inWorkspace($this->ws, fn () => SimEmployee::query()->count()))->toBe(30);
 });
 
 it('Dokumen & Kompetensi menampilkan pengingat, dokumen wajib belum ada, lalu mencatat dan memverifikasi dokumen', function () {

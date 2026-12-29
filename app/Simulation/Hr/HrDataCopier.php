@@ -34,7 +34,7 @@ use Carbon\CarbonImmutable;
  */
 class HrDataCopier
 {
-    public function __construct(private SimNumberGenerator $numbers) {}
+    public function __construct(private SimNumberGenerator $numbers, private HrDevelopmentCopier $development) {}
 
     /**
      * @param  array<string, mixed>  $payload
@@ -93,6 +93,9 @@ class HrDataCopier
         }
 
         $this->copySchedule($workspace, $payload, $units, $employees->all(), $today);
+
+        // Pengembangan U-05A (rancangan 19): orientasi pegawai baru dan riwayat pelatihan.
+        $this->development->copy($workspace, $payload, $employees->all(), $today);
     }
 
     /**

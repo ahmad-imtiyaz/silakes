@@ -7,7 +7,7 @@
                 <p class="text-sm text-muted">Pegawai fiktif. Pusat biaya yang dikosongkan diisi pusat biaya milik unit penempatan.</p>
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="formNumber" label="Nomor pegawai" placeholder="mis. PGW-029" />
+                <flux:input wire:model="formNumber" label="Nomor pegawai" placeholder="mis. PGW-030" />
                 <flux:input wire:model="formName" label="Nama (fiktif)" placeholder="mis. Rizky Maulana (fiktif)" />
                 <flux:select wire:model="formProfession" label="Profesi">
                     <flux:select.option value="">— pilih profesi —</flux:select.option>

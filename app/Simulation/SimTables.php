@@ -115,6 +115,13 @@ final class SimTables
             'sim_employee_attendances',
             'sim_overtime_recaps',
             'sim_overtime_requests',
+            // U-05A pengembangan (Tahap 3)
+            'sim_staff_requests',
+            'sim_applicants',
+            'sim_orientations',
+            'sim_orientation_items',
+            'sim_trainings',
+            'sim_training_participants',
             // U-06 Puskesmas (Tahap 2)
             'sim_regions',
             'sim_network_units',

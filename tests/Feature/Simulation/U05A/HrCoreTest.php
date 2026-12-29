@@ -95,8 +95,8 @@ function hrWorkloadInput(SimWorkspace $ws, array $overrides = []): array
 
 test('paket data memuat pegawai, pusat biaya, tarif lembur, dan aturan latihan SDM', function () {
     inWorkspace($this->ws, function () {
-        expect(SimEmployee::query()->count())->toBe(28)
-            ->and(SimEmployee::query()->where('is_active', true)->count())->toBe(27)
+        expect(SimEmployee::query()->count())->toBe(29) // termasuk PGW-029 pegawai baru masa orientasi (U-05A pengembangan)
+            ->and(SimEmployee::query()->where('is_active', true)->count())->toBe(28)
             ->and(hrEmployee('PGW-007')->costCenter->code)->toBe('PB-08') // perawat bangsal → Rawat Inap (ditulis di paket)
             ->and(hrEmployee('PGW-014')->costCenter->code)->toBe('PB-04') // perawat IGD → pusat biaya unit IGD
             ->and(hrEmployee('PGW-020')->costCenter->code)->toBe('PB-09')
@@ -166,7 +166,7 @@ test('pilihan dokter di pendaftaran hanya dokter, perawat IGD ditolak sebagai do
 
 test('Bagian SDM menambah dan mengubah pegawai; pusat biaya mengikuti unit, nomor & profesi diperiksa', function () {
     $employee = asSimRole($this->ws, SimRole::HrOfficer, fn () => app(SaveEmployee::class)->handle([
-        'employee_number' => 'pgw-029',
+        'employee_number' => 'pgw-040',
         'name' => 'Rizky Maulana (fiktif)',
         'profession' => 'Perekam medis',
         'position' => 'Perekam Medis Pelaksana',
@@ -177,7 +177,7 @@ test('Bagian SDM menambah dan mengubah pegawai; pusat biaya mengikuti unit, nomo
     ]));
 
     inWorkspace($this->ws, function () use ($employee) {
-        expect($employee->employee_number)->toBe('PGW-029')
+        expect($employee->employee_number)->toBe('PGW-040')
             ->and($employee->costCenter->code)->toBe('PB-09')
             ->and($employee->is_active)->toBeTrue()
             ->and(app(StaffCounter::class)->available(hrUnit('RM')->id, 'Perekam medis'))->toBe(4);
@@ -191,7 +191,7 @@ test('Bagian SDM menambah dan mengubah pegawai; pusat biaya mengikuti unit, nomo
             ->and(fn () => app(SaveEmployee::class)->handle(['employee_number' => 'PGW-030', 'started_on' => '2027-03-01'] + $base))->toThrow(BusinessRuleException::class, 'masa depan');
 
         $updated = app(SaveEmployee::class)->handle([
-            'employee_number' => 'PGW-029', 'name' => 'Rizky Maulana (fiktif)', 'profession' => 'Perekam medis', 'position' => 'Perekam Medis Pelaksana',
+            'employee_number' => 'PGW-040', 'name' => 'Rizky Maulana (fiktif)', 'profession' => 'Perekam medis', 'position' => 'Perekam Medis Pelaksana',
             'sim_service_unit_id' => hrUnit('RM')->id, 'sim_cost_center_id' => SimCostCenter::query()->where('code', 'PB-12')->value('id'),
             'employment_type' => 'contract', 'started_on' => '2027-02-01', 'is_active' => false,
         ], $employee);

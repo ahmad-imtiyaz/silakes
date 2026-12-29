@@ -138,4 +138,16 @@ final class HrRules
 
         return (float) $value;
     }
+
+    /** Bilangan bulat dalam rentang (mis. jumlah tenaga, tahun pengalaman). */
+    public static function wholeNumber(mixed $value, string $label, int $min, int $max): int
+    {
+        $number = self::number($value, $label, $min, $max);
+
+        if (floor($number) !== $number) {
+            throw new BusinessRuleException("{$label} harus bilangan bulat.");
+        }
+
+        return (int) $number;
+    }
 }
