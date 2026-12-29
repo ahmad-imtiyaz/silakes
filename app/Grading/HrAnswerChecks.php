@@ -79,6 +79,9 @@ final class HrAnswerChecks
             $rows[] = $this->overtimeRecapCheck($expected['overtime_recap']);
         }
 
+        // Pengembangan U-05A (langkah 23-5): siklus pegawai rekrutmen sampai akhir masa kerja.
+        array_push($rows, ...(new HrLifecycleAnswerChecks($this->loadedOn))->rows($expected, $traps));
+
         return $rows;
     }
 

@@ -21,7 +21,7 @@
                     <div><dt class="text-xs text-muted">Jabatan</dt><dd class="font-semibold text-ink">{{ $employee->position ?? '–' }}</dd></div>
                     <div><dt class="text-xs text-muted">Unit penempatan</dt><dd class="font-semibold text-ink">{{ $employee->serviceUnit?->name ?? '–' }}</dd></div>
                     <div><dt class="text-xs text-muted">Pusat biaya (U-05B)</dt><dd class="font-semibold text-ink">{{ $employee->costCenter?->label() ?? '–' }}</dd></div>
-                    <div><dt class="text-xs text-muted">Status</dt><dd><x-ui.chip :tone="$employee->is_active ? 'success' : 'gray'" dot>{{ $employee->is_active ? 'Aktif' : 'Tidak aktif' }}</x-ui.chip></dd></div>
+                    <div><dt class="text-xs text-muted">Status</dt><dd><x-ui.chip :tone="$employee->is_active ? 'success' : 'gray'" dot>{{ $employee->is_active ? 'Aktif' : 'Tidak aktif' }}</x-ui.chip>@if ($employee->ended_on)<div class="mt-1 text-xs text-muted">Hari kerja terakhir {{ $employee->ended_on->translatedFormat('d M Y') }}{{ $employee->end_reason ? ' · '.$employee->end_reason : '' }}</div>@elseif ($statusLockedBy)<div class="mt-1 text-xs text-muted">Terkunci: akhir masa kerja {{ $statusLockedBy->ending_number }}</div>@endif</dd></div>
                     <div><dt class="text-xs text-muted">Jenis hubungan kerja</dt><dd class="font-semibold text-ink">{{ $employee->employment_type->label() }}</dd></div>
                     <div><dt class="text-xs text-muted">Mulai kerja</dt><dd class="font-semibold text-ink">{{ $employee->started_on?->translatedFormat('d M Y') ?? '–' }}</dd></div>
                     <div><dt class="text-xs text-muted">Tarif lembur per jam (fiktif)</dt><dd class="font-semibold text-ink">{{ $employee->overtime_rate !== null ? rupiah($employee->overtime_rate) : '–' }}</dd></div>
@@ -101,6 +101,8 @@
             @endif
         </x-ui.card>
     </div>
+
+    @include('livewire.simulation.hr.partials.employee-lifecycle')
 
     <x-ui.card padding="p-0" class="overflow-hidden">
         <div wire:loading.delay class="h-1 w-full animate-pulse bg-primary-200"></div>

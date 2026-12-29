@@ -316,6 +316,16 @@ it('kunci jawaban U-05A menyandingkan hasil yang diharapkan dengan data kelompok
         'Jebakan: cuti disetujui Hadi Susanto (fiktif) tetapi jadwal 21 Feb 2027 belum diperbarui',
         'Presensi tidak lengkap 13 Feb 2027 (Dina Puspita (fiktif))',
         'Rekap lembur Januari 2027 diteruskan ke keuangan',
+        // Pengembangan U-05A (langkah 23-5): siklus pegawai.
+        'Rekrutmen Perekam Medis Pelaksana Unit Rekam Medis dari lembar ABK',
+        'Jebakan: pelamar tanpa STR dan berijazah bidang lain (PLM-0003, PLM-0005)',
+        'Orientasi ORT-0001 Putri Anggraeni (fiktif)',
+        'Pelatihan BTCLS untuk kebutuhan P-1 (PGW-016 & PGW-029)',
+        'Kredensial Laras Wening (fiktif) (PGW-021)',
+        'Rekredensial dr. Fajar Nugroho (fiktif) (SPK berakhir 45 hari lagi)',
+        'Penilaian kinerja Teguh Santoso (fiktif) (PGW-016)',
+        'Rotasi Nita Ramadhani (fiktif) ke Poli Anak',
+        'Pengunduran diri Eko Saputro (fiktif) (PGW-020)',
     ])
         ->and(collect($rows)->pluck('status')->unique()->values()->all())->toBe(['pending'])
         ->and($rows['Lembar ABK Perekam medis Unit Rekam Medis']['expected'])->toBe('Kebutuhan 5 orang, tersedia 3, selisih -2')

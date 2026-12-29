@@ -3,6 +3,7 @@
 namespace App\Simulation\Hr;
 
 use App\Enums\SimAbility;
+use App\Simulation\CurrentWorkspace;
 use App\Simulation\SimGate;
 
 /**
@@ -59,6 +60,31 @@ final class HrAccess
         $gate = app(SimGate::class);
 
         return $gate->canView(SimAbility::ViewHrPlanning) || $gate->canView(SimAbility::ViewSchedule);
+    }
+
+    /**
+     * Kredensial, Penilaian Kinerja, Mutasi & Akhir Masa Kerja: sama dengan Orientasi & Pelatihan, karena
+     * Pegawai menanggapi penilaian kinerja dan mengajukan pengunduran diri (rancangan 19).
+     */
+    public static function canOpenLifecycle(): bool
+    {
+        return self::canOpenDevelopment();
+    }
+
+    /**
+     * Terapkan mutasi dan akhir masa kerja yang sudah jatuh tempo (rancangan 19 tafsiran 5) saat halaman SDM
+     * atau jadwal dibuka. Dilewati bila ruang hanya bisa dilihat atau yang membuka dosen pengampu, agar data
+     * hasil kerja yang sudah dikumpulkan tidak berubah.
+     */
+    public static function applyDueChanges(): void
+    {
+        $current = app(CurrentWorkspace::class);
+
+        if (! $current->has() || $current->isReadOnly() || $current->isSupervisor()) {
+            return;
+        }
+
+        app(EmploymentChanges::class)->applyDue();
     }
 
     public static function allows(SimAbility $ability): bool

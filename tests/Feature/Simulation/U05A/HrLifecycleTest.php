@@ -30,6 +30,7 @@ use App\Enums\SimRole;
 use App\Enums\TrainingNeedSource;
 use App\Enums\TransferStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Grading\AnswerKey;
 use App\Models\Simulation\SimCostCenter;
 use App\Models\Simulation\SimCredential;
 use App\Models\Simulation\SimEmployee;
@@ -257,6 +258,11 @@ describe('kredensial & SPK (aturan jadwal B-5)', function () {
                 ->and(app(Credentials::class)->validSpk($fajar, hlcDay(-1))->id)->toBe($old->id)
                 ->and(app(Credentials::class)->state($fajar, 90))->toBe(SpkState::Valid);
         });
+
+        $row = collect((new AnswerKey($this->ws->refresh()))->checks())->firstWhere('key', 'u05a.recredential');
+        expect($row['status'])->toBe('match')
+            ->and($row['actual'])->toContain($new->spk_number)
+            ->and($row['actual'])->toContain($old->spk_number.' digantikan');
     });
 
     it('B-5 menandai penugasan lama sesudah SPK berakhir dan calon pengganti hanya yang ber-SPK', function () {

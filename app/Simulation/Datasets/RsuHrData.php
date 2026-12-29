@@ -497,6 +497,13 @@ final class RsuHrData
                 'day' => 6,
                 'message' => 'Cuti Hadi Susanto (PGW-018) pada hari ke-6 sudah disetujui, tetapi jadwal shift Malam IGD hari itu belum diperbarui. Shift itu harus ditandai benturan B-2 dan diisi pengganti.',
             ],
+            [
+                // Pengembangan U-05A (rancangan 19, buatan sendiri): lamaran masuk saat lowongan perekam medis dibuka.
+                'key' => 'ineligible_applicant',
+                'unit' => 'U-05A',
+                'applicants' => ['PLM-0003', 'PLM-0005'],
+                'message' => 'Citra Ayuningtyas (PLM-0003) bernilai tes tertinggi tetapi belum punya STR, dan Eka Fitriyani (PLM-0005) berijazah D3 Keperawatan. Keduanya tidak memenuhi syarat jabatan perekam medis, jadi harus tidak lolos seleksi administrasi.',
+            ],
         ];
     }
 
@@ -520,6 +527,16 @@ final class RsuHrData
             // Lembur bulan lalu: 3 jam × Rp35.000 + 2 jam × Rp35.000 + 2,5 jam × Rp100.000.
             'overtime_recap' => ['month' => 'previous', 'cost_center' => 'PB-04', 'requests' => 3, 'hours' => 7.5, 'amount' => 425000],
             'attendance' => ['late' => 3, 'early' => 1, 'incomplete' => 1, 'absent' => 1],
+            // Pengembangan U-05A (rancangan 19, kasus & angka buatan sendiri; "hari ke-n" dari tanggal muat).
+            'recruitment' => ['unit' => 'RM', 'position' => 'Perekam Medis Pelaksana', 'quantity' => 2, 'accepted' => ['PLM-0001', 'PLM-0004'], 'reserve' => ['PLM-0002']],
+            'orientation' => ['orientation_number' => 'ORT-0001', 'employee_number' => 'PGW-029'],
+            'training' => ['topic' => 'BTCLS', 'employees' => ['PGW-016', 'PGW-029'], 'hours' => 16, 'valid_years' => 2],
+            'credential' => ['employee_number' => 'PGW-021', 'unit' => 'RM'],
+            'recredential' => ['employee_number' => 'PGW-005', 'expires_in_days' => 45],
+            // Teguh: S (120/108, 60/60) = 95; H, L, D dari data aplikasi → 93,33 Sangat baik bila dimuat 15 Feb 2027.
+            'performance' => ['employee_number' => 'PGW-016', 'goals' => [[120, 108], [60, 60]], 'goal_score' => 95, 'score' => 93.33, 'rating' => 'very_good'],
+            'transfer' => ['employee_number' => 'PGW-019', 'kind' => 'rotation', 'to_unit' => 'POLI-ANAK', 'effective_day' => 10, 'released_shifts' => 4],
+            'ending' => ['employee_number' => 'PGW-020', 'kind' => 'resignation', 'last_day' => 9, 'released_shifts' => 4, 'overtime' => 'LB-0005'],
         ];
     }
 }

@@ -159,7 +159,7 @@ describe('paket data: jadwal dinas, cuti, presensi, lembur', function () {
         $traps = collect(RsuSehatBersamaDataset::traps())->where('unit', 'U-05A')->pluck('key')->all();
         $expected = RsuSehatBersamaDataset::expectedResults()['U-05A'];
 
-        expect($traps)->toBe(['expired_license', 'leave_conflict'])
+        expect($traps)->toBe(['expired_license', 'leave_conflict', 'ineligible_applicant'])
             ->and($expected['leave_case'])->toMatchArray(['employee_number' => 'PGW-014', 'days' => 2, 'shifts' => 2])
             ->and($expected['overtime_recap'])->toMatchArray(['cost_center' => 'PB-04', 'hours' => 7.5, 'amount' => 425000])
             ->and($expected['vacancy'])->toMatchArray(['day' => 2, 'shift' => 'M', 'missing' => 1]);

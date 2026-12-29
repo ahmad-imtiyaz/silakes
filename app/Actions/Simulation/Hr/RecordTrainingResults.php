@@ -80,6 +80,14 @@ class RecordTrainingResults
                     'sim_employee_document_id' => $document?->id,
                 ]);
                 $counts[$result->value]++;
+
+                if ($result === TrainingResult::Passed) {
+                    $this->sim->activity->log('training_participant_passed', "Peserta {$participant->employee->employee_number} {$participant->employee->name} lulus {$training->training_number}"
+                        .($document !== null ? ", sertifikat {$document->number} tercatat terverifikasi" : ''), $participant, [
+                            'training' => $training->training_number,
+                            'certificate' => $document?->number,
+                        ]);
+                }
             }
 
             $training->update([

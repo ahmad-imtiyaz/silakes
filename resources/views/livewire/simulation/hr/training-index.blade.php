@@ -90,7 +90,7 @@
                     </table>
                 </div>
             @endif
-            <p class="border-t border-line px-5 py-3 text-xs text-muted">P-1 dibaca dari kebutuhan shift (Jadwal &amp; Shift) yang mensyaratkan kompetensi, mis. perawat IGD bersertifikat BTCLS. Kebutuhan P-2 dari rencana pengembangan penilaian kinerja menyusul bersama menu Penilaian Kinerja.</p>
+            <p class="border-t border-line px-5 py-3 text-xs text-muted">P-1 dibaca dari kebutuhan shift (Jadwal &amp; Shift) yang mensyaratkan kompetensi, mis. perawat IGD bersertifikat BTCLS. P-2 dibaca dari rencana pengembangan pada penilaian kinerja yang sudah ditetapkan (menu Penilaian Kinerja).</p>
         @elseif ($tab === 'kegiatan')
             @if ($trainings->isEmpty())
                 <x-ui.empty-state image="kosong-data" title="Belum ada kegiatan pelatihan" description="Susun kegiatan pelatihan dari daftar kebutuhan atau untuk pengembangan pegawai lain." />

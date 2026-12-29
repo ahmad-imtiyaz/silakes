@@ -12,6 +12,7 @@ use App\Enums\OrientationStatus;
 use App\Enums\SimRole;
 use App\Enums\StaffRequestStatus;
 use App\Enums\TrainingStatus;
+use App\Grading\AnswerKey;
 use App\Livewire\Simulation\Hr\OrientationShow;
 use App\Livewire\Simulation\Hr\StaffRequestShow;
 use App\Livewire\Simulation\Hr\TrainingIndex;
@@ -204,6 +205,12 @@ it('rekrutmen dari lembar ABK final: susun, ajukan, buka lowongan, seleksi, wawa
         ->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Permintaan Tenaga', $request->request_number, 'Lembar ABK '.$analysis->analysis_number]);
     $this->get(route('sim.hr.workload', [$this->ws, $analysis->id]))->assertOk()->assertSee('Permintaan tenaga '.$request->request_number);
     $this->get(route('sim.hr.orientations', $this->ws))->assertOk()->assertSee(['ORT-0002', 'ORT-0003', 'Anisa Rahmawati']);
+
+    // Kunci jawaban: diterima PLM-0001 & PLM-0004; jebakan PLM-0003 & PLM-0005 tidak lolos administrasi.
+    $rows = collect((new AnswerKey($this->ws->refresh()))->checks())->keyBy('key');
+    expect($rows['u05a.recruitment']['status'])->toBe('match')
+        ->and($rows['u05a.recruitment']['actual'])->toContain('PLM-0001 & PLM-0004')
+        ->and($rows['trap.ineligible_applicant']['status'])->toBe('match');
 });
 
 it('permintaan tenaga manual wajib beralasan dan bisa dibatalkan atau ditolak dengan alasan', function () {
@@ -275,6 +282,7 @@ it('orientasi: Bagian SDM mencentang kegiatan umum, Kepala Unit menunjuk pendamp
     expect($orientation->refresh()->status)->toBe(OrientationStatus::Completed);
     $this->get(route('sim.hr.orientation.print', [$this->ws, $orientation->id]))->assertOk()
         ->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Lembar Orientasi Pegawai Baru', 'ORT-0001', 'Layak bekerja mandiri', 'Mampu bekerja mandiri di IGD']);
+    expect(collect((new AnswerKey($this->ws->refresh()))->checks())->firstWhere('key', 'u05a.orientation')['status'])->toBe('match');
 });
 
 it('pelatihan dari kebutuhan BTCLS: susun, ajukan, setujui, catat hasil, sertifikat masuk register dokumen', function () {
@@ -321,6 +329,9 @@ it('pelatihan dari kebutuhan BTCLS: susun, ajukan, setujui, catat hasil, sertifi
     $this->get(route('sim.hr.training.certificates', [$this->ws, $training->id]))->assertOk()
         ->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'SIMULASI', 'Putri Anggraeni (fiktif)', 'Sertifikat BTCLS berlaku sampai']);
     $this->get(route('sim.hr.training-needs.print', $this->ws))->assertOk()->assertSee(['Kebutuhan &amp; Jam Pelatihan', 'Tidak ada kebutuhan pelatihan.'], false);
+
+    $row = collect((new AnswerKey($this->ws->refresh()))->checks())->firstWhere('key', 'u05a.training');
+    expect($row['status'])->toBe('match')->and($row['actual'])->toContain('PGW-016 & PGW-029');
 });
 
 it('peserta di luar daftar kebutuhan wajib beralasan, hasil baru dicatat setelah pelatihan selesai', function () {

@@ -52,6 +52,7 @@ class EmployeeIndex extends Component
         $this->workspace = $workspace;
         $this->enterWorkspace();
         abort_unless(HrAccess::canOpen(), 403, 'Halaman ini untuk Bagian SDM dan Kepala Unit (U-05A).');
+        HrAccess::applyDueChanges();
 
         if (! array_key_exists($this->tab, self::TABS)) {
             $this->tab = 'pegawai';

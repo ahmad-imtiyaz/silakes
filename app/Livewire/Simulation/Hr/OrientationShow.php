@@ -16,6 +16,7 @@ use App\Models\Simulation\SimOrientationItem;
 use App\Models\SimWorkspace;
 use App\Simulation\CurrentWorkspace;
 use App\Simulation\Hr\HrAccess;
+use App\Simulation\Hr\HrSettings;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -166,8 +167,9 @@ class OrientationShow extends Component
             'total' => $orientation->items->count(),
             'origin' => SimApplicant::query()->with('staffRequest:id,request_number')->where('sim_employee_id', $employee->id)->first(),
             'completerRole' => SimRole::tryFrom((string) $orientation->completer_sim_role)?->label(),
+            'credentialLink' => ! $orientation->isInProgress() && HrSettings::for($this->workspace)->requiresLicense($employee->profession),
             'nextStep' => match (true) {
-                ! $orientation->isInProgress() => 'Orientasi selesai: pegawai dinyatakan layak bekerja mandiri. Langkah berikutnya untuk tenaga kesehatan berizin: kredensial (menyusul).',
+                ! $orientation->isInProgress() => 'Orientasi selesai: pegawai dinyatakan layak bekerja mandiri. Untuk tenaga kesehatan berizin, langkah berikutnya kredensial (KR-2 orientasi kini terpenuhi) agar sah dijadwalkan.',
                 $orientation->mentor_employee_id === null => 'Kegiatan umum dicentang Bagian SDM. Kepala Unit menunjuk pendamping dulu sebelum mencentang kegiatan unit.',
                 $done < $orientation->items->count() => 'Centang kegiatan yang sudah dijalani: kegiatan umum oleh Bagian SDM, kegiatan unit oleh Kepala Unit.',
                 default => 'Semua kegiatan sudah dicentang. Kepala Unit menyatakan pegawai layak bekerja mandiri, atau memperpanjang orientasi dengan tanggal baru.',

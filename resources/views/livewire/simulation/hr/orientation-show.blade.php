@@ -13,6 +13,9 @@
     <div class="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-primary-200 bg-primary-50 p-4 text-sm text-primary-700">
         <x-ui.chip :tone="$orientation->status->color()" dot>{{ $orientation->status->label() }}</x-ui.chip>
         <span>{{ $nextStep }}</span>
+        @if ($credentialLink)
+            <a href="{{ route('sim.hr.credentials', [$workspace, 'cari' => $employee->employee_number]) }}" wire:navigate class="font-semibold text-primary underline hover:text-primary-700">Buka Kredensial</a>
+        @endif
     </div>
     @if ($roleHint)
         <p class="-mt-3 mb-6 text-xs text-muted">{{ $roleHint }}</p>

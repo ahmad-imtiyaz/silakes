@@ -69,6 +69,10 @@ class DecideSelectionResult
             foreach ($applicants->where('decision', ApplicantDecision::Accepted) as $applicant) {
                 $employee = $this->registrar->register($this->sim->workspace(), $request, $applicant, $settings);
                 $hired[$applicant->applicant_code] = $employee->employee_number;
+                $this->sim->activity->log('new_hire_registered', "Pegawai baru {$employee->employee_number} {$employee->name} dari lamaran {$applicant->applicant_code} ({$request->request_number})", $employee, [
+                    'applicant' => $applicant->applicant_code,
+                    'staff_request' => $request->request_number,
+                ]);
             }
 
             $request->update([...$decision, 'status' => StaffRequestStatus::Completed]);

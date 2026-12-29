@@ -120,11 +120,12 @@ class HrReports
         $attendance = $data['attendance'];
         $leave = $data['leave'];
         $documents = $data['documents'];
+        $cycle = $data['lifecycle'];
 
         return new FinanceReportTable(
             'bulanan',
             'Laporan SDM per Periode',
-            'Rekap sebaran pegawai, kebutuhan dan kekurangan tenaga, cuti, kehadiran, dan dokumen yang memerlukan tindak lanjut (keluaran Dasbor Ketenagaan).',
+            'Rekap sebaran pegawai, kebutuhan dan kekurangan tenaga, cuti, kehadiran, dokumen yang memerlukan tindak lanjut (keluaran Dasbor Ketenagaan), dan siklus pegawai (pengembangan U-05A).',
             [
                 'Periode' => $start->translatedFormat('F Y'),
                 'Sebaran & dokumen' => 'keadaan per '.now()->translatedFormat('d M Y'),
@@ -184,6 +185,26 @@ class HrReports
                         ['Tidak hadir', $attendance['absent']],
                         ['Cuti', $attendance['on_leave']],
                         ['Persen hadir (hadir ÷ (jadwal − cuti))', $attendance['rate'] === null ? '–' : angka($attendance['rate']).'%'],
+                    ],
+                ),
+                new FinanceReportSection(
+                    'Siklus pegawai',
+                    ['Keterangan', 'Jumlah'],
+                    [
+                        ['Lowongan terbuka (permintaan tenaga)', $cycle['open_requests']],
+                        ['Pelamar pada lowongan terbuka', $cycle['applicants']],
+                        ['Pegawai baru mulai kerja dalam bulan ini', $cycle['new_hires']],
+                        ['Pegawai dalam masa orientasi', $cycle['in_orientation']],
+                        ['SPK berlaku', $cycle['spk']['valid']],
+                        ['SPK segera berakhir (≤ '.$settings->reminderDays.' hari)', $cycle['spk']['expiring']],
+                        ['Tenaga kesehatan tanpa SPK berlaku', $cycle['spk']['missing']],
+                        ['Rata-rata jam pelatihan 12 bulan (jam)', angka($cycle['training_average'], 1)],
+                        ...array_map(fn (string $label, int $count) => ['Predikat kinerja terakhir · '.$label, $count], array_keys($cycle['ratings']), $cycle['ratings']),
+                        ['Mutasi berlaku dalam bulan ini', $cycle['transfers']],
+                        ['Pegawai keluar (hari kerja terakhir dalam bulan ini)', $cycle['leavers']],
+                        ['Pegawai aktif awal bulan', $cycle['active_start']],
+                        ['Pegawai aktif akhir bulan', $cycle['active_end']],
+                        ['Angka pergantian pegawai (keluar ÷ rata-rata pegawai aktif × 100)', $cycle['turnover'] === null ? '–' : angka($cycle['turnover'], 2).'%'],
                     ],
                 ),
             ],

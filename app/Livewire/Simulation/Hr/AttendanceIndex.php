@@ -93,6 +93,7 @@ class AttendanceIndex extends Component
         $this->workspace = $workspace;
         $this->enterWorkspace();
         abort_unless(HrAccess::canOpenAttendance(), 403, 'Halaman ini untuk Bagian SDM, Kepala Unit, dan Pegawai (U-05A).');
+        HrAccess::applyDueChanges();
 
         if (! array_key_exists($this->tab, self::TABS)) {
             $this->tab = 'kehadiran';

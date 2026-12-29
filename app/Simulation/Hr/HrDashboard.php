@@ -3,14 +3,25 @@
 namespace App\Simulation\Hr;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\EmploymentEndingStatus;
 use App\Enums\EmploymentType;
 use App\Enums\HrRequestStatus;
 use App\Enums\LeaveType;
+use App\Enums\OrientationStatus;
+use App\Enums\PerformanceRating;
+use App\Enums\PerformanceReviewStatus;
+use App\Enums\StaffRequestStatus;
+use App\Enums\TransferStatus;
 use App\Enums\VerificationStatus;
 use App\Enums\WorkloadAnalysisStatus;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimEmployeeDocument;
+use App\Models\Simulation\SimEmployeeTransfer;
+use App\Models\Simulation\SimEmploymentEnding;
 use App\Models\Simulation\SimLeaveRequest;
+use App\Models\Simulation\SimOrientation;
+use App\Models\Simulation\SimPerformanceReview;
+use App\Models\Simulation\SimStaffRequest;
 use App\Models\Simulation\SimWorkloadAnalysis;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -26,7 +37,11 @@ use Carbon\CarbonInterface;
  * - kehadiran: penugasan bulan itu yang shiftnya sudah selesai (hadir, terlambat, pulang cepat,
  *   presensi tidak lengkap, tidak hadir, cuti) dan persen hadir = hadir ÷ (jadwal − cuti);
  * - dokumen tindak lanjut (keadaan saat ini): kedaluwarsa, segera berakhir, menunggu verifikasi,
- *   pegawai dengan dokumen wajib belum ada.
+ *   pegawai dengan dokumen wajib belum ada;
+ * - siklus pegawai (langkah 23-5, rancangan 19 "Tambahan di luar teks"): lowongan terbuka & pelamarnya, pegawai
+ *   baru mulai kerja dalam bulan itu, masa orientasi, keadaan SPK, rata-rata jam pelatihan 12 bulan, sebaran predikat
+ *   penilaian kinerja terakhir yang ditetapkan, mutasi berlaku dalam bulan itu, pegawai keluar (hari kerja terakhir
+ *   dalam bulan itu), dan angka pergantian pegawai = keluar ÷ rata-rata pegawai aktif (awal + akhir bulan) × 100.
  */
 class HrDashboard
 {
@@ -34,6 +49,8 @@ class HrDashboard
         private AttendanceBook $attendance,
         private EmployeeDocuments $documents,
         private StaffCounter $staff,
+        private Credentials $credentials,
+        private TrainingHours $hours,
     ) {}
 
     /**
@@ -43,7 +60,8 @@ class HrDashboard
      *     workforce: list<array{analysis: SimWorkloadAnalysis, unit: string, profession: string, required: int, available: int, current: int, gap: int}>,
      *     leave: array{submitted: int, approved: int, rejected: int, approved_days: int, by_type: array<string, int>},
      *     attendance: array{scheduled: int, present: int, late: int, early: int, incomplete: int, absent: int, on_leave: int, rate: ?float},
-     *     documents: array{expired: int, expiring: int, pending: int, missing: int}
+     *     documents: array{expired: int, expiring: int, pending: int, missing: int},
+     *     lifecycle: array<string, mixed>
      * }
      */
     public function for(CarbonInterface $month, HrSettings $settings, ?CarbonInterface $now = null): array
@@ -59,6 +77,74 @@ class HrDashboard
             'leave' => $this->leave($start, $end),
             'attendance' => $this->attendanceSummary($start, $end, $settings, $now),
             'documents' => $this->documentFollowUp($settings, $now),
+            'lifecycle' => $this->lifecycle($start, $end, $settings, $now),
+        ];
+    }
+
+    /**
+     * Siklus pegawai per bulan (lihat docblock kelas). Pegawai aktif pada suatu tanggal = sudah mulai kerja, belum
+     * melewati hari kerja terakhir akhir masa kerja yang ditetapkan, dan tidak dinonaktifkan tanpa akhir masa kerja.
+     *
+     * @return array{open_requests: int, applicants: int, new_hires: int, in_orientation: int, spk: array{valid: int, expiring: int, missing: int}, training_average: float, ratings: array<string, int>, transfers: int, leavers: int, active_start: int, active_end: int, turnover: ?float}
+     */
+    private function lifecycle(CarbonImmutable $start, CarbonImmutable $end, HrSettings $settings, CarbonImmutable $now): array
+    {
+        $employees = SimEmployee::query()->with('credentials')->get();
+        $leftOn = SimEmploymentEnding::query()
+            ->whereIn('status', [EmploymentEndingStatus::Established->value, EmploymentEndingStatus::Completed->value])
+            ->get()->keyBy('sim_employee_id');
+
+        $activeOn = fn (CarbonImmutable $day) => $employees->filter(function (SimEmployee $employee) use ($day, $leftOn): bool {
+            if ($employee->started_on === null || $employee->started_on->gt($day)) {
+                return false;
+            }
+            $ending = $leftOn->get($employee->id);
+            if ($ending !== null) {
+                return $ending->last_working_day->gte($day);
+            }
+
+            return $employee->is_active;
+        })->count();
+
+        $leavers = $leftOn->filter(fn (SimEmploymentEnding $ending) => $ending->last_working_day->betweenIncluded($start, $end))->count();
+        $activeStart = $activeOn($start);
+        $activeEnd = $activeOn($end);
+        $average = ($activeStart + $activeEnd) / 2;
+
+        $today = $now->startOfDay();
+        $licensed = $employees->filter(fn (SimEmployee $employee) => $employee->is_active && $employee->started_on !== null && $employee->started_on->lte($today) && $settings->requiresLicense($employee->profession));
+        $states = $licensed->map(fn (SimEmployee $employee) => $this->credentials->state($employee, $settings->reminderDays, $today));
+
+        $hours = $this->hours->lastTwelveMonths($now);
+        $working = $employees->filter(fn (SimEmployee $employee) => $employee->is_active && $employee->started_on !== null && $employee->started_on->lte($today));
+
+        $latest = SimPerformanceReview::query()->where('status', PerformanceReviewStatus::Finalized->value)
+            ->orderByDesc('period_end')->orderByDesc('id')->get()->unique('sim_employee_id');
+        $ratings = [];
+        foreach (PerformanceRating::cases() as $rating) {
+            $ratings[$rating->label()] = $latest->filter(fn (SimPerformanceReview $review) => $review->rating === $rating)->count();
+        }
+
+        $open = SimStaffRequest::query()->whereIn('status', [StaffRequestStatus::Open->value, StaffRequestStatus::ResultSubmitted->value])->withCount('applicants')->get();
+
+        return [
+            'open_requests' => $open->count(),
+            'applicants' => (int) $open->sum('applicants_count'),
+            'new_hires' => $employees->filter(fn (SimEmployee $employee) => $employee->started_on !== null && $employee->started_on->betweenIncluded($start, $end))->count(),
+            'in_orientation' => SimOrientation::query()->where('status', OrientationStatus::InProgress->value)->count(),
+            'spk' => [
+                'valid' => $states->filter(fn (SpkState $state) => $state === SpkState::Valid)->count(),
+                'expiring' => $states->filter(fn (SpkState $state) => $state === SpkState::Expiring)->count(),
+                'missing' => $states->filter(fn (SpkState $state) => in_array($state, [SpkState::Expired, SpkState::None], true))->count(),
+            ],
+            'training_average' => $working->isEmpty() ? 0.0 : round($working->avg(fn (SimEmployee $employee) => (float) ($hours[$employee->id] ?? 0)), 1),
+            'ratings' => $ratings,
+            'transfers' => SimEmployeeTransfer::query()->whereIn('status', [TransferStatus::Established->value, TransferStatus::Applied->value])
+                ->whereDate('effective_on', '>=', $start->toDateString())->whereDate('effective_on', '<=', $end->toDateString())->count(),
+            'leavers' => $leavers,
+            'active_start' => $activeStart,
+            'active_end' => $activeEnd,
+            'turnover' => $average > 0 ? round($leavers / $average * 100, 2) : null,
         ];
     }
 

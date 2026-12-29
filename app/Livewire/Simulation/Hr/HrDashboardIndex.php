@@ -29,6 +29,7 @@ class HrDashboardIndex extends Component
         $this->workspace = $workspace;
         $this->enterWorkspace();
         abort_unless(HrAccess::canOpenDashboard(), 403, 'Dasbor ketenagaan untuk Bagian SDM, Kepala Unit, dan Pimpinan (U-05A).');
+        HrAccess::applyDueChanges();
 
         $this->month = AttendanceIndex::resolveMonth($this->month)->format('Y-m');
     }
