@@ -31,7 +31,13 @@
             @foreach ($receipt->lines as $line)
                 <tr class="border-b border-line align-top">
                     <td class="py-1.5 pr-3 font-semibold">{{ $line->item->name }}</td>
-                    <td class="py-1.5 pr-3 font-mono">{{ $line->batch_number ?? '–' }}</td>
+                    <td class="py-1.5 pr-3 font-mono">
+                        @if ($line->item->is_asset)
+                            <span class="font-sans">Aset:</span> {{ $line->assets->pluck('asset_number')->implode(', ') ?: '–' }}
+                        @else
+                            {{ $line->batch_number ?? '–' }}
+                        @endif
+                    </td>
                     <td class="py-1.5 pr-3">{{ $line->expires_on?->translatedFormat('d M Y') ?? '–' }}</td>
                     <td class="py-1.5 pr-3 text-right">{{ number_format($line->delivered_quantity, 0, ',', '.') }}</td>
                     <td class="py-1.5 pr-3 text-right font-semibold">{{ number_format($line->accepted_quantity, 0, ',', '.') }}</td>

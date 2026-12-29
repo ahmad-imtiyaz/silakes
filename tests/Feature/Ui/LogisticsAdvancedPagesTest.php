@@ -327,8 +327,8 @@ it('dasbor dan laporan bulanan: tabel, cetak, dan ekspor menghasilkan angka yang
 });
 
 it('kunci jawaban U-05C menyandingkan hasil kerja; hasil kerja menghitung kegiatan logistik', function () {
-    // Baris Tahap 2 saja; baris pengembangan Tahap 3 (suhu, aset) diuji di TemperatureAssetTest.
-    $tahap2 = fn (array $row) => ! in_array($row['key'], ['trap.temperature_excursion', 'trap.damaged_asset'], true);
+    // Baris Tahap 2 saja; baris pengembangan Tahap 3 diuji di LogisticsAssetTemperaturePagesTest.
+    $tahap2 = fn (array $row) => ! in_array($row['key'], ['u05c.reorder_plan', 'u05c.supplier_evaluation', 'trap.temperature_excursion', 'u05c.asset_receipt', 'trap.damaged_asset', 'u05c.depreciation_posted'], true);
     $statuses = fn () => collect((new AnswerKey($this->ws->refresh()))->checks())->where('unit', 'U-05C')->filter($tahap2)->pluck('status', 'title')->all();
 
     expect($statuses())->toBe([

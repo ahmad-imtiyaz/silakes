@@ -1,8 +1,9 @@
 <div>
-    <x-ui.page-header title="Pindai Kode Batang" description="Arahkan pemindai ke label barang atau label bets, atau ketik kodenya lalu tekan Enter. Halaman ini hanya mencari data, tidak mengubah stok.">
+    <x-ui.page-header title="Pindai Kode Batang" description="Arahkan pemindai ke label barang, bets, atau aset, atau ketik kodenya lalu tekan Enter. Halaman ini hanya mencari data, tidak mengubah stok.">
         <x-slot:actions>
             <flux:button icon="printer" :href="route('sim.logistics.labels.items', $workspace)" target="_blank">Cetak label barang</flux:button>
             <flux:button icon="printer" :href="route('sim.logistics.labels.batches', $workspace)" target="_blank">Cetak label bets</flux:button>
+            <flux:button icon="printer" :href="route('sim.logistics.labels.assets', $workspace)" target="_blank">Cetak label aset</flux:button>
         </x-slot:actions>
     </x-ui.page-header>
 
@@ -18,6 +19,7 @@
                     <ul class="mt-1 list-disc space-y-0.5 pl-4">
                         <li>Barang: kode barang, mis. <span class="font-mono">BHP-001</span></li>
                         <li>Bets: kode barang/nomor bets, mis. <span class="font-mono">BHP-001/KSA-2702B</span></li>
+                        <li>Aset: nomor aset, mis. <span class="font-mono">AST-0001</span></li>
                     </ul>
                     <p class="mt-2">Pemindai kode batang USB bekerja seperti papan ketik: kode terketik di kolom lalu Enter terkirim otomatis.</p>
                 </div>
@@ -32,6 +34,9 @@
                     @endforeach
                     @foreach ($sampleBatches as $sample)
                         <button type="button" wire:click="scanSample('{{ $sample->barcode() }}')" class="min-h-9 rounded-lg border border-line px-3 font-mono text-xs font-semibold text-primary-700 hover:bg-primary-50">{{ $sample->barcode() }}</button>
+                    @endforeach
+                    @foreach ($sampleAssets as $sample)
+                        <button type="button" wire:click="scanSample('{{ $sample->barcode() }}')" class="min-h-9 rounded-lg border border-line px-3 font-mono text-xs font-semibold text-sky hover:bg-sky-bg">{{ $sample->barcode() }}</button>
                     @endforeach
                 </div>
                 @if ($recent !== [])
@@ -50,6 +55,30 @@
             @if ($scanned === '')
                 <x-ui.card>
                     <x-ui.empty-state title="Belum ada kode yang dipindai" description="Hasil pindai menampilkan saldo barang per lokasi, atau lokasi, saldo, dan kedaluwarsa satu bets." />
+                </x-ui.card>
+            @elseif ($asset)
+                <x-ui.card>
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <x-ui.chip tone="sky">Label aset</x-ui.chip>
+                            <h2 class="mt-2 text-xl font-extrabold text-primary-900">{{ $asset->name }}</h2>
+                            <div class="text-sm text-muted"><span class="font-mono">{{ $asset->asset_number }}</span> · {{ $asset->asset_group->label() }}@if ($asset->serial_number) · SN {{ $asset->serial_number }}@endif</div>
+                        </div>
+                        <div class="w-56 rounded-xl border border-line bg-white p-2 text-center">
+                            <div class="h-14 [&>svg]:h-full [&>svg]:w-full">{!! \App\Support\Barcode::svg($asset->barcode()) !!}</div>
+                            <div class="mt-1 font-mono text-xs">{{ $asset->barcode() }}</div>
+                        </div>
+                    </div>
+                    <dl class="mt-4 grid gap-3 border-t border-line pt-4 text-sm sm:grid-cols-4">
+                        <div><dt class="text-xs text-muted">Lokasi</dt><dd class="font-semibold text-ink">{{ $asset->location->name ?? '–' }}</dd></div>
+                        <div><dt class="text-xs text-muted">Status</dt><dd><x-ui.chip :tone="$asset->status->color()" dot>{{ $asset->status->label() }}</x-ui.chip></dd></div>
+                        <div><dt class="text-xs text-muted">Kondisi</dt><dd><x-ui.chip :tone="$asset->condition->color()">{{ $asset->condition->label() }}</x-ui.chip></dd></div>
+                        <div><dt class="text-xs text-muted">Nilai buku</dt><dd class="font-semibold tabular-nums text-ink">{{ $asset->isDisposed() ? 'Dihapus' : rupiah($assetBookValue) }}</dd></div>
+                    </dl>
+                    <div class="mt-4 flex flex-wrap justify-end gap-2">
+                        <flux:button icon="printer" :href="route('sim.logistics.labels.assets', [$workspace, 'aset' => $asset->id])" target="_blank">Cetak label</flux:button>
+                        <flux:button variant="primary" icon-trailing="chevron-right" :href="route('sim.logistics.asset', [$workspace, $asset->id])" wire:navigate>Buka data aset</flux:button>
+                    </div>
                 </x-ui.card>
             @elseif ($match === null)
                 <x-ui.card>

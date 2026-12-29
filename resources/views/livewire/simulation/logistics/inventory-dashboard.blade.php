@@ -33,7 +33,23 @@
             </{{ $tag }}>
         @endforeach
     </div>
-    <p class="-mt-4 mb-6 text-xs text-muted">Peringatan stok memakai keadaan hari ini; angka lain mengikuti bulan yang dipilih.</p>
+    <div class="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach ([
+            ['Mencapai titik pesan ulang', angka($development['reorder']).' barang', 'arrow-path', 'text-primary-700 bg-primary-50', route('sim.logistics.procurement', [$workspace, 'tab' => 'ulang'])],
+            ['Penyimpangan suhu belum selesai', angka($development['excursions']), 'fire', $development['excursions'] > 0 ? 'text-danger-text bg-danger-bg' : 'text-success-text bg-success-bg', route('sim.logistics.temperature', [$workspace, 'tab' => 'penyimpangan'])],
+            ['Aset aktif', angka($development['assets']), 'building-office', 'text-sky bg-sky-bg', route('sim.logistics.assets', $workspace)],
+            ['Nilai buku aset', rupiah($development['book_value']), 'chart-bar', 'text-teal-text bg-teal-bg', route('sim.logistics.assets', [$workspace, 'tab' => 'penyusutan'])],
+        ] as [$label, $value, $icon, $tone, $href])
+            @php($tag = $canSeeStock ? 'a' : 'div')
+            <{{ $tag }} @if ($canSeeStock) href="{{ $href }}" wire:navigate @endif
+                class="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 {{ $canSeeStock ? 'transition hover:border-primary-200 hover:bg-primary-50/50' : '' }}">
+                <div class="grid size-9 shrink-0 place-items-center rounded-xl {{ $tone }}"><flux:icon :icon="$icon" class="size-5" /></div>
+                <div class="min-w-0 flex-1 text-sm text-ink-2">{{ $label }}</div>
+                <div class="font-display text-lg font-extrabold whitespace-nowrap text-ink">{{ $value }}</div>
+            </{{ $tag }}>
+        @endforeach
+    </div>
+    <p class="-mt-4 mb-6 text-xs text-muted">Peringatan stok, titik pesan ulang, penyimpangan suhu, dan aset memakai keadaan hari ini; angka lain mengikuti bulan yang dipilih.</p>
 
     <div class="mb-6 grid gap-6 lg:grid-cols-2">
         <x-ui.card>

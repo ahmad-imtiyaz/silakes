@@ -65,7 +65,13 @@
                                     <td class="whitespace-nowrap px-5 py-3 font-mono font-semibold text-primary-800">{{ $item->code }}</td>
                                     <td class="px-5 py-3">
                                         <div class="font-semibold text-ink">{{ $item->name }}</div>
-                                        <div class="text-xs text-muted">{{ $item->has_expiry ? 'Berkedaluwarsa (FEFO)' : 'Tanpa kedaluwarsa (FIFO)' }}@unless ($item->is_active) · <span class="font-semibold">nonaktif</span>@endunless</div>
+                                        <div class="text-xs text-muted">{{ $item->is_asset ? 'Aset · '.$item->asset_group?->label().', umur '.$item->useful_life_months.' bulan' : ($item->has_expiry ? 'Berkedaluwarsa (FEFO)' : 'Tanpa kedaluwarsa (FIFO)') }}@unless ($item->is_active) · <span class="font-semibold">nonaktif</span>@endunless</div>
+                                        @if ($item->storage_condition === \App\Enums\StorageCondition::Cold || $item->is_asset)
+                                            <div class="mt-1 flex flex-wrap gap-1">
+                                                @if ($item->storage_condition === \App\Enums\StorageCondition::Cold)<x-ui.chip :tone="$item->storage_condition->color()">{{ $item->storage_condition->label() }}</x-ui.chip>@endif
+                                                @if ($item->is_asset)<x-ui.chip tone="sky">Barang aset</x-ui.chip>@endif
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="px-5 py-3"><x-ui.chip :tone="$item->category->color()">{{ $item->category->label() }}</x-ui.chip></td>
                                     <td class="px-5 py-3 text-ink-2">
@@ -218,9 +224,34 @@
                 </div>
                 <div class="grid gap-4 sm:grid-cols-3">
                     <flux:input wire:model="itemMaxStock" type="number" min="0" label="Stok maksimum (satuan dasar)" description="Dasar jumlah usulan pemesanan ulang. Kosongkan bila tidak dihitung." />
+                    <flux:select wire:model="itemStorage" label="Kondisi simpan" description="Barang dingin dipantau di titik pantau suhu lemari pendingin.">
+                        @foreach ($storageConditions as $option)
+                            <flux:select.option value="{{ $option->value }}">{{ $option->label() }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                    <flux:input wire:model="itemStabilityNote" label="Catatan stabilitas (fiktif)" placeholder="mis. tidak boleh di atas 8 °C lebih dari 2 jam" description="Dasar keputusan saat suhu menyimpang." />
                 </div>
+                @if ($itemCategory === \App\Enums\ItemCategory::General->value)
+                    <div class="space-y-3 rounded-xl border border-line p-4">
+                        <flux:checkbox wire:model.live="itemIsAsset" label="Barang aset" description="Setiap unit yang diterima menjadi satu aset AST- (tanpa bets, tanpa kartu stok, tidak ikut rencana kebutuhan) dan disusutkan garis lurus." />
+                        @if ($itemIsAsset)
+                            <div class="grid gap-4 sm:grid-cols-3">
+                                <flux:select wire:model="itemAssetGroup" label="Kelompok aset">
+                                    <flux:select.option value="">Pilih…</flux:select.option>
+                                    @foreach ($assetGroups as $option)
+                                        <flux:select.option value="{{ $option->value }}">{{ $option->label() }}</flux:select.option>
+                                    @endforeach
+                                </flux:select>
+                                <flux:input wire:model="itemUsefulLife" type="number" min="12" max="360" label="Umur manfaat (bulan)" placeholder="mis. 60" />
+                                <flux:input wire:model="itemResidual" type="number" min="0" label="Nilai sisa (Rp)" placeholder="0" />
+                            </div>
+                        @endif
+                    </div>
+                @endif
                 <div class="flex flex-wrap gap-6">
-                    <flux:checkbox wire:model="itemHasExpiry" label="Berkedaluwarsa" description="Wajib nomor bets & tanggal kedaluwarsa saat diterima; keluar dengan FEFO." />
+                    @unless ($itemIsAsset)
+                        <flux:checkbox wire:model="itemHasExpiry" label="Berkedaluwarsa" description="Wajib nomor bets & tanggal kedaluwarsa saat diterima; keluar dengan FEFO." />
+                    @endunless
                     <flux:checkbox wire:model="itemActive" label="Aktif" description="Barang nonaktif tidak bisa diminta unit." />
                 </div>
                 @if ($editingItem && $editingItem->movements()->exists())

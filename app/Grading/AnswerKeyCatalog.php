@@ -54,8 +54,13 @@ final class AnswerKeyCatalog
         'trap.expired_batch' => ['U-05C', [SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
         'trap.recalled_batch' => ['U-05C', [SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
         'u05c.below_minimum' => ['U-05C', [SimAbility::ManageProcurement]],
+        // U-05C pengembangan (Tahap 3, rancangan 18)
+        'u05c.reorder_plan' => ['U-05C', [SimAbility::ManageProcurement, SimAbility::ApproveLogistics]],
+        'u05c.supplier_evaluation' => ['U-05C', [SimAbility::ManageSupplierEvaluations, SimAbility::ApproveLogistics]],
         'trap.temperature_excursion' => ['U-05C', [SimAbility::MonitorTemperature, SimAbility::ApproveLogistics]],
+        'u05c.asset_receipt' => ['U-05C', [SimAbility::ManageGeneralStock, SimAbility::ManageAssets]],
         'trap.damaged_asset' => ['U-05C', [SimAbility::ManageAssets, SimAbility::ApproveLogistics]],
+        'u05c.depreciation_posted' => ['U-05C', [SimAbility::PostDepreciation]],
         // U-06
         'u06.report' => ['U-06', [SimAbility::ManageReports]],
         'u06.evaluation' => ['U-06', [SimAbility::ManageProgramEvaluations]],

@@ -286,6 +286,17 @@ final class AnswerKey
             $rows[] = $this->belowMinimumCheck((string) $code);
         }
 
+        // U-05C pengembangan (Tahap 3) ─ pemesanan ulang, evaluasi pemasok, jebakan suhu & aset rusak, aset, penyusutan
+        if (is_array($expected['U-05C'] ?? null)) {
+            $developmentTraps = [];
+            foreach (['temperature_excursion', 'damaged_asset'] as $key) {
+                if ($trap = $traps->pull($key)) {
+                    $developmentTraps[$key] = (array) $trap;
+                }
+            }
+            array_push($rows, ...(new LogisticsAnswerChecks($this->workspace, (array) ($this->dataset->payload ?? [])))->rows($expected['U-05C'], $developmentTraps));
+        }
+
         // U-06 ─ laporan bulanan cakupan, evaluasi + RTL, jebakan sasaran ganda & kunjungan ganda, kegiatan tertelusur
         if (is_array($expected['U-06'] ?? null)) {
             $pkmTraps = [];

@@ -2,13 +2,19 @@
 
 namespace App\Livewire\Simulation\Logistics;
 
+use App\Enums\AssetStatus;
 use App\Enums\StockLocationType;
+use App\Enums\TemperatureExcursionStatus;
 use App\Livewire\Concerns\InteractsWithSimulation;
+use App\Models\Simulation\SimAsset;
 use App\Models\Simulation\SimStockLocation;
 use App\Models\Simulation\SimStockMovement;
+use App\Models\Simulation\SimTemperatureExcursion;
 use App\Models\SimWorkspace;
+use App\Simulation\Logistics\DepreciationSchedule;
 use App\Simulation\Logistics\InventoryReport;
 use App\Simulation\Logistics\LogisticsAccess;
+use App\Simulation\Logistics\ReorderPlanner;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Url;
@@ -71,6 +77,24 @@ class InventoryDashboard extends Component
         return [$location, $location === null ? null : [$location->id]];
     }
 
+    /**
+     * Ringkasan fitur pengembangan (Tahap 3, rancangan 18 "Tambahan di luar teks"), keadaan hari ini: barang yang
+     * mencapai titik pesan ulang, penyimpangan suhu belum selesai, jumlah & nilai buku aset.
+     *
+     * @return array{reorder: int, excursions: int, assets: int, book_value: float}
+     */
+    public static function developmentSummary(): array
+    {
+        $assets = SimAsset::query()->where('status', '!=', AssetStatus::Disposed->value)->get();
+
+        return [
+            'reorder' => app(ReorderPlanner::class)->candidates()->count(),
+            'excursions' => SimTemperatureExcursion::query()->whereIn('status', [TemperatureExcursionStatus::Open->value, TemperatureExcursionStatus::Handled->value])->count(),
+            'assets' => $assets->count(),
+            'book_value' => round($assets->sum(fn (SimAsset $asset) => DepreciationSchedule::bookValue($asset)), 2),
+        ];
+    }
+
     public function render(InventoryReport $report): View
     {
         $month = ProcurementIndex::parseMonth($this->month) ?? now()->toImmutable()->startOfMonth();
@@ -85,6 +109,7 @@ class InventoryDashboard extends Component
             'reportLocation' => $location,
             'locations' => SimStockLocation::query()->where('type', '!=', StockLocationType::Quarantine->value)->orderBy('id')->get(),
             'canSeeStock' => LogisticsAccess::canOpen(),
+            'development' => self::developmentSummary(),
             'exportQuery' => array_filter(['bulan' => $month->format('Y-m'), 'lokasi' => $location?->code]),
         ]);
     }

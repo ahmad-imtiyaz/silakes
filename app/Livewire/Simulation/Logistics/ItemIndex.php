@@ -4,9 +4,11 @@ namespace App\Livewire\Simulation\Logistics;
 
 use App\Actions\Simulation\Logistics\SaveItem;
 use App\Actions\Simulation\Logistics\SaveSupplier;
+use App\Enums\AssetGroup;
 use App\Enums\ItemCategory;
 use App\Enums\SimAbility;
 use App\Enums\StockLocationType;
+use App\Enums\StorageCondition;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimItem;
 use App\Models\Simulation\SimStockLocation;
@@ -69,6 +71,19 @@ class ItemIndex extends Component
 
     public bool $itemActive = true;
 
+    // Tahap 3 (rancangan 18): kondisi simpan, catatan stabilitas fiktif, dan tanda barang aset.
+    public string $itemStorage = 'room';
+
+    public string $itemStabilityNote = '';
+
+    public bool $itemIsAsset = false;
+
+    public string $itemAssetGroup = '';
+
+    public string $itemUsefulLife = '';
+
+    public string $itemResidual = '';
+
     // Formulir pemasok
     #[Locked]
     public ?int $editingSupplierId = null;
@@ -108,6 +123,9 @@ class ItemIndex extends Component
             $this->itemMinStock = '0';
             $this->itemMaxStock = '';
             $this->itemActive = true;
+            $this->itemStorage = StorageCondition::Room->value;
+            $this->itemStabilityNote = $this->itemAssetGroup = $this->itemUsefulLife = $this->itemResidual = '';
+            $this->itemIsAsset = false;
         } else {
             $item = SimItem::query()->findOrFail($itemId);
             $this->editingItemId = $item->id;
@@ -123,6 +141,12 @@ class ItemIndex extends Component
             $this->itemMinStock = (string) $item->min_stock;
             $this->itemMaxStock = (string) $item->max_stock;
             $this->itemActive = $item->is_active;
+            $this->itemStorage = $item->storage_condition->value;
+            $this->itemStabilityNote = (string) $item->stability_note;
+            $this->itemIsAsset = $item->is_asset;
+            $this->itemAssetGroup = (string) $item->asset_group?->value;
+            $this->itemUsefulLife = (string) $item->useful_life_months;
+            $this->itemResidual = $item->residual_value === null ? '' : (string) (float) $item->residual_value;
         }
 
         Flux::modal('item-form')->show();
@@ -140,7 +164,12 @@ class ItemIndex extends Component
             'itemRack' => ['nullable', 'string', 'max:30'],
             'itemMinStock' => ['required', 'integer', 'min:0', 'max:1000000'],
             'itemMaxStock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'itemStorage' => ['required', 'in:'.implode(',', StorageCondition::values())],
+            'itemStabilityNote' => ['nullable', 'string', 'max:255'],
+            'itemUsefulLife' => ['nullable', 'integer', 'min:12', 'max:360'],
+            'itemResidual' => ['nullable', 'numeric', 'min:0'],
         ], attributes: [
+            'itemStorage' => 'kondisi simpan', 'itemStabilityNote' => 'catatan stabilitas', 'itemUsefulLife' => 'umur manfaat', 'itemResidual' => 'nilai sisa',
             'itemCode' => 'kode barang', 'itemName' => 'nama barang', 'itemCategory' => 'kategori', 'itemBaseUnit' => 'satuan dasar',
             'itemPackageUnit' => 'satuan kemasan', 'itemPackageSize' => 'isi per kemasan', 'itemRack' => 'lokasi rak', 'itemMinStock' => 'stok minimum',
             'itemMaxStock' => 'stok maksimum',
@@ -163,6 +192,12 @@ class ItemIndex extends Component
             'min_stock' => (int) $this->itemMinStock,
             'max_stock' => $this->itemMaxStock === '' ? null : (int) $this->itemMaxStock,
             'is_active' => $this->itemActive,
+            'storage_condition' => $this->itemStorage,
+            'stability_note' => $this->itemStabilityNote,
+            'is_asset' => $this->itemIsAsset && $category === ItemCategory::General,
+            'asset_group' => $this->itemAssetGroup,
+            'useful_life_months' => $this->itemUsefulLife === '' ? 0 : (int) $this->itemUsefulLife,
+            'residual_value' => $this->itemResidual,
         ], $this->editingItemId === null ? null : SimItem::query()->findOrFail($this->editingItemId)));
 
         if ($item instanceof SimItem) {
@@ -240,6 +275,8 @@ class ItemIndex extends Component
             'canManageSuppliers' => LogisticsAccess::allows(SimAbility::ManageProcurement),
             'formWarehouse' => $formCategory === null ? null : self::warehouseFor($formCategory),
             'editingItem' => $this->editingItemId === null ? null : SimItem::query()->find($this->editingItemId),
+            'storageConditions' => StorageCondition::cases(),
+            'assetGroups' => AssetGroup::cases(),
         ]);
     }
 }

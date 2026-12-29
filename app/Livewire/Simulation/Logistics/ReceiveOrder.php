@@ -4,6 +4,7 @@ namespace App\Livewire\Simulation\Logistics;
 
 use App\Actions\Simulation\Logistics\ReceiveGoods;
 use App\Livewire\Concerns\InteractsWithSimulation;
+use App\Models\Simulation\SimAsset;
 use App\Models\Simulation\SimGoodsReceipt;
 use App\Models\Simulation\SimItem;
 use App\Models\Simulation\SimPurchaseOrder;
@@ -206,7 +207,10 @@ class ReceiveOrder extends Component
             $this->resetForm();
             $this->highlightLineId = null;
             $this->scanResult = null;
-            Flux::toast("Bukti penerimaan {$receipt->receipt_number} terbit. Stok bertambah sebesar jumlah yang lolos.", heading: 'Barang diterima', variant: 'success');
+            $assets = SimAsset::query()->whereIn('sim_goods_receipt_line_id', $receipt->lines()->pluck('id'))->orderBy('asset_number')->pluck('asset_number');
+            Flux::toast("Bukti penerimaan {$receipt->receipt_number} terbit. ".($assets->isEmpty()
+                ? 'Stok bertambah sebesar jumlah yang lolos.'
+                : "{$assets->count()} aset terbentuk ({$assets->implode(', ')}); tempatkan ke unit lewat menu Aset & Penyusutan."), heading: 'Barang diterima', variant: 'success');
         }
     }
 
@@ -228,7 +232,7 @@ class ReceiveOrder extends Component
         $this->cachedOrder = null;
         $order = $this->order();
         $receipts = SimGoodsReceipt::query()
-            ->with(['lines.item', 'receiver:id,name'])
+            ->with(['lines.item', 'lines.assets', 'receiver:id,name'])
             ->where('sim_purchase_order_id', $order->id)
             ->latest('received_at')
             ->latest('id')

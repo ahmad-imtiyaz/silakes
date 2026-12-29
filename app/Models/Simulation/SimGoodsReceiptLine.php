@@ -7,6 +7,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Satu baris penerimaan: jumlah datang, lolos (masuk stok), ditolak + kondisi, bets, kedaluwarsa.
@@ -54,5 +55,15 @@ class SimGoodsReceiptLine extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(SimItem::class, 'sim_item_id')->withTrashed();
+    }
+
+    /**
+     * Aset yang terbentuk dari baris ini (barang aset, Tahap 3).
+     *
+     * @return HasMany<SimAsset, $this>
+     */
+    public function assets(): HasMany
+    {
+        return $this->hasMany(SimAsset::class, 'sim_goods_receipt_line_id')->orderBy('asset_number');
     }
 }

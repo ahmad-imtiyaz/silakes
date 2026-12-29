@@ -2,6 +2,7 @@
 
 namespace App\Actions\Simulation\Logistics;
 
+use App\Enums\ProcurementPlanKind;
 use App\Enums\ProcurementPlanStatus;
 use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
@@ -48,7 +49,9 @@ class DecideProcurementPlan
             $plan->update(['status' => $status, 'decided_at' => now(), 'decided_by' => auth()->id(), 'decision_note' => $note]);
 
             $approved = $status === ProcurementPlanStatus::Approved;
-            $this->sim->activity->log($approved ? 'procurement_plan_approved' : 'procurement_plan_rejected',
+            // Usulan pemesanan ulang (Tahap 3) punya peristiwa sendiri agar terhitung di kartu hasil kerjanya.
+            $prefix = $plan->kind === ProcurementPlanKind::Reorder ? 'reorder_plan' : 'procurement_plan';
+            $this->sim->activity->log($approved ? "{$prefix}_approved" : "{$prefix}_rejected",
                 ($approved ? 'Menyetujui' : 'Menolak')." rencana kebutuhan {$plan->plan_number}", $plan, [
                     'total' => $plan->total(),
                 ], $note);

@@ -69,25 +69,47 @@
                             <flux:button size="sm" icon="plus" wire:click="addShared">Biaya bersama</flux:button>
                             <flux:button size="sm" icon="cube" wire:click="addUsage">Tarik pemakaian barang (U-05C)</flux:button>
                             <flux:button size="sm" icon="clock" wire:click="addOvertime">Tarik lembur disetujui (U-05A)</flux:button>
+                            <flux:button size="sm" icon="building-office" wire:click="addDepreciation">Tarik penyusutan (U-05C)</flux:button>
                         </div>
                     @endif
                 </div>
 
                 @if ($canEdit)
                     @if ($lines === [])
-                        <p class="px-5 py-6 text-center text-sm text-muted">Belum ada baris biaya. Tambahkan biaya langsung, biaya bersama, tarik pemakaian barang, atau tarik lembur disetujui.</p>
+                        <p class="px-5 py-6 text-center text-sm text-muted">Belum ada baris biaya. Tambahkan biaya langsung, biaya bersama, tarik pemakaian barang, tarik lembur disetujui, atau tarik penyusutan aset.</p>
                     @endif
                     <div class="divide-y divide-line">
                         @foreach ($lines as $index => $line)
                             @php($shared = $line['kind'] === 'shared')
                             @php($isUsage = $line['source'] === 'stock_usage')
                             @php($isOvertime = $line['source'] === 'overtime')
+                            @php($isDepreciation = $line['source'] === 'depreciation')
                             <div wire:key="cost-line-{{ $index }}" class="grid gap-3 px-5 py-4 md:grid-cols-12">
                                 <div class="flex items-center gap-2 md:col-span-12">
-                                    <x-ui.chip :tone="$shared ? 'warning' : ($isUsage || $isOvertime ? 'info' : 'success')">{{ $isUsage ? 'Pemakaian barang (U-05C)' : ($isOvertime ? 'Lembur disetujui (U-05A)' : ($shared ? 'Biaya bersama' : 'Biaya langsung')) }}</x-ui.chip>
+                                    <x-ui.chip :tone="$shared ? 'warning' : ($isUsage || $isOvertime || $isDepreciation ? 'info' : 'success')">{{ $isUsage || $isOvertime || $isDepreciation ? \App\Enums\CostLineSource::from($line['source'])->label() : ($shared ? 'Biaya bersama' : 'Biaya langsung') }}</x-ui.chip>
                                     <span class="text-xs text-muted">Baris {{ $index + 1 }}</span>
                                 </div>
-                                @if ($isOvertime)
+                                @if ($isDepreciation)
+                                    <div class="md:col-span-8">
+                                        <flux:input wire:model="lines.{{ $index }}.description" size="sm" label="Uraian" />
+                                        <p class="mt-1 text-xs text-muted">
+                                            @if ($depreciation === null)
+                                                Pilih pusat biaya dan periode dulu.
+                                            @elseif ($depreciation->isEmpty())
+                                                Belum ada penyusutan aset yang ditetapkan untuk pusat biaya ini pada periode tersebut.
+                                            @else
+                                                Dari penetapan penyusutan {{ $depreciation->runNumber }}: {{ count($depreciation->assets) }} aset ({{ implode(', ', array_slice($depreciation->assets, 0, 4)) }}{{ count($depreciation->assets) > 4 ? ', …' : '' }}).
+                                            @endif
+                                        </p>
+                                    </div>
+                                    <div class="flex items-end justify-between gap-3 md:col-span-4">
+                                        <div>
+                                            <div class="text-xs text-muted">Penyusutan bulan ini (garis lurus)</div>
+                                            <div class="text-base font-semibold tabular-nums text-ink">{{ rupiah($allocations[$index] ?? 0) }}</div>
+                                        </div>
+                                        <flux:button size="sm" variant="ghost" icon="trash" wire:click="removeLine({{ $index }})">Hapus</flux:button>
+                                    </div>
+                                @elseif ($isOvertime)
                                     <div class="md:col-span-8">
                                         <flux:input wire:model="lines.{{ $index }}.description" size="sm" label="Uraian" />
                                         <p class="mt-1 text-xs text-muted">

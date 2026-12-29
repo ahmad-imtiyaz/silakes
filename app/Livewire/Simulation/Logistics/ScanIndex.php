@@ -2,12 +2,15 @@
 
 namespace App\Livewire\Simulation\Logistics;
 
+use App\Enums\AssetStatus;
 use App\Enums\StockLocationType;
 use App\Livewire\Concerns\InteractsWithSimulation;
+use App\Models\Simulation\SimAsset;
 use App\Models\Simulation\SimItem;
 use App\Models\Simulation\SimStockBatch;
 use App\Models\SimWorkspace;
 use App\Simulation\Logistics\BarcodeResolver;
+use App\Simulation\Logistics\DepreciationSchedule;
 use App\Simulation\Logistics\LogisticsAccess;
 use App\Simulation\Logistics\ReorderPlanner;
 use Illuminate\Contracts\View\View;
@@ -15,7 +18,8 @@ use Livewire\Component;
 
 /**
  * U-05C "Kode batang" (Tahap 3, rancangan 18 bagian A): kolom pindai untuk pemindai USB atau ketik,
- * lalu data barang (saldo per lokasi) atau bets (lokasi, saldo, kedaluwarsa, karantina, penarikan).
+ * lalu data barang (saldo per lokasi), bets (lokasi, saldo, kedaluwarsa, karantina, penarikan), atau aset
+ * (lokasi, kondisi, nilai buku).
  * Hanya mencari; tidak mengubah data.
  */
 class ScanIndex extends Component
@@ -57,7 +61,9 @@ class ScanIndex extends Component
 
     public function render(BarcodeResolver $resolver, ReorderPlanner $reorder): View
     {
-        $match = $this->scanned === '' ? null : $resolver->resolve($this->scanned);
+        // Nomor aset (AST-…) dibaca lebih dulu; aset tidak punya saldo atau bets (Tahap 3, rancangan 18 bagian E).
+        $asset = $this->scanned === '' ? null : $resolver->resolveAsset($this->scanned);
+        $match = $this->scanned === '' || $asset !== null ? null : $resolver->resolve($this->scanned);
         $itemBatches = null;
         $recalls = [];
 
@@ -78,6 +84,9 @@ class ScanIndex extends Component
 
         return $this->simView('livewire.simulation.logistics.scan-index', 'Pindai Kode Batang', [
             'match' => $match,
+            'asset' => $asset?->load(['location', 'item']),
+            'assetBookValue' => $asset === null ? null : DepreciationSchedule::bookValue($asset),
+            'sampleAssets' => SimAsset::query()->where('status', '!=', AssetStatus::Disposed->value)->orderBy('asset_number')->limit(2)->get(),
             'itemBatches' => $itemBatches,
             'reorderFigures' => $match === null ? null : $reorder->figures($match->item->loadMissing('defaultSupplier')),
             'recalls' => $recalls,

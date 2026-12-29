@@ -98,7 +98,11 @@
                                         @if ($first)
                                             <div class="font-semibold text-ink">{{ $line->item->name }}</div>
                                             <div class="text-xs text-muted">sisa {{ $line->item->quantityLabel($line->remaining()) }}</div>
-                                            <button type="button" wire:click="addBatch({{ $line->id }})" class="mt-1 text-xs font-semibold text-primary hover:underline">+ bets</button>
+                                            @if ($line->item->is_asset)
+                                                <div class="mt-1"><x-ui.chip tone="sky">Barang aset</x-ui.chip></div>
+                                            @else
+                                                <button type="button" wire:click="addBatch({{ $line->id }})" class="mt-1 text-xs font-semibold text-primary hover:underline">+ bets</button>
+                                            @endif
                                         @else
                                             <div class="pl-3 text-xs text-muted">↳ bets tambahan</div>
                                         @endif
@@ -117,7 +121,9 @@
                                     <td class="py-2 pr-3"><flux:input wire:model="entries.{{ $index }}.accepted" type="number" min="0" size="sm" aria-label="Jumlah lolos {{ $line->item->name }}" /></td>
                                     <td class="py-2 pr-3"><span class="inline-flex min-h-8 items-center font-semibold tabular-nums text-danger-text" x-text="Math.max(0, (Number($wire.entries[{{ $index }}]?.delivered) || 0) - (Number($wire.entries[{{ $index }}]?.accepted) || 0)) || ''"></span></td>
                                     <td class="py-2 pr-3"><flux:input wire:model="entries.{{ $index }}.condition_note" size="sm" placeholder="mis. sobek" aria-label="Kondisi {{ $line->item->name }}" /></td>
-                                    @if ($line->item->has_expiry)
+                                    @if ($line->item->is_asset)
+                                        <td colspan="2" class="py-2 pr-3 text-xs text-sky"><span class="inline-flex min-h-8 items-center">Tanpa bets: setiap unit lolos menjadi satu aset AST- di {{ $order->location->name }}, lalu ditempatkan lewat menu Aset & Penyusutan</span></td>
+                                    @elseif ($line->item->has_expiry)
                                         <td class="py-2 pr-3"><flux:input wire:model="entries.{{ $index }}.batch_number" size="sm" placeholder="mis. KSA-2712C" aria-label="Nomor bets {{ $line->item->name }}" /></td>
                                         <td class="py-2 pr-3"><flux:input wire:model="entries.{{ $index }}.expires_on" type="date" size="sm" aria-label="Kedaluwarsa {{ $line->item->name }}" /></td>
                                     @else
@@ -173,7 +179,13 @@
                                 @foreach ($receipt->lines as $line)
                                     <tr>
                                         <td class="py-1 pr-3 text-ink">{{ $line->item->name }}</td>
-                                        <td class="py-1 pr-3 font-mono">{{ $line->batch_number ?? '–' }}</td>
+                                        <td class="py-1 pr-3 font-mono">
+                                            @if ($line->item->is_asset)
+                                                @foreach ($line->assets as $asset)<a class="text-primary-700 hover:underline" href="{{ route('sim.logistics.asset', [$workspace, $asset->id]) }}" wire:navigate>{{ $asset->asset_number }}</a>@if (! $loop->last), @endif @endforeach
+                                            @else
+                                                {{ $line->batch_number ?? '–' }}
+                                            @endif
+                                        </td>
                                         <td class="py-1 pr-3">{{ $line->expires_on?->translatedFormat('d M Y') ?? '–' }}</td>
                                         <td class="py-1 pr-3 text-right tabular-nums">{{ number_format($line->delivered_quantity, 0, ',', '.') }}</td>
                                         <td class="py-1 pr-3 text-right font-semibold tabular-nums text-success-text">{{ number_format($line->accepted_quantity, 0, ',', '.') }}</td>
