@@ -1,0 +1,419 @@
+# 19 · U-05A Pengembangan (Langkah 23)
+
+> Acuan: dokumen Bu Arum, bagian **U-05A Manajemen SDM** baris *Pengembangan*: "Rekrutmen, orientasi, pelatihan, kredensial, kinerja, mutasi, dan akhir masa kerja." Juga baris *Peran* U-05A ("Bagian SDM, kepala unit, pegawai, dan pimpinan"), tabel aliran **U-05A ke U-05B**, uji penerimaan U-05 ("Kebutuhan tenaga dapat dihitung ulang"), dan kalimat urutan pengembangan. Melanjutkan rancangan [13 · U-05A SDM](13-u05a-sdm.md).
+> Status: **rancangan disepakati** (empat keputusan user 29 Des 2026). Rencana sub-langkah: 23-1 rancangan, 23-2 backend rekrutmen + orientasi + pelatihan, 23-3 tampilannya, 23-4 backend kredensial + kinerja + mutasi + akhir masa kerja, 23-5 tampilannya + dasbor + kunci jawaban + hasil kerja.
+
+## Gambaran singkat
+
+Teks Bu Arum untuk pengembangan U-05A **hanya berisi tujuh nama fitur**, tanpa rincian fungsi, keluaran, atau bukti praktik. Jadi hampir semua isi rancangan ini adalah **tafsiran**, termasuk kasus latihan dan angka kunci jawabannya (dibuat sendiri, ditandai *buatan sendiri*). Urutan tujuh fitur dalam teks sama dengan **siklus hidup pegawai**, jadi fiturnya disambung menjadi satu siklus di atas modul SDM Tahap 2 (pegawai, uraian jabatan, ABK, jadwal, kehadiran, dokumen) tanpa mengubah aturan yang sudah ada:
+
+```
+ABK: kurang 2 perekam medis → Rekrutmen → pegawai baru → Orientasi → Kredensial (SPK) → boleh dijadwalkan
+                                                        ↘ Pelatihan → sertifikat masuk register dokumen ↗
+Pegawai aktif → Penilaian kinerja (sasaran + data kehadiran, pelatihan, dokumen) → rencana pengembangan → Pelatihan
+Pegawai aktif → Mutasi (pindah unit/jabatan) / Akhir masa kerja → shift sesudahnya perlu pengganti
+```
+
+| Fitur | Isi singkat | Analogi |
+|---|---|---|
+| **A. Rekrutmen** | Kekurangan tenaga dari lembar ABK menjadi **permintaan tenaga** yang disetujui Pimpinan. Lamaran fiktif dari paket diseleksi bertahap (administrasi, tes, wawancara), lalu yang diterima otomatis menjadi pegawai baru | Seperti seleksi masuk kampus: syarat berkas dulu, baru nilai tes dan wawancara, lalu peringkat |
+| **B. Orientasi** | Pegawai baru menjalani program orientasi (umum rumah sakit + unit) dengan pendamping. Selesai bila semua kegiatan tercentang dan Kepala Unit menyatakan layak bekerja mandiri | Seperti masa pengenalan kampus (PKKMB) untuk karyawan baru |
+| **C. Pelatihan** | Daftar **kebutuhan pelatihan** dihitung dari data (kompetensi wajib jadwal yang belum dimiliki atau segera berakhir, rencana pengembangan dari penilaian kinerja). Kegiatan pelatihan disetujui, hasilnya dicatat, dan peserta yang lulus otomatis mendapat sertifikat di register dokumen | Seperti memperpanjang SIM: ikut ujian, lulus, kartu baru tercatat |
+| **D. Kredensial** | Pemeriksaan berkas tenaga kesehatan (dokumen terverifikasi, orientasi selesai) → rekomendasi kewenangan oleh Kepala Unit → **Surat Penugasan Klinis (SPK)** ditetapkan Pimpinan, berlaku 3 tahun. Tanpa SPK berlaku, dokter/perawat/tenaga kesehatan lain **tidak dihitung sah di jadwal** | Seperti "izin mengemudi khusus" di perusahaan: punya SIM saja belum cukup, perusahaan harus menyatakan kamu boleh membawa truk |
+| **E. Kinerja** | Penilaian kinerja per pegawai per periode: **sasaran kerja** dari hasil kerja uraian jabatan (target vs realisasi) + indikator otomatis dari data aplikasi (kehadiran, jam pelatihan, dokumen izin). Nilai berbobot → predikat. Pegawai menanggapi, Bagian SDM menetapkan | Seperti rapor: sebagian nilai dari tugas (sasaran), sebagian dari absensi yang tercatat otomatis |
+| **F. Mutasi** | Pindah unit, naik jabatan, atau penyesuaian jabatan, ditetapkan Pimpinan. Pada tanggal efektif, unit, jabatan, dan pusat biaya pegawai berubah; shift di unit lama sesudah tanggal itu menjadi **perlu pengganti** | Seperti pindah kelas: jadwal piket di kelas lama harus diisi orang lain |
+| **G. Akhir masa kerja** | Mengundurkan diri, pensiun, kontrak berakhir, meninggal dunia, atau diberhentikan. Ditetapkan Pimpinan, ada daftar periksa keluar (serah terima, hak cuti, lembur yang belum direkap), surat keterangan kerja, dan pegawai **nonaktif** sejak tanggal efektif | Seperti lulus atau pindah sekolah: kembalikan buku perpustakaan, urus surat keterangan, lalu nama keluar dari daftar kelas |
+
+## Pencocokan dengan teks dokumen Bu Arum
+
+| Teks Bu Arum | Di SILAKES | Catatan |
+|---|---|---|
+| "Rekrutmen" | Menu **Rekrutmen**: permintaan tenaga `PTK-` (bisa disusun dari lembar ABK final), lamaran fiktif dari paket, seleksi administrasi → tes → wawancara → peringkat berbobot, hasil seleksi disetujui Pimpinan, pelamar diterima menjadi pegawai baru | ✅ Keputusan 1 |
+| "orientasi" | Menu **Orientasi**: program `ORT-` per pegawai baru dari templat paket (orientasi umum + unit), pendamping, centang kegiatan, evaluasi akhir oleh Kepala Unit | Tafsiran bawaan 1 |
+| "pelatihan" | Menu **Pelatihan**: kebutuhan pelatihan otomatis, kegiatan `PLT-` (jam pelajaran, sertifikat yang dihasilkan), persetujuan, hasil per peserta, sertifikat masuk register dokumen, rekap jam pelatihan | Tafsiran bawaan 2 |
+| "kredensial" | Menu **Kredensial**: berkas kredensial `KRD-` (awal atau rekredensial) dengan pemeriksaan KR-1–KR-2, rekomendasi kewenangan per butir oleh Kepala Unit, **SPK** `SPK-` ditetapkan Pimpinan (berlaku 3 tahun), pengingat rekredensial ≤ 90 hari; aturan jadwal baru **B-5** | ✅ Keputusan 2. Aplikasi tidak menilai kemampuan klinis; daftar kewenangan hanya teks fiktif dari paket |
+| "kinerja" | Menu **Penilaian Kinerja**: lembar `PKP-` per pegawai per periode, sasaran dari uraian jabatan + indikator otomatis, nilai berbobot, predikat, tanggapan pegawai, penetapan | ✅ Keputusan 3 |
+| "mutasi" | Menu **Mutasi & Akhir Masa Kerja**, tab Mutasi: `MPG-` rotasi/promosi/penyesuaian jabatan, ditetapkan Pimpinan, berlaku otomatis pada tanggal efektif, riwayat jabatan di detail pegawai | ✅ Keputusan 4 |
+| "akhir masa kerja" | Menu yang sama, tab Akhir masa kerja: `AMK-` lima jenis, daftar periksa keluar, surat keterangan kerja `SKK-`, pegawai nonaktif pada tanggal efektif | ✅ Keputusan 4 |
+| Peran U-05A: "Bagian SDM, kepala unit, pegawai, dan pimpinan." | **Tidak ada peran baru.** Komite kredensial diperankan Kepala Unit (asesor) + Pimpinan (penetap). Pembagian tugas di *Peran dan hak akses* | Tafsiran bawaan 3 |
+| Aliran **U-05A ke U-05B**: "Rekap lembur atau biaya tenaga yang disetujui menjadi bahan perhitungan biaya dan pembebanan unit." | Pegawai baru, mutasi (pusat biaya per tanggal), dan akhir masa kerja menjadi bahan **penggajian** di Langkah 24. Daftar periksa keluar memastikan lembur yang disetujui sudah masuk rekap `RLB-` sebelum pegawai keluar | Penggajian dibangun di Langkah 24 (U-05B pengembangan) |
+| Uji penerimaan U-05: "Kebutuhan tenaga dapat dihitung ulang." | Permintaan tenaga yang disusun dari lembar ABK memakai selisih yang dihitung ulang; pegawai baru, mutasi, dan akhir masa kerja mengubah "tenaga tersedia" pada lembar ABK berikutnya | — |
+| Urutan pengembangan: "Tambahkan … otomasi lanjutan setelah seluruh latihan inti dapat dijalankan." | Kebutuhan pelatihan otomatis, indikator kinerja otomatis, dan perubahan data pada tanggal efektif termasuk "otomasi lanjutan". Tidak ada sambungan ke sistem kepegawaian sungguhan | — |
+
+## Keputusan user (29 Des 2026)
+
+1. ✅ **Rekrutmen dari ABK + pelamar paket.** Permintaan tenaga disusun dari usulan tenaga lembar ABK final (kasus: Unit Rekam Medis kurang 2 perekam medis) dan disetujui Pimpinan. Lamaran fiktif sudah ada di paket data dan masuk saat lowongan dibuka. Seleksi bertahap: administrasi dicocokkan dengan syarat jabatan, nilai tes dari paket, nilai wawancara diisi Kepala Unit, lalu peringkat berbobot. Hasil seleksi disetujui Pimpinan, pelamar diterima otomatis menjadi pegawai baru. Jebakan: pelamar bernilai tertinggi tanpa STR dan pelamar dengan ijazah bidang lain.
+2. ✅ **Kredensial menjadi syarat jadwal.** Profesi yang wajib STR & SIP juga wajib punya **SPK berlaku** agar penugasannya dihitung sah (aturan benturan **B-5**). Pegawai lama di paket sudah punya SPK, jadi jadwal paket tidak berubah. Pegawai baru dan pegawai yang belum dikredensial harus melalui alur kredensial dulu.
+3. ✅ **Kinerja = sasaran kerja + data aplikasi.** Sasaran dari hasil kerja uraian jabatan (target vs realisasi diisi Kepala Unit) berbobot 60%, kehadiran sesuai jadwal 20%, jam pelatihan 10%, dokumen izin berlaku 10%. Pegawai memberi tanggapan, Bagian SDM menetapkan.
+4. ✅ **Mutasi & akhir masa kerja berlaku otomatis pada tanggal efektif.** Unit, jabatan, dan pusat biaya (mutasi) atau status aktif (akhir masa kerja) berubah pada tanggal efektif; shift sesudah tanggal itu menjadi "perlu pengganti" saat ditetapkan, sama seperti cuti. Riwayat tetap tersimpan.
+
+## Tafsiran bawaan (bisa dikoreksi user)
+
+1. **Orientasi tanpa lama minimum.** Program orientasi punya tanggal rencana selesai (bawaan 30 hari, angka latihan) hanya sebagai keterangan. Orientasi selesai bila semua kegiatan sudah dicentang dan Kepala Unit menyatakan "layak bekerja mandiri" (atau "perpanjang orientasi" dengan tanggal baru). Pegawai yang masuk sebelum tanggal muat paket dianggap sudah selesai orientasi.
+2. **Pelatihan tanpa rencana tahunan terpisah.** Kebutuhan pelatihan langsung menjadi kegiatan pelatihan. Biaya pelatihan dicatat sebagai keterangan saja (belum menjadi belanja anggaran); jurnalnya diputuskan di Langkah 24. Target jam pelatihan **20 jam per pegawai per tahun** adalah angka latihan di paket.
+3. **Tanpa peran baru**, mengikuti daftar peran di teks: komite kredensial diperankan **Kepala Unit** (memberi rekomendasi kewenangan) dan **Pimpinan** (menetapkan SPK). Semua penetapan (permintaan tenaga, hasil seleksi, pelatihan, SPK, mutasi, akhir masa kerja) oleh **Pimpinan**.
+4. **SPK untuk semua tenaga kesehatan berizin.** Penyederhanaan: profesi yang wajib STR & SIP di paket (dokter, perawat, perekam medis, analis laboratorium, radiografer, apoteker, tenaga teknis kefarmasian) memakai satu bentuk "Surat Penugasan Klinis + rincian kewenangan". Di rumah sakit sungguhan prosesnya dibagi per komite (medik, keperawatan, tenaga kesehatan lain).
+5. **Perubahan pada tanggal efektif diterapkan saat jatuh tempo.** Bila tanggal efektif ≤ hari ini, perubahan langsung diterapkan saat ditetapkan. Bila di masa depan, perubahan disimpan dan diterapkan otomatis saat halaman SDM atau jadwal dibuka pada/sesudah tanggal itu (pemeriksaan "perubahan jatuh tempo"). Shift sesudah tanggal efektif langsung ditandai "perlu pengganti" saat ditetapkan.
+6. **Formulir ubah pegawai tetap ada untuk koreksi data.** Pindah unit/jabatan dan penonaktifan sebaiknya lewat Mutasi atau Akhir masa kerja agar riwayatnya lengkap; status aktif di formulir dikunci untuk pegawai yang punya akhir masa kerja ditetapkan.
+
+## Peran dan hak akses
+
+| Peran simulasi | Tambahan kewenangan |
+|---|---|
+| **Bagian SDM** `hr_officer` | Susun permintaan tenaga (dari lembar ABK atau manual beralasan); jalankan seleksi administrasi; ajukan hasil seleksi; centang kegiatan orientasi umum; susun kegiatan pelatihan dan catat hasilnya; siapkan & ajukan berkas kredensial; tetapkan penilaian kinerja; susun mutasi dan akhir masa kerja; kerjakan daftar periksa keluar; terbitkan surat keterangan kerja |
+| **Kepala Unit** `unit_head` | Isi nilai wawancara; tunjuk pendamping orientasi, centang kegiatan orientasi unit, dan nyatakan orientasi selesai; melihat kebutuhan pelatihan unitnya; beri rekomendasi kewenangan kredensial; **susun penilaian kinerja** (sasaran, target, realisasi, rencana pengembangan); centang serah terima tugas pada daftar periksa keluar |
+| **Pegawai** `employee` | **Tanggapi penilaian kinerja** (setuju/keberatan + tanggapan); **ajukan pengunduran diri**; melihat orientasi, pelatihan, dan SPK pegawai fiktif yang dipilihnya (pola Keputusan 2 Langkah 17: pegawai dipilih di formulir) |
+| **Pimpinan** `executive` | Setujui/tolak permintaan tenaga, hasil seleksi, dan kegiatan pelatihan; **tetapkan SPK**; tetapkan mutasi dan akhir masa kerja; dasbor & laporan SDM |
+| **Bagian Keuangan** `finance_officer` | Tidak berubah di langkah ini (penggajian di Langkah 24) |
+| Dosen pengampu | Membaca semua halaman |
+
+**Pemisahan tugas:** yang menyusun tidak menetapkan. Bagian SDM menyusun permintaan, hasil seleksi, pelatihan, mutasi, dan akhir masa kerja → Pimpinan menetapkan. Kepala Unit menilai kinerja → Bagian SDM menetapkan. Kepala Unit merekomendasikan kewenangan → Pimpinan menetapkan SPK.
+
+Izin baru (enum `SimAbility`): `manage_recruitment` (Bagian SDM), `interview_applicants` (Kepala Unit), `manage_orientation` (Bagian SDM & Kepala Unit; kegiatan umum vs unit dibedakan di aturan), `manage_training` (Bagian SDM), `manage_credentials` (Bagian SDM), `recommend_credentials` (Kepala Unit), `assess_performance` (Kepala Unit), `respond_performance` (Pegawai), `finalize_performance` (Bagian SDM), `manage_employment_changes` (Bagian SDM), `submit_resignation` (Pegawai), `approve_hr_decisions` (Pimpinan). Halaman dibuka dengan izin baca SDM yang sudah ada (`view_hr`), Pimpinan lewat `view_hr_planning`.
+
+## Aturan perhitungan
+
+### A. Rekrutmen
+
+- **Permintaan tenaga** `PTK-`: unit, profesi, jabatan, jumlah, alasan, syarat, bobot seleksi.
+  - *Susun dari lembar ABK*: memilih lembar ABK **final** yang selisihnya negatif → unit, profesi, dan jumlah = |selisih| terisi otomatis (kasus: RM, Perekam medis, 2). Permintaan manual (tanpa ABK) wajib beralasan, mis. menggantikan pegawai yang keluar.
+  - **Jabatan wajib punya uraian jabatan disetujui** (rujukan kualifikasi; uraian jabatan Perekam Medis Pelaksana disusun mahasiswa di bukti praktik Tahap 2). Bila belum ada, permintaan tidak bisa diajukan dengan pesan "Susun dan setujui uraian jabatan dulu".
+  - **Syarat administrasi terstruktur** (bawaan dari paket per profesi, bisa diubah sebelum diajukan): pendidikan minimal (jenjang SMA < D3 < D4 = S1 < S2), bidang pendidikan yang diterima, STR profesi wajib (otomatis untuk profesi berizin), pengalaman minimal (tahun, boleh 0).
+  - **Bobot seleksi** bawaan: tes 40%, wawancara 60%, **nilai minimal 70** (angka latihan, buatan sendiri).
+  - Alur: draf → diajukan → **disetujui Pimpinan** (lowongan dibuka) / ditolak beralasan.
+- **Lamaran masuk**: saat lowongan dibuka, lamaran fiktif di paket untuk profesi itu otomatis tercatat di permintaan (nomor `PLM-` dari paket) beserta **nilai tes tertulis** (hasil tes tiruan, angka tetap dari paket). Lamaran tidak diketik mahasiswa.
+- **Seleksi administrasi** (Bagian SDM): aplikasi menampilkan pencocokan setiap syarat (✓/✗) dari data pelamar. Keputusan lolos/tidak lolos tetap diambil petugas; menyatakan lolos padahal ada syarat ✗ wajib beralasan (tidak diblokir, dinilai lewat kunci jawaban).
+- **Wawancara** (Kepala Unit): nilai 0–100 untuk pelamar yang lolos administrasi. Lembar kasus memuat catatan wawancara fiktif + nilai rujukan.
+- **Nilai akhir** = tes × bobot tes + wawancara × bobot wawancara (2 desimal). **Peringkat** di antara pelamar lolos administrasi dengan nilai akhir ≥ nilai minimal; bila sama: nilai wawancara lebih tinggi → pengalaman lebih lama → kode pelamar. Peringkat 1 sampai jumlah kebutuhan = **diterima**, berikutnya = **cadangan**, sisanya = **tidak diterima**.
+- **Hasil seleksi** diajukan Bagian SDM (angka dibekukan, tanggal mulai kerja bawaan hari ini, paling lambat 30 hari ke depan) → **disetujui Pimpinan** → setiap pelamar diterima menjadi **pegawai baru**:
+  - nomor pegawai berikutnya (`PGW-030`, …), unit/profesi/jabatan dari permintaan, pusat biaya dari unit, **hubungan kerja Kontrak**, tarif lembur dari profesi, aktif; dihitung "tenaga tersedia" mulai tanggal mulai kerja;
+  - dokumen ijazah & STR pelamar tercatat **belum diverifikasi**; **kontrak kerja** baru tercatat terverifikasi (berlaku 1 tahun); SIP belum ada (diurus sesudah diterima);
+  - **program orientasi** `ORT-` dibuat otomatis dari templat.
+
+### B. Orientasi
+
+- Templat paket: **kegiatan umum** (dicentang Bagian SDM) dan **kegiatan unit** (dicentang Kepala Unit atau pendamping), mis. visi-misi & tata tertib, K3 dan tanggap darurat, pencegahan infeksi, keselamatan pasien, sistem informasi (umum); alur kerja unit, SOP unit, pengenalan alat & ruang (unit). Teks fiktif.
+- **Pendamping**: pegawai aktif dengan profesi sama di unit yang sama, ditunjuk Kepala Unit (wajib sebelum kegiatan unit dicentang).
+- **Selesai**: semua kegiatan tercentang → Kepala Unit memilih *layak bekerja mandiri* (status selesai) atau *perpanjang orientasi* (tanggal rencana baru + catatan). Selama orientasi berjalan, kredensial tidak bisa diajukan (KR-2).
+
+### C. Pelatihan
+
+- **Kebutuhan pelatihan** (dihitung, tidak disimpan):
+  - **P-1 Kompetensi wajib jadwal**: pegawai aktif di unit yang kebutuhan shiftnya mewajibkan kompetensi (mis. perawat IGD → BTCLS) tetapi sertifikatnya tidak ada, belum diverifikasi, atau berakhir ≤ 90 hari.
+  - **P-2 Rencana pengembangan**: pelatihan yang ditulis di penilaian kinerja yang sudah ditetapkan.
+  - Ditampilkan juga **jam pelatihan 12 bulan terakhir** per pegawai vs target 20 jam (keterangan, bukan kebutuhan).
+- **Kegiatan pelatihan** `PLT-`: judul, internal/eksternal, penyelenggara fiktif, tanggal mulai–selesai, **jam pelajaran (JPL)**, sertifikat yang dihasilkan (nama + masa berlaku tahun, boleh kosong), biaya (keterangan), peserta (dipilih dari daftar kebutuhan atau pegawai aktif lain + alasan).
+  - Alur: draf → diajukan → **disetujui Pimpinan** / ditolak → **hasil dicatat** (Bagian SDM, setelah tanggal selesai lewat atau hari ini): per peserta *lulus / tidak lulus / tidak hadir* → selesai.
+  - Peserta **lulus** mendapat jam pelatihan = JPL kegiatan dan, bila kegiatan menghasilkan sertifikat, **sertifikat otomatis tercatat di register dokumen** (jenis sertifikat, nomor `{PLT}/{nomor urut}`, terbit = tanggal selesai, berlaku sampai = terbit + masa berlaku, status **terverifikasi** oleh pencatat hasil). Sertifikat ini langsung dipakai pemeriksaan kompetensi jadwal (B-4).
+- **Jam pelatihan** pegawai = jumlah JPL kegiatan yang ia lulus dalam periode (termasuk riwayat paket).
+
+### D. Kredensial
+
+- **Wajib kredensial**: profesi yang di paket wajib STR & SIP.
+- **Berkas kredensial** `KRD-`: pegawai, jenis (**awal** / **rekredensial**), daftar **kewenangan** dari paket per profesi (teks fiktif).
+- **Pemeriksaan otomatis** saat diajukan (Bagian SDM), dibekukan di berkas:
+  - **KR-1 Dokumen**: semua dokumen wajib profesi (ijazah, STR, SIP; kontrak bila bukan pegawai tetap) ada, **terverifikasi**, dan berlaku hari ini;
+  - **KR-2 Orientasi**: tidak ada program orientasi yang masih berjalan.
+
+  Bila ada yang gagal, berkas tidak bisa diajukan (pesan menyebut syarat yang kurang).
+- **Rekomendasi** (Kepala Unit) per kewenangan: *mandiri* / *dengan supervisi* / *tidak diberikan*, + catatan. Minimal satu kewenangan mandiri atau dengan supervisi. Kepala Unit juga bisa **mengembalikan** berkas beralasan.
+- **Penetapan** (Pimpinan): **SPK** `SPK-` berlaku dari tanggal penetapan sampai **3 tahun** kemudian dikurangi satu hari (angka latihan di paket). Rekredensial: SPK baru menggantikan SPK lama mulai tanggal penetapan; yang lama tetap tersimpan "digantikan".
+- **Pengingat rekredensial**: SPK berakhir ≤ 90 hari (kuning), sudah berakhir (merah), sama seperti pengingat dokumen.
+- **Aturan jadwal baru B-5 Kredensial**: pegawai dengan profesi wajib kredensial tanpa SPK berlaku pada tanggal shift. Penugasan baru ditolak; penugasan lama ditandai benturan dan masuk daftar kekosongan; calon pengganti hanya yang SPK-nya berlaku. Pegawai lama di paket sudah punya SPK berlaku melewati akhir jadwal paket, jadi daftar kekosongan paket tidak berubah.
+
+### E. Kinerja
+
+- **Lembar penilaian** `PKP-` per pegawai aktif + **periode** (tanggal mulai–selesai, maks. 12 bulan, selesai ≤ hari ini; **bawaan 3 bulan terakhir** karena data jadwal paket hanya mencakup 2 minggu ke belakang; di rumah sakit sungguhan biasanya per semester/tahun).
+- Jabatan pegawai **wajib punya uraian jabatan disetujui** yang berlaku pada akhir periode (sumber sasaran).
+- **Komponen dan bobot** (buatan sendiri):
+
+  | Komponen | Bobot | Sumber | Skor 0–100 |
+  |---|---|---|---|
+  | **S Sasaran kerja** | 60% | Setiap butir **hasil kerja** uraian jabatan menjadi satu sasaran (boleh ditambah sasaran lain, maks. 6 butir). Kepala Unit mengisi target dan realisasi | rata-rata capaian; capaian butir = min(realisasi ÷ target, 1) × 100 |
+  | **H Kehadiran** | 20% | Jadwal dinas & presensi (Tahap 2) dalam periode | penugasan **hadir tanpa catatan** ÷ penugasan yang sudah selesai dan bukan cuti × 100 (terlambat, pulang cepat, presensi tidak lengkap, dan tidak hadir menurunkan skor) |
+  | **L Pelatihan** | 10% | Jam pelatihan lulus dalam periode | min(jam ÷ target prorata, 1) × 100; target prorata = 20 jam × hari periode ÷ 365, dibulatkan ke 0,5 jam |
+  | **D Dokumen izin** | 10% | Register dokumen | dokumen wajib terverifikasi & berlaku pada akhir periode ÷ dokumen wajib × 100 |
+
+- **Komponen tanpa data** (mis. pegawai tanpa jadwal dalam periode) tidak dihitung; bobotnya dibagi ulang proporsional ke komponen lain (pola evaluasi pemasok E-1–E-4).
+- **Nilai** = Σ skor × bobot efektif (2 desimal). **Predikat** (buatan sendiri): ≥ 90 *Sangat baik*, ≥ 76 *Baik*, ≥ 61 *Cukup*, < 61 *Kurang*.
+- Alur: draf (Kepala Unit; indikator otomatis bisa **dihitung ulang**) → **diajukan ke pegawai** → **Pegawai menanggapi** (*setuju* / *keberatan* + tanggapan wajib) → **Bagian SDM menetapkan** (angka dibekukan; bila ada keberatan, catatan penetapan wajib) atau **mengembalikan** ke Kepala Unit. Kepala Unit juga mengisi **rencana pengembangan** (judul pelatihan) yang menjadi kebutuhan pelatihan P-2.
+
+### F. Mutasi
+
+- **Mutasi pegawai** `MPG-`: jenis (**rotasi** = pindah unit; **promosi**; **penyesuaian jabatan**), unit tujuan, jabatan tujuan, pusat biaya tujuan (bawaan dari unit tujuan), **tanggal efektif**, alasan. Data asal (unit, jabatan, pusat biaya) dibekukan di catatan mutasi.
+- Alur: draf (Bagian SDM) → diajukan → **ditetapkan Pimpinan** / ditolak beralasan.
+- Saat ditetapkan: semua penugasan pegawai itu **di unit asal** pada tanggal ≥ tanggal efektif yang masih "bertugas" menjadi **perlu pengganti** (pola cuti disetujui). Mutasi tanpa pindah unit tidak melepas shift.
+- **Penerapan** (pada tanggal efektif, lihat tafsiran bawaan 5): unit, jabatan, dan pusat biaya pegawai berubah. **Riwayat jabatan** di detail pegawai = mulai kerja + daftar mutasi.
+- Satu pegawai tidak boleh punya dua mutasi yang belum diterapkan, dan mutasi tidak boleh untuk pegawai yang punya akhir masa kerja ditetapkan.
+
+### G. Akhir masa kerja
+
+- **Akhir masa kerja** `AMK-`: jenis (**mengundurkan diri**, **pensiun**, **kontrak berakhir**, **meninggal dunia**, **diberhentikan**), tanggal pemberitahuan, **hari kerja terakhir** (pegawai nonaktif mulai hari berikutnya), alasan.
+  - **Pengunduran diri** diajukan **Pegawai** (pegawai fiktif dipilih di formulir); jenis lain disusun Bagian SDM.
+  - Pemberitahuan pengunduran diri kurang dari **30 hari** (angka latihan) diberi **peringatan**, tidak diblokir.
+  - Alur: diajukan → **ditetapkan Pimpinan** / ditolak beralasan.
+- Saat ditetapkan: penugasan pegawai sesudah hari kerja terakhir yang masih "bertugas" menjadi **perlu pengganti**; cuti yang belum dimulai sesudah tanggal itu dibatalkan otomatis dengan catatan.
+- **Daftar periksa keluar** (templat paket):
+  1. serah terima tugas kepada pegawai lain di unit yang sama (Kepala Unit);
+  2. pengembalian kartu identitas, kunci, dan seragam (fiktif; Bagian SDM);
+  3. wawancara keluar, khusus pengunduran diri (catatan; Bagian SDM);
+  4. **penyelesaian hak** (Bagian SDM): sisa cuti tahunan dihitung otomatis lalu dibekukan; **lembur yang sudah disetujui wajib sudah masuk rekap `RLB-`**, bila belum butir ini tidak bisa dicentang (pesan menyebut nomor pengajuan lembur).
+- **Selesai**: semua butir tercentang → nomor **surat keterangan kerja** `SKK-` terbit (cetak). Status pegawai menjadi **nonaktif** pada hari setelah hari kerja terakhir (diterapkan saat jatuh tempo), dengan tanggal dan alasan keluar tersimpan.
+
+## Tabel baru dan kolom tambahan
+
+> Semua tabel punya `sim_workspace_id` (tidak digambar), terdaftar di `SimTables` (arsip, reset, cadangan). Status/jenis disimpan sebagai string + enum PHP. Nomor dibuat `SimNumberGenerator::hrNumber`. Nama kolom & indeks bisa disesuaikan di 23-2/23-4.
+
+```mermaid
+erDiagram
+    sim_workload_analyses ||--o{ sim_staff_requests : "dasar"
+    sim_job_descriptions ||--o{ sim_staff_requests : "jabatan"
+    sim_staff_requests ||--|{ sim_applicants : "lamaran"
+    sim_applicants |o--o| sim_employees : "diterima jadi"
+    sim_employees ||--o{ sim_orientations : ""
+    sim_orientations ||--|{ sim_orientation_items : ""
+    sim_trainings ||--|{ sim_training_participants : ""
+    sim_employees ||--o{ sim_training_participants : ""
+    sim_training_participants |o--o| sim_employee_documents : "sertifikat"
+    sim_employees ||--o{ sim_credentials : ""
+    sim_credentials ||--|{ sim_credential_privileges : ""
+    sim_employees ||--o{ sim_performance_reviews : ""
+    sim_performance_reviews ||--|{ sim_performance_goals : ""
+    sim_employees ||--o{ sim_employee_transfers : ""
+    sim_employees ||--o{ sim_employment_endings : ""
+
+    sim_staff_requests {
+        string request_number "PTK-0001"
+        bigint sim_service_unit_id FK
+        string profession
+        string position
+        bigint sim_job_description_id FK
+        bigint sim_workload_analysis_id FK "nullable"
+        int quantity
+        text reason
+        json requirements "jenjang, bidang, STR, pengalaman"
+        decimal test_weight "40"
+        decimal interview_weight "60"
+        decimal pass_score "70"
+        enum status "draft | submitted | open | rejected | result_submitted | completed | cancelled"
+        date start_work_on "tanggal mulai kerja pegawai baru"
+        string decided_by "persetujuan permintaan & hasil: siapa, kapan, catatan"
+    }
+    sim_applicants {
+        bigint sim_staff_request_id FK
+        string applicant_code "PLM-0001 (dari paket)"
+        string name "fiktif"
+        string education_level
+        string education_field
+        string str_profession "nullable"
+        int experience_years
+        decimal test_score "dari paket"
+        decimal interview_score "Kepala Unit"
+        enum admin_status "pending | passed | failed"
+        text admin_note
+        decimal final_score "dibekukan"
+        int rank
+        enum decision "accepted | reserve | not_accepted"
+        bigint sim_employee_id FK "pegawai baru"
+    }
+    sim_orientations {
+        string orientation_number "ORT-0001"
+        bigint sim_employee_id FK
+        bigint mentor_employee_id FK
+        date starts_on
+        date planned_end_on
+        enum status "in_progress | completed"
+        text evaluation_note
+        datetime completed_at
+    }
+    sim_orientation_items {
+        int position
+        enum category "general | unit"
+        string title
+        datetime done_at
+        bigint done_by FK
+        text note
+    }
+    sim_trainings {
+        string training_number "PLT-0001 / PLT-H01 riwayat"
+        string title
+        enum kind "internal | external"
+        string organizer
+        date starts_on
+        date ends_on
+        decimal hours "JPL"
+        string certificate_name "nullable"
+        int certificate_valid_years "nullable"
+        decimal cost "keterangan"
+        enum status "draft | submitted | approved | rejected | completed | cancelled"
+        bool is_history
+    }
+    sim_training_participants {
+        bigint sim_training_id FK
+        bigint sim_employee_id FK
+        string need_source "P-1 | P-2 | lain"
+        enum result "pending | passed | failed | absent"
+        bigint sim_employee_document_id FK "sertifikat"
+    }
+    sim_credentials {
+        string credential_number "KRD-0001"
+        bigint sim_employee_id FK
+        enum kind "initial | recredential"
+        enum status "draft | submitted | recommended | returned | established | rejected | superseded"
+        json checks "KR-1, KR-2 dibekukan"
+        string spk_number "SPK-0001"
+        date valid_from
+        date valid_until
+    }
+    sim_credential_privileges {
+        int position
+        string privilege "teks fiktif dari paket"
+        enum recommendation "independent | supervised | not_granted"
+        text note
+    }
+    sim_performance_reviews {
+        string review_number "PKP-0001"
+        bigint sim_employee_id FK
+        bigint sim_job_description_id FK
+        date period_start
+        date period_end
+        json components "S, H, L, D + bobot efektif, dibekukan"
+        decimal score
+        enum rating "very_good | good | fair | poor"
+        enum status "draft | submitted | responded | finalized | returned"
+        enum employee_response "agree | object"
+        text response_note
+        text development_plan
+    }
+    sim_performance_goals {
+        int position
+        string description
+        string output_unit
+        decimal target
+        decimal actual
+    }
+    sim_employee_transfers {
+        string transfer_number "MPG-0001"
+        bigint sim_employee_id FK
+        enum kind "rotation | promotion | adjustment"
+        bigint from_unit_id FK
+        string from_position
+        bigint from_cost_center_id FK
+        bigint to_unit_id FK
+        string to_position
+        bigint to_cost_center_id FK
+        date effective_on
+        enum status "draft | submitted | established | rejected | applied"
+        int released_shifts
+    }
+    sim_employment_endings {
+        string ending_number "AMK-0001"
+        bigint sim_employee_id FK
+        enum kind "resignation | retirement | contract_end | death | dismissal"
+        date notified_on
+        date last_working_day
+        enum status "submitted | established | rejected | completed"
+        json checklist "butir + siapa/kapan"
+        bigint handover_employee_id FK
+        decimal leave_balance_days "dibekukan"
+        string certificate_number "SKK-0001"
+        bool applied
+    }
+```
+
+Kolom tambahan:
+- `sim_employees`: `ended_on` (date, nullable), `end_reason` (string, nullable), `sim_applicant_id` (nullable, asal rekrutmen).
+- Kolom persetujuan di setiap tabel mengikuti pola yang sudah ada (`…_by`, `…_sim_role`, `…_at`, `…_note`).
+
+## Paket data (tambahan, RSU Sehat Bersama)
+
+Semua tanggal relatif terhadap tanggal muat paket (pola Tahap 2). Semua nama dan angka **fiktif, buatan sendiri**.
+
+- **Syarat rekrutmen per profesi** (`recruitment_requirements`), mis. Perekam medis: minimal D3, bidang *Rekam Medis dan Informasi Kesehatan* atau *Manajemen Informasi Kesehatan*, STR perekam medis wajib, pengalaman 0 tahun.
+- **Lamaran fiktif** (`applicants`, profesi Perekam medis), dengan nilai tes tertulis tiruan dan nilai wawancara rujukan untuk lembar kasus:
+
+  | Kode | Nama (fiktif) | Pendidikan | STR | Pengalaman | Tes | Wawancara rujukan | Nilai akhir (40/60) | Hasil yang benar |
+  |---|---|---|---|---|---|---|---|---|
+  | PLM-0001 | Anisa Rahmawati | D3 RMIK | ada | 2 th | 82 | 85 | 83,80 | **diterima** (1) |
+  | PLM-0002 | Bima Aryasena | D3 RMIK | ada | 0 th | 75 | 78 | 76,80 | cadangan (3) |
+  | PLM-0003 | Citra Ayuningtyas | D3 RMIK | **belum ada** | 0 th | 92 | 88 | 89,60 | tidak lolos administrasi (jebakan) |
+  | PLM-0004 | Dani Kurniawan | D4 MIK | ada | 3 th | 80 | 82 | 81,20 | **diterima** (2) |
+  | PLM-0005 | Eka Fitriyani | **D3 Keperawatan** | STR perawat | 1 th | 85 | 80 | 82,00 | tidak lolos administrasi (jebakan) |
+  | PLM-0006 | Fajar Hidayatullah | D3 RMIK | ada | 1 th | 68 | 70 | 69,20 | tidak diterima (< 70) |
+
+- **Pegawai baru masa orientasi**: `PGW-029` perawat IGD, kontrak, mulai kerja 7 hari sebelum tanggal muat; ijazah, STR, SIP, dan kontrak terverifikasi; **belum punya BTCLS dan SPK**; `ORT-0001` dengan 4 dari 9 kegiatan sudah dicentang, pendamping belum ditunjuk. Tidak dijadwalkan di jadwal paket. *Dampak:* jumlah pegawai paket menjadi 29 (aktif 28); test yang menghitung pegawai disesuaikan.
+- **Templat orientasi** (5 kegiatan umum + 4 kegiatan unit) dan **templat daftar periksa keluar**.
+- **Riwayat pelatihan** (`is_history`, tanpa persetujuan ulang): `PLT-H01` *Pencegahan dan Pengendalian Infeksi Dasar* 4 JPL, 40 hari sebelum tanggal muat, peserta semua perawat lama (lulus); `PLT-H02` *Komunikasi Efektif* 3 JPL, 60 hari sebelumnya, peserta perekam medis dan kasir (lulus).
+- **Daftar kewenangan per profesi** (`credential_privileges`, teks fiktif administratif, mis. perekam medis: penyediaan dan penyimpanan berkas rekam medis; pengodean diagnosis dan tindakan latihan; pelepasan informasi sesuai prosedur).
+- **SPK pegawai lama**: semua pegawai aktif berprofesi berizin **kecuali PGW-021** (SIP belum diverifikasi, belum dikredensial) dan PGW-029 punya SPK berlaku (terbit 1–2 tahun lalu, berlaku 3 tahun). **SPK PGW-005 (dr. Fajar) berakhir 45 hari lagi** → kasus rekredensial. Nomor `SPK-0001`… dan `KRD-0001`… dipakai paket, jadi nomor buatan mahasiswa melanjutkan.
+- **Lembur PGW-020** 2 jam disetujui beberapa hari sebelum tanggal muat, belum direkap (bahan daftar periksa keluar). Tanggal pastinya dipilih di 23-4 agar tidak mengubah rekap lembur bulan lalu PB-04 (Rp425.000) yang sudah jadi kunci jawaban.
+- **Jebakan** (`traps`): `ineligible_applicant` (PLM-0003 tanpa STR dengan nilai tertinggi, PLM-0005 ijazah bidang lain).
+
+## Bukti praktik buatan sendiri → kunci jawaban dosen
+
+| Kode | Kasus | Hasil yang diharapkan |
+|---|---|---|
+| `u05a.recruitment` | Lembar ABK RM final (kurang 2) → permintaan tenaga Perekam Medis Pelaksana 2 orang disetujui → seleksi → hasil disetujui | Diterima **PLM-0001 & PLM-0004** (dengan nilai wawancara rujukan), PLM-0002 cadangan; dua pegawai baru aktif di RM |
+| `trap.ineligible_applicant` | Jebakan pelamar | PLM-0003 dan PLM-0005 **tidak lolos administrasi** dan tidak diterima |
+| `u05a.orientation` | `ORT-0001` PGW-029 | Pendamping ditunjuk, 9/9 kegiatan selesai, dinyatakan *layak bekerja mandiri* |
+| `u05a.training` | Kebutuhan P-1 BTCLS: PGW-016 (berakhir 30 hari) & PGW-029 (belum ada) → *Pelatihan BTCLS (simulasi)* 16 JPL, sertifikat 2 tahun | Disetujui, keduanya lulus, sertifikat BTCLS baru terverifikasi di register dokumen |
+| `u05a.credential` | PGW-021 Laras (SIP belum diverifikasi) | SIP diverifikasi → KR-1 lolos → rekomendasi Kepala Unit RM → **SPK ditetapkan**; sesudahnya Laras bisa dijadwalkan di RM |
+| `u05a.recredential` | SPK dr. Fajar (PGW-005) berakhir 45 hari lagi | Rekredensial ditetapkan, SPK baru berlaku 3 tahun, SPK lama "digantikan" |
+| `u05a.performance` | Penilaian kinerja PGW-016 Teguh (Perawat Pelaksana IGD, uraian `UJ-0001`), periode bawaan 3 bulan; lembar kasus: catatan asuhan keperawatan target 120 realisasi 108, lembar serah terima target 60 realisasi 60 | S = 95; H dari presensi paket (1 kali tidak hadir); L dari riwayat PPI 4 JPL vs target 5 jam (atau 100 bila BTCLS sudah lulus); D = 100 → nilai ± 93 *Sangat baik*. Angka pasti dihitung dan dicatat di *Catatan pembangunan 23-4*; kunci jawaban menerima nilai yang sesuai rumus dari angka yang dibekukan |
+| `u05a.transfer` | Rotasi PGW-019 Nita (perawat IGD) ke Poli Anak mulai hari ke-10 | Mutasi ditetapkan; shift IGD Nita sejak hari ke-10 menjadi perlu pengganti (jumlah pasti di 23-4) |
+| `u05a.ending` | Pengunduran diri PGW-020 Eko (perekam medis), hari kerja terakhir hari ke-9, diajukan Pegawai | Ditetapkan (dengan peringatan pemberitahuan < 30 hari); shift RM Eko sesudah hari ke-9 perlu pengganti; lembur 2 jam masuk rekap `RLB-` sebelum daftar periksa selesai; `SKK-` terbit |
+
+Rangkaian kasus sengaja saling menyambung: kekurangan RM dari ABK → rekrutmen; Eko keluar → shift RM perlu pengganti → Laras baru bisa mengisi setelah dikredensial; PGW-029 baru bisa dijadwalkan di IGD setelah orientasi, BTCLS, dan SPK.
+
+## Tambahan di luar teks (disebut terang-terangan)
+
+- Aturan jadwal **B-5 Kredensial** dan pengingat rekredensial (akibat Keputusan 2).
+- **Daftar kebutuhan pelatihan** otomatis (P-1, P-2) dan rekap jam pelatihan vs target.
+- **Riwayat jabatan** dan tab baru di detail pegawai (orientasi, pelatihan & jam, SPK, kinerja, mutasi, akhir masa kerja).
+- **Dasbor Ketenagaan** mendapat bagian *Siklus pegawai*: lowongan terbuka, pelamar, pegawai baru, masa orientasi, SPK berakhir ≤ 90 hari, jam pelatihan rata-rata, sebaran predikat kinerja, mutasi, pegawai keluar, dan **angka pergantian pegawai** (keluar ÷ rata-rata pegawai aktif periode × 100). Laporan SDM per periode ikut memuatnya (cetak + ekspor dari sumber angka yang sama).
+- **Cetak** (semua berlabel simulasi): permintaan tenaga, berita acara hasil seleksi, lembar orientasi, daftar peserta & hasil pelatihan, sertifikat pelatihan (bertulisan SIMULASI), SPK + rincian kewenangan, lembar penilaian kinerja, SK mutasi, SK akhir masa kerja, surat keterangan kerja.
+- **Kunci jawaban** 9 baris di atas + kartu **Hasil kerja**: pegawai baru diterima, orientasi selesai, peserta pelatihan lulus, SPK ditetapkan, penilaian kinerja ditetapkan, mutasi ditetapkan, akhir masa kerja ditetapkan (semua bertanda "(U-05A)").
+
+## Halaman
+
+Grup menu "SDM (U-05A)" ditambah 6 menu setelah Dasbor Ketenagaan, urut siklus pegawai (hanya ruang RS, pola Langkah 22):
+
+| Menu | Rute | Isi |
+|---|---|---|
+| **Rekrutmen** | `sdm/rekrutmen`, `sdm/rekrutmen/{id}` | Daftar permintaan tenaga + *Susun dari lembar ABK*; detail: syarat, persetujuan, tab lamaran (pencocokan syarat ✓/✗, lolos/tidak lolos), tab wawancara, tab hasil (peringkat, nilai akhir, diterima/cadangan), ajukan & setujui hasil, pegawai baru yang terbentuk; cetak |
+| **Orientasi** | `sdm/orientasi`, `sdm/orientasi/{id}` | Daftar program (berjalan/selesai); detail: pendamping, kegiatan umum & unit dengan centang, evaluasi akhir; cetak lembar orientasi |
+| **Pelatihan** | `sdm/pelatihan`, `sdm/pelatihan/{id}` | Tab kebutuhan (P-1, P-2, jam vs target), tab kegiatan; detail: peserta, persetujuan, catat hasil, sertifikat yang terbit; cetak daftar peserta & sertifikat |
+| **Kredensial** | `sdm/kredensial`, `sdm/kredensial/{id}` | Tab SPK (berlaku/segera berakhir/berakhir, belum dikredensial), tab berkas; detail: KR-1–KR-2, kewenangan + rekomendasi, penetapan; cetak SPK + rincian kewenangan |
+| **Penilaian Kinerja** | `sdm/kinerja`, `sdm/kinerja/{id}` | Daftar lembar per periode; detail: sasaran (target/realisasi), indikator otomatis dengan dokumen asal angka, hitung ulang, tanggapan pegawai, penetapan, rencana pengembangan; cetak |
+| **Mutasi & Akhir Masa Kerja** | `sdm/mutasi`, `sdm/mutasi/{id}`, `sdm/akhir-kerja/{id}` | Tab mutasi, tab akhir masa kerja; detail mutasi: data asal → tujuan, shift yang dilepas; detail akhir masa kerja: daftar periksa, sisa cuti, lembur belum direkap, surat keterangan kerja; cetak SK & surat |
+
+Halaman lama yang berubah: **Data Pegawai** (detail: tab baru, riwayat jabatan; status aktif terkunci bila ada akhir masa kerja), **Jadwal & Shift** (benturan B-5, calon pengganti memeriksa SPK), **Dokumen & Kompetensi** (sertifikat dari pelatihan bertanda asal `PLT-`), **Analisis Beban Kerja** (tombol *Buat permintaan tenaga* pada lembar final yang kurang), **Dasbor Ketenagaan** + laporan SDM.
+
+## Yang sengaja **tidak** dibuat
+
+- Portal lamaran publik, tes daring, dan unggah berkas lamaran (lamaran fiktif dari paket; dokumen hanya dicatat).
+- Penilaian kemampuan klinis, logbook tindakan, dan peran komite medik/keperawatan terpisah (aplikasi tidak memberi keputusan klinis; AGENT.md §2 butir 3).
+- Gaji, pesangon, dan hak keuangan akhir masa kerja (penggajian di Langkah 24; pesangon tidak dihitung).
+- Rencana pelatihan tahunan beranggaran, e-learning, dan penilaian 360 derajat.
+- Mutasi antar-fasilitas, sambungan ke BPJS Ketenagakerjaan atau sistem kepegawaian sungguhan.
+
+## Uji (Pest) yang harus lolos
+
+- Rekrutmen: susun dari lembar ABK final (jumlah = |selisih|), wajib uraian jabatan disetujui, lamaran masuk saat lowongan dibuka, pencocokan syarat (jenjang, bidang, STR), lolos dengan syarat ✗ wajib beralasan, nilai akhir & peringkat & batas nilai, diterima ≤ kebutuhan, hasil disetujui → pegawai baru + dokumen + kontrak + orientasi; kasus paket menghasilkan PLM-0001 & PLM-0004.
+- Orientasi: kegiatan unit butuh pendamping; selesai hanya bila semua kegiatan tercentang; perpanjangan.
+- Pelatihan: kebutuhan P-1 dari kebutuhan shift + sertifikat; peserta lulus → sertifikat terverifikasi di register dan B-4 terpenuhi; jam pelatihan & riwayat.
+- Kredensial: KR-1 gagal bila SIP belum diverifikasi, KR-2 gagal saat orientasi berjalan; SPK berlaku 3 tahun; rekredensial menggantikan; **B-5** menolak penugasan tanpa SPK dan menandai penugasan lama; jadwal paket tanpa benturan B-5 baru.
+- Kinerja: rumus S/H/L/D, bobot dibagi ulang tanpa data, predikat, angka beku saat ditetapkan, keberatan wajib tanggapan, pemisahan tugas.
+- Mutasi: shift unit asal sejak tanggal efektif jadi perlu pengganti; perubahan diterapkan saat jatuh tempo; riwayat; tolak mutasi ganda.
+- Akhir masa kerja: nonaktif sesudah hari kerja terakhir, shift dilepas, cuti mendatang dibatalkan, sisa cuti dibekukan, lembur belum direkap memblokir butir penyelesaian hak, `SKK-` terbit.
+- Izin per peran (diizinkan & ditolak), jejak aktivitas untuk setiap penetapan, tabel baru ikut arsip/reset/cadangan.
+
+## Pembagian langkah
+
+| Langkah | Isi |
+|---|---|
+| **23-1** | Rancangan ini |
+| **23-2** | Backend rekrutmen, orientasi, pelatihan: migrasi, model, enum, izin, action, layanan (seleksi, kebutuhan pelatihan, jam pelatihan), paket (syarat, lamaran, PGW-029, templat orientasi, riwayat pelatihan), test |
+| **23-3** | Tampilan Rekrutmen, Orientasi, Pelatihan + cetak; tombol *Buat permintaan tenaga* di ABK; test tampilan |
+| **23-4** | Backend kredensial (+ B-5), kinerja, mutasi, akhir masa kerja: migrasi, action, layanan (penerapan jatuh tempo), paket (kewenangan, SPK lama, lembur PGW-020), test |
+| **23-5** | Tampilan Kredensial, Penilaian Kinerja, Mutasi & Akhir Masa Kerja + cetak; detail pegawai & dasbor; kunci jawaban; hasil kerja; test tampilan; cek di browser |
