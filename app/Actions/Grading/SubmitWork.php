@@ -4,17 +4,20 @@ namespace App\Actions\Grading;
 
 use App\Enums\SubmissionStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Grading\AutoFeedback;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 /**
  * Mengumpulkan hasil kerja: refleksi wajib, lalu ruang simulasi terkunci (mode baca)
- * sampai dinilai atau dikembalikan dosen.
+ * sampai dinilai atau dikembalikan dosen. Kunci jawaban yang relevan dibekukan sebagai umpan balik otomatis.
  */
 class SubmitWork
 {
     public const MIN_REFLECTION = 20;
+
+    public function __construct(private AutoFeedback $autoFeedback) {}
 
     public function handle(Submission $submission, string $reflection, User $by): Submission
     {
@@ -30,6 +33,7 @@ class SubmitWork
             'reflection' => $reflection,
             'submitted_at' => now(),
         ]);
+        $this->autoFeedback->capture($submission);
 
         $workspace = $submission->workspace;
         $steps = $workspace->session->scenario->steps()->count();

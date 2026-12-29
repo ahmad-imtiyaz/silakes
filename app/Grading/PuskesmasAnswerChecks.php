@@ -33,7 +33,7 @@ final class PuskesmasAnswerChecks
     /**
      * @param  array<string, mixed>  $expected  expected_results['U-06']
      * @param  array<string, array<string, mixed>>  $traps  jebakan U-06 yang dikenali (kunci => isi)
-     * @return list<array{unit: string, title: string, expected: string, actual: string, status: string}>
+     * @return list<array{key: string, unit: string, title: string, expected: string, actual: string, status: string}>
      */
     public function rows(array $expected, array $traps): array
     {
@@ -64,7 +64,7 @@ final class PuskesmasAnswerChecks
 
     /**
      * @param  array<string, mixed>  $case
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function reportCheck(array $case, ?SimProgramIndicator $indicator, CarbonImmutable $month): array
     {
@@ -79,7 +79,7 @@ final class PuskesmasAnswerChecks
         $final = $reports->first(fn (SimReport $report) => $report->status === ReportStatus::Final);
 
         if ($final === null) {
-            return $this->row("Laporan bulanan cakupan {$month->translatedFormat('F Y')} (final)", $expectedText,
+            return $this->row('u06.report', "Laporan bulanan cakupan {$month->translatedFormat('F Y')} (final)", $expectedText,
                 $reports->isNotEmpty() ? 'Laporan masih draf' : 'Belum ada laporan bulanan untuk bulan ini', 'pending');
         }
 
@@ -95,12 +95,12 @@ final class PuskesmasAnswerChecks
         $parts[] = 'gabungan '.($table->total['numerator'] ?? '–').'/'.($table->total['denominator'] ?? '–').' = '.$this->percent((float) ($table->total['coverage'] ?? 0));
         $ok = $ok && (int) ($table->total['numerator'] ?? -1) === (int) ($total['numerator'] ?? -2) && (int) ($table->total['denominator'] ?? -1) === (int) ($total['denominator'] ?? -2);
 
-        return $this->row("Laporan bulanan cakupan {$month->translatedFormat('F Y')} (final)", $expectedText, implode(', ', $parts), $ok ? 'match' : 'mismatch');
+        return $this->row('u06.report', "Laporan bulanan cakupan {$month->translatedFormat('F Y')} (final)", $expectedText, implode(', ', $parts), $ok ? 'match' : 'mismatch');
     }
 
     /**
      * @param  array<string, mixed>  $case
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function evaluationCheck(array $case, ?SimProgramIndicator $indicator, CarbonImmutable $month): array
     {
@@ -110,7 +110,7 @@ final class PuskesmasAnswerChecks
             ->whereDate('period_start', $month->toDateString())->first();
         $actions = $evaluation === null ? collect() : SimFollowUpAction::query()->where('sim_program_evaluation_id', $evaluation->id)->where('sim_region_id', $region->id ?? 0)->get();
 
-        return $this->row('Lembar evaluasi final dengan RTL untuk '.($region->name ?? $regionCode),
+        return $this->row('u06.evaluation', 'Lembar evaluasi final dengan RTL untuk '.($region->name ?? $regionCode),
             'Lembar evaluasi bulan itu final; '.($region->name ?? $regionCode).' (di bawah target) punya kendala dan minimal satu RTL',
             match (true) {
                 $evaluation === null => 'Belum ada lembar evaluasi',
@@ -122,7 +122,7 @@ final class PuskesmasAnswerChecks
 
     /**
      * @param  array<string, mixed>  $trap
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function duplicateTargetCheck(array $trap): array
     {
@@ -130,7 +130,7 @@ final class PuskesmasAnswerChecks
         $original = (string) ($trap['original_target_number'] ?? '');
         $target = SimProgramTarget::query()->with('duplicateOf')->where('target_number', $number)->first();
 
-        return $this->row('Jebakan: sasaran terdata dua kali', "{$number} dinonaktifkan sebagai ganda dari {$original}; penyebut Desa B kembali 50",
+        return $this->row('trap.duplicate_target', 'Jebakan: sasaran terdata dua kali', "{$number} dinonaktifkan sebagai ganda dari {$original}; penyebut Desa B kembali 50",
             match (true) {
                 $target === null => 'Data sasaran tidak ditemukan',
                 $target->is_active => "{$number} masih aktif (penyebut tampak lebih besar)",
@@ -141,7 +141,7 @@ final class PuskesmasAnswerChecks
 
     /**
      * @param  array<string, mixed>  $expected
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function doubleVisitCheck(array $expected, ?SimProgramIndicator $indicator, CarbonImmutable $month): array
     {
@@ -149,14 +149,14 @@ final class PuskesmasAnswerChecks
         $region = SimRegion::query()->where('code', $code)->first();
         $row = $indicator !== null && $region !== null ? app(CoverageCalculator::class)->calculate($indicator, $month, [$region->id])->rows[0] ?? null : null;
 
-        return $this->row('Jebakan: satu balita dilayani dua kali',
+        return $this->row('trap.double_visit', 'Jebakan: satu balita dilayani dua kali',
             ($region->name ?? $code)." {$expected['visits']} kunjungan tetapi {$expected['people']} orang; cakupan memakai jumlah orang",
             $row !== null ? "Data kelompok: {$row->visits} kunjungan, {$row->numerator} orang. Penjelasan selisihnya diperiksa dosen." : 'Tidak bisa dihitung',
             'info');
     }
 
     /**
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function tracedActivityCheck(): array
     {
@@ -165,7 +165,7 @@ final class PuskesmasAnswerChecks
             ->whereDate('held_on', '>=', $this->loadedOn->startOfMonth()->toDateString())
             ->orderBy('held_on')->first();
 
-        return $this->row('Kegiatan bulan ini tercatat pada baris RPK', 'Minimal satu kegiatan bulan ini menunjuk baris RPK sehingga bisa ditelusuri dari RUK sampai laporan',
+        return $this->row('u06.traced_activity', 'Kegiatan bulan ini tercatat pada baris RPK', 'Minimal satu kegiatan bulan ini menunjuk baris RPK sehingga bisa ditelusuri dari RUK sampai laporan',
             $activity !== null ? "{$activity->activity_number} ({$activity->held_on->translatedFormat('d M Y')}) → ".($activity->planLine->plan->plan_number ?? 'RPK') : 'Belum ada kegiatan bulan ini yang menunjuk baris RPK',
             $activity !== null ? 'match' : 'pending');
     }
@@ -176,10 +176,10 @@ final class PuskesmasAnswerChecks
     }
 
     /**
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
-    private function row(string $title, string $expected, string $actual, string $status): array
+    private function row(string $key, string $title, string $expected, string $actual, string $status): array
     {
-        return ['unit' => 'U-06', 'title' => $title, 'expected' => $expected, 'actual' => $actual, 'status' => $status];
+        return ['key' => $key, 'unit' => 'U-06', 'title' => $title, 'expected' => $expected, 'actual' => $actual, 'status' => $status];
     }
 }

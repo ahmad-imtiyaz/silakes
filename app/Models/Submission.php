@@ -10,8 +10,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Pengumpulan hasil kerja satu workspace.
+ *
+ * `auto_feedback` = cuplikan umpan balik otomatis saat dikumpulkan: {taken_at, rows: [{key, unit, title, expected, actual, status}]}
+ * (lihat App\Grading\AutoFeedback).
  */
-#[Fillable(['sim_workspace_id', 'status', 'submitted_at', 'reflection', 'final_score', 'feedback', 'graded_by', 'graded_at'])]
+#[Fillable(['sim_workspace_id', 'status', 'submitted_at', 'reflection', 'final_score', 'feedback', 'auto_feedback', 'graded_by', 'graded_at'])]
 class Submission extends Model
 {
     /**
@@ -33,6 +36,7 @@ class Submission extends Model
             'submitted_at' => 'datetime',
             'final_score' => 'decimal:2',
             'graded_at' => 'datetime',
+            'auto_feedback' => 'array',
         ];
     }
 

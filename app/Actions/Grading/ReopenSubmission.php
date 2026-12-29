@@ -5,6 +5,7 @@ namespace App\Actions\Grading;
 use App\Enums\SessionStatus;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Grading\AutoFeedback;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\Gate;
  */
 class ReopenSubmission
 {
+    public function __construct(private AutoFeedback $autoFeedback) {}
+
     public function handle(Submission $submission, string $reason, User $by): Submission
     {
         Gate::forUser($by)->authorize('grade', $submission);
@@ -36,6 +39,7 @@ class ReopenSubmission
             'submitted_at' => null,
             'feedback' => $reason,
         ]);
+        $this->autoFeedback->clear($submission);
 
         activity('app')->event('submission_reopened')->causedBy($by)->performedOn($submission)
             ->withProperties(['reason' => $reason])

@@ -4,6 +4,7 @@ namespace App\Actions\Practicum;
 
 use App\Enums\SubmissionStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Grading\AutoFeedback;
 use App\Models\SimWorkspace;
 use App\Models\SimWorkspaceArchive;
 use App\Models\User;
@@ -29,6 +30,7 @@ class ArchiveAndResetWorkspace
         private WorkspaceArchiver $archiver,
         private SimWorkspaceSeeder $seeder,
         private SimActivity $activity,
+        private AutoFeedback $autoFeedback,
     ) {}
 
     public function handle(SimWorkspace $workspace, User $by, string $reason): SimWorkspaceArchive
@@ -67,6 +69,9 @@ class ArchiveAndResetWorkspace
                 // Data kembali ke awal, jadi hasil yang sempat dikumpulkan dikerjakan ulang.
                 if ($workspace->submission?->status === SubmissionStatus::Submitted) {
                     $workspace->submission->update(['status' => SubmissionStatus::InProgress, 'submitted_at' => null]);
+                }
+                if ($workspace->submission !== null) {
+                    $this->autoFeedback->clear($workspace->submission);
                 }
                 $this->seeder->seed($workspace, $dataset);
                 $workspace->forceFill(['reset_count' => $resetNumber])->save();

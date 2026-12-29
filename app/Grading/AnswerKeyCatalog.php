@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Grading;
+
+use App\Enums\SimAbility;
+use App\Enums\SimRole;
+
+/**
+ * Daftar pemeriksaan kunci jawaban: kode tetap → unit rinci + tindakan pelakunya (rancangan 17 bagian A).
+ *
+ * Peran pelaku tidak ditulis ulang di sini, melainkan diturunkan dari izin peran simulasi
+ * (`SimRole::abilities()`), sehingga peta peran tetap satu sumber. Kode boleh berakhiran
+ * `:keterangan` (mis. `u02.code:SIM-000001`); yang dicari di daftar adalah bagian sebelum titik dua.
+ */
+final class AnswerKeyCatalog
+{
+    /** @var array<string, array{0: string, 1: list<SimAbility>}> kode dasar => [unit rinci, tindakan pelaku] */
+    private const CHECKS = [
+        // U-01
+        'u01.existing_patient' => ['U-01', [SimAbility::RegisterVisit]],
+        'trap.duplicate_patient' => ['U-01', [SimAbility::RegisterPatient]],
+        'trap.inactive_jkn' => ['U-01', [SimAbility::RegisterVisit]],
+        'u01.new_patients' => ['U-01', [SimAbility::RegisterPatient]],
+        'u01.bed_occupancy' => ['U-01', [SimAbility::ManageAdmission]],
+        // U-02
+        'u02.incomplete_record' => ['U-02', [SimAbility::VerifyRecord]],
+        'u02.addendum' => ['U-02', [SimAbility::AddAddendum]],
+        'u02.code' => ['U-02', [SimAbility::CodeRecord]],
+        // U-03 (impor berkas latihan: operator mengimpor & mengoreksi, analis memfinalkan)
+        'u03.import' => ['U-03', [SimAbility::ImportData]],
+        'u03.import_check' => ['U-03', [SimAbility::ImportData]],
+        'u03.import_fix' => ['U-03', [SimAbility::ImportData]],
+        'u03.import_final' => ['U-03', [SimAbility::VerifyImport]],
+        'u03.import_report' => ['U-03', [SimAbility::ManageReports]],
+        // U-05A
+        'u05a.workload' => ['U-05A', [SimAbility::ManageWorkload]],
+        'u05a.job_description' => ['U-05A', [SimAbility::ManageJobDescriptions, SimAbility::ApproveJobDescriptions]],
+        'u05a.leave_case' => ['U-05A', [SimAbility::RequestLeave, SimAbility::ApproveLeave, SimAbility::ManageSchedule]],
+        'u05a.vacancy' => ['U-05A', [SimAbility::ManageSchedule]],
+        'trap.expired_license' => ['U-05A', [SimAbility::ManageEmployees]],
+        'trap.leave_conflict' => ['U-05A', [SimAbility::ManageSchedule]],
+        'u05a.attendance' => ['U-05A', [SimAbility::ManageAttendance]],
+        'u05a.overtime_recap' => ['U-05A', [SimAbility::ManageAttendance]],
+        // U-05B
+        'u05b.history_bill' => ['U-05B', [SimAbility::ManageBilling]],
+        'trap.invoice_price_mismatch' => ['U-05B', [SimAbility::ManageSupplierInvoices]],
+        'u05b.supplier_invoice_paid' => ['U-05B', [SimAbility::ManageSupplierInvoices]],
+        'u05b.cost_sheet' => ['U-05B', [SimAbility::ManageCostSheets]],
+        'trap.duplicate_payment' => ['U-05B', [SimAbility::RecordPayment, SimAbility::ManageReconciliation]],
+        // U-05C
+        'u05c.receipt' => ['U-05C', [SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
+        'u05c.transfer' => ['U-05C', [SimAbility::RequestStock, SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
+        'u05c.balances' => ['U-05C', [SimAbility::RequestStock, SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
+        'trap.expired_batch' => ['U-05C', [SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
+        'trap.recalled_batch' => ['U-05C', [SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
+        'u05c.below_minimum' => ['U-05C', [SimAbility::ManageProcurement]],
+        // U-06
+        'u06.report' => ['U-06', [SimAbility::ManageReports]],
+        'u06.evaluation' => ['U-06', [SimAbility::ManageProgramEvaluations]],
+        'trap.duplicate_target' => ['U-06', [SimAbility::RegisterTargets]],
+        'trap.double_visit' => ['U-06', [SimAbility::RecordProgramActivities, SimAbility::ManageReports]],
+        'u06.traced_activity' => ['U-06', [SimAbility::RecordProgramActivities]],
+    ];
+
+    public static function base(string $key): string
+    {
+        return explode(':', $key, 2)[0];
+    }
+
+    public static function known(string $key): bool
+    {
+        return isset(self::CHECKS[self::base($key)]);
+    }
+
+    /** Unit rinci pemeriksaan (U-01 … U-06, U-05A/B/C); null bila kodenya tidak dikenal. */
+    public static function unit(string $key): ?string
+    {
+        return self::CHECKS[self::base($key)][0] ?? null;
+    }
+
+    /** Unit utama untuk dicocokkan dengan unit skenario: U-05A/B/C → U-05. */
+    public static function mainUnit(string $unit): string
+    {
+        return preg_match('/^U-05[A-C]$/', $unit) === 1 ? 'U-05' : $unit;
+    }
+
+    /**
+     * Peran simulasi yang mengerjakan pemeriksaan ini: semua peran yang punya salah satu tindakan pelakunya.
+     * Kosong bila kodenya tidak dikenal (pemeriksaan itu disaring menurut unit saja).
+     *
+     * @return list<SimRole>
+     */
+    public static function roles(string $key): array
+    {
+        $abilities = self::CHECKS[self::base($key)][1] ?? [];
+
+        return array_values(array_filter(
+            SimRole::cases(),
+            fn (SimRole $role) => array_intersect(array_map(fn (SimAbility $a) => $a->value, $abilities), array_map(fn (SimAbility $a) => $a->value, $role->abilities())) !== [],
+        ));
+    }
+
+    /** @return list<string> semua kode dasar, untuk test */
+    public static function keys(): array
+    {
+        return array_keys(self::CHECKS);
+    }
+}

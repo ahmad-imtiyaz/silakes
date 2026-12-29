@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * Skenario praktikum buatan dosen.
  */
-#[Fillable(['owner_id', 'course_id', 'sim_dataset_id', 'rubric_id', 'title', 'objective', 'briefing', 'mode', 'type', 'facility_type', 'duration_minutes', 'status'])]
+#[Fillable(['owner_id', 'course_id', 'sim_dataset_id', 'rubric_id', 'title', 'objective', 'briefing', 'mode', 'type', 'facility_type', 'duration_minutes', 'status', 'show_auto_feedback'])]
 class Scenario extends Model
 {
     use SoftDeletes;
@@ -34,6 +34,7 @@ class Scenario extends Model
         'facility_type' => 'hospital',
         'duration_minutes' => 100,
         'status' => 'draft',
+        'show_auto_feedback' => true,
     ];
 
     /**
@@ -47,6 +48,7 @@ class Scenario extends Model
             'facility_type' => FacilityType::class,
             'status' => ScenarioStatus::class,
             'duration_minutes' => 'integer',
+            'show_auto_feedback' => 'boolean',
         ];
     }
 

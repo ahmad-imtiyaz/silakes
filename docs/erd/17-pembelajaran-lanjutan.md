@@ -151,3 +151,35 @@ Tidak ada tabel baru. Analitik dan laporan dihitung dari tabel yang ada.
 | **21-3** tampilan umpan balik | lembar penilaian (saringan + tombol tampilkan semua), kartu Umpan balik otomatis di halaman praktikum & Nilai mahasiswa, isian wizard, test & cek browser |
 | **21-4** backend analitik & laporan | layanan `CpmkAnalytics`, `ClassGradeRecap` (+ ekspor), `SemesterReport` (+ ekspor), test rumus (contoh 85/80/75) |
 | **21-5** tampilan analitik & laporan | kartu CPMK beranda dosen, tab Nilai & CPMK di halaman kelas + cetak/ekspor, tautan di Penilaian, tab Laporan semester Kepala Lab + cetak/ekspor, test & cek browser |
+
+## Catatan pembangunan 21-2 (backend umpan balik)
+
+- **Migrasi** `2026_12_29_000500_add_auto_feedback_columns`: `submissions.auto_feedback` (JSON, nullable) dan `scenarios.show_auto_feedback` (boolean, bawaan `true`). Model `Submission` (cast `array`) dan `Scenario` (cast `boolean`) diperbarui.
+- **Katalog pemeriksaan** `App\Grading\AnswerKeyCatalog`: 38 kode dasar (`u01.existing_patient`, `trap.duplicate_patient`, `u05b.cost_sheet`, …) → unit rinci + **tindakan pelaku** (`SimAbility`). Peran pelaku diturunkan dari `SimRole::abilities()`, jadi peta peran tetap satu sumber. Kode yang memuat data boleh berakhiran `:keterangan` (mis. `u02.code:SIM-000001`, `u03.import_check:{berkas}`).
+- **Baris kunci jawaban** (`AnswerKey`, `HrAnswerChecks`, `PuskesmasAnswerChecks`) kini membawa `key`. Unit diambil dari katalog; hanya jebakan yang tidak dikenal memakai unit dari paket.
+- **Saringan** `App\Grading\AnswerKeyScope::for($scenario)`, dipakai lewat `AnswerKey::scoped()` / `outsideScope()`:
+  - unit utama baris (U-05A/B/C → U-05) harus termasuk unit skenario;
+  - bila skenario memilih peran untuk unit itu, harus ada irisan dengan peran pelaku;
+  - unit tanpa peran pilihan memuat semua barisnya;
+  - skenario tanpa unit tidak menyaring.
+  `AnswerKey::checks()` tetap mengembalikan semua baris. `tally()` menerima baris pilihan, dan `AnswerKey::count()` menghitung baris cuplikan.
+- **Umpan balik** `App\Grading\AutoFeedback`:
+  - `capture()` membekukan baris hasil saringan (`key`, `unit`, `title`, `expected`, `actual`, `status`) + `taken_at`. Paket tanpa kunci jawaban → `rows: []`. Kegagalan menghitung dicatat ke log dan **tidak** menggagalkan pengumpulan.
+  - `clear()` menghapus cuplikan.
+  - `released()`: skenario tidak mematikannya + sesi ditutup/dinilai + hasil kerja dikumpulkan/dinilai.
+  - `for()` mengembalikan baris + jumlah per status untuk mahasiswa; hasil kerja lama tanpa cuplikan dibekukan saat pertama kali dibuka.
+  - Label status mahasiswa ada di `AutoFeedback::STUDENT_STATUSES` ("Periksa manual" → "Diperiksa dosen").
+- **Kaitan ke alur**:
+  - `SubmitWork` membekukan cuplikan;
+  - `CloseSession` membekukan cuplikan untuk semua hasil kerja sesi yang belum punya (termasuk yang dikumpulkan otomatis);
+  - `ReopenSubmission` dan `ArchiveAndResetWorkspace` menghapusnya.
+- **Action** `SaveScenarioFeedbackSetting`: hanya pemilik skenario, tetap boleh walau skenario terkunci karena dipakai sesi (pengaturan tampil, bukan isi skenario), tercatat di jejak `app` (`section: umpan_balik`). `DuplicateScenario` ikut menyalin nilainya (`replicate`).
+- **Test** `tests/Feature/Grading/AutoFeedbackTest.php` (13 test):
+  - katalog & peran pelaku; semua baris paket RS, data sebulan, dan Puskesmas punya kode yang dikenal;
+  - saringan U-01 + Petugas Loket, lintas unit, unit tanpa peran, skenario tanpa unit, jebakan tak dikenal;
+  - cuplikan saat dikumpulkan dan saat sesi ditutup; dihapus saat dikembalikan/di-reset;
+  - pengaturan mati, cuplikan malas untuk data lama, paket tanpa kunci jawaban;
+  - hak ubah pengaturan.
+  Seluruh test: 664 lolos.
+- **Dicoba pada DB dev (MariaDB, di-rollback)**: skenario U-01 dari 35 pemeriksaan paket menjadi 5, skenario dasbor U-03 menjadi 2.
+- **Keterbatasan saringan otomatis (Keputusan 4)**: saringan tidak membaca langkah skenario. Contohnya, skenario dasbor U-03 tetap memuat 2 pemeriksaan impor berkas latihan (berstatus "belum dikerjakan" bila tidak diimpor). Dosen bisa mematikan umpan balik per skenario.

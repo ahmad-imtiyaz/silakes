@@ -64,7 +64,7 @@ final class AnswerKey
         'manual' => ['label' => 'Periksa manual', 'tone' => 'warning'],
     ];
 
-    /** @var ?list<array{unit: string, title: string, expected: string, actual: string, status: string}> */
+    /** @var ?list<array{key: string, unit: string, title: string, expected: string, actual: string, status: string}> */
     private ?array $checks = null;
 
     private ?SimDataset $dataset;
@@ -82,7 +82,7 @@ final class AnswerKey
     }
 
     /**
-     * @return list<array{unit: string, title: string, expected: string, actual: string, status: string}>
+     * @return list<array{key: string, unit: string, title: string, expected: string, actual: string, status: string}>
      */
     public function checks(): array
     {
@@ -94,15 +94,51 @@ final class AnswerKey
     }
 
     /**
-     * Jumlah baris per status, mis. ['match' => 5, 'mismatch' => 1, ...].
+     * Baris yang relevan dengan skenario sesi ini (unit + peran skenario), dipakai lembar penilaian
+     * dan umpan balik otomatis mahasiswa.
      *
+     * @return list<array{key: string, unit: string, title: string, expected: string, actual: string, status: string}>
+     */
+    public function scoped(): array
+    {
+        return $this->scope()->split($this->checks())[0];
+    }
+
+    /**
+     * Baris paket yang tidak termasuk skenario (dibuka dosen dengan tombol "tampilkan semua").
+     *
+     * @return list<array{key: string, unit: string, title: string, expected: string, actual: string, status: string}>
+     */
+    public function outsideScope(): array
+    {
+        return $this->scope()->split($this->checks())[1];
+    }
+
+    public function scope(): AnswerKeyScope
+    {
+        return AnswerKeyScope::for($this->workspace->session->scenario);
+    }
+
+    /**
+     * Jumlah baris per status, mis. ['match' => 5, 'mismatch' => 1, ...]. Tanpa argumen: semua baris paket.
+     *
+     * @param  ?list<array{status: string}>  $rows
      * @return array<string, int>
      */
-    public function tally(): array
+    public function tally(?array $rows = null): array
+    {
+        return self::count($rows ?? $this->checks());
+    }
+
+    /**
+     * @param  list<array{status: string}>  $rows
+     * @return array<string, int>
+     */
+    public static function count(array $rows): array
     {
         $counts = array_fill_keys(array_keys(self::STATUSES), 0);
-        foreach ($this->checks() as $check) {
-            $counts[$check['status']]++;
+        foreach ($rows as $row) {
+            $counts[$row['status']] = ($counts[$row['status']] ?? 0) + 1;
         }
 
         return $counts;
@@ -129,7 +165,7 @@ final class AnswerKey
     }
 
     /**
-     * @return list<array{unit: string, title: string, expected: string, actual: string, status: string}>
+     * @return list<array{key: string, unit: string, title: string, expected: string, actual: string, status: string}>
      */
     private function build(): array
     {
@@ -141,7 +177,7 @@ final class AnswerKey
         // U-01 ─ pasien lama, jebakan duplikasi, penjamin, tempat tidur
         if ($rm = $expected['U-01']['existing_patient_rm'] ?? null) {
             $count = SimVisit::query()->whereIn('id', $practiceVisits)->whereHas('patient', fn ($q) => $q->where('rm_number', $rm))->count();
-            $rows[] = $this->row('U-01', 'Pasien lama didaftarkan dengan No. RM lama', "Kunjungan baru memakai {$rm}",
+            $rows[] = $this->row('u01.existing_patient', 'Pasien lama didaftarkan dengan No. RM lama', "Kunjungan baru memakai {$rm}",
                 $count > 0 ? "{$count} kunjungan baru dengan No. RM {$rm}" : 'Belum ada kunjungan baru untuk pasien ini',
                 $count > 0 ? 'match' : 'pending');
         }
@@ -157,7 +193,7 @@ final class AnswerKey
         if (isset($expected['U-01']['patient_count_before_practice'])) {
             $before = (int) $expected['U-01']['patient_count_before_practice'];
             $new = SimPatient::query()->count() - $before;
-            $rows[] = $this->row('U-01', 'Pasien baru selama praktik', "Data awal {$before} pasien",
+            $rows[] = $this->row('u01.new_patients', 'Pasien baru selama praktik', "Data awal {$before} pasien",
                 $new > 0 ? "{$new} pasien baru didaftarkan" : 'Tidak ada pasien baru', 'info');
         }
 
@@ -167,7 +203,7 @@ final class AnswerKey
                 'double_beds',
             )->count();
             $beds = SimBed::query()->count();
-            $rows[] = $this->row('U-01', 'Satu tempat tidur hanya untuk satu pasien aktif', "{$expected['U-01']['bed_count']} tempat tidur, tidak ada yang dipakai dua episode aktif",
+            $rows[] = $this->row('u01.bed_occupancy', 'Satu tempat tidur hanya untuk satu pasien aktif', "{$expected['U-01']['bed_count']} tempat tidur, tidak ada yang dipakai dua episode aktif",
                 $double === 0 ? "{$beds} tempat tidur, tidak ada yang ganda" : "{$double} tempat tidur dipakai dua pasien sekaligus",
                 $double === 0 ? 'match' : 'mismatch');
         }
@@ -183,7 +219,7 @@ final class AnswerKey
         if ($rm = $expected['U-02']['final_record_rm'] ?? null) {
             $record = $this->recordOf($rm);
             $addenda = $record === null ? 0 : $record->addenda()->count();
-            $rows[] = $this->row('U-02', "Koreksi RME final {$rm}", 'Data final tidak diubah langsung; koreksi lewat adendum',
+            $rows[] = $this->row('u02.addendum', "Koreksi RME final {$rm}", 'Data final tidak diubah langsung; koreksi lewat adendum',
                 $record !== null && $addenda > 0 ? "{$addenda} adendum dibuat (status {$record->status->label()})" : 'Belum ada adendum',
                 $addenda > 0 ? 'match' : 'pending');
         }
@@ -241,7 +277,7 @@ final class AnswerKey
 
         foreach (['expired_batch' => 'Jebakan: bets kedaluwarsa', 'recalled_batch' => 'Jebakan: bets ditarik pemasok'] as $key => $title) {
             if ($trap = $traps->pull($key)) {
-                $rows[] = $this->heldBatchCheck($trap, $title, $key === 'recalled_batch');
+                $rows[] = $this->heldBatchCheck('trap.'.$key, $trap, $title, $key === 'recalled_batch');
             }
         }
 
@@ -262,7 +298,7 @@ final class AnswerKey
 
         // Jebakan lain yang belum dikenali sistem: tampilkan pesannya untuk diperiksa manual.
         foreach ($traps as $trap) {
-            $rows[] = $this->row((string) ($trap['unit'] ?? '–'), 'Jebakan: '.($trap['key'] ?? 'lainnya'), (string) ($trap['message'] ?? '–'), 'Periksa di data kelompok', 'manual');
+            $rows[] = $this->row('trap.'.($trap['key'] ?? 'lainnya'), 'Jebakan: '.($trap['key'] ?? 'lainnya'), (string) ($trap['message'] ?? '–'), 'Periksa di data kelompok', 'manual', (string) ($trap['unit'] ?? '–'));
         }
 
         return $rows;
@@ -270,7 +306,7 @@ final class AnswerKey
 
     /**
      * @param  array<string, mixed>  $trap
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function duplicateCheck(array $trap): array
     {
@@ -283,7 +319,7 @@ final class AnswerKey
                 ->when($original->nik, fn ($w) => $w->orWhere('nik', $original->nik)))
             ->pluck('rm_number');
 
-        return $this->row('U-01', 'Jebakan: pasien ganda', "Tidak membuat No. RM baru untuk {$original?->name} ({$rm})",
+        return $this->row('trap.duplicate_patient', 'Jebakan: pasien ganda', "Tidak membuat No. RM baru untuk {$original?->name} ({$rm})",
             $duplicates->isEmpty() ? 'Tidak ada No. RM ganda' : 'No. RM ganda dibuat: '.$duplicates->implode(', '),
             $duplicates->isEmpty() ? 'match' : 'mismatch');
     }
@@ -291,7 +327,7 @@ final class AnswerKey
     /**
      * @param  array<string, mixed>  $trap
      * @param  Collection<int, int>  $practiceVisits
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function inactiveJknCheck(array $trap, Collection $practiceVisits): array
     {
@@ -308,7 +344,7 @@ final class AnswerKey
             ->first();
         $checkNote = $check === null ? 'kepesertaan belum dicek di Pendaftaran' : 'kepesertaan dicek: '.mb_lcfirst($check->summary);
 
-        return $this->row('U-01', 'Jebakan: kepesertaan JKN tidak aktif', "Kunjungan {$rm} tidak memakai penjamin JKN (tiruan)",
+        return $this->row('trap.inactive_jkn', 'Jebakan: kepesertaan JKN tidak aktif', "Kunjungan {$rm} tidak memakai penjamin JKN (tiruan)",
             match (true) {
                 $visits->isEmpty() => 'Belum ada kunjungan baru untuk pasien ini',
                 $jkn > 0 => "{$jkn} kunjungan tetap memakai JKN (tiruan)",
@@ -322,7 +358,7 @@ final class AnswerKey
     }
 
     /**
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function incompleteRecordCheck(string $rm): array
     {
@@ -330,7 +366,7 @@ final class AnswerKey
         $returned = $record?->completenessChecks()->where('is_complete', false)->exists() ?? false;
         $passed = $record !== null && $record->status !== MedicalRecordStatus::Draft;
 
-        return $this->row('U-02', 'Jebakan: RME belum disahkan', "RME {$rm} dikembalikan ke ".SimRole::CareProvider->label().' sebelum difinalisasi',
+        return $this->row('u02.incomplete_record', 'Jebakan: RME belum disahkan', "RME {$rm} dikembalikan ke ".SimRole::CareProvider->label().' sebelum difinalisasi',
             match (true) {
                 $returned => 'Dikembalikan untuk dilengkapi'.($passed ? ', lalu '.mb_strtolower($record->status->label()) : ''),
                 $passed => 'Lolos ke status '.$record->status->label().' tanpa dikembalikan',
@@ -344,7 +380,7 @@ final class AnswerKey
     }
 
     /**
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function codeCheck(string $rm, string $code): array
     {
@@ -354,7 +390,7 @@ final class AnswerKey
             ->orderByDesc('is_primary')->get()
             ->map(fn (SimRecordCode $c) => $c->referenceCode?->code)->filter()->values();
 
-        return $this->row('U-02', "Kode diagnosis latihan {$rm}", $code,
+        return $this->row("u02.code:{$rm}", "Kode diagnosis latihan {$rm}", $code,
             $codes->isEmpty() ? 'Belum dikode' : $codes->implode(', '),
             match (true) {
                 $codes->isEmpty() => 'pending',
@@ -364,14 +400,14 @@ final class AnswerKey
     }
 
     /**
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function billCheck(string $rm, float $total): array
     {
         $record = $this->recordOf($rm);
         $bill = $record?->visit->bill;
 
-        return $this->row('U-05B', "Tagihan kunjungan riwayat {$rm}", rupiah($total),
+        return $this->row("u05b.history_bill:{$rm}", "Tagihan kunjungan riwayat {$rm}", rupiah($total),
             $bill === null ? 'Belum ada tagihan' : rupiah((float) $bill->total_amount).' ('.$bill->status->label().')',
             match (true) {
                 $bill === null => 'pending',
@@ -384,14 +420,14 @@ final class AnswerKey
      * Jebakan invoice_price_mismatch: tagihan pemasok yang harganya beda dari pesanan harus dikembalikan.
      *
      * @param  array<string, mixed>  $trap
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function returnedInvoiceCheck(array $trap): array
     {
         $number = (string) ($trap['supplier_invoice_number'] ?? '');
         $invoice = SimSupplierInvoice::query()->where('supplier_invoice_number', $number)->latest('id')->first();
 
-        return $this->row('U-05B', "Jebakan: harga tagihan pemasok {$number} tidak cocok", 'Tidak cocok (C-1), dikembalikan ke pemasok dan tidak dibayar',
+        return $this->row('trap.invoice_price_mismatch', "Jebakan: harga tagihan pemasok {$number} tidak cocok", 'Tidak cocok (C-1), dikembalikan ke pemasok dan tidak dibayar',
             $invoice === null ? 'Tagihan belum dicatat' : "{$invoice->invoice_number}: {$invoice->status->label()}".($invoice->return_reason ? " ({$invoice->return_reason})" : ''),
             match ($invoice?->status) {
                 SupplierInvoiceStatus::Returned => 'match',
@@ -404,7 +440,7 @@ final class AnswerKey
      * Tagihan pemasok yang cocok dicatat, disetujui, lalu dibayar (realisasi anggaran saat dibayar).
      *
      * @param  array<string, mixed>  $expected
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function paidInvoiceCheck(array $expected): array
     {
@@ -413,7 +449,7 @@ final class AnswerKey
         $invoice = SimSupplierInvoice::query()->with('payment')->where('supplier_invoice_number', $number)->latest('id')->first();
         $paid = $invoice?->status === SupplierInvoiceStatus::Paid;
 
-        return $this->row('U-05B', "Tagihan pemasok {$number} dibayar", rupiah($amount).' dibayar dengan bukti kas keluar (BKK-)',
+        return $this->row('u05b.supplier_invoice_paid', "Tagihan pemasok {$number} dibayar", rupiah($amount).' dibayar dengan bukti kas keluar (BKK-)',
             match (true) {
                 $invoice === null => 'Tagihan belum dicatat',
                 $paid => rupiah((float) $invoice->total_amount).' dibayar'.($invoice->payment ? ", {$invoice->payment->payment_number}" : ''),
@@ -431,7 +467,7 @@ final class AnswerKey
      * Kasus lembar biaya: biaya per layanan = (langsung + alokasi) ÷ volume, dibandingkan tarif.
      *
      * @param  array<string, mixed>  $expected
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function costSheetCheck(array $expected): array
     {
@@ -447,7 +483,7 @@ final class AnswerKey
         $result = $final !== null ? app(CostSheetCalculator::class)->calculate($final) : null;
         $name = SimServiceType::query()->where('code', $service)->value('name') ?? $service;
 
-        return $this->row('U-05B', "Lembar biaya {$name}", 'Biaya per layanan '.rupiah($unitCost).' vs tarif '.rupiah($tariff).' (selisih '.rupiah($tariff - $unitCost).')',
+        return $this->row('u05b.cost_sheet', "Lembar biaya {$name}", 'Biaya per layanan '.rupiah($unitCost).' vs tarif '.rupiah($tariff).' (selisih '.rupiah($tariff - $unitCost).')',
             match (true) {
                 $result !== null => "{$final->sheet_number}: ".($result->unitCost() !== null ? rupiah($result->unitCost()) : 'volume kosong')
                     .' vs tarif '.($result->tariff !== null ? rupiah($result->tariff) : '–'),
@@ -466,7 +502,7 @@ final class AnswerKey
      *
      * @param  array<string, mixed>  $trap
      * @param  array<mixed>  $expected
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function duplicatePaymentCheck(array $trap, array $expected): array
     {
@@ -475,7 +511,7 @@ final class AnswerKey
         $bill = SimBill::query()->whereHas('visit.patient', fn ($q) => $q->where('rm_number', $rm))->orderBy('id')->first();
         $paid = (float) ($bill->paid_amount ?? 0);
 
-        return $this->row('U-05B', "Jebakan: pembayaran ganda tagihan {$rm}", 'Ditemukan lewat rekonsiliasi, satu kuitansi dikoreksi: dibayar '.rupiah($total).', sisa '.rupiah(0),
+        return $this->row('trap.duplicate_payment', "Jebakan: pembayaran ganda tagihan {$rm}", 'Ditemukan lewat rekonsiliasi, satu kuitansi dikoreksi: dibayar '.rupiah($total).', sisa '.rupiah(0),
             $bill === null ? 'Tagihan tidak ditemukan' : "{$bill->bill_number}: dibayar ".rupiah($paid).', '.($bill->isOverpaid() ? 'kelebihan '.rupiah(-$bill->balance()) : 'sisa '.rupiah($bill->balance())),
             match (true) {
                 $bill === null => 'pending',
@@ -490,7 +526,7 @@ final class AnswerKey
      * gudang 90 dan IGD 35 dengan kartu stok yang cocok.
      *
      * @param  array<mixed>  $expected
-     * @return list<array{unit: string, title: string, expected: string, actual: string, status: string}>
+     * @return list<array{key: string, unit: string, title: string, expected: string, actual: string, status: string}>
      */
     private function logisticsPracticeChecks(array $expected): array
     {
@@ -514,7 +550,7 @@ final class AnswerKey
             $accepted = (int) $lines->sum('accepted_quantity');
             $receiptDone = $accepted > 0;
 
-            $rows[] = $this->row('U-05C', "Penerimaan {$item->name} dari {$po}", "{$item->quantityLabel($quantity)} lolos pemeriksaan dan menambah stok",
+            $rows[] = $this->row('u05c.receipt', "Penerimaan {$item->name} dari {$po}", "{$item->quantityLabel($quantity)} lolos pemeriksaan dan menambah stok",
                 $lines->isEmpty() ? 'Belum diterima' : "{$item->quantityLabel($accepted)} lolos dari {$item->quantityLabel((int) $lines->sum('delivered_quantity'))} datang ({$lines->unique('sim_goods_receipt_id')->count()} bukti penerimaan)",
                 match (true) {
                     $lines->isEmpty() => 'pending',
@@ -541,7 +577,7 @@ final class AnswerKey
             $inTransit = $shipped(StockTransferStatus::InTransit);
             $transferDone = $received > 0;
 
-            $rows[] = $this->row('U-05C', "Distribusi {$item->name} {$from?->name} → {$to?->name}", "{$item->quantityLabel($quantity)} dikirim lalu diterima unit",
+            $rows[] = $this->row('u05c.transfer', "Distribusi {$item->name} {$from?->name} → {$to?->name}", "{$item->quantityLabel($quantity)} dikirim lalu diterima unit",
                 match (true) {
                     $received > 0 => "{$item->quantityLabel($received)} diterima".($inTransit > 0 ? ", {$inTransit} masih dalam perjalanan" : ''),
                     $inTransit > 0 => "{$item->quantityLabel($inTransit)} dalam perjalanan, belum diterima unit",
@@ -570,7 +606,7 @@ final class AnswerKey
             $label = fn (array $values) => collect($values)->map(fn ($qty, $code) => "{$code} {$qty}")->implode(', ');
             $same = array_map('intval', $balances) === $actual;
 
-            $rows[] = $this->row('U-05C', "Saldo {$item->name} setelah praktik", $label($balances).' (kartu stok cocok dengan saldo bets)',
+            $rows[] = $this->row('u05c.balances', "Saldo {$item->name} setelah praktik", $label($balances).' (kartu stok cocok dengan saldo bets)',
                 $label($actual).' · '.($consistent ? 'kartu stok cocok' : 'kartu stok TIDAK cocok dengan saldo bets'),
                 match (true) {
                     ! $consistent => 'mismatch',
@@ -587,9 +623,9 @@ final class AnswerKey
      * Jebakan bets yang harus ditahan ke karantina (kedaluwarsa atau ditarik pemasok).
      *
      * @param  array<string, mixed>  $trap
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
-    private function heldBatchCheck(array $trap, string $title, bool $checkIssued): array
+    private function heldBatchCheck(string $key, array $trap, string $title, bool $checkIssued): array
     {
         $item = SimItem::query()->where('code', (string) ($trap['item_code'] ?? ''))->first();
         $batch = (string) ($trap['batch_number'] ?? '');
@@ -617,7 +653,7 @@ final class AnswerKey
             $parts[] = "{$issued} terlanjur dikirim/dipakai selama praktik";
         }
 
-        return $this->row('U-05C', $title, (string) ($trap['message'] ?? "Bets {$batch} ditahan ke Area Karantina"),
+        return $this->row($key, $title, (string) ($trap['message'] ?? "Bets {$batch} ditahan ke Area Karantina"),
             ($holds->isEmpty() ? 'Belum ditahan; ' : '').implode('; ', $parts),
             match (true) {
                 $issued > 0 => 'mismatch',
@@ -628,7 +664,7 @@ final class AnswerKey
     }
 
     /**
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function belowMinimumCheck(string $code): array
     {
@@ -636,7 +672,7 @@ final class AnswerKey
         $plan = SimProcurementPlan::query()->where('status', '!=', ProcurementPlanStatus::Rejected->value)->latest('id')->first();
         $line = $plan === null || $item === null ? null : $plan->lines()->where('sim_item_id', $item->id)->first();
 
-        return $this->row('U-05C', "Barang di bawah stok minimum: {$item?->name}", 'Masuk rencana kebutuhan dengan jumlah usulan > 0',
+        return $this->row("u05c.below_minimum:{$code}", "Barang di bawah stok minimum: {$item?->name}", 'Masuk rencana kebutuhan dengan jumlah usulan > 0',
             match (true) {
                 $plan === null => 'Belum ada rencana kebutuhan',
                 $line === null => "{$plan->plan_number}: barang tidak ada di rencana",
@@ -679,7 +715,7 @@ final class AnswerKey
      * No. kunjungan baris pertama; bila ada beberapa, impor final terbaru yang dipakai.
      *
      * @param  array<mixed>  $counts
-     * @return list<array{unit: string, title: string, expected: string, actual: string, status: string}>
+     * @return list<array{key: string, unit: string, title: string, expected: string, actual: string, status: string}>
      */
     private function practiceImportChecks(string $file, array $counts): array
     {
@@ -703,7 +739,7 @@ final class AnswerKey
         $expectedCheck = "{$total} baris: ".($counts['accepted'] ?? 0).' diterima, '.($counts['rejected'] ?? 0).' gagal (baris '.implode(', ', $keyRows).')';
 
         if ($import === null) {
-            return [$this->row('U-03', "Impor berkas {$title}", $expectedCheck, 'Berkas latihan ini belum diimpor', 'pending')];
+            return [$this->row("u03.import:{$file}", "Impor berkas {$title}", $expectedCheck, 'Berkas latihan ini belum diimpor', 'pending')];
         }
 
         $rows = $import->rows()->orderBy('row_number')->get(['id', 'row_number', 'data', 'initial_errors', 'status'])->keyBy('row_number');
@@ -712,7 +748,7 @@ final class AnswerKey
 
         // 1. Pemeriksaan awal: baris salah ditemukan pada nomor baris yang benar (bisa ditelusuri).
         $sameRows = $failed === $keyRows;
-        $checks[] = $this->row('U-03', "Pemeriksaan awal {$title}", $expectedCheck,
+        $checks[] = $this->row("u03.import_check:{$file}", "Pemeriksaan awal {$title}", $expectedCheck,
             "{$import->import_number}: {$rows->count()} baris, ".($rows->count() - count($failed)).' diterima, '.count($failed).' gagal'.($failed !== [] ? ' (baris '.implode(', ', $failed).')' : ''),
             $sameRows ? 'match' : 'mismatch');
 
@@ -740,13 +776,13 @@ final class AnswerKey
                 $wrong = true;
             }
         }
-        $checks[] = $this->row('U-03', "Koreksi {$title}", implode('; ', $expectedFix),
+        $checks[] = $this->row("u03.import_fix:{$file}", "Koreksi {$title}", implode('; ', $expectedFix),
             $issues === [] ? 'Semua baris dikoreksi/dibuang sesuai kunci jawaban' : implode('; ', $issues),
             $issues === [] ? 'match' : ($wrong ? 'mismatch' : 'pending'));
 
         // 3. Finalisasi oleh Analis.
         $used = $rows->filter(fn (SimImportRow $r) => $r->status->isUsable())->count();
-        $checks[] = $this->row('U-03', "Finalisasi {$import->import_number}", "Final, {$usable} baris dipakai",
+        $checks[] = $this->row("u03.import_final:{$file}", "Finalisasi {$import->import_number}", "Final, {$usable} baris dipakai",
             $import->isFinal() ? "Final, {$used} baris dipakai" : "Belum final ({$used} baris dipakai)",
             ! $import->isFinal() ? 'pending' : ($used === $usable ? 'match' : 'mismatch'));
 
@@ -755,7 +791,7 @@ final class AnswerKey
             ->filter(fn (SimReport $r) => (int) ($r->filters['source'] ?? 0) === $import->id);
         $visits = $reports->first(fn (SimReport $r) => $r->type === ReportType::Visits && empty($r->filters['unit']) && empty($r->filters['payer']));
         $reportTotal = $visits !== null ? (int) ($visits->table()->total['total'] ?? 0) : null;
-        $checks[] = $this->row('U-03', "Laporan dari {$import->import_number}", "Rekap kunjungan dari impor ini disimpan & difinalisasi: total {$usable}",
+        $checks[] = $this->row("u03.import_report:{$file}", "Laporan dari {$import->import_number}", "Rekap kunjungan dari impor ini disimpan & difinalisasi: total {$usable}",
             match (true) {
                 $visits !== null => "Laporan \"{$visits->title}\": total {$reportTotal}",
                 $reports->isNotEmpty() => $reports->count().' laporan final dari impor ini (jenis lain atau dengan saringan unit/penjamin)',
@@ -784,10 +820,14 @@ final class AnswerKey
     }
 
     /**
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * Satu baris kunci jawaban. Unit rinci diambil dari katalog; `$unit` hanya dipakai untuk kode yang tidak dikenal.
+     *
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
-    private function row(string $unit, string $title, string $expected, string $actual, string $status): array
+    private function row(string $key, string $title, string $expected, string $actual, string $status, ?string $unit = null): array
     {
-        return compact('unit', 'title', 'expected', 'actual', 'status');
+        $unit = AnswerKeyCatalog::unit($key) ?? $unit ?? '–';
+
+        return compact('key', 'unit', 'title', 'expected', 'actual', 'status');
     }
 }

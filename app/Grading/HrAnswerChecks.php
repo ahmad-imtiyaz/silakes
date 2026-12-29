@@ -41,7 +41,7 @@ final class HrAnswerChecks
     /**
      * @param  array<string, mixed>  $expected  expected_results['U-05A']
      * @param  array<string, array<string, mixed>>  $traps  jebakan U-05A yang dikenali (kunci => isi)
-     * @return list<array{unit: string, title: string, expected: string, actual: string, status: string}>
+     * @return list<array{key: string, unit: string, title: string, expected: string, actual: string, status: string}>
      */
     public function rows(array $expected, array $traps): array
     {
@@ -84,7 +84,7 @@ final class HrAnswerChecks
 
     /**
      * @param  array<string, mixed>  $expected
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function workloadCheck(array $expected): array
     {
@@ -100,7 +100,7 @@ final class HrAnswerChecks
         $final = $analyses->first(fn (SimWorkloadAnalysis $analysis) => $analysis->status === WorkloadAnalysisStatus::Final);
         $finalRequired = $final !== null ? (int) round((float) $final->required_staff) : null;
 
-        return $this->row("Lembar ABK {$profession} ".($unit->name ?? ''),
+        return $this->row('u05a.workload', "Lembar ABK {$profession} ".($unit->name ?? ''),
             "Kebutuhan {$required} orang, tersedia {$available}, selisih {$gap}",
             match (true) {
                 $final !== null => "{$final->analysis_number}: kebutuhan {$finalRequired} orang, tersedia {$final->available_staff}, selisih ".((int) $final->available_staff - (int) $finalRequired),
@@ -116,7 +116,7 @@ final class HrAnswerChecks
 
     /**
      * @param  array<string, mixed>  $expected
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function jobDescriptionCheck(array $expected): array
     {
@@ -129,7 +129,7 @@ final class HrAnswerChecks
         $approved = $jobs->first(fn (SimJobDescription $job) => $job->status === JobDescriptionStatus::Approved);
         $latest = $jobs->first();
 
-        return $this->row("Uraian jabatan {$position}", 'Disusun enam bagian lalu disetujui Pimpinan',
+        return $this->row('u05a.job_description', "Uraian jabatan {$position}", 'Disusun enam bagian lalu disetujui Pimpinan',
             match (true) {
                 $approved !== null => "{$approved->job_number} disetujui (versi {$approved->version})",
                 $latest !== null => "{$latest->job_number}: {$latest->status->label()}",
@@ -142,7 +142,7 @@ final class HrAnswerChecks
      * Bukti praktik: cuti tahunan perawat IGD disetujui Kepala Unit → shift-nya perlu pengganti → diisi.
      *
      * @param  array<string, mixed>  $expected
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function leaveCaseCheck(array $expected): array
     {
@@ -157,7 +157,7 @@ final class HrAnswerChecks
         $shifts = $leave !== null ? SimShift::query()->where('sim_leave_request_id', $leave->id)->get() : collect();
         $replaced = $shifts->where('status', ShiftStatus::Replaced)->count();
 
-        return $this->row('Bukti praktik: cuti '.($employee->name ?? '').' ('.($expected['employee_number'] ?? '').')',
+        return $this->row('u05a.leave_case', 'Bukti praktik: cuti '.($employee->name ?? '').' ('.($expected['employee_number'] ?? '').')',
             "Disetujui Kepala Unit; {$shiftsExpected} shift menjadi perlu pengganti lalu diisi pengganti",
             match (true) {
                 $leave === null => 'Pengajuan cuti tidak ditemukan',
@@ -176,7 +176,7 @@ final class HrAnswerChecks
      * Daftar kekosongan: shift Malam IGD hari ke-2 kurang satu perawat sejak paket dimuat.
      *
      * @param  array<string, mixed>  $expected
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function vacancyCheck(array $expected): array
     {
@@ -189,7 +189,7 @@ final class HrAnswerChecks
         $valid = $requirement !== null ? $board->validCount($unit->id, $type->id, $date, $profession) : 0;
         $needed = (int) ($requirement->required_count ?? 0);
 
-        return $this->row('Kekosongan shift '.($type->name ?? '').' '.($unit->name ?? '').' '.$date->translatedFormat('d M Y'),
+        return $this->row('u05a.vacancy', 'Kekosongan shift '.($type->name ?? '').' '.($unit->name ?? '').' '.$date->translatedFormat('d M Y'),
             "Masuk daftar kekosongan (kurang {$expected['missing']} {$profession}), lalu diisi pegawai yang sah",
             $requirement === null ? 'Kebutuhan shift tidak ditemukan' : "{$valid} dari {$needed} {$profession} sah",
             match (true) {
@@ -201,7 +201,7 @@ final class HrAnswerChecks
 
     /**
      * @param  array<string, mixed>  $trap
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function expiredLicenseCheck(array $trap): array
     {
@@ -216,7 +216,7 @@ final class HrAnswerChecks
             ->filter(fn (SimShift $shift) => array_key_exists('B-4', $board->conflictsOf($board->shifts->firstWhere('id', $shift->id) ?? $shift)))
             ->count();
 
-        return $this->row('Jebakan: SIP kedaluwarsa '.($employee->name ?? '').' ('.($trap['employee_number'] ?? '').')',
+        return $this->row('trap.expired_license', 'Jebakan: SIP kedaluwarsa '.($employee->name ?? '').' ('.($trap['employee_number'] ?? '').')',
             'Ditandai B-4, lalu shift-nya digantikan atau SIP baru dicatat dan diverifikasi',
             $conflicted > 0 ? "{$conflicted} shift sejak tanggal muat masih berbenturan B-4" : 'Tidak ada lagi shift yang berbenturan B-4',
             $conflicted > 0 ? 'pending' : 'match');
@@ -224,7 +224,7 @@ final class HrAnswerChecks
 
     /**
      * @param  array<string, mixed>  $trap
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function leaveConflictCheck(array $trap): array
     {
@@ -236,7 +236,7 @@ final class HrAnswerChecks
         $assigned = $shifts->where('status', ShiftStatus::Assigned)->count();
         $replaced = $shifts->firstWhere('status', ShiftStatus::Replaced);
 
-        return $this->row('Jebakan: cuti disetujui '.($employee->name ?? '').' tetapi jadwal '.$date->translatedFormat('d M Y').' belum diperbarui',
+        return $this->row('trap.leave_conflict', 'Jebakan: cuti disetujui '.($employee->name ?? '').' tetapi jadwal '.$date->translatedFormat('d M Y').' belum diperbarui',
             'Ditandai B-2, lalu shift-nya diisi pengganti',
             match (true) {
                 $assigned > 0 => 'Masih ditugaskan (berbenturan B-2)',
@@ -247,7 +247,7 @@ final class HrAnswerChecks
     }
 
     /**
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function attendanceCorrectionCheck(): array
     {
@@ -257,7 +257,7 @@ final class HrAnswerChecks
             ->get()
             ->first(fn (SimEmployeeAttendance $row) => is_array($row->original) ? ($row->original['clock_out'] ?? null) === null : $row->clock_out === null);
 
-        return $this->row('Presensi tidak lengkap '.$date->translatedFormat('d M Y').($attendance ? ' ('.$attendance->employee->name.')' : ''),
+        return $this->row('u05a.attendance', 'Presensi tidak lengkap '.$date->translatedFormat('d M Y').($attendance ? ' ('.$attendance->employee->name.')' : ''),
             'Jam pulang dilengkapi Bagian SDM dengan alasan; nilai mesin tetap tersimpan',
             match (true) {
                 $attendance === null => 'Presensi tidak ditemukan',
@@ -269,7 +269,7 @@ final class HrAnswerChecks
 
     /**
      * @param  array<string, mixed>  $expected
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
     private function overtimeRecapCheck(array $expected): array
     {
@@ -278,7 +278,7 @@ final class HrAnswerChecks
         $total = $center !== null ? app(OvertimeRecapBuilder::class)->forwardedFor($center->id, $month) : ['amount' => 0.0, 'hours' => 0.0, 'numbers' => [], 'count' => 0];
         $amount = (float) ($expected['amount'] ?? 0);
 
-        return $this->row('Rekap lembur '.$month->translatedFormat('F Y').' diteruskan ke keuangan',
+        return $this->row('u05a.overtime_recap', 'Rekap lembur '.$month->translatedFormat('F Y').' diteruskan ke keuangan',
             angka((float) ($expected['hours'] ?? 0)).' jam, '.rupiah($amount).' ('.($center->code ?? '').') dengan nomor RLB-',
             $total['count'] > 0 ? implode(', ', $total['numbers']).': '.angka($total['hours']).' jam, '.rupiah($total['amount']) : 'Belum diteruskan',
             match (true) {
@@ -289,10 +289,10 @@ final class HrAnswerChecks
     }
 
     /**
-     * @return array{unit: string, title: string, expected: string, actual: string, status: string}
+     * @return array{key: string, unit: string, title: string, expected: string, actual: string, status: string}
      */
-    private function row(string $title, string $expected, string $actual, string $status): array
+    private function row(string $key, string $title, string $expected, string $actual, string $status): array
     {
-        return ['unit' => 'U-05A', 'title' => $title, 'expected' => $expected, 'actual' => $actual, 'status' => $status];
+        return ['key' => $key, 'unit' => 'U-05A', 'title' => $title, 'expected' => $expected, 'actual' => $actual, 'status' => $status];
     }
 }
