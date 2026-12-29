@@ -137,8 +137,9 @@ select:focus[data-flux-control] {
 
 /*
  * Efek gerak halaman publik (resources/js/motion.js). Keadaan awal "tersembunyi" hanya berlaku bila
- * <html> punya kelas .motion-ok (dipasang skrip kecil di layout publik, kecuali pengguna memilih
- * "kurangi gerakan"), jadi tanpa JavaScript semua konten tetap tampil.
+ * <html> punya kelas .motion-ok (gerak penuh) atau .motion-soft (pengguna memilih "kurangi gerakan",
+ * mis. Efek animasi Windows dimatikan: hanya memudar, tanpa geser/blur). Kelas dipasang skrip kecil di
+ * layout publik, jadi tanpa JavaScript semua konten tetap tampil.
  */
 .motion-ok [data-reveal] {
     opacity: 0;
@@ -147,14 +148,23 @@ select:focus[data-flux-control] {
     transition:
         opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
         transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-    transition-delay: var(--reveal-delay, 0ms);
+        filter 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        translate 0.2s ease,
+        box-shadow 0.3s ease;
+    transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms;
 }
 .motion-ok [data-reveal='left'] { transform: translate3d(-56px, 0, 0); }
 .motion-ok [data-reveal='right'] { transform: translate3d(56px, 0, 0); }
 .motion-ok [data-reveal='zoom'] { transform: translate3d(0, 40px, 0) scale(0.9); }
 .motion-ok [data-reveal='fade'] { transform: none; }
 .motion-ok [data-reveal].is-visible { opacity: 1; transform: none; filter: none; }
+
+.motion-soft [data-reveal] {
+    opacity: 0;
+    transition: opacity 0.9s ease, box-shadow 0.3s ease;
+    transition-delay: var(--reveal-delay, 0ms), 0ms;
+}
+.motion-soft [data-reveal].is-visible { opacity: 1; }
 
 /* Angka statistik: memantul kecil dan berkilau ungu saat selesai berhitung. */
 @keyframes count-pop {
@@ -174,6 +184,14 @@ select:focus[data-flux-control] {
 }
 .motion-ok .hero-in {
     animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--d, 0ms);
+}
+@keyframes hero-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.motion-soft .hero-in {
+    animation: hero-fade 0.8s ease both;
     animation-delay: var(--d, 0ms);
 }
 
@@ -203,13 +221,44 @@ select:focus[data-flux-control] {
 [data-step-at] .step-icon svg { transition: color 0.35s ease; }
 [data-step-at] .step-fill { transition: opacity 0.4s ease; }
 [data-step-at] .step-text { transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
-.motion-ok [data-scrub] [data-step-at]:not(.is-lit) .step-icon {
-    transform: scale(0.82);
+[data-step-at] .step-num { transition: color 0.35s ease; }
+/* Langkah belum menyala: lingkar tipis. Cincin luar mengikuti latar (beranda: surface, garis "track": putih). */
+:is(.motion-ok, .motion-soft) [data-scrub] [data-step-at]:not(.is-lit) .step-icon {
     box-shadow: 0 0 0 4px var(--color-surface), inset 0 0 0 2px var(--color-primary-200);
 }
-.motion-ok [data-scrub] [data-step-at]:not(.is-lit) .step-icon svg { color: var(--color-primary-300); }
-.motion-ok [data-scrub] [data-step-at]:not(.is-lit) .step-fill { opacity: 0; }
+:is(.motion-ok, .motion-soft) [data-scrub='track'] [data-step-at]:not(.is-lit) .step-icon {
+    box-shadow: 0 0 0 4px var(--color-white, #fff), inset 0 0 0 2px var(--color-primary-200);
+}
+.motion-ok [data-scrub] [data-step-at]:not(.is-lit) .step-icon { transform: scale(0.82); }
+:is(.motion-ok, .motion-soft) [data-scrub] [data-step-at]:not(.is-lit) .step-icon svg,
+:is(.motion-ok, .motion-soft) [data-scrub] [data-step-at]:not(.is-lit) .step-num { color: var(--color-primary-300); }
+:is(.motion-ok, .motion-soft) [data-scrub] [data-step-at]:not(.is-lit) .step-fill { opacity: 0; }
 .motion-ok [data-scrub] [data-step-at]:not(.is-lit) .step-text { opacity: 0.4; transform: translateY(8px); }
+.motion-soft [data-scrub] [data-step-at]:not(.is-lit) .step-text { opacity: 0.45; }
+
+/* Menu isi halaman (Tata Tertib): bagian yang sedang dibaca ditandai, diatur motion.js (.is-active). */
+[data-scrollspy] a {
+    position: relative;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+[data-scrollspy] a::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 0;
+    width: 3px;
+    border-radius: 9999px;
+    background: var(--color-primary);
+    transform: scaleY(0);
+    transition: transform 0.25s ease;
+}
+[data-scrollspy] a.is-active {
+    background-color: var(--color-primary-50);
+    color: var(--color-primary-700);
+    font-weight: 600;
+}
+[data-scrollspy] a.is-active::before { transform: scaleY(1); }
 
 /* Gambar yang bergeser di dalam bingkainya: dibuat sedikit lebih tinggi agar tidak tampak tepi. */
 [data-parallax-inner] { position: absolute; inset: -9% 0; }

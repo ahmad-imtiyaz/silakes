@@ -50,14 +50,14 @@ function mountHero() {
 }
 
 /**
- * Kelas penanda di <html> (.js, .motion-ok) dipasang skrip di <head> layout publik saat halaman pertama dimuat.
+ * Kelas penanda di <html> (.js, .motion-ok / .motion-soft) dipasang skrip di <head> layout publik saat halaman pertama dimuat.
  * wire:navigate mengganti atribut <html> dengan versi dari server (tanpa kelas itu) dan tidak menjalankan ulang
  * skrip <head>. Tanpa dipasang lagi, gambar pengganti hero ikut tampil di belakang 3D dan efek scroll mati.
  */
 function markScriptReady() {
     const root = document.documentElement;
-    root.classList.add('js');
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion-ok');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.classList.add('js', reduce ? 'motion-soft' : 'motion-ok');
 }
 
 function boot() {

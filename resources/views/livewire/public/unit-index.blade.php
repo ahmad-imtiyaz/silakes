@@ -6,7 +6,7 @@
     ])
 
     <section class="mx-auto max-w-6xl px-5 pt-10 pb-20">
-        <div class="mb-6 flex flex-wrap gap-2 text-xs text-ink-2">
+        <div data-reveal="fade" class="mb-6 flex flex-wrap gap-2 text-xs text-ink-2">
             <span class="font-semibold text-muted">Keterangan status:</span>
             <x-ui.chip tone="success" dot>Siap dipakai</x-ui.chip>
             <x-ui.chip tone="info" dot>Sebagian siap</x-ui.chip>

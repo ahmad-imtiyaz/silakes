@@ -11,15 +11,16 @@
 <html lang="id" class="scroll-smooth">
     <head>
         @include('partials.head')
-        {{-- Efek gerak (resources/js/motion.js): sembunyikan konten [data-reveal] sejak awal agar tidak berkedip,
-             kecuali pengguna memilih "kurangi gerakan". Bila skrip gagal dimuat, semua konten ditampilkan setelah 2,5 detik. --}}
+        {{-- Efek gerak (resources/js/motion.js): sembunyikan konten [data-reveal] sejak awal agar tidak berkedip.
+             .motion-ok = gerak penuh; .motion-soft = pengguna memilih "kurangi gerakan" (mis. Efek animasi Windows
+             dimatikan): konten hanya memudar masuk, tanpa geser, miring, atau paralaks. Bila skrip gagal dimuat,
+             semua konten ditampilkan setelah 2,5 detik. --}}
         <script>
             (function () {
                 var root = document.documentElement;
-                root.classList.add('js');
-                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-                root.classList.add('motion-ok');
-                setTimeout(function () { if (!window.__silakesMotionReady) root.classList.remove('motion-ok'); }, 2500);
+                var mode = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'motion-soft' : 'motion-ok';
+                root.classList.add('js', mode);
+                setTimeout(function () { if (!window.__silakesMotionReady) root.classList.remove(mode); }, 2500);
             })();
         </script>
     </head>
@@ -76,7 +77,8 @@
             </div>
         </header>
 
-        <main id="konten">
+        {{-- overflow-x-clip: efek muncul dari kiri/kanan tidak membuat halaman bisa digeser ke samping di HP. --}}
+        <main id="konten" class="overflow-x-clip">
             {{ $slot }}
         </main>
 

@@ -11,17 +11,24 @@
  *    data-scroll-out="0.3"      naik pelan dan memudar saat hero ditinggalkan
  *    data-parallax-inner        gambar bergeser di dalam bingkainya (kartu unit)
  *    data-scrub + data-scrub-line + data-step-at="0.5"
- *                               garis terisi sesuai scroll; langkah menyala saat garis sampai
+ *                               garis terisi sesuai scroll; langkah menyala saat garis sampai.
+ *                               data-scrub="track": garis vertikal; tahap menyala saat garis baca (65% layar)
+ *                               sampai di lingkarannya (nilai data-step-at tidak dipakai)
+ *    data-scrollspy             menu isi halaman: tautan bagian yang sedang dibaca diberi .is-active
  *    data-header / data-scroll-progress  navbar & bilah kemajuan scroll
  *
  * Plus data-tilt: kartu miring mengikuti kursor (hanya perangkat dengan mouse).
- * Semua dimatikan bila pengguna memilih "kurangi gerakan" (prefers-reduced-motion).
+ *
+ * Bila pengguna memilih "kurangi gerakan" (prefers-reduced-motion, mis. Efek animasi Windows dimatikan),
+ * halaman tetap hidup tapi tanpa gerak: konten memudar masuk, garis langkah tetap terisi, menu isi tetap
+ * mengikuti, sedangkan geser, blur, paralaks, miring, dan hitung angka dimatikan (CSS .motion-soft).
  */
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 
 let observer = null;
+let spies = [];
 const tiltBound = new WeakSet();
 let scrollBound = false;
 let ticking = false;
@@ -113,6 +120,18 @@ function updateScroll() {
     });
 
     els.scrubs.forEach((el) => {
+        if (el.dataset.scrub === 'track') {
+            // Garis vertikal: ujung isian = garis baca di 65% layar; tahap menyala saat garis sampai di lingkarannya.
+            const line = vh * 0.65;
+            const rail = el.querySelector('[data-scrub-line]')?.parentElement ?? el;
+            const r = rail.getBoundingClientRect();
+            el.style.setProperty('--progress', clamp((line - r.top) / Math.max(r.height, 1)).toFixed(3));
+            el.querySelectorAll('[data-step-at]').forEach((step) => {
+                const dot = (step.querySelector('.step-icon') ?? step).getBoundingClientRect();
+                step.classList.toggle('is-lit', dot.top + dot.height / 2 <= line + 1);
+            });
+            return;
+        }
         const rect = el.getBoundingClientRect();
         const start = vh * 0.82;
         const end = vh * 0.38;
@@ -120,6 +139,25 @@ function updateScroll() {
         el.style.setProperty('--progress', p.toFixed(3));
         el.querySelectorAll('[data-step-at]').forEach((step) => {
             step.classList.toggle('is-lit', p >= Number(step.dataset.stepAt));
+        });
+    });
+
+    updateSpies(vh);
+}
+
+/** Menu isi halaman: bagian aktif = bagian terakhir yang judulnya sudah melewati 35% tinggi layar. */
+function updateSpies(vh) {
+    const atBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 4;
+    spies.forEach(({ links, sections }) => {
+        let active = 0;
+        sections.forEach((section, i) => {
+            if (section && section.getBoundingClientRect().top <= vh * 0.35) active = i;
+        });
+        if (atBottom) active = sections.length - 1;
+        links.forEach((link, i) => {
+            link.classList.toggle('is-active', i === active);
+            if (i === active) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
         });
     });
 }
@@ -160,7 +198,8 @@ export function initMotion() {
     const targets = [...document.querySelectorAll('[data-reveal], [data-count-to]')].filter(
         (el) => !(el.hasAttribute('data-count-to') && el.parentElement?.closest('[data-reveal]')),
     );
-    if (reduced || !('IntersectionObserver' in window)) {
+    // "Kurangi gerakan" tetap memakai pengamat: konten memudar masuk (tanpa geser, lihat .motion-soft di app.css).
+    if (!('IntersectionObserver' in window)) {
         targets.forEach(show);
     } else {
         observer = new IntersectionObserver(
@@ -179,12 +218,18 @@ export function initMotion() {
         targets.forEach((el) => observer.observe(el));
     }
 
+    spies = [...document.querySelectorAll('[data-scrollspy]')].map((nav) => {
+        const links = [...nav.querySelectorAll('a[href^="#"]')];
+        return { links, sections: links.map((a) => document.getElementById(a.getAttribute('href').slice(1))) };
+    });
+
     els.header = document.querySelector('[data-header]');
     els.progress = document.querySelector('[data-scroll-progress]');
     els.parallax = reduced ? [] : [...document.querySelectorAll('[data-parallax]')];
     els.scrollOut = reduced ? [] : [...document.querySelectorAll('[data-scroll-out]')];
     els.inner = reduced ? [] : [...document.querySelectorAll('[data-parallax-inner]')];
-    els.scrubs = reduced ? [] : [...document.querySelectorAll('[data-scrub]')];
+    // Garis langkah tetap mengikuti scroll: hanya warna dan isi garis yang berubah, tidak ada yang bergeser.
+    els.scrubs = [...document.querySelectorAll('[data-scrub]')];
     if (!scrollBound) {
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll, { passive: true });
