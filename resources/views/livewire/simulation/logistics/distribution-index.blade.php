@@ -208,6 +208,12 @@
                         <flux:select.option value="{{ $option->id }}">{{ $option->name }}</flux:select.option>
                     @endforeach
                 </flux:select>
+                <div>
+                    <flux:input wire:model="usageScan" wire:keydown.enter.prevent="scanUsage" label="Pindai label bets (opsional)" icon="qr-code" placeholder="Pindai atau ketik kode, lalu Enter" autocomplete="off" />
+                    @if ($usageScanResult)
+                        <p @class(['mt-2 rounded-lg px-3 py-2 text-sm', 'bg-success-bg text-success-text' => $usageScanResult['tone'] === 'success', 'bg-warning-bg text-warning-text' => $usageScanResult['tone'] === 'warning', 'bg-danger-bg text-danger-text' => $usageScanResult['tone'] === 'danger']) role="status">{{ $usageScanResult['text'] }}</p>
+                    @endif
+                </div>
                 <flux:select wire:model.live="usageItem" label="Barang">
                     <flux:select.option value="">– Pilih barang yang ada di unit ini –</flux:select.option>
                     @foreach ($usageItems as $option)

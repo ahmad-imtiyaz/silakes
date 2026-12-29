@@ -48,8 +48,11 @@ use App\Livewire\Simulation\Logistics\ProcurementIndex;
 use App\Livewire\Simulation\Logistics\ProcurementPlanShow;
 use App\Livewire\Simulation\Logistics\ReceiptIndex;
 use App\Livewire\Simulation\Logistics\ReceiveOrder;
+use App\Livewire\Simulation\Logistics\ScanIndex;
 use App\Livewire\Simulation\Logistics\StockCard;
 use App\Livewire\Simulation\Logistics\StockIndex;
+use App\Livewire\Simulation\Logistics\SupplierEvaluationIndex;
+use App\Livewire\Simulation\Logistics\SupplierEvaluationShow;
 use App\Livewire\Simulation\Logistics\TransferShow;
 use App\Livewire\Simulation\MasterData\MasterDataIndex;
 use App\Livewire\Simulation\Puskesmas\ActivityIndex;
@@ -212,6 +215,13 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::get('logistik/retur/cetak', [SimLogisticsController::class, 'holds'])->name('logistics.holds.print');
     Route::get('logistik/retur/{hold}/cetak', [SimLogisticsController::class, 'hold'])->name('logistics.hold.print')->whereNumber('hold');
     Route::livewire('logistik/dasbor', InventoryDashboard::class)->name('logistics.dashboard');
+    // U-05C pengembangan (Tahap 3, docs/erd/18-u05c-pengembangan.md)
+    Route::livewire('logistik/pindai', ScanIndex::class)->name('logistics.scan');
+    Route::get('logistik/label/barang', [SimLogisticsController::class, 'itemLabels'])->name('logistics.labels.items');
+    Route::get('logistik/label/bets', [SimLogisticsController::class, 'batchLabels'])->name('logistics.labels.batches');
+    Route::livewire('logistik/evaluasi-pemasok', SupplierEvaluationIndex::class)->name('logistics.evaluations');
+    Route::livewire('logistik/evaluasi-pemasok/{evaluation}', SupplierEvaluationShow::class)->name('logistics.evaluation')->whereNumber('evaluation');
+    Route::get('logistik/evaluasi-pemasok/{evaluation}/cetak', [SimLogisticsController::class, 'supplierEvaluation'])->name('logistics.evaluation.print')->whereNumber('evaluation');
     Route::get('logistik/dasbor/laporan/cetak', [SimLogisticsController::class, 'monthly'])->name('logistics.monthly.print');
     Route::get('logistik/dasbor/laporan/ekspor/{format}', [SimLogisticsController::class, 'monthlyExport'])->name('logistics.monthly.export')->whereIn('format', ['xlsx', 'csv']);
 

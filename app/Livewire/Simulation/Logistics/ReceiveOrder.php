@@ -5,9 +5,11 @@ namespace App\Livewire\Simulation\Logistics;
 use App\Actions\Simulation\Logistics\ReceiveGoods;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimGoodsReceipt;
+use App\Models\Simulation\SimItem;
 use App\Models\Simulation\SimPurchaseOrder;
 use App\Models\Simulation\SimPurchaseOrderLine;
 use App\Models\SimWorkspace;
+use App\Simulation\Logistics\BarcodeResolver;
 use App\Simulation\Logistics\LogisticsAccess;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -33,6 +35,15 @@ class ReceiveOrder extends Component
     public string $deliveryNote = '';
 
     public string $notes = '';
+
+    /** Kolom pindai kode batang (Tahap 3): kode barang atau kode barang/nomor bets. */
+    public string $scanCode = '';
+
+    /** Baris pesanan yang cocok dengan pindai terakhir (disorot). */
+    public ?int $highlightLineId = null;
+
+    /** @var array{tone: string, text: string}|null hasil pindai terakhir */
+    public ?array $scanResult = null;
 
     /** Bukti penerimaan terakhir yang dibuat di halaman ini (untuk tautan cetak). */
     #[Locked]
@@ -95,6 +106,60 @@ class ReceiveOrder extends Component
         }
     }
 
+    /**
+     * Pindai label barang → baris pesanan barang itu disorot ("cocokkan barang dengan pesanan").
+     * Label bets (KODE/BETS) juga mengisi nomor bets pada isian kosong pertama barang itu.
+     */
+    public function scan(): void
+    {
+        $code = BarcodeResolver::normalize($this->scanCode);
+        $this->scanCode = '';
+
+        if ($code === '') {
+            return;
+        }
+
+        [$itemCode, $batchNumber] = array_pad(explode(BarcodeResolver::SEPARATOR, $code, 2), 2, null);
+        $item = SimItem::query()->where('code', $itemCode)->first();
+
+        if ($item === null) {
+            $this->highlightLineId = null;
+            $this->scanResult = ['tone' => 'danger', 'text' => "Kode {$code} tidak dikenal di ruang ini."];
+
+            return;
+        }
+
+        $line = $this->order()->lines->firstWhere('sim_item_id', $item->id);
+
+        if ($line === null) {
+            $this->highlightLineId = null;
+            $this->scanResult = ['tone' => 'danger', 'text' => "{$item->name} tidak ada di pesanan {$this->order()->po_number}. Jangan diterima dari pesanan ini; kembalikan ke pengirim atau periksa pesanan lain."];
+
+            return;
+        }
+
+        $this->highlightLineId = $line->id;
+
+        if ($line->remaining() <= 0) {
+            $this->scanResult = ['tone' => 'warning', 'text' => "{$item->name} ada di pesanan, tetapi sudah diterima seluruhnya. Kelebihan tidak boleh ditambahkan ke stok."];
+
+            return;
+        }
+
+        $filled = '';
+        if ($batchNumber !== null && $batchNumber !== '' && $item->has_expiry) {
+            foreach ($this->entries as $index => $entry) {
+                if ($entry['line_id'] === $line->id && $entry['batch_number'] === '') {
+                    $this->entries[$index]['batch_number'] = $batchNumber;
+                    $filled = " Nomor bets {$batchNumber} diisikan.";
+                    break;
+                }
+            }
+        }
+
+        $this->scanResult = ['tone' => 'success', 'text' => "{$item->name} cocok dengan pesanan: sisa {$item->quantityLabel($line->remaining())}.{$filled}"];
+    }
+
     public function receive(ReceiveGoods $receive): void
     {
         $this->validate([
@@ -139,6 +204,8 @@ class ReceiveOrder extends Component
             $this->cachedOrder = null;
             $this->lastReceiptId = $receipt->id;
             $this->resetForm();
+            $this->highlightLineId = null;
+            $this->scanResult = null;
             Flux::toast("Bukti penerimaan {$receipt->receipt_number} terbit. Stok bertambah sebesar jumlah yang lolos.", heading: 'Barang diterima', variant: 'success');
         }
     }

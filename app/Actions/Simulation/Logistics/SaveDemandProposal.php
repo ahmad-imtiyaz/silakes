@@ -2,6 +2,7 @@
 
 namespace App\Actions\Simulation\Logistics;
 
+use App\Enums\ProcurementPlanKind;
 use App\Enums\ProcurementPlanStatus;
 use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
@@ -47,7 +48,9 @@ class SaveDemandProposal
             throw new BusinessRuleException("{$item->name} sudah tidak aktif dan tidak bisa diusulkan.");
         }
 
+        // Hanya rencana kebutuhan bulanan yang mengunci usulan unit (usulan pemesanan ulang tidak memakai usulan unit).
         $locked = SimProcurementPlan::query()
+            ->where('kind', ProcurementPlanKind::Monthly->value)
             ->whereDate('period', $period->toDateString())
             ->whereIn('status', [ProcurementPlanStatus::Submitted->value, ProcurementPlanStatus::Approved->value])
             ->value('plan_number');

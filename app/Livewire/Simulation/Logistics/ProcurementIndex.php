@@ -4,7 +4,9 @@ namespace App\Livewire\Simulation\Logistics;
 
 use App\Actions\Simulation\Logistics\ClosePurchaseOrder;
 use App\Actions\Simulation\Logistics\PrepareProcurementPlan;
+use App\Actions\Simulation\Logistics\PrepareReorderPlan;
 use App\Actions\Simulation\Logistics\SaveDemandProposal;
+use App\Enums\ProcurementPlanKind;
 use App\Enums\ProcurementPlanStatus;
 use App\Enums\PurchaseOrderStatus;
 use App\Enums\SimAbility;
@@ -17,6 +19,7 @@ use App\Models\Simulation\SimStockLocation;
 use App\Models\SimWorkspace;
 use App\Simulation\Logistics\LogisticsAccess;
 use App\Simulation\Logistics\ProcurementPlanner;
+use App\Simulation\Logistics\ReorderPlanner;
 use Carbon\CarbonImmutable;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -27,14 +30,15 @@ use Livewire\WithPagination;
 /**
  * U-05C "Perencanaan dan pengadaan" (dokumen Bu Arum: "Gunakan saldo, konsumsi, dan usulan unit untuk
  * merencanakan kebutuhan. Catat persetujuan, pesanan, kuantitas, harga, dan status pemenuhan";
- * keluaran "Usulan kebutuhan dan pesanan"). Tab: usulan unit, rencana kebutuhan, pesanan.
+ * keluaran "Usulan kebutuhan dan pesanan"). Tab: usulan unit, rencana kebutuhan, pemesanan ulang
+ * (Tahap 3, titik pesan ulang, rancangan 18), pesanan.
  */
 class ProcurementIndex extends Component
 {
     use InteractsWithSimulation;
     use WithPagination;
 
-    public const TABS = ['usulan' => 'Usulan unit', 'rencana' => 'Rencana kebutuhan', 'pesanan' => 'Pesanan'];
+    public const TABS = ['usulan' => 'Usulan unit', 'rencana' => 'Rencana kebutuhan', 'ulang' => 'Pemesanan ulang', 'pesanan' => 'Pesanan'];
 
     #[Url(as: 'tab')]
     public string $tab = 'usulan';
@@ -198,6 +202,17 @@ class ProcurementIndex extends Component
         }
     }
 
+    /** Susun usulan pemesanan ulang RPU- dari semua barang yang mencapai titik pesan ulang. */
+    public function prepareReorder(PrepareReorderPlan $prepare): void
+    {
+        $plan = $this->attempt(fn () => $prepare->handle());
+
+        if ($plan instanceof SimProcurementPlan) {
+            Flux::toast('Periksa jumlah usulan, lalu ajukan untuk disetujui.', heading: "Usulan pemesanan ulang {$plan->plan_number} disusun", variant: 'success');
+            $this->redirectRoute('sim.logistics.plan', [$this->workspace, $plan->id], navigate: true);
+        }
+    }
+
     public function openClose(int $orderId): void
     {
         $this->resetValidation();
@@ -224,6 +239,7 @@ class ProcurementIndex extends Component
         $proposals = null;
         $plans = null;
         $orders = null;
+        $reorderRows = null;
         $proposalTotals = [];
         $lockedBy = null;
 
@@ -242,11 +258,15 @@ class ProcurementIndex extends Component
             }
 
             $lockedBy = SimProcurementPlan::query()
+                ->where('kind', ProcurementPlanKind::Monthly->value)
                 ->whereDate('period', $month->toDateString())
                 ->whereIn('status', [ProcurementPlanStatus::Submitted->value, ProcurementPlanStatus::Approved->value])
                 ->first();
-        } elseif ($this->tab === 'rencana') {
+        } elseif ($this->tab === 'rencana' || $this->tab === 'ulang') {
+            $reorder = $this->tab === 'ulang';
+            $reorderRows = $reorder ? app(ReorderPlanner::class)->rows() : null;
             $plans = SimProcurementPlan::query()
+                ->where('kind', ($reorder ? ProcurementPlanKind::Reorder : ProcurementPlanKind::Monthly)->value)
                 ->with(['lines', 'preparer:id,name', 'decider:id,name'])
                 ->withCount('orders')
                 ->when(ProcurementPlanStatus::tryFrom($this->status), fn ($q, ProcurementPlanStatus $status) => $q->where('status', $status->value))
@@ -270,6 +290,8 @@ class ProcurementIndex extends Component
             'proposalTotals' => $proposalTotals,
             'lockedBy' => $lockedBy,
             'plans' => $plans,
+            'reorderRows' => $reorderRows,
+            'reorderDraft' => $this->tab === 'ulang' ? SimProcurementPlan::query()->where('kind', ProcurementPlanKind::Reorder->value)->where('status', ProcurementPlanStatus::Draft->value)->first() : null,
             'orders' => $orders,
             'planStatuses' => ProcurementPlanStatus::cases(),
             'orderStatuses' => PurchaseOrderStatus::cases(),

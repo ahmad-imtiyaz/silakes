@@ -6,6 +6,7 @@ use App\Enums\ExchangeType;
 use App\Enums\ImportRowStatus;
 use App\Enums\MedicalRecordStatus;
 use App\Enums\PayerType;
+use App\Enums\ProcurementPlanKind;
 use App\Enums\ProcurementPlanStatus;
 use App\Enums\ReportStatus;
 use App\Enums\ReportType;
@@ -669,7 +670,7 @@ final class AnswerKey
     private function belowMinimumCheck(string $code): array
     {
         $item = SimItem::query()->where('code', $code)->first();
-        $plan = SimProcurementPlan::query()->where('status', '!=', ProcurementPlanStatus::Rejected->value)->latest('id')->first();
+        $plan = SimProcurementPlan::query()->where('kind', ProcurementPlanKind::Monthly->value)->where('status', '!=', ProcurementPlanStatus::Rejected->value)->latest('id')->first();
         $line = $plan === null || $item === null ? null : $plan->lines()->where('sim_item_id', $item->id)->first();
 
         return $this->row("u05c.below_minimum:{$code}", "Barang di bawah stok minimum: {$item?->name}", 'Masuk rencana kebutuhan dengan jumlah usulan > 0',

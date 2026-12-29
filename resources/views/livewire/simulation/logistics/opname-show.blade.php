@@ -40,6 +40,16 @@
                     <flux:button size="sm" variant="ghost" icon="document-duplicate" wire:click="fillMatching">Isi yang kosong = saldo sistem</flux:button>
                 @endif
             </div>
+            @if ($canCount && $opname->lines->isNotEmpty())
+                <form wire:submit="scan" class="flex flex-wrap items-end gap-3 border-b border-line bg-surface px-5 py-3">
+                    <div class="w-full max-w-xs"><flux:input wire:model="scanCode" label="Pindai untuk menghitung" icon="qr-code" placeholder="Pindai label bets, lalu Enter" autocomplete="off" /></div>
+                    <flux:checkbox wire:model="scanPackage" label="Satu pindai = satu kemasan" />
+                    <flux:button type="submit" size="sm" icon="plus">Tambah hitungan</flux:button>
+                    @if ($scanResult)
+                        <p @class(['w-full rounded-lg px-3 py-2 text-sm', 'bg-success-bg text-success-text' => $scanResult['tone'] === 'success', 'bg-warning-bg text-warning-text' => $scanResult['tone'] === 'warning', 'bg-danger-bg text-danger-text' => $scanResult['tone'] === 'danger']) role="status">{{ $scanResult['text'] }}</p>
+                    @endif
+                </form>
+            @endif
             @if ($opname->lines->isEmpty())
                 <x-ui.empty-state title="Tidak ada bets bersaldo di lokasi ini" description="Opname hanya membandingkan bets yang punya saldo saat opname dimulai." />
             @else
@@ -63,7 +73,7 @@
                             @foreach ($opname->lines as $line)
                                 @php($physical = $canCount ? ($counts[$line->id]['physical_quantity'] ?? '') : $line->physical_quantity)
                                 @php($difference = $physical === '' || $physical === null ? null : (int) $physical - $line->system_quantity)
-                                <tr wire:key="opname-line-{{ $line->id }}" @class(['align-top', 'bg-warning-bg/40' => $difference !== null && $difference !== 0])>
+                                <tr wire:key="opname-line-{{ $line->id }}" @class(['align-top', 'bg-primary-50' => $scannedLineId === $line->id, 'bg-warning-bg/40' => $scannedLineId !== $line->id && $difference !== null && $difference !== 0])>
                                     <td class="min-w-44 px-4 py-3"><div class="font-semibold text-ink">{{ $line->item->name }}</div><div class="font-mono text-xs text-muted">{{ $line->item->code }} · {{ $line->item->base_unit }}</div></td>
                                     <td class="whitespace-nowrap px-3 py-3 font-mono text-ink">{{ $line->batch->batch_number }}</td>
                                     <td @class(['whitespace-nowrap px-3 py-3', 'font-semibold text-danger-text' => $line->batch->expires_on?->isPast(), 'text-ink-2' => ! $line->batch->expires_on?->isPast()])>{{ $line->batch->expires_on?->translatedFormat('d M Y') ?? '–' }}</td>

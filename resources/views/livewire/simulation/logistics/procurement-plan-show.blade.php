@@ -1,12 +1,14 @@
 <div>
-    <x-ui.page-header :title="'Rencana Kebutuhan '.$plan->plan_number" :back="route('sim.logistics.procurement', [$workspace, 'tab' => 'rencana'])" back-label="Kembali ke Perencanaan & Pengadaan"
-        :description="'Untuk '.$plan->period->translatedFormat('F Y').' · konsumsi bulan lalu = '.$plan->consumption_month->translatedFormat('F Y').' · dihitung '.$plan->calculated_at?->translatedFormat('d M Y H:i')">
+    <x-ui.page-header :title="($reorder ? 'Usulan Pemesanan Ulang ' : 'Rencana Kebutuhan ').$plan->plan_number" :back="route('sim.logistics.procurement', [$workspace, 'tab' => $reorder ? 'ulang' : 'rencana'])" back-label="Kembali ke Perencanaan & Pengadaan"
+        :description="$reorder
+            ? 'Barang yang mencapai titik pesan ulang · pemakaian 30 hari terakhir · dihitung '.$plan->calculated_at?->translatedFormat('d M Y H:i')
+            : 'Untuk '.$plan->period->translatedFormat('F Y').' · konsumsi bulan lalu = '.$plan->consumption_month->translatedFormat('F Y').' · dihitung '.$plan->calculated_at?->translatedFormat('d M Y H:i')">
         <x-slot:actions>
-            <flux:button icon="printer" :href="route('sim.logistics.plan.print', [$workspace, $plan->id])" target="_blank">Cetak usulan kebutuhan</flux:button>
+            <flux:button icon="printer" :href="route('sim.logistics.plan.print', [$workspace, $plan->id])" target="_blank">{{ $reorder ? 'Cetak usulan pemesanan ulang' : 'Cetak usulan kebutuhan' }}</flux:button>
             @if ($canEdit)
                 <flux:button variant="ghost" icon="arrow-path" wire:click="recalculate">Hitung ulang</flux:button>
                 <flux:button icon="check" wire:click="save">Simpan</flux:button>
-                <flux:button variant="primary" icon="paper-airplane" wire:click="submit" wire:confirm="Ajukan rencana {{ $plan->plan_number }}? Setelah diajukan, rencana dan usulan unit bulan ini tidak bisa diubah.">Ajukan</flux:button>
+                <flux:button variant="primary" icon="paper-airplane" wire:click="submit" wire:confirm="{{ $reorder ? 'Ajukan usulan '.$plan->plan_number.'? Setelah diajukan, usulan tidak bisa diubah.' : 'Ajukan rencana '.$plan->plan_number.'? Setelah diajukan, rencana dan usulan unit bulan ini tidak bisa diubah.' }}">Ajukan</flux:button>
             @endif
             @if ($canDecide)
                 <flux:button variant="danger" icon="no-symbol" wire:click="openReject">Tolak</flux:button>
@@ -22,13 +24,17 @@
 
     <div class="mb-6 grid gap-4 lg:grid-cols-3">
         <x-ui.card class="lg:col-span-2">
-            <h2 class="mb-2 text-base font-extrabold text-primary-900">Rumus kebutuhan</h2>
-            <p class="text-sm text-ink-2"><strong>Kebutuhan = max(konsumsi bulan lalu, usulan unit) + stok minimum − saldo layak</strong>, bila hasilnya negatif menjadi 0.</p>
-            <ul class="mt-2 list-disc space-y-1 pl-5 text-xs text-muted">
-                <li><strong>Saldo layak</strong>: stok di semua gudang dan unit, tanpa Area Karantina dan bets kedaluwarsa (dihitung saat rencana disusun atau dihitung ulang).</li>
-                <li><strong>Konsumsi bulan lalu</strong>: pemakaian di semua unit selama {{ $plan->consumption_month->translatedFormat('F Y') }}.</li>
-                <li><strong>Usulan unit</strong>: total usulan semua unit untuk {{ $plan->period->translatedFormat('F Y') }}.</li>
-            </ul>
+            @if ($reorder)
+                @include('livewire.simulation.logistics._reorder-formula')
+            @else
+                <h2 class="mb-2 text-base font-extrabold text-primary-900">Rumus kebutuhan</h2>
+                <p class="text-sm text-ink-2"><strong>Kebutuhan = max(konsumsi bulan lalu, usulan unit) + stok minimum − saldo layak</strong>, bila hasilnya negatif menjadi 0.</p>
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-xs text-muted">
+                    <li><strong>Saldo layak</strong>: stok di semua gudang dan unit, tanpa Area Karantina dan bets kedaluwarsa (dihitung saat rencana disusun atau dihitung ulang).</li>
+                    <li><strong>Konsumsi bulan lalu</strong>: pemakaian di semua unit selama {{ $plan->consumption_month->translatedFormat('F Y') }}.</li>
+                    <li><strong>Usulan unit</strong>: total usulan semua unit untuk {{ $plan->period->translatedFormat('F Y') }}.</li>
+                </ul>
+            @endif
         </x-ui.card>
         <x-ui.card>
             <dl class="space-y-2 text-sm">
@@ -50,17 +56,24 @@
             <flux:switch wire:model.live="onlyNeeded" label="Hanya barang yang perlu dipesan" align="left" />
         </div>
         @if ($lines->isEmpty())
-            <x-ui.empty-state title="Tidak ada barang yang perlu dipesan" description="Saldo layak semua barang sudah mencukupi perkiraan pemakaian dan stok minimum. Matikan saringan untuk melihat semua barang." />
+            <x-ui.empty-state title="Tidak ada barang yang perlu dipesan" :description="$reorder ? 'Stok layak dan jumlah dalam proses semua barang di usulan ini sudah di atas titik pesan ulang. Matikan saringan untuk melihat semua baris.' : 'Saldo layak semua barang sudah mencukupi perkiraan pemakaian dan stok minimum. Matikan saringan untuk melihat semua barang.'" />
         @else
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-surface text-xs font-semibold uppercase tracking-wide text-muted">
                         <tr>
                             <th class="px-4 py-2.5">Barang</th>
-                            <th class="px-3 py-2.5 text-right">Saldo layak</th>
-                            <th class="px-3 py-2.5 text-right">Konsumsi</th>
-                            <th class="px-3 py-2.5 text-right">Usulan unit</th>
-                            <th class="px-3 py-2.5 text-right">Stok min.</th>
+                            <th class="px-3 py-2.5 text-right">{{ $reorder ? 'Stok layak' : 'Saldo layak' }}</th>
+                            @if ($reorder)
+                                <th class="px-3 py-2.5 text-right">Dalam proses</th>
+                                <th class="px-3 py-2.5 text-right">Pemakaian 30 hari</th>
+                                <th class="px-3 py-2.5 text-right">Titik pesan ulang</th>
+                                <th class="px-3 py-2.5 text-right">Stok maks.</th>
+                            @else
+                                <th class="px-3 py-2.5 text-right">Konsumsi</th>
+                                <th class="px-3 py-2.5 text-right">Usulan unit</th>
+                                <th class="px-3 py-2.5 text-right">Stok min.</th>
+                            @endif
                             <th class="px-3 py-2.5 text-right">Hasil rumus</th>
                             <th class="px-3 py-2.5 text-right">Jumlah usulan</th>
                             <th class="px-3 py-2.5">Alasan bila diubah</th>
@@ -77,13 +90,24 @@
                                     <div class="text-xs text-muted"><span class="font-mono">{{ $line->item->code }}</span> · {{ $line->item->base_unit }} · {{ $line->item->warehouse?->name }}</div>
                                 </td>
                                 <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format($line->stock_on_hand, 0, ',', '.') }}</td>
-                                <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format($line->consumption, 0, ',', '.') }}</td>
-                                <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format($line->unit_proposal, 0, ',', '.') }}</td>
-                                <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format($line->min_stock, 0, ',', '.') }}</td>
-                                <td class="px-3 py-3 text-right">
-                                    <div class="tabular-nums font-semibold text-ink">{{ number_format($line->calculated_quantity, 0, ',', '.') }}</div>
-                                    <div class="whitespace-nowrap text-[11px] text-muted">max({{ $line->consumption }}, {{ $line->unit_proposal }}) + {{ $line->min_stock }} − {{ $line->stock_on_hand }}</div>
-                                </td>
+                                @if ($reorder)
+                                    <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format((int) $line->in_process, 0, ',', '.') }}</td>
+                                    <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format($line->consumption, 0, ',', '.') }}<div class="text-[11px] text-muted">tunggu {{ $line->lead_time_days }} hari</div></td>
+                                    <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format((int) $line->reorder_point, 0, ',', '.') }}<div class="whitespace-nowrap text-[11px] text-muted">{{ $line->min_stock }} + ⌈{{ $line->consumption }} × {{ $line->lead_time_days }} ÷ 30⌉</div></td>
+                                    <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format((int) $line->max_stock, 0, ',', '.') }}</td>
+                                    <td class="px-3 py-3 text-right">
+                                        <div class="tabular-nums font-semibold text-ink">{{ number_format($line->calculated_quantity, 0, ',', '.') }}</div>
+                                        <div class="whitespace-nowrap text-[11px] text-muted">{{ $line->max_stock }} − ({{ $line->stock_on_hand }} + {{ (int) $line->in_process }})</div>
+                                    </td>
+                                @else
+                                    <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format($line->consumption, 0, ',', '.') }}</td>
+                                    <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format($line->unit_proposal, 0, ',', '.') }}</td>
+                                    <td class="px-3 py-3 text-right tabular-nums text-ink-2">{{ number_format($line->min_stock, 0, ',', '.') }}</td>
+                                    <td class="px-3 py-3 text-right">
+                                        <div class="tabular-nums font-semibold text-ink">{{ number_format($line->calculated_quantity, 0, ',', '.') }}</div>
+                                        <div class="whitespace-nowrap text-[11px] text-muted">max({{ $line->consumption }}, {{ $line->unit_proposal }}) + {{ $line->min_stock }} − {{ $line->stock_on_hand }}</div>
+                                    </td>
+                                @endif
                                 @if ($canEdit)
                                     <td class="px-3 py-2 text-right"><div class="ml-auto w-20"><flux:input wire:model.live.debounce.500ms="edits.{{ $line->id }}.proposed_quantity" type="number" min="0" size="sm" aria-label="Jumlah usulan {{ $line->item->name }}" /></div></td>
                                     <td class="px-3 py-2"><div class="w-44"><flux:input wire:model="edits.{{ $line->id }}.adjust_reason" size="sm" :placeholder="$changed ? 'Wajib diisi' : '–'" aria-label="Alasan {{ $line->item->name }}" /></div></td>
@@ -149,6 +173,7 @@
                             <div>
                                 <div class="font-mono font-semibold text-primary-800">{{ $order->po_number }}</div>
                                 <div class="text-xs text-muted">{{ $order->supplier->name }} · ke {{ $order->location->name }}</div>
+                                @if ($order->expected_at)<div class="text-xs text-muted">Janji datang {{ $order->expected_at->translatedFormat('d M Y') }}</div>@endif
                             </div>
                             <div class="flex items-center gap-2">
                                 <x-ui.chip :tone="$order->status->color()" dot>{{ $order->status->label() }}</x-ui.chip>
@@ -203,11 +228,16 @@
                     <h2 class="text-lg font-extrabold text-primary-900">Buat pesanan ke pemasok</h2>
                     <p class="text-sm text-muted">Satu pesanan untuk satu pemasok dan satu gudang tujuan. Jumlah tidak boleh melebihi sisa rencana; isi 0 untuk barang yang tidak dipesan sekarang.</p>
                 </div>
-                <flux:select wire:model="orderSupplier" label="Pemasok">
-                    @foreach ($suppliers as $option)
-                        <flux:select.option value="{{ $option->id }}">{{ $option->name }}</flux:select.option>
-                    @endforeach
-                </flux:select>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div class="sm:col-span-2">
+                        <flux:select wire:model.live="orderSupplier" label="Pemasok">
+                            @foreach ($suppliers as $option)
+                                <flux:select.option value="{{ $option->id }}">{{ $option->name }} (waktu tunggu {{ $option->lead_time_days }} hari)</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                    </div>
+                    <flux:input type="date" wire:model="orderExpectedAt" label="Janji datang" :min="today()->toDateString()" description="Bawaan: hari ini + waktu tunggu" />
+                </div>
                 <div class="space-y-2">
                     <div class="grid grid-cols-12 gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
                         <div class="col-span-6">Barang</div>

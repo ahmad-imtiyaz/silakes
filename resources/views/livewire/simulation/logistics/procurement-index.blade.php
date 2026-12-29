@@ -5,6 +5,8 @@
                 <flux:button variant="primary" icon="plus" wire:click="openProposal">Tambah usulan</flux:button>
             @elseif ($tab === 'rencana' && $canProcure)
                 <flux:button variant="primary" icon="calculator" wire:click="openPlan">Susun rencana kebutuhan</flux:button>
+            @elseif ($tab === 'ulang' && $canProcure && ! $reorderDraft)
+                <flux:button variant="primary" icon="arrow-path-rounded-square" wire:click="prepareReorder" wire:confirm="Susun usulan pemesanan ulang dari semua barang yang mencapai titik pesan ulang?">Susun usulan pemesanan ulang</flux:button>
             @endif
         </x-slot:actions>
     </x-ui.page-header>
@@ -32,7 +34,7 @@
         </div>
         @if ($tab === 'usulan')
             <div class="w-48"><flux:input type="month" wire:model.live="month" aria-label="Bulan usulan" /></div>
-        @elseif ($tab === 'rencana')
+        @elseif ($tab === 'rencana' || $tab === 'ulang')
             <div class="w-48">
                 <flux:select wire:model.live="status" aria-label="Status rencana">
                     <flux:select.option value="">Semua status</flux:select.option>
@@ -115,18 +117,28 @@
                 @endforelse
             </x-ui.card>
         </div>
-    @elseif ($tab === 'rencana')
+    @elseif ($tab === 'rencana' || $tab === 'ulang')
+        @if ($tab === 'ulang')
+            @include('livewire.simulation.logistics._reorder-board')
+        @endif
         <x-ui.card padding="p-0" class="overflow-hidden">
             <div wire:loading.delay class="h-1 w-full animate-pulse bg-primary-200"></div>
+            @if ($tab === 'ulang')
+                <div class="border-b border-line px-5 py-3"><h2 class="text-base font-extrabold text-primary-900">Usulan pemesanan ulang</h2></div>
+            @endif
             @if ($plans->isEmpty())
-                <x-ui.empty-state title="Belum ada rencana kebutuhan" description="Petugas Pengadaan menyusun rencana kebutuhan per bulan. Jumlah usulan dihitung otomatis: max(konsumsi bulan lalu, usulan unit) + stok minimum − saldo." />
+                @if ($tab === 'ulang')
+                    <x-ui.empty-state title="Belum ada usulan pemesanan ulang" description="Susun usulan bila ada barang yang mencapai titik pesan ulang. Usulan lalu diajukan, disetujui Pemberi Persetujuan, dan dijadikan pesanan seperti rencana kebutuhan." />
+                @else
+                    <x-ui.empty-state title="Belum ada rencana kebutuhan" description="Petugas Pengadaan menyusun rencana kebutuhan per bulan. Jumlah usulan dihitung otomatis: max(konsumsi bulan lalu, usulan unit) + stok minimum − saldo." />
+                @endif
             @else
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead class="bg-surface text-xs font-semibold uppercase tracking-wide text-muted">
                             <tr>
-                                <th class="px-5 py-2.5">No. rencana</th>
-                                <th class="px-5 py-2.5">Bulan</th>
+                                <th class="px-5 py-2.5">{{ $tab === 'ulang' ? 'No. usulan' : 'No. rencana' }}</th>
+                                <th class="px-5 py-2.5">{{ $tab === 'ulang' ? 'Disusun bulan' : 'Bulan' }}</th>
                                 <th class="px-5 py-2.5 text-right">Barang perlu dipesan</th>
                                 <th class="px-5 py-2.5 text-right">Perkiraan nilai</th>
                                 <th class="px-5 py-2.5">Disusun</th>
@@ -179,9 +191,17 @@
                             @foreach ($orders as $order)
                                 <tr wire:key="order-{{ $order->id }}" class="align-top">
                                     <td class="px-5 py-3">
-                                        <div class="font-mono font-semibold text-primary-800">{{ $order->po_number }}</div>
-                                        <div class="text-xs text-muted">{{ $order->ordered_at->translatedFormat('d M Y') }}</div>
-                                        <div class="text-xs text-muted">{{ $order->plan ? 'dari '.$order->plan->plan_number : 'paket data' }}</div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-mono font-semibold text-primary-800">{{ $order->po_number }}</span>
+                                            @if ($order->is_history)<x-ui.chip tone="gray">Riwayat</x-ui.chip>@endif
+                                        </div>
+                                        <div class="text-xs text-muted">Dipesan {{ $order->ordered_at->translatedFormat('d M Y') }}</div>
+                                        @if ($order->expected_at)
+                                            <div @class(['text-xs', 'font-semibold text-danger-text' => $order->status->isOpen() && $order->expected_at->lt(today()), 'text-muted' => ! ($order->status->isOpen() && $order->expected_at->lt(today()))])>
+                                                Janji datang {{ $order->expected_at->translatedFormat('d M Y') }}{{ $order->status->isOpen() && $order->expected_at->lt(today()) ? ' · terlambat' : '' }}
+                                            </div>
+                                        @endif
+                                        <div class="text-xs text-muted">{{ $order->plan ? 'dari '.$order->plan->plan_number : ($order->is_history ? 'sebelum saldo awal (paket data)' : 'paket data') }}</div>
                                     </td>
                                     <td class="px-5 py-3"><div class="font-semibold text-ink">{{ $order->supplier->name }}</div><div class="text-xs text-muted">{{ $order->location->name }}</div></td>
                                     <td class="px-5 py-3 text-ink-2">

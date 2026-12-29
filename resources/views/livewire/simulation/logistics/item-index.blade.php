@@ -1,6 +1,9 @@
 <div>
     <x-ui.page-header title="Data Barang & Pemasok" description="Daftar barang (kode, kategori, satuan dan konversi kemasan, pemasok, gudang, rak, stok minimum), pemasok fiktif, dan lokasi stok. Semua jumlah disimpan dalam satuan dasar.">
         <x-slot:actions>
+            @if ($tab === 'barang')
+                <flux:button icon="printer" :href="route('sim.logistics.labels.items', $workspace)" target="_blank">Cetak label barang</flux:button>
+            @endif
             @if ($tab === 'barang' && $manageableCategories !== [])
                 <flux:button variant="primary" icon="plus" wire:click="openItem">Tambah barang</flux:button>
             @elseif ($tab === 'pemasok' && $canManageSuppliers)
@@ -49,7 +52,7 @@
                                 <th class="px-5 py-2.5">Kategori</th>
                                 <th class="px-5 py-2.5">Satuan &amp; kemasan</th>
                                 <th class="px-5 py-2.5">Gudang · rak</th>
-                                <th class="px-5 py-2.5 text-right">Stok min.</th>
+                                <th class="px-5 py-2.5 text-right">Stok min. / maks.</th>
                                 <th class="px-5 py-2.5 text-right">Saldo gudang</th>
                                 <th class="px-5 py-2.5">Pemasok utama</th>
                                 <th class="px-5 py-2.5"></th>
@@ -72,7 +75,7 @@
                                         @endif
                                     </td>
                                     <td class="px-5 py-3 text-ink-2"><div class="whitespace-nowrap">{{ $item->warehouse->name }}</div><div class="text-xs text-muted">rak {{ $item->rack ?? '–' }}</div></td>
-                                    <td class="px-5 py-3 text-right tabular-nums text-ink-2">{{ number_format($item->min_stock, 0, ',', '.') }}</td>
+                                    <td class="px-5 py-3 text-right tabular-nums text-ink-2">{{ number_format($item->min_stock, 0, ',', '.') }} / {{ $item->max_stock === null ? '–' : number_format($item->max_stock, 0, ',', '.') }}</td>
                                     <td class="px-5 py-3 text-right tabular-nums">
                                         <span @class(['font-semibold', 'text-danger-text' => $balance === 0, 'text-warning-text' => $balance > 0 && $balance < $item->min_stock, 'text-ink' => $balance >= $item->min_stock && $balance > 0])>{{ number_format($balance, 0, ',', '.') }}</span>
                                     </td>
@@ -106,6 +109,7 @@
                                 <th class="px-5 py-2.5">Nama pemasok</th>
                                 <th class="px-5 py-2.5">Kontak</th>
                                 <th class="px-5 py-2.5">Alamat</th>
+                                <th class="px-5 py-2.5 text-right">Waktu tunggu</th>
                                 <th class="px-5 py-2.5 text-right">Barang utama</th>
                                 <th class="px-5 py-2.5"></th>
                             </tr>
@@ -113,10 +117,11 @@
                         <tbody class="divide-y divide-line">
                             @foreach ($suppliers as $supplier)
                                 <tr wire:key="supplier-{{ $supplier->id }}">
-                                    <td class="px-5 py-3 font-mono font-semibold text-primary-800">{{ $supplier->code }}</td>
+                                    <td class="whitespace-nowrap px-5 py-3 font-mono font-semibold text-primary-800">{{ $supplier->code }}</td>
                                     <td class="px-5 py-3 font-semibold text-ink">{{ $supplier->name }}</td>
                                     <td class="px-5 py-3 text-ink-2">{{ $supplier->contact ?? '–' }}</td>
                                     <td class="px-5 py-3 text-ink-2">{{ $supplier->address ?? '–' }}</td>
+                                    <td class="px-5 py-3 text-right tabular-nums text-ink-2">{{ $supplier->lead_time_days }} hari</td>
                                     <td class="px-5 py-3 text-right tabular-nums text-ink-2">{{ $supplier->items_count }}</td>
                                     <td class="px-5 py-3 text-right">
                                         @if ($canManageSuppliers)
@@ -211,6 +216,9 @@
                     <flux:input wire:model="itemRack" label="Lokasi rak" placeholder="mis. B-6" />
                     <flux:input wire:model="itemMinStock" type="number" min="0" label="Stok minimum (satuan dasar)" />
                 </div>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <flux:input wire:model="itemMaxStock" type="number" min="0" label="Stok maksimum (satuan dasar)" description="Dasar jumlah usulan pemesanan ulang. Kosongkan bila tidak dihitung." />
+                </div>
                 <div class="flex flex-wrap gap-6">
                     <flux:checkbox wire:model="itemHasExpiry" label="Berkedaluwarsa" description="Wajib nomor bets & tanggal kedaluwarsa saat diterima; keluar dengan FEFO." />
                     <flux:checkbox wire:model="itemActive" label="Aktif" description="Barang nonaktif tidak bisa diminta unit." />
@@ -240,6 +248,7 @@
                 </div>
                 <flux:input wire:model="supplierContact" label="Kontak (fiktif)" placeholder="(000) 111-0004 (fiktif)" />
                 <flux:input wire:model="supplierAddress" label="Alamat (fiktif)" />
+                <flux:input wire:model="supplierLeadTime" type="number" min="0" max="180" label="Waktu tunggu (hari)" description="Lama dari pesanan dibuat sampai barang datang. Dipakai titik pesan ulang dan tanggal janji datang pesanan." />
                 <div class="flex justify-end gap-2">
                     <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
                     <flux:button type="submit" variant="primary">Simpan pemasok</flux:button>

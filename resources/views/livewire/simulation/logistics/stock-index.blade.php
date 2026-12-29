@@ -1,12 +1,17 @@
 <div>
-    <x-ui.page-header title="Stok" description="Saldo setiap barang per lokasi dan bets. Barang keluar otomatis dari bets dengan kedaluwarsa terdekat (FEFO); barang tanpa kedaluwarsa dari yang masuk lebih awal (FIFO). Bets kedaluwarsa dan stok di karantina tidak ikut keluar." />
+    <x-ui.page-header title="Stok" description="Saldo setiap barang per lokasi dan bets. Barang keluar otomatis dari bets dengan kedaluwarsa terdekat (FEFO); barang tanpa kedaluwarsa dari yang masuk lebih awal (FIFO). Bets kedaluwarsa dan stok di karantina tidak ikut keluar.">
+        <x-slot:actions>
+            <flux:button icon="printer" :href="route('sim.logistics.labels.batches', array_filter([$workspace, 'lokasi' => $location !== '' ? $location : null]))" target="_blank">Cetak label bets</flux:button>
+        </x-slot:actions>
+    </x-ui.page-header>
 
-    <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <button type="button" wire:click="$set('warning', 'below_min')" class="h-full text-left"><x-ui.stat class="h-full" label="Di bawah minimum" :value="$counts['below_min']" icon="arrow-trending-down" tone="warning" hint="saldo gudang < stok minimum" /></button>
         <button type="button" wire:click="$set('warning', 'empty')" class="h-full text-left"><x-ui.stat class="h-full" label="Kosong" :value="$counts['empty']" icon="no-symbol" tone="danger" hint="barang per lokasi" /></button>
         <button type="button" wire:click="$set('warning', 'near_expiry')" class="h-full text-left"><x-ui.stat class="h-full" label="Kedaluwarsa ≤ 90 hari" :value="$counts['near_expiry']" icon="clock" tone="warning" hint="dahulukan keluar (FEFO)" /></button>
         <button type="button" wire:click="$set('warning', 'expired')" class="h-full text-left"><x-ui.stat class="h-full" label="Ada bets kedaluwarsa" :value="$counts['expired']" icon="exclamation-triangle" tone="danger" hint="tidak ikut keluar; tahan ke karantina" /></button>
         <a href="#dalam-perjalanan" class="h-full text-left"><x-ui.stat class="h-full" label="Dalam perjalanan" :value="$counts['in_transit']" icon="truck" tone="sky" hint="sudah dikirim, belum diterima" /></a>
+        <a href="{{ route('sim.logistics.procurement', [$workspace, 'tab' => 'ulang']) }}" wire:navigate class="h-full text-left"><x-ui.stat class="h-full" label="Mencapai titik pesan ulang" :value="$reorderCount" icon="arrow-path-rounded-square" tone="warning" hint="lihat tab Pemesanan ulang" /></a>
     </div>
 
     <x-ui.card padding="p-0" class="overflow-hidden">

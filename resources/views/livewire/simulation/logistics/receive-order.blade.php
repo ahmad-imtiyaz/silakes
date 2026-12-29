@@ -1,6 +1,6 @@
 <div>
     <x-ui.page-header :title="'Pesanan '.$order->po_number" :back="route('sim.logistics.receipts', $workspace)" back-label="Kembali ke Penerimaan"
-        :description="$order->supplier->name.' · gudang tujuan '.$order->location->name.' · dipesan '.$order->ordered_at->translatedFormat('d M Y')">
+        :description="$order->supplier->name.' · gudang tujuan '.$order->location->name.' · dipesan '.$order->ordered_at->translatedFormat('d M Y').($order->expected_at ? ' · janji datang '.$order->expected_at->translatedFormat('d M Y') : '').($order->is_history ? ' · dokumen riwayat sebelum saldo awal' : '')">
         <x-slot:actions>
             <x-ui.chip :tone="$order->status->color()" dot>{{ $order->status->label() }}</x-ui.chip>
         </x-slot:actions>
@@ -57,6 +57,16 @@
     @if ($canReceive)
         <h2 class="mb-3 text-lg font-extrabold text-primary-900">Terima barang</h2>
         <x-ui.card class="mb-8">
+            <form wire:submit="scan" class="mb-5 flex flex-wrap items-end gap-3 border-b border-line pb-5">
+                <div class="w-full max-w-sm"><flux:input wire:model="scanCode" label="Pindai label barang (opsional)" icon="qr-code" placeholder="Pindai atau ketik kode, lalu Enter" autocomplete="off" /></div>
+                <flux:button type="submit" icon="magnifying-glass">Cocokkan</flux:button>
+                @if ($scanResult)
+                    <div @class(['flex min-h-10 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-sm', 'bg-success-bg text-success-text' => $scanResult['tone'] === 'success', 'bg-warning-bg text-warning-text' => $scanResult['tone'] === 'warning', 'bg-danger-bg text-danger-text' => $scanResult['tone'] === 'danger']) role="status">
+                        <flux:icon :icon="$scanResult['tone'] === 'success' ? 'check-circle' : 'exclamation-triangle'" class="size-5 shrink-0" />
+                        <span>{{ $scanResult['text'] }}</span>
+                    </div>
+                @endif
+            </form>
             <form wire:submit="receive" class="space-y-5">
                 <div class="flex items-start gap-3 rounded-xl bg-primary-50 p-3 text-sm text-primary-700">
                     <flux:icon.clipboard-document-check class="mt-0.5 size-5 shrink-0" />
@@ -83,7 +93,7 @@
                                 @php($line = $lines[$entry['line_id']])
                                 @php($first = ! in_array($entry['line_id'], $seen, true))
                                 @php($seen[] = $entry['line_id'])
-                                <tr wire:key="entry-{{ $index }}-{{ $entry['line_id'] }}" class="align-top">
+                                <tr wire:key="entry-{{ $index }}-{{ $entry['line_id'] }}" @class(['align-top', 'bg-primary-50' => $highlightLineId === $entry['line_id']])>
                                     <td class="py-2 pr-3">
                                         @if ($first)
                                             <div class="font-semibold text-ink">{{ $line->item->name }}</div>

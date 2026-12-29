@@ -11,11 +11,12 @@
         </div>
     </div>
 
-    <dl class="mb-6 grid grid-cols-2 gap-4 rounded-xl bg-surface p-4 text-sm sm:grid-cols-4">
+    <dl class="mb-6 grid grid-cols-2 gap-4 rounded-xl bg-surface p-4 text-sm sm:grid-cols-5">
         <div><dt class="text-xs text-muted">Kepada (pemasok fiktif)</dt><dd class="font-semibold">{{ $order->supplier->name }}</dd></div>
         <div><dt class="text-xs text-muted">Dikirim ke</dt><dd class="font-semibold">{{ $order->location->name }}</dd></div>
         <div><dt class="text-xs text-muted">Tanggal pesan</dt><dd class="font-semibold">{{ $order->ordered_at->translatedFormat('d M Y') }}</dd></div>
-        <div><dt class="text-xs text-muted">Dasar</dt><dd class="font-semibold">{{ $order->plan ? 'Rencana '.$order->plan->plan_number : 'Pesanan awal paket data' }}</dd></div>
+        <div><dt class="text-xs text-muted">Janji datang</dt><dd class="font-semibold">{{ $order->expected_at?->translatedFormat('d M Y') ?? '–' }}</dd></div>
+        <div><dt class="text-xs text-muted">Dasar</dt><dd class="font-semibold">{{ $order->plan ? $order->plan->kind->label().' '.$order->plan->plan_number : ($order->is_history ? 'Dokumen riwayat paket data' : 'Pesanan awal paket data') }}</dd></div>
     </dl>
 
     <table class="mb-6 w-full border-collapse text-left text-xs">

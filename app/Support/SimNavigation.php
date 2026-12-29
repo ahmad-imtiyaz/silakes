@@ -118,6 +118,9 @@ final class SimNavigation
                 ['label' => 'Stok Opname', 'route' => 'sim.logistics.opnames', 'icon' => 'clipboard-document-check', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.opname'], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Retur & Penarikan', 'route' => 'sim.logistics.holds', 'icon' => 'arrow-uturn-left', 'abilities' => [SimAbility::ViewStock], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Dasbor Persediaan', 'route' => 'sim.logistics.dashboard', 'icon' => 'presentation-chart-bar', 'abilities' => [SimAbility::ViewInventoryDashboard], 'facilities' => self::HOSPITAL_ONLY],
+                // Tahap 3 (rancangan 18): menyusul delapan menu Tahap 2, urut nama fitur "Pengembangan".
+                ['label' => 'Pindai Kode Batang', 'route' => 'sim.logistics.scan', 'icon' => 'qr-code', 'abilities' => [SimAbility::ViewStock], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Evaluasi Pemasok', 'route' => 'sim.logistics.evaluations', 'icon' => 'star', 'abilities' => [SimAbility::ViewStock], 'also' => ['sim.logistics.evaluation'], 'facilities' => self::HOSPITAL_ONLY],
             ],
             // Data induk bersama: semua peran boleh membaca (abilities kosong = selalu tampil).
             'Bersama' => [

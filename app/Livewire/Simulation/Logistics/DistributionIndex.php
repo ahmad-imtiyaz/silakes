@@ -14,6 +14,7 @@ use App\Models\Simulation\SimStockMovement;
 use App\Models\Simulation\SimStockTransfer;
 use App\Models\Simulation\SimStockUsage;
 use App\Models\SimWorkspace;
+use App\Simulation\Logistics\BarcodeResolver;
 use App\Simulation\Logistics\LogisticsAccess;
 use App\Simulation\Logistics\StockLedger;
 use Flux\Flux;
@@ -65,6 +66,12 @@ class DistributionIndex extends Component
 
     public string $usagePurpose = '';
 
+    /** Kolom pindai label bets di formulir pemakaian (Tahap 3). */
+    public string $usageScan = '';
+
+    /** @var array{tone: string, text: string}|null */
+    public ?array $usageScanResult = null;
+
     public function mount(SimWorkspace $workspace): void
     {
         $this->workspace = $workspace;
@@ -88,6 +95,7 @@ class DistributionIndex extends Component
 
         if ($property === 'usageLocation') {
             $this->usageItem = '';
+            $this->usageScanResult = null;
         }
     }
 
@@ -157,7 +165,65 @@ class DistributionIndex extends Component
         $this->usageQuantity = '';
         $this->usageUnit = 'base';
         $this->usagePurpose = '';
+        $this->usageScan = '';
+        $this->usageScanResult = null;
         Flux::modal('usage-form')->show();
+    }
+
+    /**
+     * Pindai label bets (atau barang) saat mencatat pemakaian: barang terisi otomatis. Karena stok selalu
+     * dikeluarkan FEFO lalu FIFO, muncul peringatan bila bets yang dipindai bukan bets yang diambil sistem.
+     */
+    public function scanUsage(BarcodeResolver $resolver, StockLedger $ledger): void
+    {
+        $code = BarcodeResolver::normalize($this->usageScan);
+        $this->usageScan = '';
+        $location = SimStockLocation::query()->find((int) $this->usageLocation);
+
+        if ($code === '' || $location === null) {
+            return;
+        }
+
+        $match = $resolver->resolve($code);
+
+        if ($match === null) {
+            $this->usageScanResult = ['tone' => 'danger', 'text' => "Kode {$code} tidak ditemukan di ruang ini."];
+
+            return;
+        }
+
+        $issuable = $ledger->issuableBatches($match->item, $location);
+
+        if ($issuable->isEmpty()) {
+            $this->usageScanResult = ['tone' => 'danger', 'text' => "{$match->item->name} tidak punya stok layak di {$location->name}."];
+
+            return;
+        }
+
+        $this->usageItem = (string) $match->item->id;
+        $first = $issuable->first();
+
+        if (! $match->isBatch()) {
+            $this->usageScanResult = ['tone' => 'success', 'text' => "{$match->item->name} dipilih. Sistem akan mengambil bets {$first->batch_number} lebih dulu (FEFO/FIFO)."];
+
+            return;
+        }
+
+        $scanned = $match->batches->firstWhere('sim_stock_location_id', $location->id);
+        $recall = collect(HoldIndex::recallNotices($this->workspace))
+            ->first(fn (array $notice) => $notice['item']?->id === $match->item->id && in_array($notice['batch'], [$match->batchNumber, $first->batch_number], true));
+
+        if ($recall !== null) {
+            $this->usageScanResult = ['tone' => 'danger', 'text' => "Bets {$recall['batch']} punya pemberitahuan penarikan {$recall['number']}. Jangan dipakai dulu; minta gudang menahannya ke karantina lewat menu Retur & Penarikan."];
+
+            return;
+        }
+
+        $this->usageScanResult = match (true) {
+            $scanned === null => ['tone' => 'warning', 'text' => "Bets {$match->batchNumber} tidak tercatat di {$location->name}. Periksa label; sistem akan mengambil bets {$first->batch_number}."],
+            $scanned->id === $first->id => ['tone' => 'success', 'text' => "Bets {$first->batch_number} sesuai urutan FEFO/FIFO."],
+            default => ['tone' => 'warning', 'text' => "Bets {$match->batchNumber} bukan giliran pertama. Menurut FEFO/FIFO ambil dulu bets {$first->batch_number}".($first->expires_on ? ' (kedaluwarsa '.$first->expires_on->translatedFormat('d M Y').')' : '').'; sistem mengeluarkan bets itu lebih dulu.'],
+        };
     }
 
     public function submitUsage(RecordStockUsage $record): void

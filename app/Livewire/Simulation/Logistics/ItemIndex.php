@@ -64,6 +64,9 @@ class ItemIndex extends Component
 
     public string $itemMinStock = '0';
 
+    /** Stok maksimum (Tahap 3, dasar jumlah usulan pemesanan ulang); kosong = titik pesan ulang tidak dihitung. */
+    public string $itemMaxStock = '';
+
     public bool $itemActive = true;
 
     // Formulir pemasok
@@ -77,6 +80,9 @@ class ItemIndex extends Component
     public string $supplierContact = '';
 
     public string $supplierAddress = '';
+
+    /** Waktu tunggu pemasok dalam hari (Tahap 3, dipakai titik pesan ulang dan tanggal janji datang). */
+    public string $supplierLeadTime = '7';
 
     public function mount(SimWorkspace $workspace): void
     {
@@ -100,6 +106,7 @@ class ItemIndex extends Component
             $this->itemCategory = ($categories[0] ?? ItemCategory::Bmhp)->value;
             $this->itemHasExpiry = $this->itemCategory !== ItemCategory::General->value;
             $this->itemMinStock = '0';
+            $this->itemMaxStock = '';
             $this->itemActive = true;
         } else {
             $item = SimItem::query()->findOrFail($itemId);
@@ -114,6 +121,7 @@ class ItemIndex extends Component
             $this->itemSupplierId = (string) $item->default_supplier_id;
             $this->itemRack = (string) $item->rack;
             $this->itemMinStock = (string) $item->min_stock;
+            $this->itemMaxStock = (string) $item->max_stock;
             $this->itemActive = $item->is_active;
         }
 
@@ -131,9 +139,11 @@ class ItemIndex extends Component
             'itemPackageSize' => ['nullable', 'required_with:itemPackageUnit', 'integer', 'min:2', 'max:100000'],
             'itemRack' => ['nullable', 'string', 'max:30'],
             'itemMinStock' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'itemMaxStock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
         ], attributes: [
             'itemCode' => 'kode barang', 'itemName' => 'nama barang', 'itemCategory' => 'kategori', 'itemBaseUnit' => 'satuan dasar',
             'itemPackageUnit' => 'satuan kemasan', 'itemPackageSize' => 'isi per kemasan', 'itemRack' => 'lokasi rak', 'itemMinStock' => 'stok minimum',
+            'itemMaxStock' => 'stok maksimum',
         ]);
 
         $category = ItemCategory::from($this->itemCategory);
@@ -151,6 +161,7 @@ class ItemIndex extends Component
             'warehouse_id' => (int) $warehouse?->id,
             'rack' => $this->itemRack,
             'min_stock' => (int) $this->itemMinStock,
+            'max_stock' => $this->itemMaxStock === '' ? null : (int) $this->itemMaxStock,
             'is_active' => $this->itemActive,
         ], $this->editingItemId === null ? null : SimItem::query()->findOrFail($this->editingItemId)));
 
@@ -169,6 +180,7 @@ class ItemIndex extends Component
         $this->supplierName = (string) $supplier?->name;
         $this->supplierContact = (string) $supplier?->contact;
         $this->supplierAddress = (string) $supplier?->address;
+        $this->supplierLeadTime = (string) ($supplier?->lead_time_days ?? 7);
 
         Flux::modal('supplier-form')->show();
     }
@@ -180,13 +192,15 @@ class ItemIndex extends Component
             'supplierName' => ['required', 'string', 'max:150'],
             'supplierContact' => ['nullable', 'string', 'max:100'],
             'supplierAddress' => ['nullable', 'string', 'max:200'],
-        ], attributes: ['supplierCode' => 'kode pemasok', 'supplierName' => 'nama pemasok', 'supplierContact' => 'kontak', 'supplierAddress' => 'alamat']);
+            'supplierLeadTime' => ['required', 'integer', 'min:0', 'max:180'],
+        ], attributes: ['supplierCode' => 'kode pemasok', 'supplierName' => 'nama pemasok', 'supplierContact' => 'kontak', 'supplierAddress' => 'alamat', 'supplierLeadTime' => 'waktu tunggu']);
 
         $supplier = $this->attempt(fn () => $save->handle([
             'code' => $this->supplierCode,
             'name' => $this->supplierName,
             'contact' => $this->supplierContact,
             'address' => $this->supplierAddress,
+            'lead_time_days' => (int) $this->supplierLeadTime,
         ], $this->editingSupplierId === null ? null : SimSupplier::query()->findOrFail($this->editingSupplierId)));
 
         if ($supplier instanceof SimSupplier) {

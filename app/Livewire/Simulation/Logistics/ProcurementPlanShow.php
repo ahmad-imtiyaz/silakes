@@ -16,6 +16,7 @@ use App\Models\Simulation\SimSupplier;
 use App\Models\SimWorkspace;
 use App\Simulation\Logistics\LogisticsAccess;
 use App\Simulation\Logistics\ProcurementPlanner;
+use Carbon\CarbonImmutable;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -49,6 +50,9 @@ class ProcurementPlanShow extends Component
     public array $orderLines = [];
 
     public string $orderNotes = '';
+
+    /** Tanggal janji datang (Y-m-d); bawaan hari ini + waktu tunggu pemasok. */
+    public string $orderExpectedAt = '';
 
     public function mount(SimWorkspace $workspace, int $plan): void
     {
@@ -100,9 +104,11 @@ class ProcurementPlanShow extends Component
 
     public function recalculate(ReviseProcurementPlan $revise): void
     {
-        if ($this->attempt(fn () => $revise->recalculate($this->plan())) instanceof SimProcurementPlan) {
+        if (($plan = $this->attempt(fn () => $revise->recalculate($this->plan()))) instanceof SimProcurementPlan) {
             $this->fillEdits();
-            Flux::toast('Rencana dihitung ulang dengan saldo, konsumsi, dan usulan unit terbaru. Jumlah yang sudah diubah dengan alasan tetap.', variant: 'success');
+            Flux::toast($plan->isReorder()
+                ? 'Usulan dihitung ulang dengan stok, jumlah dalam proses, dan pemakaian 30 hari terbaru. Jumlah yang sudah diubah dengan alasan tetap.'
+                : 'Rencana dihitung ulang dengan saldo, konsumsi, dan usulan unit terbaru. Jumlah yang sudah diubah dengan alasan tetap.', variant: 'success');
         }
     }
 
@@ -112,8 +118,10 @@ class ProcurementPlanShow extends Component
             return;
         }
 
-        if ($this->attempt(fn () => $revise->submit($this->plan())) instanceof SimProcurementPlan) {
-            Flux::toast('Rencana diajukan. Menunggu keputusan Pemberi Persetujuan; usulan unit bulan ini terkunci.', variant: 'success');
+        if (($plan = $this->attempt(fn () => $revise->submit($this->plan()))) instanceof SimProcurementPlan) {
+            Flux::toast($plan->isReorder()
+                ? 'Usulan pemesanan ulang diajukan. Menunggu keputusan Pemberi Persetujuan; jumlahnya kini terhitung "dalam proses".'
+                : 'Rencana diajukan. Menunggu keputusan Pemberi Persetujuan; usulan unit bulan ini terkunci.', variant: 'success');
         }
     }
 
@@ -167,7 +175,15 @@ class ProcurementPlanShow extends Component
             $this->orderLines[$line['item']->id] = ['quantity' => (string) $line['quantity'], 'unit_price' => (string) $line['unit_price']];
         }
         $this->orderNotes = '';
+        $this->updatedOrderSupplier();
         Flux::modal('order-form')->show();
+    }
+
+    /** Ganti pemasok → tanggal janji datang bawaan mengikuti waktu tunggu pemasok itu. */
+    public function updatedOrderSupplier(): void
+    {
+        $supplier = SimSupplier::query()->find((int) $this->orderSupplier);
+        $this->orderExpectedAt = today()->addDays($supplier?->lead_time_days ?? 0)->toDateString();
     }
 
     public function createOrder(CreatePurchaseOrder $create): void
@@ -177,18 +193,19 @@ class ProcurementPlanShow extends Component
             'orderLines.*.quantity' => ['required', 'integer', 'min:0', 'max:1000000'],
             'orderLines.*.unit_price' => ['required', 'numeric', 'min:0', 'max:100000000'],
             'orderNotes' => ['nullable', 'string', 'max:500'],
-        ], attributes: ['orderSupplier' => 'pemasok', 'orderLines.*.quantity' => 'jumlah', 'orderLines.*.unit_price' => 'harga satuan', 'orderNotes' => 'catatan']);
+            'orderExpectedAt' => ['required', 'date_format:Y-m-d'],
+        ], attributes: ['orderSupplier' => 'pemasok', 'orderLines.*.quantity' => 'jumlah', 'orderLines.*.unit_price' => 'harga satuan', 'orderNotes' => 'catatan', 'orderExpectedAt' => 'tanggal janji datang']);
 
         $lines = [];
         foreach ($this->orderLines as $itemId => $line) {
             $lines[(int) $itemId] = ['quantity' => (int) $line['quantity'], 'unit_price' => $line['unit_price']];
         }
 
-        $order = $this->attempt(fn () => $create->handle($this->plan(), SimSupplier::query()->findOrFail((int) $this->orderSupplier), $lines, $this->orderNotes));
+        $order = $this->attempt(fn () => $create->handle($this->plan(), SimSupplier::query()->findOrFail((int) $this->orderSupplier), $lines, $this->orderNotes, CarbonImmutable::parse($this->orderExpectedAt)));
 
         if ($order instanceof SimPurchaseOrder) {
             Flux::modal('order-form')->close();
-            Flux::toast("Pesanan {$order->po_number} dibuat ke {$order->supplier->name}. Gudang menerimanya di menu Penerimaan.", variant: 'success');
+            Flux::toast("Pesanan {$order->po_number} dibuat ke {$order->supplier->name}, dijanjikan datang {$order->expected_at->translatedFormat('d M Y')}. Gudang menerimanya di menu Penerimaan.", variant: 'success');
         }
     }
 
@@ -209,7 +226,10 @@ class ProcurementPlanShow extends Component
             : $plan->lines;
         $approved = $status === ProcurementPlanStatus::Approved;
 
-        return $this->simView('livewire.simulation.logistics.procurement-plan-show', 'Rencana '.$plan->plan_number, [
+        $reorder = $plan->isReorder();
+
+        return $this->simView('livewire.simulation.logistics.procurement-plan-show', ($reorder ? 'Usulan ' : 'Rencana ').$plan->plan_number, [
+            'reorder' => $reorder,
             'plan' => $plan,
             'lines' => $lines,
             'hiddenCount' => $plan->lines->count() - $lines->count(),
@@ -221,7 +241,12 @@ class ProcurementPlanShow extends Component
             'suggestions' => $approved ? $planner->orderSuggestions($plan) : [],
             'orders' => SimPurchaseOrder::query()->with(['supplier', 'location', 'lines.item'])->where('sim_procurement_plan_id', $plan->id)->orderBy('id')->get(),
             'suppliers' => SimSupplier::query()->orderBy('code')->get(),
-            'nextStep' => match ($status) {
+            'nextStep' => $reorder ? match ($status) {
+                ProcurementPlanStatus::Draft => 'Periksa jumlah usulan. Jumlah yang berbeda dari hasil rumus wajib diberi alasan. Setelah itu ajukan ke Pemberi Persetujuan.',
+                ProcurementPlanStatus::Submitted => 'Menunggu keputusan Pemberi Persetujuan. Jumlah usulan sudah terhitung "dalam proses", jadi barang ini tidak diusulkan dua kali.',
+                ProcurementPlanStatus::Approved => 'Disetujui. Buat pesanan ke pemasok; tanggal janji datang dipakai untuk menilai ketepatan waktu pemasok.',
+                ProcurementPlanStatus::Rejected => 'Ditolak. Usulan ini tidak bisa diubah; susun usulan pemesanan ulang baru bila masih diperlukan.',
+            } : match ($status) {
                 ProcurementPlanStatus::Draft => 'Periksa jumlah usulan. Jumlah yang berbeda dari hasil rumus wajib diberi alasan. Setelah itu ajukan ke Pemberi Persetujuan.',
                 ProcurementPlanStatus::Submitted => 'Menunggu keputusan Pemberi Persetujuan. Usulan unit bulan ini terkunci.',
                 ProcurementPlanStatus::Approved => 'Disetujui. Buat pesanan per pemasok dan gudang dari sisa rencana yang belum dipesan.',

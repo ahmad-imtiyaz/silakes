@@ -11,6 +11,7 @@ use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimStockOpname;
 use App\Models\Simulation\SimStockOpnameLine;
 use App\Models\SimWorkspace;
+use App\Simulation\Logistics\BarcodeResolver;
 use App\Simulation\Logistics\LogisticsAccess;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -32,6 +33,17 @@ class OpnameShow extends Component
     public array $counts = [];
 
     public string $note = '';
+
+    /** Kolom pindai (Tahap 3): setiap pindai label bets menambah hitungan fisik 1 satuan dasar atau 1 kemasan. */
+    public string $scanCode = '';
+
+    public bool $scanPackage = false;
+
+    /** @var array{tone: string, text: string}|null */
+    public ?array $scanResult = null;
+
+    /** Baris yang terakhir bertambah karena pindai (disorot). */
+    public ?int $scannedLineId = null;
 
     public function mount(SimWorkspace $workspace, int $opname): void
     {
@@ -70,6 +82,46 @@ class OpnameShow extends Component
                 $this->counts[$line->id]['physical_quantity'] = (string) $line->system_quantity;
             }
         }
+    }
+
+    /**
+     * Pindai saat menghitung fisik: label bets menambah hitungan bets itu; label barang hanya dipakai bila
+     * barang itu punya satu bets di lokasi opname. Hitungan belum tersimpan sampai tombol Simpan/Ajukan.
+     */
+    public function scan(): void
+    {
+        $code = BarcodeResolver::normalize($this->scanCode);
+        $this->scanCode = '';
+        $opname = $this->opname();
+
+        if ($code === '' || $opname->status !== StockOpnameStatus::Counting || ! LogisticsAccess::canManageAt($opname->location)) {
+            return;
+        }
+
+        [$itemCode, $batchNumber] = array_pad(explode(BarcodeResolver::SEPARATOR, $code, 2), 2, null);
+        $lines = $opname->lines->filter(fn (SimStockOpnameLine $line) => $line->item->code === $itemCode
+            && ($batchNumber === null || $line->batch->batch_number === $batchNumber));
+
+        if ($lines->isEmpty()) {
+            $this->scannedLineId = null;
+            $this->scanResult = ['tone' => 'danger', 'text' => "Kode {$code} tidak ada di daftar opname {$opname->location->name}. Bila barangnya memang ada di rak, catat sebagai temuan di catatan opname."];
+
+            return;
+        }
+
+        if ($lines->count() > 1) {
+            $this->scannedLineId = null;
+            $this->scanResult = ['tone' => 'warning', 'text' => "{$lines->first()->item->name} punya {$lines->count()} bets di lokasi ini. Pindai label bets supaya hitungan masuk ke bets yang tepat."];
+
+            return;
+        }
+
+        $line = $lines->first();
+        $step = $this->scanPackage && $line->item->conversionLabel() ? $line->item->package_size : 1;
+        $current = (int) ($this->counts[$line->id]['physical_quantity'] ?? 0);
+        $this->counts[$line->id]['physical_quantity'] = (string) ($current + $step);
+        $this->scannedLineId = $line->id;
+        $this->scanResult = ['tone' => 'success', 'text' => "{$line->item->name} bets {$line->batch->batch_number}: +{$step} → hitungan {$this->counts[$line->id]['physical_quantity']} {$line->item->base_unit} (belum disimpan)."];
     }
 
     public function submit(CountStockOpname $count): void

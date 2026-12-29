@@ -7,6 +7,7 @@ use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimStockLocation;
 use App\Models\SimWorkspace;
 use App\Simulation\Logistics\LogisticsAccess;
+use App\Simulation\Logistics\ReorderPlanner;
 use App\Simulation\Logistics\StockOverview;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Url;
@@ -57,6 +58,7 @@ class StockIndex extends Component
             'locations' => SimStockLocation::query()->orderBy('id')->get(),
             'categories' => ItemCategory::cases(),
             'totalValue' => $rows->sum('value'),
+            'reorderCount' => app(ReorderPlanner::class)->candidates()->count(),
         ]);
     }
 }

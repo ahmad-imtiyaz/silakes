@@ -185,7 +185,7 @@ it('usulan unit → rencana kebutuhan → ajukan → setujui → pesanan → tut
     $this->actingAs($this->student)->get(route('sim.logistics.plan.print', [$this->ws, $plan->id]))
         ->assertOk()->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Usulan Kebutuhan Barang', 'RKB-0001', 'Dibulatkan ke kelipatan dus isi 20', 'Perkiraan kunjungan IGD naik']);
     $this->actingAs($this->student)->get(route('sim.logistics.order.print', [$this->ws, $order->id]))
-        ->assertOk()->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Surat Pesanan Barang', 'PO-0003', 'Rencana RKB-0001']);
+        ->assertOk()->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Surat Pesanan Barang', 'PO-0003', 'Rencana kebutuhan RKB-0001']);
 
     // Tutup pesanan dari tab Pesanan.
     Livewire::actingAs($this->student)->test(ProcurementIndex::class, ['workspace' => $this->ws])

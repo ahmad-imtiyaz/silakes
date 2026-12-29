@@ -26,10 +26,10 @@
                         @foreach ($orders as $order)
                             @php($canReceive = $order->status->isOpen() && \App\Simulation\Logistics\LogisticsAccess::canManageAt($order->location))
                             <tr wire:key="po-{{ $order->id }}" class="align-top">
-                                <td class="px-5 py-3 font-mono font-semibold text-primary-800">{{ $order->po_number }}</td>
+                                <td class="px-5 py-3"><span class="font-mono font-semibold text-primary-800">{{ $order->po_number }}</span>@if ($order->is_history) <x-ui.chip tone="gray">Riwayat</x-ui.chip>@endif</td>
                                 <td class="px-5 py-3 text-ink">{{ $order->supplier->name }}</td>
                                 <td class="px-5 py-3 text-ink-2">{{ $order->location->name }}</td>
-                                <td class="px-5 py-3 whitespace-nowrap text-ink-2">{{ $order->ordered_at->translatedFormat('d M Y') }}</td>
+                                <td class="px-5 py-3 whitespace-nowrap text-ink-2">{{ $order->ordered_at->translatedFormat('d M Y') }}@if ($order->expected_at)<div @class(['text-xs', 'font-semibold text-danger-text' => $order->status->isOpen() && $order->expected_at->lt(today()), 'text-muted' => ! ($order->status->isOpen() && $order->expected_at->lt(today()))])>janji {{ $order->expected_at->translatedFormat('d M Y') }}</div>@endif</td>
                                 <td class="px-5 py-3 text-ink-2">
                                     @foreach ($order->lines as $line)
                                         <div>{{ $line->item->name }}: {{ $line->item->quantityLabel($line->quantity) }} <span class="text-xs text-muted">(sisa {{ number_format($line->remaining(), 0, ',', '.') }})</span></div>
@@ -69,7 +69,7 @@
                     <tbody class="divide-y divide-line">
                         @foreach ($receipts as $receipt)
                             <tr wire:key="receipt-{{ $receipt->id }}">
-                                <td class="px-5 py-3 font-mono font-semibold text-primary-800">{{ $receipt->receipt_number }}</td>
+                                <td class="px-5 py-3"><span class="font-mono font-semibold text-primary-800">{{ $receipt->receipt_number }}</span>@if ($receipt->order->is_history)<div><x-ui.chip tone="gray">Riwayat paket</x-ui.chip></div>@endif</td>
                                 <td class="px-5 py-3">
                                     <a href="{{ route('sim.logistics.receive', [$workspace, $receipt->sim_purchase_order_id]) }}" wire:navigate class="font-mono text-xs text-primary hover:underline">{{ $receipt->order->po_number }}</a>
                                     <div class="text-ink-2">{{ $receipt->order->supplier->name }}</div>
