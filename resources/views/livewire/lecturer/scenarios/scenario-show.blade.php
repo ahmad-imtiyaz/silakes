@@ -146,6 +146,10 @@
                         <div class="rounded-lg bg-surface px-3 py-2"><dt class="text-xs text-muted">Unit layanan</dt><dd class="font-bold text-ink">{{ count($payload['service_units'] ?? []) }}</dd></div>
                         <div class="rounded-lg bg-surface px-3 py-2"><dt class="text-xs text-muted">Jebakan</dt><dd class="font-bold text-ink">{{ count($scenario->dataset->traps ?? []) }}</dd></div>
                     </dl>
+                    <p class="mt-3 flex items-start gap-2 text-xs text-ink-2">
+                        <flux:icon.sparkles variant="micro" class="mt-px shrink-0 text-primary-500" />
+                        <span>Umpan balik otomatis ke mahasiswa: <strong>{{ $scenario->show_auto_feedback ? 'tampil setelah sesi ditutup' : 'tidak ditampilkan' }}</strong></span>
+                    </p>
                 @else
                     <p class="mt-2 text-sm text-muted">Belum dipilih.</p>
                 @endif

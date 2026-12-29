@@ -3,6 +3,7 @@
 namespace App\Livewire\Student;
 
 use App\Enums\SubmissionStatus;
+use App\Grading\AutoFeedback;
 use App\Models\SimWorkspace;
 use App\Support\PracticumSessions;
 use Illuminate\Contracts\View\View;
@@ -12,7 +13,8 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Nilai dan umpan balik mahasiswa: satu kartu per praktikum, dengan rincian skor per kriteria.
+ * Nilai dan umpan balik mahasiswa: satu kartu per praktikum, dengan rincian skor per kriteria
+ * dan umpan balik otomatis setelah sesi ditutup (rancangan 17 bagian B).
  *
  * @property-read Collection<int, SimWorkspace> $workspaces
  */
@@ -32,6 +34,7 @@ class Grades extends Component
                 'submission.memberAdjustments',
                 'submission.gradedBy:id,name',
                 'session.scenario.course',
+                'session.scenario.dataset',
                 'session.scenario.rubric.criteria' => fn ($q) => $q->orderBy('position')->with('levels'),
                 'session.practicumClass',
             ])
@@ -46,7 +49,12 @@ class Grades extends Component
         $graded = $this->workspaces->filter(fn (SimWorkspace $w) => $w->submission?->status === SubmissionStatus::Graded);
         $scores = $graded->map(fn (SimWorkspace $w) => $w->submission?->scoreFor($user))->filter(fn ($v) => $v !== null);
 
+        $feedback = app(AutoFeedback::class);
+
         return view('livewire.student.grades', [
+            'autoFeedback' => $this->workspaces->mapWithKeys(fn (SimWorkspace $w) => [
+                $w->submission->id => $feedback->for($w->submission->setRelation('workspace', $w)),
+            ])->all(),
             'stats' => [
                 'total' => $this->workspaces->count(),
                 'graded' => $graded->count(),

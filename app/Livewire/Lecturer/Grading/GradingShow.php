@@ -8,6 +8,7 @@ use App\Enums\SessionStatus;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Grading\AnswerKey;
+use App\Grading\AutoFeedback;
 use App\Grading\GradeRecap;
 use App\Grading\RubricCalculator;
 use App\Grading\WorkSummary;
@@ -51,6 +52,9 @@ class GradingShow extends Component
     public array $adjustments = [];
 
     public string $reopenReason = '';
+
+    /** Tampilkan juga pemeriksaan paket di luar unit & peran skenario (rancangan 17 bagian A). */
+    public bool $showAllChecks = false;
 
     public function mount(Submission $submission): void
     {
@@ -97,7 +101,7 @@ class GradingShow extends Component
         return new WorkSummary($this->workspace);
     }
 
-    /** Kunci jawaban paket data disandingkan dengan data kelompok (hanya untuk dosen). */
+    /** Kunci jawaban paket data disandingkan dengan data kelompok, disaring per unit & peran skenario. */
     #[Computed]
     public function answerKey(): AnswerKey
     {
@@ -166,6 +170,11 @@ class GradingShow extends Component
         return RubricCalculator::final($this->criteria, $scores);
     }
 
+    public function toggleAllChecks(): void
+    {
+        $this->showAllChecks = ! $this->showAllChecks;
+    }
+
     public function save(GradeSubmission $grade): void
     {
         $this->resetErrorBag();
@@ -215,6 +224,12 @@ class GradingShow extends Component
             'canGrade' => in_array($this->submission->status, [SubmissionStatus::Submitted, SubmissionStatus::Graded], true) && $this->criteria->isNotEmpty(),
             'canReopen' => $this->submission->status === SubmissionStatus::Submitted && $session->status === SessionStatus::Running,
             'isGroup' => $this->workspace->owner_type === 'group',
+            // Umpan balik otomatis ke mahasiswa: dimatikan di skenario, belum tampil (sesi berjalan), atau sudah tampil.
+            'feedbackState' => match (true) {
+                ! $session->scenario->show_auto_feedback => 'off',
+                app(AutoFeedback::class)->released($this->submission->setRelation('workspace', $this->workspace)) => 'shown',
+                default => 'later',
+            },
         ])->title('Penilaian · '.GradeRecap::groupName($this->workspace));
     }
 }

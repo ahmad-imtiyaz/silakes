@@ -43,13 +43,15 @@
             </x-ui.card>
 
             @if ($this->answerKey->available())
-                @php($tally = $this->answerKey->tally())
+                @php($scoped = $this->answerKey->scoped())
+                @php($outside = $this->answerKey->outsideScope())
+                @php($tally = $this->answerKey->tally($scoped))
                 <x-ui.card padding="p-0" class="overflow-hidden">
-                    <details class="group" @if ($tally['mismatch'] > 0) open @endif>
+                    <details class="group" @if ($tally['mismatch'] > 0 || $showAllChecks) open @endif>
                         <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
                             <span class="min-w-0">
                                 <span class="flex items-center gap-2 text-base font-extrabold text-primary-900"><flux:icon.key class="size-5 text-primary-500" /> Kunci jawaban &amp; pembanding</span>
-                                <span class="mt-0.5 block text-xs text-muted">Hasil yang diharapkan dari paket data, disandingkan dengan data kelompok. Hanya terlihat dosen; nilai tetap ditentukan lewat rubrik.</span>
+                                <span class="mt-0.5 block text-xs text-muted">Hasil yang diharapkan dari paket data untuk unit &amp; peran skenario ini, disandingkan dengan data kelompok. Nilai tetap ditentukan lewat rubrik.</span>
                             </span>
                             <span class="flex flex-wrap items-center gap-1.5">
                                 @foreach (\App\Grading\AnswerKey::STATUSES as $key => $meta)
@@ -60,10 +62,27 @@
                                 <flux:icon.chevron-down class="size-4 text-muted transition group-open:rotate-180" />
                             </span>
                         </summary>
+                        <div @class([
+                            'flex items-start gap-2 border-t border-line px-5 py-2.5 text-xs',
+                            'bg-success-bg/60 text-success-text' => $feedbackState === 'shown',
+                            'bg-surface text-ink-2' => $feedbackState === 'later',
+                            'bg-zinc-50 text-muted' => $feedbackState === 'off',
+                        ])>
+                            <flux:icon.sparkles variant="micro" class="mt-px shrink-0" />
+                            <span>
+                                @if ($feedbackState === 'shown')
+                                    Pemeriksaan di bawah sudah tampil ke kelompok ini sebagai <strong>umpan balik otomatis</strong> (cuplikan saat hasil dikumpulkan).
+                                @elseif ($feedbackState === 'later')
+                                    Pemeriksaan di bawah akan tampil ke kelompok ini sebagai <strong>umpan balik otomatis</strong> setelah sesi ditutup.
+                                @else
+                                    Umpan balik otomatis untuk mahasiswa <strong>dimatikan</strong> di skenario ini; pemeriksaan hanya terlihat dosen.
+                                @endif
+                            </span>
+                        </div>
                         <ul class="divide-y divide-line border-t border-line">
-                            @foreach ($this->answerKey->checks() as $i => $check)
+                            @forelse ($scoped as $check)
                                 @php($meta = \App\Grading\AnswerKey::STATUSES[$check['status']])
-                                <li wire:key="key-{{ $i }}" @class(['px-5 py-3', 'bg-danger-bg/40' => $check['status'] === 'mismatch'])>
+                                <li wire:key="key-{{ $loop->index }}" @class(['px-5 py-3', 'bg-danger-bg/40' => $check['status'] === 'mismatch'])>
                                     <div class="flex items-start justify-between gap-3">
                                         <p class="text-sm font-semibold text-ink"><span class="mr-1.5 font-mono text-xs font-normal text-muted">{{ $check['unit'] }}</span>{{ $check['title'] }}</p>
                                         <x-ui.chip :tone="$meta['tone']" class="shrink-0">{{ $meta['label'] }}</x-ui.chip>
@@ -73,8 +92,35 @@
                                         <div><dt class="text-muted">Hasil kelompok</dt><dd class="font-medium text-ink">{{ $check['actual'] }}</dd></div>
                                     </dl>
                                 </li>
-                            @endforeach
+                            @empty
+                                <li class="px-5 py-4 text-sm text-muted">Paket data tidak memuat pemeriksaan untuk unit &amp; peran skenario ini.</li>
+                            @endforelse
+                            @if ($showAllChecks)
+                                @foreach ($outside as $check)
+                                    @php($meta = \App\Grading\AnswerKey::STATUSES[$check['status']])
+                                    <li wire:key="key-out-{{ $loop->index }}" class="bg-zinc-50/70 px-5 py-3">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <p class="text-sm font-semibold text-ink-2"><span class="mr-1.5 font-mono text-xs font-normal text-muted">{{ $check['unit'] }}</span>{{ $check['title'] }}</p>
+                                            <span class="flex shrink-0 items-center gap-1.5">
+                                                <x-ui.chip tone="gray">Di luar skenario</x-ui.chip>
+                                                <x-ui.chip :tone="$meta['tone']">{{ $meta['label'] }}</x-ui.chip>
+                                            </span>
+                                        </div>
+                                        <dl class="mt-1.5 grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
+                                            <div><dt class="text-muted">Diharapkan</dt><dd class="text-ink-2">{{ $check['expected'] }}</dd></div>
+                                            <div><dt class="text-muted">Hasil kelompok</dt><dd class="text-ink-2">{{ $check['actual'] }}</dd></div>
+                                        </dl>
+                                    </li>
+                                @endforeach
+                            @endif
                         </ul>
+                        @if ($outside !== [])
+                            <div class="border-t border-line px-5 py-2.5">
+                                <flux:button size="sm" variant="ghost" :icon="$showAllChecks ? 'eye-slash' : 'eye'" wire:click="toggleAllChecks">
+                                    {{ $showAllChecks ? 'Sembunyikan pemeriksaan di luar skenario' : 'Tampilkan semua pemeriksaan paket ('.count($outside).' lainnya)' }}
+                                </flux:button>
+                            </div>
+                        @endif
                         @if ($refs = $this->answerKey->references())
                             <div class="border-t border-line bg-surface/60 px-5 py-3 text-xs text-ink-2">
                                 <p class="font-semibold text-ink">Contoh hitungan dari paket data</p>

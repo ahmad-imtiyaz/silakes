@@ -120,6 +120,10 @@
                         </div>
                     @endif
 
+                    @if ($feedbackLater)
+                        <p class="mt-3 flex items-start gap-2 text-xs text-muted"><flux:icon.sparkles variant="micro" class="mt-px shrink-0 text-primary-500" /> Umpan balik otomatis dari kunci jawaban paket data tampil di halaman ini setelah dosen menutup sesi.</p>
+                    @endif
+
                     @if ($canWork)
                         <form wire:submit="confirmSubmit" class="mt-4 space-y-3">
                             <flux:textarea wire:model="reflection" label="Refleksi kelompok" rows="5"
@@ -139,6 +143,13 @@
                     @elseif (! $locked)
                         <p class="mt-4 rounded-xl bg-surface p-3 text-sm text-muted">Refleksi dan tombol kumpulkan dibuka saat sesi berjalan.</p>
                     @endif
+                </x-ui.card>
+            @endif
+
+            {{-- Umpan balik otomatis (rancangan 17 bagian B) --}}
+            @if ($this->autoFeedback)
+                <x-ui.card>
+                    <x-practicum.auto-feedback :feedback="$this->autoFeedback" />
                 </x-ui.card>
             @endif
 

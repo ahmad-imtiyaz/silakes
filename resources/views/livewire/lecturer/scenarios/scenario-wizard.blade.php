@@ -366,6 +366,14 @@
                         </div>
                     @endif
                 </fieldset>
+
+                {{-- Di luar fieldset: pengaturan tampil ini tetap bisa diubah setelah skenario dipakai sesi. --}}
+                @if ($step === 'rubrik' && $scenario)
+                    <div class="mt-6 rounded-xl border border-primary-200 bg-primary-50/50 p-4">
+                        <flux:switch wire:model.live="showAutoFeedback" label="Umpan balik otomatis ke mahasiswa"
+                            description="Setelah sesi ditutup, mahasiswa melihat hasil pencocokan data kelompoknya dengan kunci jawaban paket data (sesuai, belum sesuai, belum dikerjakan) untuk unit dan peran skenario ini. Matikan bila paket yang sama masih akan dipakai kelas lain. Pengaturan ini tetap bisa diubah setelah skenario dipakai sesi." />
+                    </div>
+                @endif
             @else
                 {{-- 6 · Jadwal & Kelompok --}}
                 @if (! $published)

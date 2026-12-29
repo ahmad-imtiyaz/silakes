@@ -10,6 +10,7 @@ use App\Actions\Scenarios\PublishScenario;
 use App\Actions\Scenarios\RemoveScenarioAttachment;
 use App\Actions\Scenarios\SaveScenarioBriefing;
 use App\Actions\Scenarios\SaveScenarioDataset;
+use App\Actions\Scenarios\SaveScenarioFeedbackSetting;
 use App\Actions\Scenarios\SaveScenarioIdentity;
 use App\Actions\Scenarios\SaveScenarioRubric;
 use App\Actions\Scenarios\SaveScenarioSteps;
@@ -118,6 +119,9 @@ class ScenarioWizard extends Component
 
     public string $templateName = '';
 
+    /** Umpan balik otomatis ke mahasiswa (rancangan 17 bagian B); disimpan langsung saat diubah. */
+    public bool $showAutoFeedback = true;
+
     // 6 · Jadwal
     public string $classId = '';
 
@@ -133,7 +137,7 @@ class ScenarioWizard extends Component
     public ?int $cancellingId = null;
 
     /** Properti yang bukan isian skenario (tidak membuat status "belum disimpan"). */
-    private const NOT_DIRTY = ['step', 'upload', 'classId', 'roomId', 'date', 'startTime', 'endTime', 'saveAsTemplate', 'templateName', 'dirty'];
+    private const NOT_DIRTY = ['step', 'upload', 'classId', 'roomId', 'date', 'startTime', 'endTime', 'saveAsTemplate', 'templateName', 'showAutoFeedback', 'dirty'];
 
     public function mount(?Scenario $scenario = null): void
     {
@@ -277,6 +281,23 @@ class ScenarioWizard extends Component
             ->whereIn('code', ScenarioOptions::UNIT_CODES)
             ->map(fn (Unit $unit) => (string) $unit->id)->values()->all();
         $this->cpmkIds = $this->courseCpmks->map(fn (Cpmk $cpmk) => (string) $cpmk->id)->values()->all();
+    }
+
+    /**
+     * Pengaturan tampil, bukan isi skenario: langsung disimpan dan tetap boleh walau skenario sudah dipakai sesi.
+     */
+    public function updatedShowAutoFeedback(): void
+    {
+        $saved = $this->attempt(function () {
+            app(SaveScenarioFeedbackSetting::class)->handle($this->requireScenario(), $this->showAutoFeedback, $this->actor());
+            unset($this->scenario);
+        });
+
+        if ($saved) {
+            Flux::toast($this->showAutoFeedback ? 'Umpan balik otomatis akan tampil ke mahasiswa setelah sesi ditutup.' : 'Umpan balik otomatis tidak ditampilkan ke mahasiswa.', variant: 'success');
+        } else {
+            $this->showAutoFeedback = (bool) $this->scenario?->show_auto_feedback;
+        }
     }
 
     public function updatedStartTime(): void
@@ -595,6 +616,7 @@ class ScenarioWizard extends Component
         $this->objective = (string) $scenario->objective;
         $this->briefing = (string) $scenario->briefing;
         $this->datasetId = (string) $scenario->sim_dataset_id;
+        $this->showAutoFeedback = (bool) $scenario->show_auto_feedback;
         $this->fillSteps($scenario);
         $this->criteria = $scenario->rubric ? $this->criteriaFrom($scenario->rubric) : [];
         $this->endTime = $this->defaultEnd();

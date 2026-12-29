@@ -1,6 +1,6 @@
 @php($me = auth()->user())
 <div>
-    <x-ui.page-header title="Nilai & umpan balik" description="Nilai setiap praktikum dihitung dari rubrik yang sudah diumumkan sebelum praktik." />
+    <x-ui.page-header title="Nilai & umpan balik" description="Nilai setiap praktikum dihitung dari rubrik yang sudah diumumkan sebelum praktik. Umpan balik otomatis dari kunci jawaban paket data tampil setelah sesi ditutup." />
 
     <div class="mb-8 grid gap-4 sm:grid-cols-3">
         <x-ui.stat label="Praktikum diikuti" :value="$stats['total']" icon="beaker" />
@@ -80,6 +80,10 @@
                         Hasil kerja belum dikumpulkan. Kumpulkan dari halaman praktikum.
                     @endif
                 </p>
+            @endif
+
+            @if ($autoFeedback[$submission->id] ?? null)
+                <x-practicum.auto-feedback :feedback="$autoFeedback[$submission->id]" :open="false" class="mt-5 border-t border-line pt-4" />
             @endif
         </x-ui.card>
     @empty

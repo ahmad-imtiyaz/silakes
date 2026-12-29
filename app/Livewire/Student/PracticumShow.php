@@ -9,6 +9,7 @@ use App\Actions\Practicum\CheckInAttendance;
 use App\Enums\SessionStatus;
 use App\Enums\SubmissionStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Grading\AutoFeedback;
 use App\Models\Attendance;
 use App\Models\PracticumSession;
 use App\Models\RubricCriterion;
@@ -21,6 +22,7 @@ use Flux\Flux;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -31,6 +33,7 @@ use Livewire\Component;
  * @property-read ?Submission $submission
  * @property-read \Illuminate\Support\Collection<int, StepProgress> $progress
  * @property-read Collection<int, RubricCriterion> $criteria
+ * @property-read ?array{taken_at: Carbon, rows: list<array<string, string>>, tally: array<string, int>} $autoFeedback
  */
 class PracticumShow extends Component
 {
@@ -75,6 +78,25 @@ class PracticumShow extends Component
     public function progress(): \Illuminate\Support\Collection
     {
         return $this->workspace?->stepProgress()->with('doneBy:id,name')->get()->keyBy('scenario_step_id') ?? collect();
+    }
+
+    /**
+     * Umpan balik otomatis (rancangan 17 bagian B): tampil setelah sesi ditutup, bila dosen tidak mematikannya.
+     *
+     * @return ?array{taken_at: Carbon, rows: list<array<string, string>>, tally: array<string, int>}
+     */
+    #[Computed]
+    public function autoFeedback(): ?array
+    {
+        $submission = $this->submission;
+
+        if ($submission === null) {
+            return null;
+        }
+
+        $submission->setRelation('workspace', $this->workspace->setRelation('session', $this->session));
+
+        return app(AutoFeedback::class)->for($submission);
     }
 
     /**
@@ -181,6 +203,10 @@ class PracticumShow extends Component
             'canWork' => $this->submission !== null && Gate::allows('work', $this->submission),
             'myScore' => $this->submission?->scoreFor($user),
             'locked' => in_array($status, [SubmissionStatus::Submitted, SubmissionStatus::Graded], true),
+            // Sudah dikumpulkan tetapi sesi belum ditutup: beri tahu kapan umpan balik otomatis muncul.
+            'feedbackLater' => in_array($status, [SubmissionStatus::Submitted, SubmissionStatus::Graded], true)
+                && $this->session->scenario->show_auto_feedback
+                && ! in_array($this->session->status, [SessionStatus::Closed, SessionStatus::Evaluated], true),
         ])->title($this->session->scenario->title);
     }
 }

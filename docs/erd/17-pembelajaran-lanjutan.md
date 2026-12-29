@@ -183,3 +183,16 @@ Tidak ada tabel baru. Analitik dan laporan dihitung dari tabel yang ada.
   Seluruh test: 664 lolos.
 - **Dicoba pada DB dev (MariaDB, di-rollback)**: skenario U-01 dari 35 pemeriksaan paket menjadi 5, skenario dasbor U-03 menjadi 2.
 - **Keterbatasan saringan otomatis (Keputusan 4)**: saringan tidak membaca langkah skenario. Contohnya, skenario dasbor U-03 tetap memuat 2 pemeriksaan impor berkas latihan (berstatus "belum dikerjakan" bila tidak diimpor). Dosen bisa mematikan umpan balik per skenario.
+
+## Catatan pembangunan 21-3 (tampilan umpan balik)
+
+- **Lembar penilaian dosen** (`GradingShow`):
+  - kartu *Kunci jawaban & pembanding* kini hanya memuat baris hasil saringan (unit + peran skenario), dengan jumlah per status dari baris itu;
+  - tombol **Tampilkan semua pemeriksaan paket (n lainnya)** membuka sisa baris paket, ditandai chip "Di luar skenario" (bisa disembunyikan lagi);
+  - satu baris keterangan menyebut apakah baris di atas **sudah tampil** ke kelompok (sesi ditutup), **akan tampil** setelah sesi ditutup, atau umpan balik **dimatikan** di skenario.
+- **Mahasiswa**: komponen bersama `<x-practicum.auto-feedback>` (judul, jumlah per status, kalimat tetap "Umpan balik ini dibuat otomatis … Nilai tetap ditentukan dosen lewat rubrik.", waktu cuplikan, baris *Hasil kelompok* + *Yang diharapkan*):
+  - halaman praktikum: kartu terbuka di bawah *Hasil kerja & refleksi*; selama sesi belum ditutup, kartu hasil kerja yang sudah dikumpulkan memberi tahu bahwa umpan balik tampil setelah dosen menutup sesi;
+  - halaman **Nilai**: kartu dilipat di bawah setiap praktikum, termasuk yang belum dinilai (umpan balik tidak menunggu nilai rubrik).
+- **Wizard skenario**, langkah Rubrik: sakelar **Umpan balik otomatis ke mahasiswa**. Sakelar ini sengaja ditaruh di luar isian rubrik agar tetap bisa diubah walau skenario sudah dipakai sesi; perubahan langsung disimpan lewat `SaveScenarioFeedbackSetting` (notifikasi, tidak membuat status "belum disimpan"). Detail skenario menampilkan pengaturannya di kartu paket data.
+- **Test** `tests/Feature/Ui/AutoFeedbackPagesTest.php` (4 test): saringan + tombol tampilkan semua + tiga keadaan keterangan, kartu mahasiswa sebelum/sesudah sesi ditutup, halaman Nilai + pengaturan mati, sakelar wizard pada skenario terkunci. Seluruh test: 668 lolos.
+- **Dicek di browser** (salinan DB dev): skenario U-01 dengan peran loket/admisi/kasir → mahasiswa melihat 5 pemeriksaan (3 sesuai, 1 belum sesuai "kepesertaan JKN tidak aktif", 1 catatan); dosen melihat 5 baris + 30 baris lain lewat tombol; sakelar wizard tersimpan.
