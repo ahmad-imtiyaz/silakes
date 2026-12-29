@@ -199,6 +199,7 @@ class SaveCostSheet
         $lines = [];
         $hasUsage = false;
         $hasOvertime = false;
+        $hasDepreciation = false;
 
         foreach ($rows as $index => $row) {
             $row = (array) $row;
@@ -223,6 +224,22 @@ class SaveCostSheet
                 $amount = $overtime->amount;
                 $description ??= 'Lembur pegawai (U-05A)';
                 $meta = ['numbers' => $overtime->numbers, 'hours' => $overtime->hours, 'count' => $overtime->requests, 'period' => $start->format('Y-m')];
+            }
+
+            if ($source === CostLineSource::Depreciation) {
+                if ($kind !== CostLineKind::Direct || $hasDepreciation) {
+                    throw new BusinessRuleException('Penyusutan aset ditarik sebagai satu baris biaya langsung.');
+                }
+
+                $depreciation = $this->sources->depreciation($center, $start);
+                if ($depreciation->isEmpty()) {
+                    throw new BusinessRuleException("Belum ada penyusutan aset yang ditetapkan untuk {$center->name} pada {$start->translatedFormat('F Y')}.");
+                }
+
+                $hasDepreciation = true;
+                $amount = $depreciation->amount;
+                $description ??= 'Penyusutan aset (U-05C)';
+                $meta = ['numbers' => [$depreciation->runNumber], 'assets' => $depreciation->assets, 'count' => count($depreciation->assets), 'period' => $start->format('Y-m')];
             }
 
             if ($source === CostLineSource::StockUsage) {

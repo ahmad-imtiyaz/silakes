@@ -62,11 +62,12 @@ test('paket data menyiapkan kondisi awal bukti praktik dan data induk logistik',
     inWorkspace($ws, function () {
         expect(SimStockLocation::query()->orderBy('id')->pluck('code')->all())->toBe(['GF', 'GU', 'IGD', 'POLI-UMUM', 'MLT', 'URM', 'KRT'])
             ->and(SimSupplier::query()->count())->toBe(3)
-            ->and(SimItem::query()->count())->toBe(12)
+            ->and(SimItem::query()->count())->toBe(15)
+            ->and(SimItem::query()->stockable()->count())->toBe(13)
             ->and(SimItem::query()->where('code', 'BHP-001')->first()->warehouse->code)->toBe('GF')
             ->and(SimStockLocation::query()->where('code', 'IGD')->first()->serviceUnit->code)->toBe('IGD')
             ->and(SimPurchaseOrder::query()->operational()->orderBy('po_number')->pluck('status', 'po_number')->map->value->all())
-            ->toBe(['PO-0001' => 'ordered', 'PO-0002' => 'ordered'])
+            ->toBe(['PO-0001' => 'ordered', 'PO-0002' => 'ordered', 'PO-0003' => 'ordered'])
             // Dokumen riwayat sebelum saldo awal (Tahap 3, bahan evaluasi pemasok): selesai/ditutup, tanpa kartu stok.
             ->and(SimPurchaseOrder::query()->where('is_history', true)->orderBy('po_number')->pluck('status', 'po_number')->map->value->all())
             ->toBe(['PO-H001' => 'completed', 'PO-H002' => 'completed', 'PO-H003' => 'closed', 'PO-H004' => 'completed', 'PO-H005' => 'closed',
@@ -130,7 +131,9 @@ test('riwayat paket data selalu sesudah tanggal masuk bets dan jebakan selaras d
     expect(collect($payload['stock_history'])->max('days_ago'))->toBeLessThan($received->min());
 
     foreach (RsuLogisticsData::traps() as $trap) {
-        expect($batches)->toContain($trap['item_code'].':'.$trap['batch_number']);
+        if (isset($trap['batch_number'])) {
+            expect($batches)->toContain($trap['item_code'].':'.$trap['batch_number']);
+        }
     }
 
     foreach (RsuLogisticsData::expectedResults()['held_batches'] as $held) {

@@ -308,7 +308,7 @@ class DistributionIndex extends Component
         }
 
         $source = $this->requestSource === '' ? null : SimStockLocation::query()->find((int) $this->requestSource);
-        $sourceItems = $source === null ? new Collection : SimItem::query()->where('warehouse_id', $source->id)->where('is_active', true)->orderBy('code')->get();
+        $sourceItems = $source === null ? new Collection : SimItem::query()->stockable()->where('warehouse_id', $source->id)->where('is_active', true)->orderBy('code')->get();
         $usageLocation = $this->usageLocation === '' ? null : SimStockLocation::query()->find((int) $this->usageLocation);
         $usageItems = $usageLocation === null ? collect() : SimItem::query()
             ->whereHas('batches', fn ($q) => $q->where('sim_stock_location_id', $usageLocation->id)->where('quantity', '>', 0))

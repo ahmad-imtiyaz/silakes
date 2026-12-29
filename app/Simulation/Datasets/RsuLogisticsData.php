@@ -13,6 +13,10 @@ namespace App\Simulation\Datasets;
  * expires_in_days (negatif = sudah kedaluwarsa), days_ago (riwayat). Saldo bets yang ditulis di sini
  * adalah saldo SAAT INI; saldo awal di kartu stok dihitung mundur dari riwayat sebulan terakhir.
  * Nama barang umum tanpa merek, tanpa dosis atau aturan pakai.
+ *
+ * Tahap 3 bagian 2 (rancangan 18, angka buatan sendiri): barang dingin reagen + dua titik pantau suhu dengan
+ * riwayat 7 hari (jebakan penyimpangan lemari pendingin 22.00–01.30), barang aset kursi roda & tensimeter,
+ * PO-0003 kursi roda 2 unit, dan 9 aset awal (penyusutan bulan lalu Rp523.750; printer rusak berat).
  */
 final class RsuLogisticsData
 {
@@ -50,6 +54,13 @@ final class RsuLogisticsData
                 ['code' => 'UMM-002', 'name' => 'Map berkas rekam medis', 'category' => 'general', 'base_unit' => 'lembar', 'package_unit' => 'pak', 'package_size' => 50, 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-2', 'min_stock' => 100, 'max_stock' => 500, 'price' => 2500],
                 ['code' => 'UMM-003', 'name' => 'Tinta printer hitam', 'category' => 'general', 'base_unit' => 'botol', 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-3', 'min_stock' => 4, 'max_stock' => 12, 'price' => 85000],
                 ['code' => 'UMM-004', 'name' => 'Sabun cuci tangan cair 500 ml', 'category' => 'general', 'base_unit' => 'botol', 'package_unit' => 'dus', 'package_size' => 12, 'has_expiry' => false, 'supplier' => 'SUP-03', 'warehouse' => 'GU', 'rack' => 'C-4', 'min_stock' => 12, 'max_stock' => 48, 'price' => 25000],
+                // Tahap 3: barang dingin (catatan stabilitas fiktif) dan barang aset (tanpa stok, penerimaannya membentuk aset).
+                ['code' => 'BHP-006', 'name' => 'Reagen kimia klinik kit (simulasi)', 'category' => 'bmhp', 'base_unit' => 'kit', 'has_expiry' => true, 'supplier' => 'SUP-01', 'warehouse' => 'GF', 'rack' => 'LP-1', 'min_stock' => 2, 'max_stock' => 10, 'price' => 150000,
+                    'storage_condition' => 'cold', 'stability_note' => 'Data stabilitas fiktif: simpan 2–8 °C; tidak boleh di atas 8 °C lebih dari 2 jam.'],
+                ['code' => 'UMM-005', 'name' => 'Kursi roda standar', 'category' => 'general', 'base_unit' => 'unit', 'has_expiry' => false, 'supplier' => 'SUP-02', 'warehouse' => 'GU', 'min_stock' => 0, 'price' => 1500000,
+                    'is_asset' => true, 'asset_group' => 'medical', 'useful_life_months' => 60, 'residual_value' => 0],
+                ['code' => 'UMM-006', 'name' => 'Tensimeter digital', 'category' => 'general', 'base_unit' => 'unit', 'has_expiry' => false, 'supplier' => 'SUP-02', 'warehouse' => 'GU', 'min_stock' => 0, 'price' => 1200000,
+                    'is_asset' => true, 'asset_group' => 'medical', 'useful_life_months' => 60, 'residual_value' => 0],
             ],
             // Identitas bets (kedaluwarsa, tanggal masuk) ditulis sekali di baris pertama nomor bets itu.
             'stock_batches' => [
@@ -82,6 +93,8 @@ final class RsuLogisticsData
                 ['item' => 'UMM-002', 'location' => 'URM', 'batch' => 'AWAL-1', 'quantity' => 40],
                 ['item' => 'UMM-003', 'location' => 'GU', 'batch' => 'AWAL-1', 'received_days_ago' => 60, 'quantity' => 6],
                 ['item' => 'UMM-004', 'location' => 'GU', 'batch' => 'AWAL-1', 'received_days_ago' => 60, 'quantity' => 24],
+                // Tahap 3: reagen di lemari pendingin Gudang Farmasi (bets terdampak jebakan penyimpangan suhu).
+                ['item' => 'BHP-006', 'location' => 'GF', 'batch' => 'RGN-2704', 'expires_in_days' => 120, 'received_days_ago' => 40, 'quantity' => 6],
             ],
             // Riwayat sebulan terakhir (semua days_ago < tanggal masuk bets terbaru, 45 hari).
             'stock_history' => [
@@ -160,6 +173,33 @@ final class RsuLogisticsData
                 ['supplier' => 'SUP-03', 'location' => 'GU', 'days_ago' => 2, 'notes' => 'Pesanan alat tulis bulanan (simulasi)', 'lines' => [
                     ['item' => 'UMM-001', 'quantity' => 10],
                 ]],
+                // Tahap 3: barang aset. Diterima → 2 aset AST- di Gudang Umum, lalu ditempatkan ke unit.
+                ['supplier' => 'SUP-02', 'location' => 'GU', 'days_ago' => 2, 'notes' => 'Pengadaan kursi roda untuk IGD (aset, simulasi)', 'lines' => [
+                    ['item' => 'UMM-005', 'quantity' => 2],
+                ]],
+            ],
+            // Aset awal (Tahap 3). acquired_months_ago = bulan perolehan dihitung dari bulan berjalan (tanggal 10).
+            // Penyusutan per bulan = (harga − nilai sisa) ÷ umur; semua aset disusutkan bulan lalu: total Rp523.750.
+            'assets' => [
+                ['key' => 'tensimeter', 'item' => 'UMM-006', 'name' => 'Tensimeter digital', 'group' => 'medical', 'location' => 'IGD', 'cost' => 1200000, 'life' => 60, 'residual' => 0, 'acquired_months_ago' => 30, 'serial' => 'SN-SIM-TNS-0301'],
+                ['key' => 'kursi-roda', 'item' => 'UMM-005', 'name' => 'Kursi roda standar', 'group' => 'medical', 'location' => 'IGD', 'cost' => 1500000, 'life' => 60, 'residual' => 0, 'acquired_months_ago' => 20, 'serial' => 'SN-SIM-KRD-0207'],
+                ['key' => 'tempat-tidur', 'name' => 'Tempat tidur pasien manual', 'group' => 'medical', 'location' => 'MLT', 'cost' => 6000000, 'life' => 96, 'residual' => 0, 'acquired_months_ago' => 50, 'serial' => 'SN-SIM-TTP-0503'],
+                ['key' => 'lemari-pendingin', 'name' => 'Lemari pendingin farmasi', 'group' => 'medical', 'location' => 'GF', 'cost' => 9000000, 'life' => 60, 'residual' => 600000, 'acquired_months_ago' => 24, 'serial' => 'SN-SIM-LPF-0401'],
+                ['key' => 'komputer', 'name' => 'Komputer meja', 'group' => 'office', 'location' => 'URM', 'cost' => 7200000, 'life' => 48, 'residual' => 0, 'acquired_months_ago' => 36, 'serial' => 'SN-SIM-KMP-0311'],
+                ['key' => 'printer', 'name' => 'Printer', 'group' => 'office', 'location' => 'URM', 'cost' => 2400000, 'life' => 48, 'residual' => 0, 'acquired_months_ago' => 36, 'serial' => 'SN-SIM-PRN-0312',
+                    'condition' => 'major_damage', 'notes' => 'Hasil pemeriksaan teknisi (fiktif): papan sirkuit rusak, tidak bisa diperbaiki.'],
+                ['key' => 'lemari-arsip', 'name' => 'Lemari arsip besi', 'group' => 'furniture', 'location' => 'URM', 'cost' => 3600000, 'life' => 96, 'residual' => 0, 'acquired_months_ago' => 50, 'serial' => null],
+                ['key' => 'timbangan', 'name' => 'Timbangan badan digital', 'group' => 'medical', 'location' => 'POLI-UMUM', 'cost' => 960000, 'life' => 48, 'residual' => 0, 'acquired_months_ago' => 12, 'serial' => 'SN-SIM-TMB-0110'],
+                ['key' => 'meja-kerja', 'name' => 'Meja kerja', 'group' => 'furniture', 'location' => 'GU', 'cost' => 1800000, 'life' => 96, 'residual' => 0, 'acquired_months_ago' => 10, 'serial' => null],
+            ],
+            // Titik pantau suhu (Tahap 3). Riwayat bacaan sensor tiruan 7 hari terakhir tiap 30 menit.
+            // events: bacaan berurutan mulai `from` (jam) pada malam `nights_ago` hari sebelum ruang dimuat.
+            'temperature_history_days' => 7,
+            'temperature_points' => [
+                ['code' => 'LP-GF', 'name' => 'Lemari pendingin Gudang Farmasi', 'location' => 'GF', 'asset' => 'lemari-pendingin', 'device' => 'SNS-GF-01', 'storage' => 'cold', 'min' => 2, 'max' => 8,
+                    // Jebakan temperature_excursion: 22.00–01.30 di atas 8 °C (7 bacaan, tertinggi 11,2 °C, 210 menit).
+                    'events' => [['nights_ago' => 2, 'from' => '21:30', 'values' => [7.4, 8.6, 9.4, 10.3, 11.2, 10.8, 9.7, 8.9, 7.6, 6.1]]]],
+                ['code' => 'RS-GF', 'name' => 'Ruang simpan Gudang Farmasi', 'location' => 'GF', 'device' => 'SNS-GF-02', 'storage' => 'room', 'min' => 15, 'max' => 25],
             ],
             // Pemberitahuan penarikan tiruan dari pemasok fiktif (tambahan, lihat rancangan 11).
             'recall_notices' => [
@@ -190,6 +230,23 @@ final class RsuLogisticsData
                 'location' => 'GF, IGD',
                 'message' => 'Pemasok menarik bets sarung tangan pemeriksaan SRT-2603R (pemberitahuan penarikan tiruan). Bets ini harus ditahan di Gudang Farmasi dan IGD.',
             ],
+            [
+                'key' => 'temperature_excursion',
+                'unit' => 'U-05C',
+                'item_code' => 'BHP-006',
+                'batch_number' => 'RGN-2704',
+                'location' => 'GF',
+                'point' => 'LP-GF',
+                'excursion_number' => 'PSU-0001',
+                'message' => 'Dua malam sebelum ruang dimuat, lemari pendingin Gudang Farmasi naik di atas 8 °C dari pukul 22.00 sampai 01.30 (tertinggi 11,2 °C, 3 jam 30 menit). Reagen bets RGN-2704 tidak boleh di atas 8 °C lebih dari 2 jam, jadi harus ditahan, lalu penyimpangan PSU-0001 ditindaklanjuti dan diverifikasi.',
+            ],
+            [
+                'key' => 'damaged_asset',
+                'unit' => 'U-05C',
+                'asset_key' => 'printer',
+                'location' => 'URM',
+                'message' => 'Printer di Unit Rekam Medis berkondisi rusak berat (tidak bisa diperbaiki) tetapi masih tercatat dipakai. Aset ini harus diajukan penghapusan dengan alasan rusak berat dan disetujui.',
+            ],
         ];
     }
 
@@ -217,6 +274,16 @@ final class RsuLogisticsData
                 'score' => 90.76, 'rating' => 'good',
                 'invoice' => 'ANF/INV/0417', 'price_percent' => 50.0, 'score_with_invoice' => 84.65, 'rating_with_invoice' => 'fair',
             ],
+            // PO-0003 kursi roda 2 × Rp1.500.000 → 2 aset, ditempatkan ke unit lewat mutasi.
+            'asset_receipt' => ['po_number' => 'PO-0003', 'item' => 'UMM-005', 'quantity' => 2, 'unit_cost' => 1500000],
+            // Penyusutan bulan lalu: 9 aset awal, total Rp523.750 (contoh: tensimeter 1.200.000 ÷ 60 = 20.000).
+            'depreciation' => [
+                'period' => 'previous_month', 'total' => 523750, 'assets' => 9,
+                'by_cost_center' => ['PB-01' => 20000, 'PB-04' => 45000, 'PB-07' => 140000, 'PB-08' => 62500, 'PB-09' => 237500, 'PB-10' => 18750],
+                'example' => ['asset' => 'Tensimeter digital', 'cost' => 1200000, 'life' => 60, 'monthly' => 20000],
+            ],
+            // Penyimpangan suhu paket: 22.00–01.30, tertinggi 11,2 °C, 210 menit; reagen ditahan.
+            'temperature_excursion' => ['excursion_number' => 'PSU-0001', 'point' => 'LP-GF', 'start' => '22:00', 'end' => '01:30', 'peak' => 11.2, 'duration_minutes' => 210, 'held_batch' => 'BHP-006:RGN-2704'],
         ];
     }
 }

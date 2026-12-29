@@ -48,6 +48,10 @@ class SaveDemandProposal
             throw new BusinessRuleException("{$item->name} sudah tidak aktif dan tidak bisa diusulkan.");
         }
 
+        if ($item->is_asset) {
+            throw new BusinessRuleException("{$item->name} adalah barang aset, bukan barang persediaan, jadi tidak masuk usulan kebutuhan.");
+        }
+
         // Hanya rencana kebutuhan bulanan yang mengunci usulan unit (usulan pemesanan ulang tidak memakai usulan unit).
         $locked = SimProcurementPlan::query()
             ->where('kind', ProcurementPlanKind::Monthly->value)

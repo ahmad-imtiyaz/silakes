@@ -125,6 +125,7 @@ class ReorderPlanner
     public function rows(?SimProcurementPlan $except = null): Collection
     {
         return SimItem::query()->with('defaultSupplier', 'warehouse')
+            ->stockable()
             ->where('is_active', true)
             ->orderBy('code')
             ->get()

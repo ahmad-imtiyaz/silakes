@@ -54,6 +54,8 @@ final class AnswerKeyCatalog
         'trap.expired_batch' => ['U-05C', [SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
         'trap.recalled_batch' => ['U-05C', [SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
         'u05c.below_minimum' => ['U-05C', [SimAbility::ManageProcurement]],
+        'trap.temperature_excursion' => ['U-05C', [SimAbility::MonitorTemperature, SimAbility::ApproveLogistics]],
+        'trap.damaged_asset' => ['U-05C', [SimAbility::ManageAssets, SimAbility::ApproveLogistics]],
         // U-06
         'u06.report' => ['U-06', [SimAbility::ManageReports]],
         'u06.evaluation' => ['U-06', [SimAbility::ManageProgramEvaluations]],

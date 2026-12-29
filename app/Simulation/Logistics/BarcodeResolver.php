@@ -2,13 +2,16 @@
 
 namespace App\Simulation\Logistics;
 
+use App\Models\Simulation\SimAsset;
 use App\Models\Simulation\SimItem;
 use App\Models\Simulation\SimStockBatch;
 
 /**
  * Membaca kode batang U-05C di ruang simulasi aktif (Tahap 3, rancangan 18):
  *  - kode barang, mis. `BHP-001`;
- *  - kode bets = kode barang/nomor bets, mis. `BHP-001/KSA-2702B`.
+ *  - kode bets = kode barang/nomor bets, mis. `BHP-001/KSA-2702B`;
+ *  - nomor aset, mis. `AST-0004` (dibaca terpisah lewat `resolveAsset`, karena aset bukan barang persediaan
+ *    dan tidak dikenali di penerimaan, pemakaian, maupun opname).
  * Kode dari ruang lain tidak dikenali karena semua kueri dibatasi workspace.
  */
 class BarcodeResolver
@@ -25,6 +28,14 @@ class BarcodeResolver
     public static function normalize(string $code): string
     {
         return mb_strtoupper(trim((string) preg_replace('/[\x00-\x1F\x7F]/u', '', $code)));
+    }
+
+    /** Aset dengan nomor itu di ruang aktif (termasuk yang sudah dihapus, agar riwayatnya bisa dilihat). */
+    public function resolveAsset(string $code): ?SimAsset
+    {
+        $code = self::normalize($code);
+
+        return $code === '' || mb_strlen($code) > 30 ? null : SimAsset::query()->where('asset_number', $code)->first();
     }
 
     public function resolve(string $code): ?BarcodeMatch

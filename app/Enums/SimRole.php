@@ -109,7 +109,7 @@ enum SimRole: string
             // Kasir mengajukan koreksi rincian tagihan; persetujuannya oleh Pemberi Persetujuan (U-05B lanjutan).
             self::Cashier => [SimAbility::ManageBilling, SimAbility::RecordPayment, SimAbility::RequestBillAdjustment, SimAbility::ViewReconciliation],
             // Bagian Keuangan juga melihat stok & nilainya (bahan pencocokan belanja U-05B).
-            self::FinanceOfficer => [SimAbility::ManageTariffs, SimAbility::ViewStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ManageFinanceSetup, SimAbility::ProposeBudget, SimAbility::ManageSupplierInvoices, SimAbility::ManageCostSheets, SimAbility::ViewReconciliation, SimAbility::ManageReconciliation],
+            self::FinanceOfficer => [SimAbility::ManageTariffs, SimAbility::ViewStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ManageFinanceSetup, SimAbility::ProposeBudget, SimAbility::ManageSupplierInvoices, SimAbility::ManageCostSheets, SimAbility::ViewReconciliation, SimAbility::ManageReconciliation, SimAbility::PostDepreciation],
             self::MedicalRecords => [SimAbility::ViewClinicalContent, SimAbility::VerifyRecord, SimAbility::AddAddendum, SimAbility::ManageRecordFiles, SimAbility::ApproveRelease],
             self::Coder => [SimAbility::ViewClinicalContent, SimAbility::CodeRecord],
             self::CareProvider => [SimAbility::ServeVisit, SimAbility::OrderAncillary, SimAbility::ViewClinicalContent, SimAbility::EditRecordDraft, SimAbility::AddAddendum],
@@ -119,8 +119,8 @@ enum SimRole: string
             // Pimpinan juga mengesahkan uraian jabatan U-05A (keputusan user 28 Des 2026) dan melihat dasbor ketenagaan.
             self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ViewHrPlanning, SimAbility::ApproveJobDescriptions, SimAbility::ViewHrDashboard],
             // U-05C: yang mencatat tidak menyetujui transaksinya sendiri (keputusan user 28 Des 2026).
-            self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::ViewInventoryDashboard],
-            self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ViewInventoryDashboard],
+            self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::MonitorTemperature, SimAbility::ViewInventoryDashboard],
+            self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ManageAssets, SimAbility::ViewInventoryDashboard],
             self::RequestingUnit => [SimAbility::ViewStock, SimAbility::RequestStock, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ProposeBudget],
             self::Procurement => [SimAbility::ViewStock, SimAbility::ManageProcurement, SimAbility::ManageSupplierEvaluations, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance],
             self::Approver => [SimAbility::ViewStock, SimAbility::ApproveLogistics, SimAbility::ViewInventoryDashboard, SimAbility::ViewFinance, SimAbility::ApproveFinance, SimAbility::ApprovePaymentCorrection],

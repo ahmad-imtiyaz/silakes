@@ -114,7 +114,7 @@ function finBudgetInput(string $centerCode, string $accountCode, float $volume =
 
 test('paket data menyiapkan akun, pusat biaya, pemasangan, dan anggaran disetujui', function () {
     inWorkspace($this->ws, function () {
-        expect(SimAccount::query()->count())->toBe(16)
+        expect(SimAccount::query()->count())->toBe(20)
             ->and(SimCostCenter::query()->count())->toBe(12)
             ->and(SimCostCenter::query()->where('code', 'PB-07')->first()->name)->toBe('Instalasi Farmasi')
             ->and(SimCostCenter::query()->where('code', 'PB-05')->first()->serviceUnit->code)->toBe('LAB');
@@ -136,7 +136,7 @@ test('paket data menyiapkan akun, pusat biaya, pemasangan, dan anggaran disetuju
             ->and($budgets[0]->costCenter->code)->toBe('PB-07')
             ->and($budgets[0]->total())->toBe(30000000.0)
             ->and($budgets[1]->costCenter->code)->toBe('PB-10')
-            ->and($budgets[1]->total())->toBe(7200000.0);
+            ->and($budgets[1]->total())->toBe(12200000.0); // 7.200.000 belanja barang umum + 5.000.000 belanja modal (Tahap 3)
     });
 });
 
@@ -157,9 +157,10 @@ test('ringkasan awal: pesanan gudang langsung menjadi komitmen anggaran pusat bi
         ->and($general->orderNumbers)->toBe(['PO-0002'])
         ->and($drugs->ceiling)->toBe(18000000.0)
         ->and($drugs->commitment)->toBe(0.0)
-        ->and($summary->ceiling())->toBe(37200000.0)
-        ->and($summary->commitment())->toBe(1480000.0)
-        ->and($summary->remaining())->toBe(35720000.0)
+        ->and($summary->row('PB-10', '5.3.01')->commitment)->toBe(3000000.0) // PO-0003 kursi roda (aset, Tahap 3)
+        ->and($summary->ceiling())->toBe(42200000.0)
+        ->and($summary->commitment())->toBe(4480000.0)
+        ->and($summary->remaining())->toBe(37720000.0)
         ->and(finSummary($this->ws, 2026)->rows)->toBe([])
         ->and(inWorkspace($this->ws, fn () => app(BudgetReport::class)->years()))->toBe([2027]);
 });
@@ -377,9 +378,9 @@ test('utang lewat jatuh tempo ditandai', function () {
 
 test('akun dan pusat biaya: kode unik, jenis akun terpakai tidak bisa diganti, pemasangan sesuai jenis', function () {
     asSimRole($this->ws, SimRole::FinanceOfficer, function () {
-        $account = app(SaveAccount::class)->handle(['code' => '5.2.04', 'name' => 'Beban sewa (uji)', 'type' => 'expense']);
+        $account = app(SaveAccount::class)->handle(['code' => '5.2.09', 'name' => 'Beban sewa (uji)', 'type' => 'expense']);
         expect($account->type->value)->toBe('expense')
-            ->and(fn () => app(SaveAccount::class)->handle(['code' => '5.2.04', 'name' => 'Ganda', 'type' => 'expense']))
+            ->and(fn () => app(SaveAccount::class)->handle(['code' => '5.2.09', 'name' => 'Ganda', 'type' => 'expense']))
             ->toThrow(BusinessRuleException::class, 'sudah dipakai');
 
         $used = SimAccount::query()->where('code', '5.1.02')->first();
@@ -393,7 +394,7 @@ test('akun dan pusat biaya: kode unik, jenis akun terpakai tidak bisa diganti, p
             ->toThrow(BusinessRuleException::class, 'tidak dipasang');
 
         $item = app(LinkFinanceCodes::class)->item(SimItem::query()->where('code', 'UMM-003')->first(), $account);
-        expect($item->fresh()->account->code)->toBe('5.2.04');
+        expect($item->fresh()->account->code)->toBe('5.2.09');
     });
 
     expect(fn () => asSimRole($this->ws, SimRole::Procurement, fn () => app(SaveAccount::class)->handle(['code' => '9.9.99', 'name' => 'Uji', 'type' => 'expense'])))
@@ -441,7 +442,7 @@ test('reset memulihkan akun, pemasangan, dan anggaran awal; workspace lain teris
     inWorkspace($this->ws, function () {
         expect(SimBudget::query()->orderBy('budget_number')->pluck('budget_number')->all())->toBe(['ANG-0001', 'ANG-0002'])
             ->and(SimSupplierInvoice::query()->count())->toBe(0)
-            ->and(SimAccount::query()->count())->toBe(16)
+            ->and(SimAccount::query()->count())->toBe(20)
             ->and(SimStockLocation::query()->where('code', 'GF')->first()->costCenter->code)->toBe('PB-07');
     });
 

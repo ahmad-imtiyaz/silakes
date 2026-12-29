@@ -62,6 +62,9 @@ enum SimAbility: string
     case ApproveLogistics = 'approve_logistics';
     case ViewInventoryDashboard = 'view_inventory_dashboard';
     case ManageSupplierEvaluations = 'manage_supplier_evaluations';
+    case MonitorTemperature = 'monitor_temperature';
+    case ManageAssets = 'manage_assets';
+    case PostDepreciation = 'post_depreciation';
 
     // U-05A SDM (docs/erd/13-u05a-sdm.md)
     case ViewHr = 'view_hr';
@@ -131,6 +134,9 @@ enum SimAbility: string
             self::ApproveLogistics => 'menyetujui permintaan barang, rencana kebutuhan, usulan pemesanan ulang, evaluasi pemasok, koreksi opname, dan pemusnahan',
             self::ViewInventoryDashboard => 'melihat dasbor persediaan dan laporan persediaan bulanan',
             self::ManageSupplierEvaluations => 'menyusun evaluasi pemasok (catatan dan rekomendasi)',
+            self::MonitorTemperature => 'memantau suhu penyimpanan dan menangani penyimpangan suhu',
+            self::ManageAssets => 'mengelola aset (data, penempatan, pengajuan penghapusan)',
+            self::PostDepreciation => 'menetapkan penyusutan aset bulanan',
             self::ViewHr => 'melihat data pegawai, organisasi, dan dokumen pegawai',
             self::ViewHrPlanning => 'melihat uraian jabatan dan lembar analisis beban kerja',
             self::ManageEmployees => 'mengubah data pegawai serta mencatat dan memverifikasi dokumen pegawai',
@@ -167,7 +173,7 @@ enum SimAbility: string
             self::ManageBilling, self::RecordPayment, self::ApprovePaymentCorrection, self::ManageTariffs,
             self::ViewFinance, self::ManageFinanceSetup, self::ProposeBudget, self::ManageSupplierInvoices, self::ApproveFinance,
             self::RequestBillAdjustment, self::ManageCostSheets, self::ViewReconciliation, self::ManageReconciliation => 'Keuangan (U-05B)',
-            self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard, self::ManageSupplierEvaluations => 'Logistik (U-05C)',
+            self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard, self::ManageSupplierEvaluations, self::MonitorTemperature, self::ManageAssets, self::PostDepreciation => 'Logistik (U-05C)',
             self::ViewHr, self::ViewHrPlanning, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload,
             self::ViewSchedule, self::ManageSchedule, self::ViewAttendance, self::ManageAttendance, self::RequestLeave, self::ApproveLeave, self::ViewHrDashboard => 'SDM (U-05A)',
             self::ViewPuskesmas, self::ManagePuskesmasProfile, self::RegisterTargets, self::ManagePrograms, self::RecordProgramActivities, self::ManageActivityPlans, self::ApproveActivityPlans, self::ManageProgramEvaluations => 'Puskesmas (U-06)',

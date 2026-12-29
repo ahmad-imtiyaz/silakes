@@ -2,9 +2,12 @@
 
 namespace App\Models\Simulation;
 
+use App\Enums\AssetGroup;
 use App\Enums\ItemCategory;
+use App\Enums\StorageCondition;
 use App\Models\Concerns\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,10 +17,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Data barang U-05C (dokumen Bu Arum: "kode, kategori, satuan dan konversi kemasan, pemasok,
  * gudang, lokasi rak, dan batas stok minimum"). Semua jumlah disimpan dalam satuan dasar.
  */
-#[Fillable(['sim_workspace_id', 'code', 'name', 'category', 'sim_account_id', 'base_unit', 'package_unit', 'package_size', 'has_expiry', 'default_supplier_id', 'warehouse_id', 'rack', 'min_stock', 'max_stock', 'is_active'])]
+#[Fillable(['sim_workspace_id', 'code', 'name', 'category', 'sim_account_id', 'base_unit', 'package_unit', 'package_size', 'has_expiry', 'default_supplier_id', 'warehouse_id', 'rack', 'min_stock', 'max_stock', 'storage_condition', 'stability_note', 'is_asset', 'asset_group', 'useful_life_months', 'residual_value', 'is_active'])]
 class SimItem extends Model
 {
     use BelongsToWorkspace, SoftDeletes;
+
+    /** Nilai bawaan kolom Tahap 3, agar model yang baru dibuat sama dengan isi basis data. */
+    protected $attributes = ['storage_condition' => 'room', 'is_asset' => false];
 
     /**
      * @return array<string, string>
@@ -30,17 +36,33 @@ class SimItem extends Model
             'has_expiry' => 'boolean',
             'min_stock' => 'integer',
             'max_stock' => 'integer',
+            'storage_condition' => StorageCondition::class,
+            'is_asset' => 'boolean',
+            'asset_group' => AssetGroup::class,
+            'useful_life_months' => 'integer',
+            'residual_value' => 'decimal:2',
             'is_active' => 'boolean',
         ];
     }
 
-    /** Mis. "1 box = 10 bungkus"; null bila barang tidak punya kemasan lain. */
     /** Isi kode batang label barang (Tahap 3): kode barang. */
     public function barcode(): string
     {
         return $this->code;
     }
 
+    /**
+     * Barang persediaan (punya kartu stok). Barang bertanda aset (Tahap 3) tidak punya stok: penerimaannya
+     * membentuk aset, dan tidak ikut permintaan, rencana kebutuhan, maupun pemesanan ulang.
+     *
+     * @param  Builder<SimItem>  $query
+     */
+    public function scopeStockable(Builder $query): void
+    {
+        $query->where('is_asset', false);
+    }
+
+    /** Mis. "1 box = 10 bungkus"; null bila barang tidak punya kemasan lain. */
     public function conversionLabel(): ?string
     {
         return $this->package_unit !== null && $this->package_size > 1

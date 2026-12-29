@@ -45,7 +45,7 @@ class PrepareProcurementPlan
                 throw new BusinessRuleException("Bulan {$period->translatedFormat('F Y')} sudah punya rencana kebutuhan {$existing}. Satu bulan hanya satu rencana (kecuali rencana sebelumnya ditolak).");
             }
 
-            $items = SimItem::query()->where('is_active', true)->orderBy('code')->get();
+            $items = SimItem::query()->stockable()->where('is_active', true)->orderBy('code')->get();
 
             if ($items->isEmpty()) {
                 throw new BusinessRuleException('Belum ada barang aktif untuk direncanakan.');

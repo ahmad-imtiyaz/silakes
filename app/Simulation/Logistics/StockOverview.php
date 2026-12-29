@@ -36,7 +36,7 @@ final class StockOverview
      */
     public static function rows(): Collection
     {
-        $items = SimItem::query()->with(['warehouse', 'defaultSupplier'])->orderBy('code')->get();
+        $items = SimItem::query()->with(['warehouse', 'defaultSupplier'])->stockable()->orderBy('code')->get();
 
         $locations = SimStockLocation::query()->orderBy('id')->get()->keyBy('id');
         $batches = SimStockBatch::query()

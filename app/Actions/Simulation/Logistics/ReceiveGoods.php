@@ -9,6 +9,7 @@ use App\Models\Simulation\SimGoodsReceipt;
 use App\Models\Simulation\SimGoodsReceiptLine;
 use App\Models\Simulation\SimPurchaseOrder;
 use App\Models\Simulation\SimPurchaseOrderLine;
+use App\Simulation\Logistics\AssetRegistrar;
 use App\Simulation\Logistics\BatchData;
 use App\Simulation\Logistics\StockLedger;
 use App\Simulation\Logistics\StockReference;
@@ -24,10 +25,11 @@ use Illuminate\Support\Facades\DB;
  *
  * Penerimaan selalu dari pesanan. Satu baris pesanan boleh diterima dalam beberapa bets.
  * Barang tanpa kedaluwarsa memakai nomor penerimaan sebagai nomor bets (untuk FIFO).
+ * Barang bertanda aset (Tahap 3) tidak menambah kartu stok: jumlah lolos membentuk aset `AST-` satu per unit.
  */
 class ReceiveGoods
 {
-    public function __construct(private SimContext $sim, private StockLedger $ledger) {}
+    public function __construct(private SimContext $sim, private StockLedger $ledger, private AssetRegistrar $assets) {}
 
     /**
      * Jumlah dalam satuan dasar.
@@ -61,12 +63,14 @@ class ReceiveGoods
                 'notes' => LogisticsRules::text($notes),
             ]);
             $reference = new StockReference(SimGoodsReceipt::REFERENCE, $receipt->id, $receipt->receipt_number);
+            $assetNumbers = [];
 
             foreach ($rows as $row) {
                 $line = $row['line'];
-                $batchNumber = $row['batch_number'] ?? ($row['accepted'] > 0 ? $receipt->receipt_number : null);
+                $isAsset = $line->item->is_asset;
+                $batchNumber = $isAsset ? null : ($row['batch_number'] ?? ($row['accepted'] > 0 ? $receipt->receipt_number : null));
 
-                SimGoodsReceiptLine::query()->create([
+                $receiptLine = SimGoodsReceiptLine::query()->create([
                     'sim_goods_receipt_id' => $receipt->id,
                     'sim_purchase_order_line_id' => $line->id,
                     'sim_item_id' => $line->sim_item_id,
@@ -78,6 +82,14 @@ class ReceiveGoods
                     'expires_on' => $row['expires_on']?->toDateString(),
                     'unit_cost' => $line->unit_price,
                 ]);
+
+                if ($isAsset && $row['accepted'] > 0) {
+                    foreach ($this->assets->fromReceipt($workspace, $receiptLine, $line->item, $order->location, $row['accepted'], (float) $line->unit_price, $receipt->received_at) as $asset) {
+                        $assetNumbers[] = $asset->asset_number;
+                    }
+
+                    continue;
+                }
 
                 if ($row['accepted'] > 0 && $batchNumber !== null) {
                     $this->ledger->stockIn(
@@ -117,6 +129,7 @@ class ReceiveGoods
                 'accepted' => $accepted,
                 'rejected' => $rejected,
                 'order_status' => $order->status->value,
+                ...($assetNumbers === [] ? [] : ['assets' => $assetNumbers]),
             ]);
 
             return $receipt;
@@ -161,7 +174,11 @@ class ReceiveGoods
             $batchNumber = null;
             $expiresOn = null;
 
-            if ($item->has_expiry && $accepted > 0) {
+            if ($item->is_asset && $accepted > AssetRegistrar::MAX_PER_LINE) {
+                throw new BusinessRuleException("{$item->name}: satu baris penerimaan barang aset paling banyak ".AssetRegistrar::MAX_PER_LINE.' unit.');
+            }
+
+            if ($item->has_expiry && ! $item->is_asset && $accepted > 0) {
                 $batchNumber = strtoupper((string) LogisticsRules::text($entry['batch_number'] ?? null));
 
                 if ($batchNumber === '') {

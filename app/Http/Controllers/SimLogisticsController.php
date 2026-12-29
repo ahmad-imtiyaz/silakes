@@ -154,6 +154,7 @@ class SimLogisticsController
         $category = ItemCategory::tryFrom((string) $request->query('kategori', ''));
 
         $items = SimItem::query()->with('warehouse')
+            ->stockable()
             ->where('is_active', true)
             ->when($request->integer('barang') > 0, fn ($q) => $q->whereKey($request->integer('barang')))
             ->when($category, fn ($q, ItemCategory $category) => $q->where('category', $category->value))

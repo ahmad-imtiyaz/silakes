@@ -296,7 +296,7 @@ class ProcurementIndex extends Component
             'planStatuses' => ProcurementPlanStatus::cases(),
             'orderStatuses' => PurchaseOrderStatus::cases(),
             'units' => DistributionIndex::units(),
-            'items' => SimItem::query()->where('is_active', true)->orderBy('code')->get(),
+            'items' => SimItem::query()->stockable()->where('is_active', true)->orderBy('code')->get(),
             'selectedItem' => $selectedItem,
             'canPropose' => LogisticsAccess::allows(SimAbility::RequestStock),
             'canProcure' => LogisticsAccess::allows(SimAbility::ManageProcurement),

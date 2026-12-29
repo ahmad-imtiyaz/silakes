@@ -100,7 +100,7 @@ test('rencana kebutuhan memakai saldo layak, konsumsi Januari, dan usulan unit; 
         ->and($plan->consumption_month->toDateString())->toBe('2027-01-01');
 
     inWorkspace($ws, function () use ($plan) {
-        expect($plan->lines()->count())->toBe(SimItem::query()->where('is_active', true)->count());
+        expect($plan->lines()->count())->toBe(SimItem::query()->stockable()->where('is_active', true)->count());
 
         // Cairan infus: saldo layak GF 15 + IGD 6 = 21, konsumsi Januari 4, usulan 35, minimum 40 → 35 + 40 − 21 = 54.
         $infus = procLine($plan, 'FRM-002');
@@ -177,7 +177,7 @@ test('rencana diajukan → usulan unit bulan itu terkunci → disetujui Pemberi 
 
     $order = asSimRole($ws, SimRole::Procurement, fn () => app(CreatePurchaseOrder::class)->handle($plan, $supplier, [$infusId => ['quantity' => 40, 'unit_price' => 12500]], 'Pesanan bulanan (simulasi)'));
 
-    expect($order->po_number)->toBe('PO-0003')
+    expect($order->po_number)->toBe('PO-0004')
         ->and($order->status)->toBe(PurchaseOrderStatus::Ordered)
         ->and($order->sim_procurement_plan_id)->toBe($plan->id)
         ->and($order->location->code)->toBe('GF')

@@ -177,20 +177,20 @@ it('usulan unit → rencana kebutuhan → ajukan → setujui → pesanan → tut
         ->call('openOrder', $index)
         ->assertSet("orderLines.{$infus->sim_item_id}.quantity", '60')
         ->call('createOrder')
-        ->assertSee('PO-0003');
+        ->assertSee('PO-0004');
 
-    $order = inWorkspace($this->ws, fn () => SimPurchaseOrder::query()->where('po_number', 'PO-0003')->firstOrFail());
+    $order = inWorkspace($this->ws, fn () => SimPurchaseOrder::query()->where('po_number', 'PO-0004')->firstOrFail());
     expect($order->sim_procurement_plan_id)->toBe($plan->id);
 
     $this->actingAs($this->student)->get(route('sim.logistics.plan.print', [$this->ws, $plan->id]))
         ->assertOk()->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Usulan Kebutuhan Barang', 'RKB-0001', 'Dibulatkan ke kelipatan dus isi 20', 'Perkiraan kunjungan IGD naik']);
     $this->actingAs($this->student)->get(route('sim.logistics.order.print', [$this->ws, $order->id]))
-        ->assertOk()->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Surat Pesanan Barang', 'PO-0003', 'Rencana kebutuhan RKB-0001']);
+        ->assertOk()->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Surat Pesanan Barang', 'PO-0004', 'Rencana kebutuhan RKB-0001']);
 
     // Tutup pesanan dari tab Pesanan.
     Livewire::actingAs($this->student)->test(ProcurementIndex::class, ['workspace' => $this->ws])
         ->set('tab', 'pesanan')
-        ->assertSee(['PO-0003', 'dari RKB-0001'])
+        ->assertSee(['PO-0004', 'dari RKB-0001'])
         ->call('openClose', $order->id)
         ->set('closeReason', 'Pemasok kehabisan stok (simulasi)')
         ->call('closeOrder');
@@ -327,7 +327,9 @@ it('dasbor dan laporan bulanan: tabel, cetak, dan ekspor menghasilkan angka yang
 });
 
 it('kunci jawaban U-05C menyandingkan hasil kerja; hasil kerja menghitung kegiatan logistik', function () {
-    $statuses = fn () => collect((new AnswerKey($this->ws->refresh()))->checks())->where('unit', 'U-05C')->pluck('status', 'title')->all();
+    // Baris Tahap 2 saja; baris pengembangan Tahap 3 (suhu, aset) diuji di TemperatureAssetTest.
+    $tahap2 = fn (array $row) => ! in_array($row['key'], ['trap.temperature_excursion', 'trap.damaged_asset'], true);
+    $statuses = fn () => collect((new AnswerKey($this->ws->refresh()))->checks())->where('unit', 'U-05C')->filter($tahap2)->pluck('status', 'title')->all();
 
     expect($statuses())->toBe([
         'Penerimaan Kasa steril 16×16 cm dari PO-0001' => 'pending',
@@ -355,7 +357,7 @@ it('kunci jawaban U-05C menyandingkan hasil kerja; hasil kerja menghitung kegiat
         20, StockHoldReason::Recalled, 'Pemberitahuan penarikan TARIK-SUP02-01'));
     asSimRole($this->ws, SimRole::Procurement, fn () => app(PrepareProcurementPlan::class)->handle(CarbonImmutable::parse('2027-03-01')));
 
-    $rows = collect((new AnswerKey($this->ws->refresh()))->checks())->where('unit', 'U-05C')->keyBy('title');
+    $rows = collect((new AnswerKey($this->ws->refresh()))->checks())->where('unit', 'U-05C')->filter($tahap2)->keyBy('title');
     expect($rows->pluck('status')->unique()->values()->all())->toBe(['match'])
         ->and($rows['Saldo Kasa steril 16×16 cm setelah praktik']['actual'])->toBe('GF 90, IGD 35 · kartu stok cocok')
         ->and($rows['Jebakan: bets ditarik pemasok']['actual'])->toContain('TTH-0002')->toContain('tidak tersisa di gudang/unit');

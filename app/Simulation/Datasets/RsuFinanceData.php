@@ -30,6 +30,8 @@ final class RsuFinanceData
                 ['code' => '1.1.02', 'name' => 'Bank (simulasi)', 'type' => 'cash'],
                 ['code' => '1.2.01', 'name' => 'Piutang pasien', 'type' => 'receivable'],
                 ['code' => '1.2.02', 'name' => 'Piutang penjamin', 'type' => 'receivable'],
+                ['code' => '1.3.01', 'name' => 'Aset tetap – peralatan', 'type' => 'fixed_asset'],
+                ['code' => '1.3.02', 'name' => 'Akumulasi penyusutan peralatan', 'type' => 'fixed_asset'],
                 ['code' => '2.1.01', 'name' => 'Utang pemasok', 'type' => 'payable'],
                 ['code' => '4.1.01', 'name' => 'Pendapatan jasa rawat jalan', 'type' => 'revenue'],
                 ['code' => '4.1.02', 'name' => 'Pendapatan jasa IGD', 'type' => 'revenue'],
@@ -42,6 +44,8 @@ final class RsuFinanceData
                 ['code' => '5.2.01', 'name' => 'Beban pegawai', 'type' => 'expense'],
                 ['code' => '5.2.02', 'name' => 'Beban listrik, air & kebersihan', 'type' => 'expense'],
                 ['code' => '5.2.03', 'name' => 'Beban pemeliharaan alat', 'type' => 'expense'],
+                ['code' => '5.2.04', 'name' => 'Beban penyusutan', 'type' => 'expense'],
+                ['code' => '5.3.01', 'name' => 'Belanja modal peralatan', 'type' => 'expense'],
             ],
             'cost_centers' => [
                 ['code' => 'PB-01', 'name' => 'Poli Umum', 'type' => 'revenue', 'unit' => 'POLI-UMUM'],
@@ -72,6 +76,8 @@ final class RsuFinanceData
             ],
             // Barang → akun belanja menurut kategori.
             'item_category_accounts' => ['pharmacy' => '5.1.01', 'bmhp' => '5.1.02', 'general' => '5.1.03'],
+            // Barang aset (Tahap 3) → akun belanja modal (menimpa akun kategori).
+            'item_accounts' => ['UMM-005' => '5.3.01', 'UMM-006' => '5.3.01'],
             // Lokasi stok → pusat biaya (Area Karantina tidak).
             'location_cost_centers' => ['GF' => 'PB-07', 'GU' => 'PB-10', 'IGD' => 'PB-04', 'POLI-UMUM' => 'PB-01', 'MLT' => 'PB-08', 'URM' => 'PB-09'],
             // Anggaran disetujui untuk tahun berjalan (dan tahun pesanan awal bila berbeda).
@@ -82,6 +88,8 @@ final class RsuFinanceData
                 ]],
                 ['cost_center' => 'PB-10', 'notes' => 'Anggaran belanja barang umum Bagian Umum (simulasi)', 'lines' => [
                     ['account' => '5.1.03', 'description' => 'Belanja alat tulis & barang umum', 'volume' => 12, 'unit' => 'bulan', 'unit_price' => 600000, 'funding_source' => 'service_revenue'],
+                    // Tahap 3: pagu belanja modal untuk PO-0003 (kursi roda).
+                    ['account' => '5.3.01', 'description' => 'Belanja modal peralatan (kursi roda)', 'volume' => 1, 'unit' => 'paket', 'unit_price' => 5000000, 'funding_source' => 'service_revenue'],
                 ]],
             ],
             // Kasus latihan lembar biaya (angka dari dosen, bukan data nyata); periode = bulan lalu.

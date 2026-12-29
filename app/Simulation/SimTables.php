@@ -85,6 +85,14 @@ final class SimTables
             'sim_stock_holds',
             // U-05C pengembangan (Tahap 3)
             'sim_supplier_evaluations',
+            'sim_assets',
+            'sim_asset_movements',
+            'sim_asset_disposals',
+            'sim_depreciation_runs',
+            'sim_asset_depreciations',
+            'sim_temperature_points',
+            'sim_temperature_readings',
+            'sim_temperature_excursions',
             // U-05B Keuangan lanjutan (Tahap 2)
             'sim_budgets',
             'sim_budget_lines',

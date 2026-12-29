@@ -74,7 +74,7 @@ it('akun, pusat biaya, dan pemasangan: Bagian Keuangan mengubah, peran lain hany
     Livewire::actingAs($this->student)->test(FinanceSetupIndex::class, ['workspace' => $this->ws])
         ->assertSee(['5.1.02', 'Belanja BMHP', 'Tambah akun'])
         ->call('openAccount')
-        ->set('accountCode', '5.2.04')
+        ->set('accountCode', '5.2.09')
         ->set('accountName', 'Beban sewa alat (uji)')
         ->set('accountType', 'expense')
         ->call('saveAccount')
@@ -85,7 +85,7 @@ it('akun, pusat biaya, dan pemasangan: Bagian Keuangan mengubah, peran lain hany
         ->set('tab', 'pemasangan')
         ->assertSee(['Jenis layanan → akun pendapatan', 'Kasa steril', 'Area Karantina', 'Tidak dipasang (tempat menahan stok)']);
 
-    $account = inWorkspace($this->ws, fn () => SimAccount::query()->where('code', '5.2.04')->firstOrFail());
+    $account = inWorkspace($this->ws, fn () => SimAccount::query()->where('code', '5.2.09')->firstOrFail());
     $item = inWorkspace($this->ws, fn () => SimItem::query()->where('code', 'UMM-003')->firstOrFail());
 
     Livewire::actingAs($this->student)->test(FinanceSetupIndex::class, ['workspace' => $this->ws])
@@ -109,7 +109,7 @@ it('akun, pusat biaya, dan pemasangan: Bagian Keuangan mengubah, peran lain hany
 it('usulan anggaran lewat layar: susun → ajukan → setujui, ringkasan dan cetak', function () {
     finUiAs($this->ws, SimRole::FinanceOfficer);
     Livewire::actingAs($this->student)->test(BudgetIndex::class, ['workspace' => $this->ws])
-        ->assertSee(['Pagu 2027', 'Rp37.200.000', 'Rp1.480.000', 'PO-0001', 'PO-0002', 'ANG-0001', 'Instalasi Farmasi']);
+        ->assertSee(['Pagu 2027', 'Rp42.200.000', 'Rp4.480.000', 'PO-0001', 'PO-0002', 'ANG-0001', 'Instalasi Farmasi']);
 
     $center = inWorkspace($this->ws, fn () => SimCostCenter::query()->where('code', 'PB-05')->value('id'));
     $account = inWorkspace($this->ws, fn () => SimAccount::query()->where('code', '5.1.02')->value('id'));
@@ -139,14 +139,14 @@ it('usulan anggaran lewat layar: susun → ajukan → setujui, ringkasan dan cet
     expect($budget->refresh()->status)->toBe(BudgetStatus::Approved);
 
     Livewire::actingAs($this->student)->test(BudgetIndex::class, ['workspace' => $this->ws])
-        ->assertSee(['Rp42.000.000', 'Laboratorium'])
+        ->assertSee(['Rp47.000.000', 'Laboratorium'])
         ->set('tab', 'usulan')
         ->assertSee(['ANG-0003', 'Unit Pemakai']);
 
     $this->actingAs($this->student)->get(route('sim.finance.budget.print', [$this->ws, $budget->id]))
         ->assertOk()->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Usulan Anggaran', 'ANG-0003', 'Reagen dan BMHP laboratorium', 'Rp4.800.000']);
     $this->actingAs($this->student)->get(route('sim.finance.budgets.print', [$this->ws, 'tahun' => 2027]))
-        ->assertOk()->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Ringkasan Realisasi Anggaran', 'Rp42.000.000', 'PO-0001']);
+        ->assertOk()->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Ringkasan Realisasi Anggaran', 'Rp47.000.000', 'PO-0001']);
 });
 
 it('tagihan pemasok lewat layar: jebakan harga dikembalikan, tagihan cocok dibayar dengan BKK', function () {

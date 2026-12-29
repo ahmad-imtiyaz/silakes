@@ -4,7 +4,9 @@ namespace App\Simulation\Finance;
 
 use App\Enums\StockMovementType;
 use App\Enums\VisitServiceStatus;
+use App\Models\Simulation\SimAssetDepreciation;
 use App\Models\Simulation\SimCostCenter;
+use App\Models\Simulation\SimDepreciationRun;
 use App\Models\Simulation\SimServiceType;
 use App\Models\Simulation\SimStockLocation;
 use App\Models\Simulation\SimStockMovement;
@@ -16,7 +18,8 @@ use Carbon\CarbonInterface;
  * Angka yang bisa ditarik ke lembar biaya dari modul lain:
  * - volume layanan = jumlah (qty) layanan jenis itu yang selesai pada periode (U-01);
  * - pemakaian barang = Σ jumlah × harga bets transaksi pemakaian di lokasi stok milik pusat biaya (U-05C);
- * - lembur disetujui = Σ rincian pusat biaya pada rekap lembur (RLB-) yang diteruskan untuk bulan itu (U-05A).
+ * - lembur disetujui = Σ rincian pusat biaya pada rekap lembur (RLB-) yang diteruskan untuk bulan itu (U-05A);
+ * - penyusutan aset = Σ baris penetapan penyusutan (PSY-) bulan itu yang dibebankan ke pusat biaya (U-05C, Tahap 3).
  */
 class CostSheetSources
 {
@@ -61,5 +64,26 @@ class CostSheetSources
         $total = $this->overtime->forwardedFor($center->id, $start);
 
         return new OvertimeCost($total['amount'], $total['hours'], $total['numbers'], $total['count']);
+    }
+
+    /** Penyusutan aset yang ditetapkan untuk bulan tanggal mulai lembar biaya, bagian pusat biaya ini. */
+    public function depreciation(SimCostCenter $center, CarbonInterface $start): DepreciationCost
+    {
+        $run = SimDepreciationRun::query()->whereDate('period', $start->copy()->startOfMonth()->toDateString())->first();
+
+        if ($run === null) {
+            return new DepreciationCost(0.0, null, []);
+        }
+
+        $lines = SimAssetDepreciation::query()->with('asset:id,asset_number')
+            ->where('sim_depreciation_run_id', $run->id)
+            ->where('sim_cost_center_id', $center->id)
+            ->get();
+
+        return new DepreciationCost(
+            round((float) $lines->sum('amount'), 2),
+            $run->run_number,
+            $lines->map(fn (SimAssetDepreciation $line) => (string) $line->asset?->asset_number)->filter()->sort()->values()->all(),
+        );
     }
 }

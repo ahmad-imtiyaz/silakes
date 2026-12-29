@@ -2,9 +2,13 @@
 
 namespace App\Simulation\Logistics;
 
+use App\Enums\AssetCondition;
+use App\Enums\AssetStatus;
 use App\Enums\PurchaseOrderStatus;
 use App\Enums\StockMovementType;
 use App\Enums\StockTransferStatus;
+use App\Enums\TemperatureSource;
+use App\Models\Simulation\SimAsset;
 use App\Models\Simulation\SimGoodsReceipt;
 use App\Models\Simulation\SimItem;
 use App\Models\Simulation\SimPurchaseOrder;
@@ -13,6 +17,8 @@ use App\Models\Simulation\SimStockLocation;
 use App\Models\Simulation\SimStockTransfer;
 use App\Models\Simulation\SimStockUsage;
 use App\Models\Simulation\SimSupplier;
+use App\Models\Simulation\SimTemperaturePoint;
+use App\Models\Simulation\SimTemperatureReading;
 use App\Models\SimWorkspace;
 use App\Simulation\SimNumberGenerator;
 use Carbon\CarbonImmutable;
@@ -30,8 +36,12 @@ class LogisticsDataCopier
 {
     private StockLedger $ledger;
 
-    public function __construct(private SimNumberGenerator $numbers, StockLedger $ledger)
-    {
+    public function __construct(
+        private SimNumberGenerator $numbers,
+        StockLedger $ledger,
+        private TemperatureSensor $sensor,
+        private ExcursionDetector $detector,
+    ) {
         $this->ledger = $ledger->forDataset();
     }
 
@@ -65,7 +75,8 @@ class LogisticsDataCopier
         $prices = [];
         foreach ($this->rows($payload, 'items') as $row) {
             $items[$row['code']] = SimItem::query()->create([
-                ...Arr::only($row, ['code', 'name', 'category', 'base_unit', 'package_unit', 'has_expiry', 'rack', 'min_stock', 'max_stock']),
+                ...Arr::only($row, ['code', 'name', 'category', 'base_unit', 'package_unit', 'has_expiry', 'rack', 'min_stock', 'max_stock',
+                    'storage_condition', 'stability_note', 'is_asset', 'asset_group', 'useful_life_months', 'residual_value']),
                 'package_size' => $row['package_size'] ?? 1,
                 'default_supplier_id' => isset($row['supplier']) ? $suppliers[$row['supplier']] : null,
                 'warehouse_id' => $locations[$row['warehouse']]->id,
@@ -106,6 +117,103 @@ class LogisticsDataCopier
                     'unit_price' => $line['unit_price'] ?? $prices[$line['item']],
                 ]);
             }
+        }
+
+        $assets = $this->writeAssets($workspace, $this->rows($payload, 'assets'), $items, $locations, $facilityId, $today);
+        $this->writeTemperaturePoints($workspace, $payload, $assets, $locations, $facilityId, $today);
+    }
+
+    /**
+     * Aset awal paket (Tahap 3): nomor AST- urut ruang, tanggal perolehan = tanggal 10 pada bulan
+     * `acquired_months_ago` bulan sebelum bulan berjalan. Lokasi unit → dipakai, lokasi gudang → dipakai juga
+     * (aset kerja gudang itu sendiri, mis. meja kerja).
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @param  array<string, SimItem>  $items
+     * @param  array<string, SimStockLocation>  $locations
+     * @return array<string, SimAsset> kunci aset di paket => aset
+     */
+    private function writeAssets(SimWorkspace $workspace, array $rows, array $items, array $locations, ?int $facilityId, CarbonImmutable $today): array
+    {
+        $assets = [];
+
+        foreach ($rows as $row) {
+            $assets[(string) $row['key']] = SimAsset::query()->create([
+                'sim_facility_id' => $facilityId,
+                'asset_number' => $this->numbers->logisticsNumber($workspace, 'AST'),
+                'sim_item_id' => isset($row['item']) ? $items[$row['item']]->id : null,
+                'name' => $row['name'],
+                'asset_group' => $row['group'],
+                'serial_number' => $row['serial'] ?? null,
+                'sim_stock_location_id' => $locations[$row['location']]->id,
+                'acquired_on' => $today->startOfMonth()->subMonthsNoOverflow((int) $row['acquired_months_ago'])->addDays(9)->toDateString(),
+                'acquisition_cost' => $row['cost'],
+                'useful_life_months' => $row['life'],
+                'residual_value' => $row['residual'] ?? 0,
+                'condition' => $row['condition'] ?? AssetCondition::Good->value,
+                'status' => $row['status'] ?? AssetStatus::InUse->value,
+                'notes' => $row['notes'] ?? null,
+            ]);
+        }
+
+        return $assets;
+    }
+
+    /**
+     * Titik pantau suhu + riwayat bacaan sensor tiruan (Tahap 3). Kejadian paket diubah ke waktu mutlak dan
+     * disimpan di titik, sehingga **Ambil data sensor** saat praktik memberi angka yang sama. Penyimpangan
+     * riwayat langsung dicari (PSU-0001 berstatus terbuka).
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, SimAsset>  $assets
+     * @param  array<string, SimStockLocation>  $locations
+     */
+    private function writeTemperaturePoints(SimWorkspace $workspace, array $payload, array $assets, array $locations, ?int $facilityId, CarbonImmutable $today): void
+    {
+        $days = (int) ($payload['temperature_history_days'] ?? 7);
+
+        foreach ($this->rows($payload, 'temperature_points') as $row) {
+            $events = [];
+            foreach ((array) ($row['events'] ?? []) as $event) {
+                [$hour, $minute] = array_map(intval(...), explode(':', (string) $event['from']));
+                $events[] = [
+                    'from' => $today->subDays((int) $event['nights_ago'])->setTime($hour, $minute)->format('Y-m-d H:i:s'),
+                    'values' => array_values((array) $event['values']),
+                ];
+            }
+
+            $point = SimTemperaturePoint::query()->create([
+                'sim_facility_id' => $facilityId,
+                'code' => $row['code'],
+                'name' => $row['name'],
+                'sim_stock_location_id' => $locations[$row['location']]->id,
+                'sim_asset_id' => isset($row['asset']) ? $assets[$row['asset']]->id : null,
+                'device_code' => $row['device'] ?? null,
+                'storage_condition' => $row['storage'],
+                'min_temp' => $row['min'],
+                'max_temp' => $row['max'],
+                'interval_minutes' => $row['interval'] ?? 30,
+                'sensor_events' => $events === [] ? null : $events,
+            ]);
+
+            $rows = [];
+            foreach ($this->sensor->readings($point, $today->subDays($days), $today) as $reading) {
+                $rows[] = [
+                    'sim_workspace_id' => $workspace->id,
+                    'sim_temperature_point_id' => $point->id,
+                    'read_at' => $reading['read_at']->format('Y-m-d H:i:s'),
+                    'temperature' => $reading['temperature'],
+                    'source' => TemperatureSource::Sensor->value,
+                    'created_at' => $today,
+                    'updated_at' => $today,
+                ];
+            }
+
+            foreach (array_chunk($rows, 200) as $chunk) {
+                SimTemperatureReading::query()->insert($chunk);
+            }
+
+            $this->detector->detect($workspace, $point);
         }
     }
 

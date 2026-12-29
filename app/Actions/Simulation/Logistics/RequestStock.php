@@ -41,7 +41,7 @@ class RequestStock
             throw new BusinessRuleException('Isi jumlah minimal untuk satu barang.');
         }
 
-        $items = SimItem::query()->whereKey(array_keys($quantities))->get()->keyBy('id');
+        $items = SimItem::query()->stockable()->whereKey(array_keys($quantities))->get()->keyBy('id');
 
         foreach ($quantities as $itemId => $quantity) {
             $item = $items->get($itemId) ?? throw new BusinessRuleException('Barang tidak ditemukan.');

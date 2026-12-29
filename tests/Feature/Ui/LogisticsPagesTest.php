@@ -73,12 +73,12 @@ it('menampilkan menu logistik dan data barang; petugas gudang hanya mengubah bar
         ->assertDontSee('Ubah Kertas HVS A4 70 gram')
         ->call('openItem')
         ->assertSet('itemCategory', 'pharmacy')
-        ->set('itemCode', 'bhp-006')->set('itemName', 'Plester luka')->set('itemCategory', 'bmhp')
+        ->set('itemCode', 'bhp-016')->set('itemName', 'Plester luka')->set('itemCategory', 'bmhp')
         ->set('itemBaseUnit', 'lembar')->set('itemPackageUnit', 'box')->set('itemPackageSize', '100')->set('itemMinStock', '50')
         ->call('saveItem')
         ->assertHasNoErrors();
 
-    expect(inWorkspace($this->ws, fn () => SimItem::query()->where('code', 'BHP-006')->first()->warehouse->code))->toBe('GF');
+    expect(inWorkspace($this->ws, fn () => SimItem::query()->where('code', 'BHP-016')->first()->warehouse->code))->toBe('GF');
 
     // Pemasok hanya oleh Petugas Pengadaan.
     $page->set('tab', 'pemasok')->assertSee('Data pemasok diubah oleh Petugas Pengadaan')->assertDontSee('Tambah pemasok');

@@ -81,7 +81,7 @@ class ScanIndex extends Component
             'itemBatches' => $itemBatches,
             'reorderFigures' => $match === null ? null : $reorder->figures($match->item->loadMissing('defaultSupplier')),
             'recalls' => $recalls,
-            'sampleItems' => SimItem::query()->where('is_active', true)->orderBy('code')->limit(4)->get(),
+            'sampleItems' => SimItem::query()->stockable()->where('is_active', true)->orderBy('code')->limit(4)->get(),
             'sampleBatches' => SimStockBatch::query()->with('item')
                 ->where('quantity', '>', 0)
                 ->whereHas('location', fn ($q) => $q->where('type', '!=', StockLocationType::Quarantine->value))

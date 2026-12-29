@@ -179,8 +179,8 @@ test('paket RSU: dokumen riwayat PO-H… terbaca, tetapi tidak masuk anggaran da
     $ws = $this->ws;
 
     inWorkspace($ws, function () {
-        expect(SimPurchaseOrder::query()->count())->toBe(12)
-            ->and(SimPurchaseOrder::query()->operational()->pluck('po_number')->all())->toBe(['PO-0001', 'PO-0002'])
+        expect(SimPurchaseOrder::query()->count())->toBe(13)
+            ->and(SimPurchaseOrder::query()->operational()->pluck('po_number')->all())->toBe(['PO-0001', 'PO-0002', 'PO-0003'])
             ->and(SimPurchaseOrder::query()->where('po_number', 'PO-H003')->first()->status)->toBe(PurchaseOrderStatus::Closed)
             ->and(SimPurchaseOrder::query()->where('po_number', 'PO-0001')->value('expected_at'))->not->toBeNull()
             ->and(app(BudgetReport::class)->years())->toBe([2027]);

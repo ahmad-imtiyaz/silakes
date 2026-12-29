@@ -405,12 +405,12 @@ test('kewenangan dipisah per gudang dan per peran', function () {
 test('data barang diubah gudangnya; data pemasok oleh Petugas Pengadaan', function () {
     $ws = $this->ws;
     $data = fn (array $override = []) => inWorkspace($ws, fn () => [
-        'code' => 'bhp-006', 'name' => 'Plester luka', 'category' => 'bmhp', 'base_unit' => 'lembar', 'package_unit' => 'box',
+        'code' => 'bhp-016', 'name' => 'Plester luka', 'category' => 'bmhp', 'base_unit' => 'lembar', 'package_unit' => 'box',
         'package_size' => 100, 'has_expiry' => true, 'warehouse_id' => logiLocation('GF')->id, 'rack' => 'B-6', 'min_stock' => 50, ...$override,
     ]);
 
     $item = asSimRole($ws, SimRole::PharmacyWarehouse, fn () => app(SaveItem::class)->handle($data()));
-    expect($item->code)->toBe('BHP-006')->and($item->conversionLabel())->toBe('1 box = 100 lembar');
+    expect($item->code)->toBe('BHP-016')->and($item->conversionLabel())->toBe('1 box = 100 lembar');
 
     expect(fn () => asSimRole($ws, SimRole::GeneralWarehouse, fn () => app(SaveItem::class)->handle($data(['code' => 'BHP-007']))))->toThrow(AuthorizationException::class)
         ->and(fn () => asSimRole($ws, SimRole::PharmacyWarehouse, fn () => app(SaveItem::class)->handle($data(['code' => 'BHP-001']))))->toThrow(BusinessRuleException::class, 'sudah dipakai')

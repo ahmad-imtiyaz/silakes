@@ -59,6 +59,10 @@ class FinanceDataCopier
             SimItem::query()->where('category', $category)->update(['sim_account_id' => $accounts[$code]]);
         }
 
+        foreach ((array) ($payload['item_accounts'] ?? []) as $itemCode => $code) {
+            SimItem::query()->where('code', $itemCode)->update(['sim_account_id' => $accounts[$code]]);
+        }
+
         foreach ((array) ($payload['location_cost_centers'] ?? []) as $location => $code) {
             SimStockLocation::query()->where('code', $location)->update(['sim_cost_center_id' => $centers[$code]]);
         }

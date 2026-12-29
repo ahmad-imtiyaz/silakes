@@ -6,7 +6,8 @@ use App\Enums\Concerns\HasOptions;
 
 /**
  * Asal angka baris lembar biaya: diisi manual, pemakaian barang dari kartu stok (U-05C), atau
- * lembur disetujui yang diteruskan Bagian SDM (U-05A, rekap RLB-).
+ * lembur disetujui yang diteruskan Bagian SDM (U-05A, rekap RLB-), atau penyusutan aset yang ditetapkan
+ * (U-05C, PSY-; Tahap 3).
  */
 enum CostLineSource: string
 {
@@ -15,6 +16,7 @@ enum CostLineSource: string
     case Manual = 'manual';
     case StockUsage = 'stock_usage';
     case Overtime = 'overtime';
+    case Depreciation = 'depreciation';
 
     public function label(): string
     {
@@ -22,6 +24,7 @@ enum CostLineSource: string
             self::Manual => 'Diisi manual',
             self::StockUsage => 'Pemakaian barang (U-05C)',
             self::Overtime => 'Lembur disetujui (U-05A)',
+            self::Depreciation => 'Penyusutan aset (U-05C)',
         };
     }
 }
