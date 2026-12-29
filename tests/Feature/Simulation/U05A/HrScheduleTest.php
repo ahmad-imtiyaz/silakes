@@ -144,6 +144,8 @@ describe('paket data: jadwal dinas, cuti, presensi, lembur', function () {
                 ['LB-0002', 'PGW-016', '2027-01-09', 2.0, 'approved', 70000.0],
                 ['LB-0003', 'PGW-005', '2027-01-12', 2.5, 'approved', 250000.0],
                 ['LB-0004', 'PGW-015', '2027-02-14', 2.0, 'submitted', 0.0],
+                // Pengembangan U-05A (23-4): lembur Eko 3 hari lalu, tetap di bulan berjalan, belum direkap.
+                ['LB-0005', 'PGW-020', '2027-02-12', 2.0, 'approved', 60000.0],
             ]);
 
             // 14 hari lampau × 11 penugasan − 1 tidak hadir + 4 shift Pagi hari ini yang sudah dimulai (tanpa jam pulang).
@@ -414,7 +416,7 @@ describe('lembur dan rekap ke keuangan (U-05A → U-05B)', function () {
             ->and(fn () => $submit(['start_time' => '15:00', 'end_time' => '17:00']))->toThrow(BusinessRuleException::class, 'LB-0004');
 
         $night = $submit(['start_time' => '22:00', 'end_time' => '01:30']);
-        expect($night->overtime_number)->toBe('LB-0005')
+        expect($night->overtime_number)->toBe('LB-0006')
             ->and((float) $night->hours)->toBe(3.5);
 
         $pending = inWorkspace($this->ws, fn () => SimOvertimeRequest::query()->where('overtime_number', 'LB-0004')->sole());

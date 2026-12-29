@@ -111,6 +111,9 @@ final class SimTables
             'sim_shift_types',
             'sim_shift_requirements',
             'sim_leave_requests',
+            // U-05A pengembangan (Tahap 3): mutasi & akhir masa kerja dirujuk penugasan yang dilepas.
+            'sim_employee_transfers',
+            'sim_employment_endings',
             'sim_shifts',
             'sim_employee_attendances',
             'sim_overtime_recaps',
@@ -122,6 +125,10 @@ final class SimTables
             'sim_orientation_items',
             'sim_trainings',
             'sim_training_participants',
+            'sim_credentials',
+            'sim_credential_privileges',
+            'sim_performance_reviews',
+            'sim_performance_goals',
             // U-06 Puskesmas (Tahap 2)
             'sim_regions',
             'sim_network_units',

@@ -86,6 +86,14 @@ enum SimAbility: string
     case InterviewApplicants = 'interview_applicants';
     case ManageOrientation = 'manage_orientation';
     case ManageTraining = 'manage_training';
+    case ManageCredentials = 'manage_credentials';
+    case RecommendCredentials = 'recommend_credentials';
+    case AssessPerformance = 'assess_performance';
+    case RespondPerformance = 'respond_performance';
+    case FinalizePerformance = 'finalize_performance';
+    case ManageEmploymentChanges = 'manage_employment_changes';
+    case SubmitResignation = 'submit_resignation';
+    case ConfirmHandover = 'confirm_handover';
     case ApproveHrDecisions = 'approve_hr_decisions';
 
     // U-06 Puskesmas (docs/erd/14-u06-puskesmas.md)
@@ -161,7 +169,15 @@ enum SimAbility: string
             self::InterviewApplicants => 'mengisi nilai wawancara pelamar',
             self::ManageOrientation => 'mengelola orientasi pegawai baru (kegiatan umum oleh Bagian SDM; pendamping, kegiatan unit, dan evaluasi oleh Kepala Unit)',
             self::ManageTraining => 'menyusun kegiatan pelatihan dan mencatat hasilnya',
-            self::ApproveHrDecisions => 'menyetujui permintaan tenaga, hasil seleksi, dan kegiatan pelatihan',
+            self::ManageCredentials => 'menyiapkan dan mengajukan berkas kredensial (pemeriksaan dokumen & orientasi)',
+            self::RecommendCredentials => 'memberi rekomendasi kewenangan kredensial atau mengembalikan berkas',
+            self::AssessPerformance => 'menyusun penilaian kinerja (sasaran, target, realisasi, rencana pengembangan)',
+            self::RespondPerformance => 'menanggapi penilaian kinerja (setuju atau keberatan)',
+            self::FinalizePerformance => 'menetapkan atau mengembalikan penilaian kinerja',
+            self::ManageEmploymentChanges => 'menyusun mutasi dan akhir masa kerja, mengerjakan daftar periksa keluar',
+            self::SubmitResignation => 'mengajukan pengunduran diri',
+            self::ConfirmHandover => 'mengonfirmasi serah terima tugas pegawai yang keluar',
+            self::ApproveHrDecisions => 'menyetujui permintaan tenaga, hasil seleksi, dan kegiatan pelatihan; menetapkan SPK, mutasi, dan akhir masa kerja',
             self::ViewPuskesmas => 'melihat profil wilayah, register sasaran, program, rencana, kegiatan, dan laporan Puskesmas',
             self::ManagePuskesmasProfile => 'mengubah profil Puskesmas, wilayah, jejaring, dan tabel sasaran serta merapikan register sasaran',
             self::RegisterTargets => 'menambah dan mengubah data sasaran program (pendataan)',
@@ -188,7 +204,9 @@ enum SimAbility: string
             self::ViewStock, self::ManagePharmacyStock, self::ManageGeneralStock, self::RequestStock, self::ManageProcurement, self::ApproveLogistics, self::ViewInventoryDashboard, self::ManageSupplierEvaluations, self::MonitorTemperature, self::ManageAssets, self::PostDepreciation => 'Logistik (U-05C)',
             self::ViewHr, self::ViewHrPlanning, self::ManageEmployees, self::ManageJobDescriptions, self::ApproveJobDescriptions, self::ManageWorkload,
             self::ViewSchedule, self::ManageSchedule, self::ViewAttendance, self::ManageAttendance, self::RequestLeave, self::ApproveLeave, self::ViewHrDashboard,
-            self::ManageRecruitment, self::InterviewApplicants, self::ManageOrientation, self::ManageTraining, self::ApproveHrDecisions => 'SDM (U-05A)',
+            self::ManageRecruitment, self::InterviewApplicants, self::ManageOrientation, self::ManageTraining, self::ApproveHrDecisions,
+            self::ManageCredentials, self::RecommendCredentials, self::AssessPerformance, self::RespondPerformance, self::FinalizePerformance,
+            self::ManageEmploymentChanges, self::SubmitResignation, self::ConfirmHandover => 'SDM (U-05A)',
             self::ViewPuskesmas, self::ManagePuskesmasProfile, self::RegisterTargets, self::ManagePrograms, self::RecordProgramActivities, self::ManageActivityPlans, self::ApproveActivityPlans, self::ManageProgramEvaluations => 'Puskesmas (U-06)',
         };
     }

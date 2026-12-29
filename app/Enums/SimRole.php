@@ -130,10 +130,12 @@ enum SimRole: string
             // pelamar dan membimbing orientasi unit (tanpa peran baru).
             self::HrOfficer => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ManageEmployees, SimAbility::ManageJobDescriptions, SimAbility::ManageWorkload,
                 SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ManageAttendance, SimAbility::ViewHrDashboard,
-                SimAbility::ManageRecruitment, SimAbility::ManageOrientation, SimAbility::ManageTraining],
+                SimAbility::ManageRecruitment, SimAbility::ManageOrientation, SimAbility::ManageTraining, SimAbility::ManageCredentials,
+                SimAbility::FinalizePerformance, SimAbility::ManageEmploymentChanges],
             self::UnitHead => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ApproveLeave, SimAbility::ViewHrDashboard,
-                SimAbility::InterviewApplicants, SimAbility::ManageOrientation],
-            self::Employee => [SimAbility::ViewSchedule, SimAbility::ViewAttendance, SimAbility::RequestLeave],
+                SimAbility::InterviewApplicants, SimAbility::ManageOrientation, SimAbility::RecommendCredentials, SimAbility::AssessPerformance,
+                SimAbility::ConfirmHandover],
+            self::Employee => [SimAbility::ViewSchedule, SimAbility::ViewAttendance, SimAbility::RequestLeave, SimAbility::RespondPerformance, SimAbility::SubmitResignation],
             // U-06: Petugas Puskesmas mendaftarkan & melayani kunjungan (halaman U-01) dan mendata sasaran;
             // PJ Program menyusun program & indikator; Pengelola Data merawat profil wilayah, register sasaran,
             // dan membuka menu U-03; Kepala Puskesmas melihat semuanya (rancangan 14).

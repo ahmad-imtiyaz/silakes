@@ -21,7 +21,9 @@ use Illuminate\Support\Collection;
  * - B-2 Cuti: pegawai sedang cuti disetujui pada tanggal itu;
  * - B-3 Tidak aktif: pegawai berstatus tidak aktif;
  * - B-4 Kompetensi/izin: profesi tidak termasuk kebutuhan shift, kompetensi wajib tidak dimiliki
- *   (sertifikat terverifikasi yang berlaku), atau SIP tidak berlaku untuk profesi yang wajib SIP.
+ *   (sertifikat terverifikasi yang berlaku), atau SIP tidak berlaku untuk profesi yang wajib SIP;
+ * - B-5 Kredensial (rancangan 19): profesi wajib kredensial tanpa SPK berlaku pada tanggal shift (hanya bila
+ *   paket memakai kredensial sebagai syarat jadwal).
  *
  * Penugasan yang berbenturan atau "perlu pengganti" tidak dihitung sah; daftar kekosongan = slot
  * (tanggal, unit, shift, profesi) yang penugasan sahnya kurang dari kebutuhan.
@@ -48,6 +50,7 @@ final class ScheduleBoard
         public readonly Collection $employees,
         private readonly HrSettings $settings,
         private readonly EmployeeDocuments $documents,
+        private readonly Credentials $credentials,
     ) {}
 
     /** Muat jadwal workspace aktif untuk rentang tanggal (termasuk kedua ujungnya). */
@@ -68,7 +71,7 @@ final class ScheduleBoard
             ->whereDate('end_date', '>=', $from->subDay()->toDateString())
             ->get();
 
-        $employees = SimEmployee::withTrashed()->with(['documents', 'serviceUnit'])->get()->keyBy('id');
+        $employees = SimEmployee::withTrashed()->with(['documents', 'serviceUnit', 'credentials'])->get()->keyBy('id');
         $shifts->each(fn (SimShift $shift) => $shift->setRelation('employee', $employees->get($shift->sim_employee_id)));
 
         return new self(
@@ -81,6 +84,7 @@ final class ScheduleBoard
             $employees,
             $settings,
             app(EmployeeDocuments::class),
+            app(Credentials::class),
         );
     }
 
@@ -88,7 +92,7 @@ final class ScheduleBoard
      * Benturan bila pegawai ditugaskan di unit + jenis shift + tanggal itu (abaikan satu penugasan,
      * yaitu penugasan itu sendiri atau penugasan yang akan digantikan).
      *
-     * @return array<string, string> kode benturan (B-1 … B-4) => penjelasan
+     * @return array<string, string> kode benturan (B-1 … B-5) => penjelasan
      */
     public function problems(SimEmployee $employee, int $unitId, SimShiftType $type, CarbonInterface $date, ?int $ignoreShiftId = null): array
     {
@@ -119,6 +123,10 @@ final class ScheduleBoard
         $competency = $this->competencyProblems($employee, $unitId, $type, $date);
         if ($competency !== []) {
             $problems[ScheduleConflict::Competency->value] = implode(' ', $competency);
+        }
+
+        if ($this->settings->requiresCredential($employee->profession) && $this->credentials->validSpk($employee, $date) === null) {
+            $problems[ScheduleConflict::Credential->value] = "{$employee->name} belum punya SPK (Surat Penugasan Klinis) yang berlaku pada ".$date->translatedFormat('d M Y').'.';
         }
 
         return $problems;

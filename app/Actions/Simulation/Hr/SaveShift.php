@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Kepala Unit atau Bagian SDM menyusun jadwal dinas: menugaskan pegawai ke unit + jenis shift + tanggal,
- * atau menghapus penugasan. Penugasan baru yang berbenturan (B-1 sampai B-4) ditolak dengan pesan jelas
+ * atau menghapus penugasan. Penugasan baru yang berbenturan (B-1 sampai B-5) ditolak dengan pesan jelas
  * (tambahan rancangan 13: teks hanya meminta "tandai"); jadwal yang sudah lewat tidak diubah.
  */
 class SaveShift

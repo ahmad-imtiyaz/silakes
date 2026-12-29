@@ -15,6 +15,7 @@ enum HrRequestStatus: string
     case Submitted = 'submitted';
     case Approved = 'approved';
     case Rejected = 'rejected';
+    case Cancelled = 'cancelled';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum HrRequestStatus: string
             self::Submitted => 'Menunggu persetujuan',
             self::Approved => 'Disetujui',
             self::Rejected => 'Ditolak',
+            self::Cancelled => 'Dibatalkan',
         };
     }
 
@@ -31,6 +33,7 @@ enum HrRequestStatus: string
             self::Submitted => 'info',
             self::Approved => 'success',
             self::Rejected => 'danger',
+            self::Cancelled => 'gray',
         };
     }
 }

@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Pegawai fiktif (dokter simulasi, petugas). Sejak U-05A ditautkan ke unit dan pusat biaya
  * (dokumen Bu Arum: "Tautkan ke unit serta pusat biaya"), dengan tarif lembur fiktif per jam.
  */
-#[Fillable(['sim_workspace_id', 'sim_facility_id', 'sim_service_unit_id', 'sim_cost_center_id', 'employee_number', 'name', 'profession', 'position', 'employment_type', 'started_on', 'is_active', 'overtime_rate'])]
+#[Fillable(['sim_workspace_id', 'sim_facility_id', 'sim_service_unit_id', 'sim_cost_center_id', 'employee_number', 'name', 'profession', 'position', 'employment_type', 'started_on', 'is_active', 'ended_on', 'end_reason', 'overtime_rate'])]
 class SimEmployee extends Model
 {
     use BelongsToWorkspace, SoftDeletes;
@@ -30,6 +30,7 @@ class SimEmployee extends Model
             'employment_type' => EmploymentType::class,
             'started_on' => 'date',
             'is_active' => 'boolean',
+            'ended_on' => 'date',
             'overtime_rate' => 'decimal:2',
         ];
     }
@@ -129,5 +130,39 @@ class SimEmployee extends Model
     public function trainingParticipations(): HasMany
     {
         return $this->hasMany(SimTrainingParticipant::class, 'sim_employee_id');
+    }
+
+    /**
+     * Berkas kredensial & SPK (U-05A pengembangan).
+     *
+     * @return HasMany<SimCredential, $this>
+     */
+    public function credentials(): HasMany
+    {
+        return $this->hasMany(SimCredential::class, 'sim_employee_id');
+    }
+
+    /**
+     * @return HasMany<SimPerformanceReview, $this>
+     */
+    public function performanceReviews(): HasMany
+    {
+        return $this->hasMany(SimPerformanceReview::class, 'sim_employee_id');
+    }
+
+    /**
+     * @return HasMany<SimEmployeeTransfer, $this>
+     */
+    public function transfers(): HasMany
+    {
+        return $this->hasMany(SimEmployeeTransfer::class, 'sim_employee_id');
+    }
+
+    /**
+     * @return HasMany<SimEmploymentEnding, $this>
+     */
+    public function employmentEndings(): HasMany
+    {
+        return $this->hasMany(SimEmploymentEnding::class, 'sim_employee_id');
     }
 }

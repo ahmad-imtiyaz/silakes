@@ -1,5 +1,5 @@
 <div>
-    <x-ui.page-header title="Jadwal & Shift" description="Jadwal dinas per unit per minggu, sesuai kebutuhan shift dan kompetensi wajib. Benturan (B-1 sampai B-4) dan shift yang kurang petugas ditandai; penugasan yang perlu pengganti diisi lewat tombol Ganti.">
+    <x-ui.page-header title="Jadwal & Shift" description="Jadwal dinas per unit per minggu, sesuai kebutuhan shift dan kompetensi wajib. Benturan (B-1 sampai B-5) dan shift yang kurang petugas ditandai; penugasan yang perlu pengganti diisi lewat tombol Ganti.">
         <x-slot:actions>
             @if ($unitModel)
                 <flux:button icon="printer" :href="route('sim.hr.schedule.print', [$workspace, 'unit' => $unitModel->id, 'minggu' => $start->toDateString()])" target="_blank">Cetak jadwal dinas</flux:button>
@@ -12,7 +12,7 @@
         <x-ui.stat label="Penugasan minggu ini" :value="$stats['shifts']" icon="calendar-days" :hint="$unitModel?->name ?? 'Semua unit'" />
         <x-ui.stat label="Kekurangan petugas" :value="$stats['missing']" icon="user-minus" tone="danger" hint="Jumlah petugas sah yang masih kurang" />
         <x-ui.stat label="Perlu pengganti" :value="$stats['needs_replacement']" icon="arrow-path" tone="warning" hint="Mis. karena cuti disetujui" />
-        <x-ui.stat label="Penugasan berbenturan" :value="$stats['conflicts']" icon="exclamation-triangle" tone="sky" hint="B-1 sampai B-4, belum diganti" />
+        <x-ui.stat label="Penugasan berbenturan" :value="$stats['conflicts']" icon="exclamation-triangle" tone="sky" hint="B-1 sampai B-5, belum diganti" />
     </div>
 
     <div class="mb-4 flex flex-wrap items-center gap-3">

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Simulation\Hr;
 
+use App\Enums\EmploymentEndingStatus;
 use App\Enums\EmploymentType;
 use App\Enums\SimAbility;
 use App\Exceptions\BusinessRuleException;
@@ -91,6 +92,13 @@ class SaveEmployee
             }
 
             $employee = SimEmployee::query()->lockForUpdate()->findOrFail($employee->id);
+
+            // Rancangan 19 tafsiran 6: status aktif pegawai yang punya akhir masa kerja ditetapkan hanya diubah lewat menu itu.
+            $ending = $employee->employmentEndings()->whereIn('status', [EmploymentEndingStatus::Established->value, EmploymentEndingStatus::Completed->value])->first();
+            if ($ending !== null && $attributes['is_active'] !== $employee->is_active) {
+                throw new BusinessRuleException("Status aktif {$employee->name} diatur akhir masa kerja {$ending->ending_number}; ubah lewat menu Mutasi & Akhir Masa Kerja.");
+            }
+
             $employee->update($attributes);
             $changes = array_keys($employee->getChanges());
             $changes = array_values(array_diff($changes, ['updated_at']));

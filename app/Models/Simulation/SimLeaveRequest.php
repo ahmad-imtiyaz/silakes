@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Pengajuan cuti pegawai fiktif (CT-): diajukan Pegawai, diputuskan Kepala Unit. Saat disetujui,
  * penugasan pegawai itu pada tanggal cuti otomatis berstatus "perlu pengganti".
  */
-#[Fillable(['sim_workspace_id', 'leave_number', 'sim_employee_id', 'leave_type', 'start_date', 'end_date', 'days', 'reason', 'status', 'requested_by', 'requester_sim_role', 'requested_at', 'decided_by', 'decider_sim_role', 'decided_at', 'decision_note'])]
+#[Fillable(['sim_workspace_id', 'leave_number', 'sim_employee_id', 'leave_type', 'start_date', 'end_date', 'days', 'reason', 'status', 'requested_by', 'requester_sim_role', 'requested_at', 'decided_by', 'decider_sim_role', 'decided_at', 'decision_note', 'cancel_note'])]
 class SimLeaveRequest extends Model
 {
     use BelongsToWorkspace;

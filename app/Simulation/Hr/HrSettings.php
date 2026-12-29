@@ -28,6 +28,7 @@ final readonly class HrSettings
         public int $lateToleranceMinutes,
         public int $reminderDays,
         public array $professions,
+        public bool $credentialsRequired = false,
     ) {}
 
     public static function for(SimWorkspace $workspace): self
@@ -63,6 +64,7 @@ final readonly class HrSettings
             max(0, (int) ($settings['late_tolerance_minutes'] ?? self::DEFAULT_LATE_TOLERANCE_MINUTES)),
             max(1, (int) ($settings['document_reminder_days'] ?? self::DEFAULT_REMINDER_DAYS)),
             $professions,
+            (bool) (($payload['hr_development'] ?? [])['credentials_required'] ?? false),
         );
     }
 
@@ -77,6 +79,15 @@ final readonly class HrSettings
     public function hasProfession(string $profession): bool
     {
         return isset($this->professions[$profession]);
+    }
+
+    /**
+     * Profesi yang wajib dikredensial (SPK berlaku) agar penugasannya sah: profesi berizin, hanya bila paket
+     * memakai kredensial sebagai syarat jadwal (aturan B-5, rancangan 19 Keputusan 2).
+     */
+    public function requiresCredential(string $profession): bool
+    {
+        return $this->credentialsRequired && $this->requiresLicense($profession);
     }
 
     /** Profesi yang wajib punya SIP berlaku untuk bertugas (dipakai jadwal dinas). */

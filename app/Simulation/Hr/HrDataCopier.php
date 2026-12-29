@@ -222,6 +222,9 @@ class HrDataCopier
             $date = ($row['month'] ?? null) === 'previous'
                 ? $today->subMonthNoOverflow()->startOfMonth()->addDays((int) $row['day'] - 1)
                 : $today->addDays((int) ($row['day_offset'] ?? 0));
+            if (($row['same_month'] ?? false) && $date->lt($today->startOfMonth())) {
+                $date = $today->startOfMonth();
+            }
             [$startHour, $startMinute] = array_map(intval(...), explode(':', $row['start']));
             [$endHour, $endMinute] = array_map(intval(...), explode(':', $row['end']));
             $minutes = ($endHour * 60 + $endMinute) - ($startHour * 60 + $startMinute);

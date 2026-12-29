@@ -3,11 +3,14 @@
 namespace App\Simulation\Hr;
 
 use App\Enums\EmployeeDocumentType;
+use App\Enums\PerformanceReviewStatus;
 use App\Enums\TrainingNeedSource;
+use App\Enums\TrainingResult;
 use App\Enums\TrainingStatus;
 use App\Enums\VerificationStatus;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimEmployeeDocument;
+use App\Models\Simulation\SimPerformanceReview;
 use App\Models\Simulation\SimShiftRequirement;
 use App\Models\Simulation\SimTrainingParticipant;
 use App\Models\SimWorkspace;
@@ -20,7 +23,8 @@ use Illuminate\Support\Collection;
  *
  * P-1 Kompetensi wajib jadwal: pegawai aktif di unit yang kebutuhan shiftnya mewajibkan kompetensi untuk
  * profesinya (mis. perawat IGD → BTCLS), tetapi tidak punya sertifikat terverifikasi yang masih berlaku lebih
- * dari batas pengingat dokumen (90 hari). P-2 Rencana pengembangan dari penilaian kinerja ditambahkan di 23-4.
+ * dari batas pengingat dokumen (90 hari). P-2 Rencana pengembangan: judul pelatihan di rencana pengembangan
+ * penilaian kinerja yang sudah ditetapkan, sampai pegawai lulus pelatihan yang cocok sesudah tanggal penetapan.
  * Kebutuhan yang sudah masuk kegiatan pelatihan yang belum selesai tetap tampil dengan tanda "sudah direncanakan".
  */
 class TrainingNeeds
@@ -35,6 +39,29 @@ class TrainingNeeds
         $today = CarbonImmutable::instance($today ?? now())->startOfDay();
         $reminderDays = HrSettings::for($workspace)->reminderDays;
 
+        $planned = SimTrainingParticipant::query()
+            ->whereHas('training', fn ($q) => $q->whereIn('status', [TrainingStatus::Draft->value, TrainingStatus::Submitted->value, TrainingStatus::Approved->value]))
+            ->with('training')
+            ->get()
+            ->groupBy('sim_employee_id');
+
+        return $this->competencyNeeds($today, $reminderDays, $planned)
+            ->concat($this->developmentNeeds($planned))
+            ->sortBy([
+                fn (TrainingNeed $a, TrainingNeed $b) => $a->source->value <=> $b->source->value,
+                fn (TrainingNeed $a, TrainingNeed $b) => ($a->dueOn?->timestamp ?? 0) <=> ($b->dueOn?->timestamp ?? 0),
+                fn (TrainingNeed $a, TrainingNeed $b) => $a->employee->employee_number <=> $b->employee->employee_number,
+            ])->values();
+    }
+
+    /**
+     * P-1 kompetensi wajib jadwal.
+     *
+     * @param  Collection<int, Collection<int, SimTrainingParticipant>>  $planned
+     * @return Collection<int, TrainingNeed>
+     */
+    private function competencyNeeds(CarbonImmutable $today, int $reminderDays, Collection $planned): Collection
+    {
         $requirements = SimShiftRequirement::query()
             ->whereNotNull('competency')
             ->get(['sim_service_unit_id', 'profession', 'competency'])
@@ -51,12 +78,6 @@ class TrainingNeeds
             ->with(['documents', 'serviceUnit'])
             ->orderBy('employee_number')
             ->get();
-
-        $planned = SimTrainingParticipant::query()
-            ->whereHas('training', fn ($q) => $q->whereIn('status', [TrainingStatus::Draft->value, TrainingStatus::Submitted->value, TrainingStatus::Approved->value]))
-            ->with('training')
-            ->get()
-            ->groupBy('sim_employee_id');
 
         $needs = collect();
 
@@ -80,10 +101,64 @@ class TrainingNeeds
             }
         }
 
-        return $needs->sortBy([
-            fn (TrainingNeed $a, TrainingNeed $b) => ($a->dueOn?->timestamp ?? 0) <=> ($b->dueOn?->timestamp ?? 0),
-            fn (TrainingNeed $a, TrainingNeed $b) => $a->employee->employee_number <=> $b->employee->employee_number,
-        ])->values();
+        return $needs;
+    }
+
+    /**
+     * P-2 rencana pengembangan dari penilaian kinerja yang ditetapkan (satu kebutuhan per pegawai + judul,
+     * dari penetapan terbaru).
+     *
+     * @param  Collection<int, Collection<int, SimTrainingParticipant>>  $planned
+     * @return Collection<int, TrainingNeed>
+     */
+    private function developmentNeeds(Collection $planned): Collection
+    {
+        $reviews = SimPerformanceReview::query()
+            ->where('status', PerformanceReviewStatus::Finalized->value)
+            ->whereHas('employee', fn ($q) => $q->where('is_active', true))
+            ->with('employee.serviceUnit')
+            ->orderByDesc('finalized_at')
+            ->get();
+
+        if ($reviews->isEmpty()) {
+            return collect();
+        }
+
+        $passed = SimTrainingParticipant::query()
+            ->where('result', TrainingResult::Passed->value)
+            ->whereHas('training', fn ($q) => $q->where('status', TrainingStatus::Completed->value))
+            ->with('training')
+            ->get()
+            ->groupBy('sim_employee_id');
+
+        $needs = collect();
+        $seen = [];
+
+        foreach ($reviews as $review) {
+            $employee = $review->employee;
+
+            foreach ($review->developmentTopics() as $topic) {
+                $key = $employee->id.'|'.mb_strtolower($topic);
+                if (isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key] = true;
+
+                $need = new TrainingNeed($employee, TrainingNeedSource::Development, $topic,
+                    "Rencana pengembangan penilaian kinerja {$review->review_number} (ditetapkan ".$review->finalized_at->translatedFormat('d M Y').').');
+
+                $done = collect($passed[$employee->id] ?? [])->first(fn (SimTrainingParticipant $p) => $need->matches($p->training->title, $p->training->certificate_name)
+                    && $p->training->ends_on->gte($review->finalized_at->copy()->startOfDay()));
+                if ($done !== null) {
+                    continue;
+                }
+
+                $plan = collect($planned[$employee->id] ?? [])->first(fn (SimTrainingParticipant $p) => $need->matches($p->training->title, $p->training->certificate_name));
+                $needs->push($plan === null ? $need : new TrainingNeed($employee, $need->source, $need->topic, $need->reason, null, $plan->training));
+            }
+        }
+
+        return $needs;
     }
 
     /**

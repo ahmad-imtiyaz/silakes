@@ -165,6 +165,9 @@ final class RsuHrData
                 ['employee' => 'PGW-005', 'month' => 'previous', 'day' => 12, 'start' => '07:00', 'end' => '09:30', 'status' => 'approved', 'reason' => 'Menyelesaikan penanganan pasien rujukan (fiktif).'],
                 // Kemarin: menunggu persetujuan Kepala Unit (setelah shift Pagi PGW-015).
                 ['employee' => 'PGW-015', 'day_offset' => -1, 'start' => '14:00', 'end' => '16:00', 'status' => 'submitted', 'reason' => 'Membantu serah terima pasien rujukan (fiktif).'],
+                // Pengembangan U-05A: lembur Eko (PGW-020) 3 hari lalu, disetujui, belum direkap (bahan daftar periksa
+                // keluar). `same_month` menjaga tanggalnya tetap di bulan berjalan agar rekap bulan lalu tidak berubah.
+                ['employee' => 'PGW-020', 'day_offset' => -3, 'same_month' => true, 'start' => '14:00', 'end' => '16:00', 'status' => 'approved', 'reason' => 'Menyelesaikan pengembalian berkas rekam medis rawat inap (fiktif).'],
             ],
             'professions' => array_map(fn (string $name) => [
                 'name' => $name,
@@ -364,6 +367,37 @@ final class RsuHrData
                 'contract_years' => 1,
                 'orientation_days' => 30,
                 'training_hours_target' => 20,
+                // Kredensial jadi syarat jadwal (B-5), SPK berlaku 3 tahun; pemberitahuan pengunduran diri 30 hari.
+                'credentials_required' => true,
+                'credential_valid_years' => 3,
+                'resignation_notice_days' => 30,
+                'performance' => [
+                    'weights' => ['S' => 60, 'H' => 20, 'L' => 10, 'D' => 10],
+                    'ratings' => ['very_good' => 90, 'good' => 76, 'fair' => 61],
+                    'default_period_months' => 3,
+                    'max_goals' => 6,
+                ],
+            ],
+            // Butir kewenangan per profesi: teks fiktif administratif untuk latihan, bukan standar kompetensi klinis.
+            'credential_privileges' => [
+                'Dokter umum' => ['Pelayanan medis umum di unit penempatan (teks latihan)', 'Pelayanan kegawatdaruratan dasar sesuai kompetensi (teks latihan)', 'Penulisan resume dan surat keterangan medis latihan (teks latihan)'],
+                'Dokter spesialis anak' => ['Pelayanan spesialis anak rawat jalan (teks latihan)', 'Konsultasi spesialis anak untuk unit lain (teks latihan)'],
+                'Dokter spesialis penyakit dalam' => ['Pelayanan spesialis penyakit dalam rawat jalan (teks latihan)', 'Konsultasi spesialis penyakit dalam untuk unit lain (teks latihan)'],
+                'Perawat' => ['Asuhan keperawatan dasar di unit penempatan (teks latihan)', 'Tindakan keperawatan kegawatdaruratan sesuai sertifikat kompetensi (teks latihan)', 'Edukasi pasien dan keluarga (teks latihan)'],
+                'Perekam medis' => ['Penyediaan, penyimpanan, dan pengembalian berkas rekam medis (teks latihan)', 'Pengodean diagnosis dan tindakan latihan (teks latihan)', 'Pelepasan informasi rekam medis sesuai prosedur (teks latihan)'],
+                'Analis laboratorium' => ['Pengambilan dan penanganan sampel latihan (teks latihan)', 'Pemeriksaan laboratorium rutin latihan (teks latihan)'],
+                'Radiografer' => ['Pemeriksaan radiografi dasar latihan (teks latihan)', 'Pengelolaan keselamatan radiasi unit (teks latihan)'],
+                'Apoteker' => ['Pengelolaan sediaan farmasi (teks latihan)', 'Pelayanan informasi obat latihan (teks latihan)'],
+                'Tenaga teknis kefarmasian' => ['Penyiapan sediaan farmasi di bawah supervisi apoteker (teks latihan)', 'Pencatatan stok sediaan farmasi (teks latihan)'],
+            ],
+            // SPK pegawai lama (riwayat): semua tenaga kesehatan aktif kecuali PGW-021 (SIP belum diverifikasi) dan
+            // PGW-029 (masa orientasi). Terbit 1–2 tahun lalu, berlaku 3 tahun; SPK PGW-005 berakhir 45 hari lagi.
+            'credentials' => self::credentialHistory(),
+            'exit_checklist' => [
+                ['key' => 'handover', 'title' => 'Serah terima tugas kepada pegawai lain di unit yang sama', 'role' => 'unit_head'],
+                ['key' => 'return_items', 'title' => 'Pengembalian kartu identitas, kunci, dan seragam (fiktif)', 'role' => 'hr_officer'],
+                ['key' => 'exit_interview', 'title' => 'Wawancara keluar', 'role' => 'hr_officer', 'kinds' => ['resignation']],
+                ['key' => 'settlement', 'title' => 'Penyelesaian hak: sisa cuti tahunan dan lembur yang sudah disetujui', 'role' => 'hr_officer'],
             ],
             'recruitment_requirements' => [
                 ['profession' => 'Perekam medis', 'education_level' => 'd3', 'education_fields' => [$rmik, 'Manajemen Informasi Kesehatan'], 'min_experience_years' => 0],
@@ -415,6 +449,20 @@ final class RsuHrData
                     'days_ago' => 60, 'hours' => 3, 'participants' => self::numbersOf(fn (array $e) => in_array($e['profession'], ['Perekam medis', 'Administrasi keuangan'], true))],
             ],
         ];
+    }
+
+    /**
+     * Riwayat SPK pegawai lama: hari terbit 365–730 hari sebelum tanggal muat (bergilir per pegawai, angka tetap).
+     *
+     * @return list<array{employee: string, issued_days_ago?: int, expires_in_days?: int}>
+     */
+    private static function credentialHistory(): array
+    {
+        $numbers = self::numbersOf(fn (array $e) => in_array($e['profession'], self::LICENSED, true) && $e['employee_number'] !== 'PGW-021');
+
+        return array_values(array_map(fn (string $number, int $index) => $number === 'PGW-005'
+            ? ['employee' => $number, 'expires_in_days' => 45]
+            : ['employee' => $number, 'issued_days_ago' => 365 + ($index * 47) % 366], $numbers, array_keys($numbers)));
     }
 
     /**
