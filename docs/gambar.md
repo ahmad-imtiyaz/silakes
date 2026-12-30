@@ -25,17 +25,20 @@ Jadi ada dua cara mengganti gambar tanpa mengubah kode:
 
 | Slot | Dipakai di | Ukuran rekomendasi | Bawaan |
 |---|---|---|---|
-| `hero-foto` | Latar hero beranda publik, di bawah lapisan gradasi ungu | 1500×640, mendatar | JPG |
+| `hero-foto` | Latar hero beranda publik, di bawah lapisan gradasi ungu | 1500×640, mendatar | JPG (foto kegiatan asli, sejak 30 Des 2026) |
 | `hero-beranda` | Kartu di ajakan bawah beranda; juga pengganti diorama 3D di hero bila 3D tidak bisa dimuat (peramban tanpa WebGL atau mode hemat data) | 960×720 (4:3) | JPG + SVG cadangan |
-| `unit-u01` … `unit-u06` | Kartu unit di beranda, /unit, dan halaman /unit/{kode} | 1200×750 (16:10) | JPG + SVG cadangan |
-| `tata-tertib` | Kepala halaman Tata Tertib | 960×600 (16:10) | JPG + SVG cadangan |
+| `unit-u01` … `unit-u06` | Kartu unit di beranda, /unit, dan halaman /unit/{kode} | 1200×750 (16:10) | JPG foto kegiatan + SVG cadangan |
+| `tata-tertib` | Kepala halaman Tata Tertib | 960×600 (16:10) | JPG foto kegiatan + SVG cadangan |
+| `logo-prodi` | Navbar & footer publik, halaman login | ±640×114, mendatar | PNG latar transparan. Logo Adminkes · Universitas Ivet (disetujui Prodi, 30 Des 2026); **tidak** dipakai di cetakan simulasi |
+| `logo-fakultas` | Footer publik, halaman login | ±640×392 | PNG latar transparan. Logo Fakultas Ilmu Kesehatan; tidak dipakai di cetakan simulasi |
 
 ## Masuk, beranda peran, dan ruang simulasi
 
 | Slot | Dipakai di | Ukuran rekomendasi | Catatan |
 |---|---|---|---|
 | `logo-silakes` | Sidebar, login, favicon | 64×64 (persegi) | Ikon aplikasi, latar transparan. Belum bisa diganti lewat /admin/tampilan |
-| `login` | Panel kiri halaman login | 480×400 | Latar transparan (tampil di atas gradasi ungu) |
+| `login-foto` | Latar panel kiri halaman login | 900×1200, tegak | Foto kegiatan, tertutup gradasi ungu |
+| `login` | Panel kiri halaman login bila `login-foto` tidak ada | 480×400 | Latar transparan (tampil di atas gradasi ungu) |
 | `sambutan-mahasiswa` | Banner beranda mahasiswa | 240×160 | Latar transparan |
 | `sambutan-dosen` | Banner beranda dosen | 240×160 | idem |
 | `sambutan-laboran` | Banner beranda laboran | 240×160 | idem |
@@ -67,3 +70,7 @@ Daftar slot yang bisa diunggah ada di `app/Support/SiteImageSlots.php`. Slot yan
 **Aturan** (AGENT.md §8.4): jangan memakai gambar internet tanpa lisensi jelas, foto pasien/orang nyata tanpa izin,
 logo BPJS/Kemenkes/SATUSEHAT, atau logo universitas sebelum disetujui Prodi. Setiap gambar wajib punya teks `alt`
 berbahasa Indonesia; di /admin/tampilan teks ini wajib diisi saat mengunggah.
+
+## Sumber foto kegiatan
+
+Foto kegiatan asli (mahasiswa & dosen Prodi, kunjungan Puskesmas) berasal dari folder lokal `GAMBAR-ADMINKES/` (tidak masuk repo). Orang di foto sudah memberi izin dan logo sudah disetujui Prodi (keputusan user 30 Des 2026). Versi di repo sudah dipotong dan dikompres.

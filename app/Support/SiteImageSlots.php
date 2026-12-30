@@ -13,7 +13,7 @@ final class SiteImageSlots
      * @var array<string, array{group: string, label: string, used: string, size: string, default: bool, photo: bool}>
      */
     public const ALL = [
-        'hero-foto' => ['group' => 'Halaman publik', 'label' => 'Foto latar beranda', 'used' => 'Latar hero beranda publik, tertutup lapisan gradasi ungu di sisi kiri agar teks tetap terbaca', 'size' => '1500×640, mendatar', 'default' => true, 'photo' => true],
+        'hero-foto' => ['group' => 'Halaman publik', 'label' => 'Foto latar beranda', 'used' => 'Latar hero beranda publik (foto kegiatan), tertutup lapisan gradasi ungu di sisi kiri agar teks tetap terbaca', 'size' => '1500×640, mendatar', 'default' => true, 'photo' => true],
         'hero-beranda' => ['group' => 'Halaman publik', 'label' => 'Ilustrasi beranda', 'used' => 'Kartu di ajakan bawah beranda, dan pengganti diorama 3D hero bila 3D tidak bisa dimuat', 'size' => '960×720 (4:3)', 'default' => true, 'photo' => false],
         'unit-u01' => ['group' => 'Halaman publik', 'label' => 'Unit U-01 Administrasi Pelayanan', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
         'unit-u02' => ['group' => 'Halaman publik', 'label' => 'Unit U-02 Rekam Medis', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
@@ -21,8 +21,11 @@ final class SiteImageSlots
         'unit-u04' => ['group' => 'Halaman publik', 'label' => 'Unit U-04 Mutu & Keselamatan Pasien', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
         'unit-u05' => ['group' => 'Halaman publik', 'label' => 'Unit U-05 SDM, Keuangan & Logistik', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
         'unit-u06' => ['group' => 'Halaman publik', 'label' => 'Unit U-06 Puskesmas & Program', 'used' => 'Kartu unit di beranda dan halaman unit', 'size' => '1200×750 (16:10)', 'default' => true, 'photo' => true],
-        'tata-tertib' => ['group' => 'Halaman publik', 'label' => 'Ilustrasi tata tertib', 'used' => 'Kepala halaman Tata Tertib', 'size' => '960×600 (16:10)', 'default' => true, 'photo' => true],
-        'login' => ['group' => 'Masuk & beranda peran', 'label' => 'Ilustrasi halaman masuk', 'used' => 'Panel kiri halaman login', 'size' => '480×400, latar transparan', 'default' => true, 'photo' => false],
+        'tata-tertib' => ['group' => 'Halaman publik', 'label' => 'Foto tata tertib', 'used' => 'Kepala halaman Tata Tertib', 'size' => '960×600 (16:10)', 'default' => true, 'photo' => true],
+        'login-foto' => ['group' => 'Masuk & beranda peran', 'label' => 'Foto halaman masuk', 'used' => 'Latar panel kiri halaman login, tertutup gradasi ungu di bagian bawah', 'size' => '900×1200, tegak', 'default' => true, 'photo' => true],
+        'login' => ['group' => 'Masuk & beranda peran', 'label' => 'Ilustrasi halaman masuk (cadangan)', 'used' => 'Panel kiri halaman login bila foto halaman masuk tidak ada', 'size' => '480×400, latar transparan', 'default' => true, 'photo' => false],
+        'logo-prodi' => ['group' => 'Logo', 'label' => 'Logo Prodi Administrasi Kesehatan', 'used' => 'Navbar & footer halaman publik, halaman login (tidak dipakai di cetakan simulasi)', 'size' => 'mendatar ±640×114, latar transparan', 'default' => true, 'photo' => false],
+        'logo-fakultas' => ['group' => 'Logo', 'label' => 'Logo Fakultas Ilmu Kesehatan', 'used' => 'Footer halaman publik dan halaman login (tidak dipakai di cetakan simulasi)', 'size' => '±640×392, latar transparan', 'default' => true, 'photo' => false],
         'sambutan-kepala_lab' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan Kepala Lab', 'used' => 'Banner beranda Kepala Lab', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
         'sambutan-dosen' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan dosen', 'used' => 'Banner beranda dosen', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
         'sambutan-mahasiswa' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan mahasiswa', 'used' => 'Banner beranda mahasiswa', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],

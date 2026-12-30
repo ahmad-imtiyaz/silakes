@@ -99,7 +99,10 @@ it('gambar slot memakai unggahan bila ada, lalu foto bawaan, lalu SVG cadangan',
         ->and(SiteImages::has('tata-tertib'))->toBeFalse()
         ->and(SiteImages::available('tata-tertib'))->toBeTrue()
         ->and(SiteImages::isRaster('unit-u01'))->toBeTrue()
-        ->and(SiteImages::isRaster('login'))->toBeFalse();
+        ->and(SiteImages::isRaster('login'))->toBeFalse()
+        ->and(site_image('logo-prodi'))->toBe(asset('images/logo-prodi.png'))
+        ->and(SiteImages::isRaster('logo-prodi'))->toBeTrue()
+        ->and(site_image('login-foto'))->toBe(asset('images/login-foto.jpg'));
 
     Storage::disk('local')->put('site-images/abc-123.jpg', 'isi');
     SiteImage::query()->create(['slot' => 'unit-u01', 'path' => 'site-images/abc-123.jpg', 'alt_text' => 'Foto meja loket lab']);
@@ -111,4 +114,13 @@ it('gambar slot memakai unggahan bila ada, lalu foto bawaan, lalu SVG cadangan',
     $this->get(route('site-image', ['file' => 'abc-123.jpg']))->assertOk();
     $this->get('/gambar/tidak-ada.jpg')->assertNotFound();
     $this->get('/gambar/..%2F.env')->assertNotFound();
+});
+
+it('logo Prodi & Fakultas tampil di halaman publik dan login, foto kegiatan jadi latar panel login', function () {
+    $this->get(route('home'))->assertOk()
+        ->assertSee(['images/logo-prodi.png', 'images/logo-fakultas.png', 'Fakultas Ilmu Kesehatan'], false);
+
+    $this->get(route('login'))->assertOk()
+        ->assertSee(['images/login-foto.jpg', 'images/logo-prodi.png', 'images/logo-fakultas.png'], false)
+        ->assertDontSee('images/login.svg', false);
 });

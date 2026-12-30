@@ -12,7 +12,7 @@
             <div data-reveal="zoom" class="card overflow-hidden">
                 <div class="relative aspect-[16/9] overflow-hidden bg-surface">
                     <div data-parallax-inner>
-                        <x-ui.image :name="$slot" :alt="'Ilustrasi unit '.$unit->code.' '.$unit->name" eager class="size-full object-cover" width="800" height="450" />
+                        <x-ui.image :name="$slot" :alt="'Foto kegiatan unit '.$unit->code.' '.$unit->name" eager class="size-full object-cover" width="800" height="450" />
                     </div>
                     <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-primary-900/40 to-transparent" aria-hidden="true"></div>
                     <span class="absolute bottom-4 left-4"><x-ui.chip :tone="$catalog['tone']" dot class="bg-white/95">{{ $catalog['status'] }} di {{ config('app.name') }}</x-ui.chip></span>

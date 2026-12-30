@@ -54,3 +54,6 @@ Thumbs.db
 # Foto mentah dari user (berisi wajah orang & logo universitas): jangan di-commit, repo publik
 /foto/
 /fotobaru/
+
+# Foto & video kegiatan asli (berwajah, logo kampus) - jangan masuk repo publik
+/GAMBAR-ADMINKES/

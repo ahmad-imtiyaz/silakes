@@ -35,6 +35,10 @@
                         <span class="block font-display text-lg font-extrabold text-primary-900">{{ config('app.name') }}</span>
                         <span class="block text-[11px] text-muted">Lab Administrasi Kesehatan</span>
                     </span>
+                    @if (\App\Support\SiteImages::available('logo-prodi'))
+                        <span class="hidden h-8 w-px bg-line lg:block" aria-hidden="true"></span>
+                        <img src="{{ site_image('logo-prodi') }}" alt="{{ \App\Support\SiteImages::alt('logo-prodi', 'Logo Prodi Administrasi Kesehatan Universitas Ivet') }}" class="hidden h-8 w-auto lg:block" height="32">
+                    @endif
                 </a>
 
                 <div class="hidden items-center gap-1 md:flex">
@@ -93,6 +97,11 @@
                         <img src="{{ asset('images/logo-silakes.svg') }}" alt="" class="size-10" width="40" height="40">
                         <span class="font-display text-xl font-extrabold text-white">{{ config('app.name') }}</span>
                     </div>
+                    <div class="mt-5 inline-flex flex-wrap items-center gap-4 rounded-2xl bg-white px-4 py-3 shadow-lg shadow-primary-900/40">
+                        <img src="{{ site_image('logo-prodi') }}" alt="{{ \App\Support\SiteImages::alt('logo-prodi', 'Logo Prodi Administrasi Kesehatan Universitas Ivet') }}" class="h-9 w-auto" height="36" loading="lazy">
+                        <span class="h-9 w-px bg-line" aria-hidden="true"></span>
+                        <img src="{{ site_image('logo-fakultas') }}" alt="{{ \App\Support\SiteImages::alt('logo-fakultas', 'Logo Fakultas Ilmu Kesehatan') }}" class="h-11 w-auto" height="44" loading="lazy">
+                    </div>
                     <p class="mt-4 max-w-sm text-sm leading-relaxed text-primary-200">
                         Sistem Informasi Laboratorium Administrasi Kesehatan. Laboratorium simulasi Prodi S1 Administrasi Kesehatan,
                         bukan klinik: tidak ada pelayanan atau tindakan medis nyata.
@@ -116,7 +125,7 @@
                 </div>
             </div>
             <div class="relative border-t border-white/10">
-                <p class="mx-auto max-w-6xl px-5 py-5 text-xs text-primary-300">© {{ now()->year }} {{ config('app.name') }} · Prodi S1 Administrasi Kesehatan</p>
+                <p class="mx-auto max-w-6xl px-5 py-5 text-xs text-primary-300">© {{ now()->year }} {{ config('app.name') }} · Prodi S1 Administrasi Kesehatan · Fakultas Ilmu Kesehatan</p>
             </div>
         </footer>
 

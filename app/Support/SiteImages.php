@@ -8,8 +8,8 @@ use Illuminate\Support\Once;
 
 /**
  * Pembaca slot gambar (AGENT.md §8.4). Urutannya: unggahan Kepala Lab (tabel site_images),
- * lalu gambar bawaan public/images/{slot}.jpg (ilustrasi raster tim), lalu ilustrasi SVG cadangan
- * public/images/{slot}.svg.
+ * lalu gambar bawaan public/images/{slot}.jpg (foto kegiatan/ilustrasi raster tim) atau {slot}.png (logo
+ * berlatar transparan), lalu ilustrasi SVG cadangan public/images/{slot}.svg.
  */
 final class SiteImages
 {
@@ -45,7 +45,7 @@ final class SiteImages
      */
     public static function isRaster(string $slot): bool
     {
-        return self::has($slot) || str_ends_with(self::defaultFile($slot) ?? '', '.jpg');
+        return self::has($slot) || preg_match('/\.(jpg|png)$/', self::defaultFile($slot) ?? '') === 1;
     }
 
     public static function alt(string $slot, string $fallback): string
@@ -54,12 +54,12 @@ final class SiteImages
     }
 
     /**
-     * Nama berkas bawaan yang ada untuk slot: {slot}.jpg lebih dulu, lalu {slot}.svg.
+     * Nama berkas bawaan yang ada untuk slot: {slot}.jpg lebih dulu, lalu {slot}.png, lalu {slot}.svg.
      */
     private static function defaultFile(string $slot): ?string
     {
         return once(function () use ($slot): ?string {
-            foreach (['jpg', 'svg'] as $extension) {
+            foreach (['jpg', 'png', 'svg'] as $extension) {
                 if (is_file(public_path("images/{$slot}.{$extension}"))) {
                     return "{$slot}.{$extension}";
                 }

@@ -18,7 +18,7 @@
             <div class="absolute inset-0 -z-20" data-parallax="0.25" aria-hidden="true">
                 <img src="{{ \App\Support\SiteImages::url('hero-foto') }}" alt="" class="size-full scale-110 object-cover" width="1500" height="640">
             </div>
-            <div class="absolute inset-0 -z-10 bg-linear-to-r from-primary-900 via-primary-900/90 to-primary-800/75" aria-hidden="true"></div>
+            <div class="absolute inset-0 -z-10 bg-linear-to-r from-primary-900 via-primary-900/80 to-primary-800/45" aria-hidden="true"></div>
         @else
             <div class="absolute inset-0 -z-10 bg-linear-to-br from-primary-900 via-primary-800 to-primary" aria-hidden="true"></div>
         @endif

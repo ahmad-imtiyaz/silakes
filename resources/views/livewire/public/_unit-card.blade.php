@@ -1,4 +1,4 @@
-{{-- Kartu satu unit praktik: gambar slot unit-u0X (ilustrasi bawaan atau foto unggahan) dengan gradasi di bagian bawah. --}}
+{{-- Kartu satu unit praktik: gambar slot unit-u0X (foto kegiatan bawaan atau unggahan Kepala Lab) dengan gradasi di bagian bawah. --}}
 @php
     $catalog = \App\Support\UnitCatalog::for($unit->code);
     $slot = \App\Support\UnitCatalog::slot($unit->code);
@@ -8,7 +8,7 @@
     <span class="tilt-glare pointer-events-none absolute inset-0 z-10 rounded-2xl" aria-hidden="true"></span>
     <div class="relative aspect-[16/10] overflow-hidden bg-surface">
         <div data-parallax-inner>
-            <x-ui.image :name="$slot" :alt="'Ilustrasi unit '.$unit->code.' '.$unit->name" class="size-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" width="400" height="250" />
+            <x-ui.image :name="$slot" :alt="'Foto kegiatan unit '.$unit->code.' '.$unit->name" class="size-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" width="400" height="250" />
         </div>
         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-primary-900/45 to-transparent" aria-hidden="true"></div>
         <span class="absolute bottom-3 left-3 rounded-lg bg-white/95 px-2.5 py-1 font-mono text-xs font-bold text-primary-800 shadow-sm">{{ $unit->code }}</span>
