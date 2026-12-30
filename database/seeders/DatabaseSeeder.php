@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             ReferenceCodeSeeder::class,
             SimDatasetSeeder::class,
             GalleryItemSeeder::class,
+            LabQualitySeeder::class,
         ]);
 
         if (DemoSeeder::shouldRun()) {

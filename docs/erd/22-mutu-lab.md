@@ -73,6 +73,15 @@ Peran lain: **Laboran** melihat RTL yang ditugaskan kepadanya dan mengisi bukti 
 - Laporan semester (`SemesterReport`): bagian F + lembar Excel *Mutu lab*.
 - `AGENT.md` §0, §2.9, §5.7, §10, §13.
 
+## Catatan pembangunan 28-2 (backend, 30 Des 2026)
+
+- **Tabel**: `controlled_documents` + `controlled_document_revisions`, `lab_indicators`, `lab_indicator_snapshots`, `lab_audits` (`AKL-0001`) + `lab_audit_items`, `lab_action_plans` (`RTL-0001`), `lab_surveys` + `lab_survey_responses` (unik survei × pengguna, `respondent_role`), kolom `maintenance_logs.due_on` (diisi `RecordMaintenance` dari `next_due_on` rencana).
+- **Gate**: `manage-lab-quality` (Kepala Lab), `view-lab-documents` & `view-lab-actions` (Kepala Lab, laboran), `fill-lab-survey` (mahasiswa, dosen). Bukti RTL boleh diisi PIC-nya sendiri atau Kepala Lab.
+- **Layanan** `app/Lab/Quality`: `LabIndicatorCalculator` (7 aturan; batas hitung = akhir semester atau hari ini), `LabIndicatorResult`, `LabSurveyResults` (rata-rata per pertanyaan, sebaran, saran tanpa nama, skor < 3,5 ditandai), `LabQualityDefaults` (indikator, 33 butir Lampiran 1, 8 dokumen wajib, templat survei 8 + saran), `LabActionSources`, `LabQualityNumbers`.
+- **Action** `app/Actions/Lab/Quality`: dokumen (unggah = revisi baru, Rev. 0 pertama, tinjau ulang bawaan +12 bulan; cabut beralasan), target indikator, tetapkan/buka penetapan semester, audit (buat dengan 33 butir, nilai butir: bukti wajib, Belum wajib risiko + rekomendasi; final: semua butir + kesimpulan, Belum → RTL tanpa PIC), RTL (buat/ubah: PIC + target wajib, target tidak sebelum hari ini; bukti → menunggu verifikasi; verifikasi selesai / kembalikan dengan catatan), survei (draf 3–15 pertanyaan skala + saran otomatis, buka, tutup, hapus draf, isi sekali oleh sasaran).
+- **Tafsiran hitung**: IML-2 memakai kondisi alat **saat ini** (riwayat kondisi tidak disimpan); IML-5 rencana yang sudah dicatat tetapi jatuh tempo berikutnya juga lewat dihitung lagi sebagai jatuh tempo baru; IML-7 tanpa temuan audit = *Tidak berlaku*.
+- **Seeder**: `LabQualitySeeder` di `DatabaseSeeder` (7 indikator + 8 dokumen wajib tanpa berkas, hanya bila kosong); `LabQualityDemoSeeder` dari `DemoReadySeeder` (6 dokumen berlaku, AKL final dengan E1 & F1 Belum, RTL F1 selesai, survei mahasiswa dibuka).
+
 ## Yang sengaja tidak dibuat
 
 - Tinjauan tahunan sebagai fitur terpisah, persetujuan berjenjang Prodi/LPM, tanda tangan digital.

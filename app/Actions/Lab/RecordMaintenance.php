@@ -60,6 +60,8 @@ class RecordMaintenance
                 'inventory_item_id' => $item?->id,
                 'kind' => $plan !== null ? MaintenanceKind::Routine : ($data['kind'] ?? MaintenanceKind::Routine->value),
                 'performed_on' => $performedOn,
+                // Jatuh tempo yang dipenuhi log ini: dasar indikator mutu lab 5 (pemeliharaan terencana).
+                'due_on' => $plan?->next_due_on,
                 'title' => filled($data['title'] ?? null) ? trim((string) $data['title']) : (string) $plan?->title,
                 'description' => filled($data['description'] ?? null) ? trim((string) $data['description']) : null,
                 'performer' => filled($data['performer'] ?? null) ? trim((string) $data['performer']) : $by->name,

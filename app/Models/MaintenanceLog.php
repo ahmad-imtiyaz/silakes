@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Log pemeliharaan (bukti Panduan Bab 7.2): pelaksanaan rencana berkala atau perbaikan dari laporan kerusakan.
  */
-#[Fillable(['maintenance_plan_id', 'inventory_item_id', 'damage_report_id', 'kind', 'performed_on', 'title', 'description', 'performer', 'condition_after', 'cost', 'recorded_by'])]
+#[Fillable(['maintenance_plan_id', 'inventory_item_id', 'damage_report_id', 'kind', 'performed_on', 'due_on', 'title', 'description', 'performer', 'condition_after', 'cost', 'recorded_by'])]
 class MaintenanceLog extends Model
 {
     /**
@@ -22,6 +22,7 @@ class MaintenanceLog extends Model
         return [
             'kind' => MaintenanceKind::class,
             'performed_on' => 'date',
+            'due_on' => 'date',
             'condition_after' => ItemCondition::class,
             'cost' => 'integer',
         ];

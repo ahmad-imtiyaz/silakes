@@ -74,6 +74,7 @@ class DemoReadySeeder extends Seeder
         }
 
         $this->sampleDocument($addDocument);
+        $this->call(LabQualityDemoSeeder::class);
     }
 
     /**
