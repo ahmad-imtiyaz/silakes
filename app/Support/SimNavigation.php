@@ -116,6 +116,7 @@ final class SimNavigation
                 // Tahap 3 (rancangan 20): urutan teks Bu Arum "jurnal berpasangan, buku besar, laporan keuangan, penggajian, klaim".
                 ['label' => 'Jurnal', 'route' => 'sim.finance.journals', 'icon' => 'pencil-square', 'abilities' => [SimAbility::ViewLedger], 'also' => ['sim.finance.journal', 'sim.finance.journal.create', 'sim.finance.journal.edit'], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Buku Besar', 'route' => 'sim.finance.ledger', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewLedger], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Laporan Keuangan', 'route' => 'sim.finance.statements', 'icon' => 'document-chart-bar', 'abilities' => [SimAbility::ViewFinancialStatements], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Penggajian', 'route' => 'sim.finance.payrolls', 'icon' => 'wallet', 'abilities' => [SimAbility::ViewPayroll], 'also' => ['sim.finance.payroll'], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Klaim Penjamin', 'route' => 'sim.finance.claims', 'icon' => 'shield-check', 'abilities' => [SimAbility::ViewClaims], 'also' => ['sim.finance.claim'], 'facilities' => self::HOSPITAL_ONLY],
             ],

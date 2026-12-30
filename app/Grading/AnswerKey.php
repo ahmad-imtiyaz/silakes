@@ -285,6 +285,11 @@ final class AnswerKey
             $rows[] = $this->claimInactiveCheck($trap);
         }
 
+        // U-05B pengembangan (Tahap 3) ─ jurnal, jurnal umum, gaji, klaim, laporan keuangan
+        if (is_array($expected['U-05B']['payroll'] ?? null) || is_array($expected['U-05B']['ledger'] ?? null)) {
+            array_push($rows, ...(new FinanceDevelopmentAnswerChecks($this->workspace))->rows((array) $expected['U-05B']));
+        }
+
         // U-05C ─ bukti praktik logistik, jebakan bets kedaluwarsa & ditarik, rencana kebutuhan
         if (is_array($expected['U-05C'] ?? null)) {
             array_push($rows, ...$this->logisticsPracticeChecks($expected['U-05C']));

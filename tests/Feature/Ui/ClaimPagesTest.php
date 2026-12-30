@@ -7,6 +7,7 @@ use App\Enums\ClaimResult;
 use App\Enums\ClaimStatus;
 use App\Enums\MedicalRecordStatus;
 use App\Enums\SimRole;
+use App\Grading\AnswerKey;
 use App\Livewire\Simulation\Finance\ClaimIndex;
 use App\Livewire\Simulation\Finance\ClaimShow;
 use App\Livewire\Simulation\Finance\JournalIndex;
@@ -107,6 +108,11 @@ it('draf memuat pratinjau VK, bisa dikurangi; ajukan → 4 layak Rp1.330.000, SI
 
     $page->call('openPayment')->set('paidOn', '2027-02-15')->call('recordPayment')->assertHasNoErrors()->assertSee('Bukti kas masuk');
     expect($claim->refresh()->status)->toBe(ClaimStatus::Paid);
+
+    // Kunci jawaban: klaim JKN bulan lalu sesuai (4 layak, Rp1.330.000, dibayar).
+    $rows = collect(inWorkspace($this->ws, fn () => (new AnswerKey($this->ws->refresh()))->checks()))->keyBy('key');
+    expect($rows['u05b.claim_jkn']['status'])->toBe('match')
+        ->and($rows['u05b.claim_jkn']['unit'])->toBe('U-05B');
 
     $this->actingAs($this->student)->get(route('sim.finance.claim.print', [$this->ws, $claim->id]))
         ->assertOk()->assertSee(['DATA SIMULASI – BUKAN DATA PASIEN NYATA', 'Hasil Verifikasi Klaim', 'SIM-000012', 'VK-1', 'Rp1.330.000']);

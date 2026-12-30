@@ -58,6 +58,12 @@ final class AnswerKeyCatalog
         'trap.duplicate_payment' => ['U-05B', [SimAbility::RecordPayment, SimAbility::ManageReconciliation]],
         'trap.claim_record_not_final' => ['U-05B', [SimAbility::ManageClaims]],
         'trap.claim_inactive_member' => ['U-05B', [SimAbility::ManageClaims, SimAbility::ApprovePaymentCorrection]],
+        'u05b.journal_sources' => ['U-05B', [SimAbility::ManageJournals]],
+        'u05b.general_journal' => ['U-05B', [SimAbility::ManageJournals, SimAbility::ApproveJournals]],
+        'u05b.payroll' => ['U-05B', [SimAbility::ManagePayroll, SimAbility::ApprovePayroll]],
+        'u05b.claim_jkn' => ['U-05B', [SimAbility::ManageClaims]],
+        'u05b.claim_insurance' => ['U-05B', [SimAbility::ManageClaims]],
+        'u05b.financial_statements' => ['U-05B', [SimAbility::ManageJournals, SimAbility::CloseBooks]],
         // U-05C
         'u05c.receipt' => ['U-05C', [SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
         'u05c.transfer' => ['U-05C', [SimAbility::RequestStock, SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
