@@ -100,6 +100,7 @@ class DemoSeeder extends Seeder
             ['ADK-207', '4A', $lecturers[0], $students->slice(0, 20)],
             ['ADK-206', '4A', $lecturers[1], $students->slice(0, 20)],
             ['ADK-209', '4B', $lecturers[2], $students->slice(20, 20)],
+            ['ADK-205', '4B', $lecturers[0], $students->slice(20, 20)],
         ];
 
         foreach ($classes as [$courseCode, $name, $lecturer, $members]) {
@@ -261,6 +262,29 @@ class DemoSeeder extends Seeder
             ],
         ];
 
+        // U-04 Mutu & Keselamatan Pasien (dibuka 30 Des 2026, Langkah 27).
+        $scenarios[] = [
+            'course' => 'ADK-205', 'owner' => $lecturers[0], 'units' => ['U-04'],
+            'title' => 'Mutu RSU: indikator, insiden, audit, dan FMEA',
+            'briefing' => '**Kasus.** Tim Mutu RSU Sehat Bersama menyiapkan rapat mutu bulanan. Data indikator bulan lalu belum divalidasi, ada laporan berkas rekam medis tertukar, dan rumah sakit akan mengganti alur pelabelan berkas.
+
+**Yang perlu diperhatikan:**
+
+- Perhatikan arah target: ada indikator yang tercapai bila angkanya **di bawah** batas.
+- Penyebut nol berarti indikator tidak berlaku, bukan 0%.
+- Insiden dengan grading kuning atau merah wajib dianalisis akar masalahnya.',
+            'objective' => 'Memvalidasi capaian indikator mutu, melaporkan dan menganalisis insiden, menyusun FMEA sebelum perubahan proses, dan menutup tindak lanjut perbaikan.',
+            'roles' => [SimRole::QualityTeam, SimRole::Auditor, SimRole::IncidentReporter, SimRole::UnitHead],
+            'steps' => [
+                [SimRole::QualityTeam, 'Ambil data otomatis dan validasi pengukuran indikator bulan lalu. Periksa INM-06 dan INM-08 dengan teliti.'],
+                [SimRole::IncidentReporter, 'Laporkan insiden dari kartu kasus KASUS-U04-01.'],
+                [SimRole::QualityTeam, 'Telaah dan grading insiden, lalu susun RCA beserta tindak lanjutnya.'],
+                [SimRole::QualityTeam, 'Susun FMEA alur pelabelan berkas dan tetapkan tindakan untuk mode kegagalan prioritas.'],
+                [SimRole::Auditor, 'Periksa temuan audit internal dan verifikasi tindakan korektifnya.'],
+                [SimRole::UnitHead, 'Lengkapi bukti tindak lanjut TLP-0004 yang sudah lewat tenggat.'],
+            ],
+        ];
+
         $unitIds = Unit::query()->pluck('id', 'code');
 
         foreach ($scenarios as $data) {
@@ -307,7 +331,7 @@ class DemoSeeder extends Seeder
         // Satu sesi terencana per kelas (belum dibuka, jadi belum ada workspace).
         // Jamnya berurutan di ruang yang sama agar tidak bentrok: hari pertama 08.00, 10.00, 13.00
         // (Tahap 1), hari berikutnya untuk kelas modul Tahap 2.
-        $slots = [[0, 8, 0], [0, 10, 0], [0, 13, 0], [1, 8, 0], [1, 10, 0], [1, 13, 0], [1, 15, 0]];
+        $slots = [[0, 8, 0], [0, 10, 0], [0, 13, 0], [1, 8, 0], [1, 10, 0], [1, 13, 0], [1, 15, 0], [2, 8, 0]];
         foreach (PracticumClass::query()->with('course')->orderBy('id')->get()->values() as $index => $class) {
             $scenario = Scenario::query()->where('course_id', $class->course_id)->first();
 

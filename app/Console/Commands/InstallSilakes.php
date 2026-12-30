@@ -216,7 +216,7 @@ class InstallSilakes extends Command
                 ['Kepala Lab (juga dosen)', 'kepala.lab@silakes.test'],
                 ['Dosen', 'dosen1@silakes.test s.d. dosen3@silakes.test (NIDN 9900000001–3)'],
                 ['Laboran', 'laboran@silakes.test'],
-                ['Mahasiswa', 'NIM 9926010001–9926010040 (contoh Tahap 1: 9926010003, 9926010021; Tahap 2: 9926010001, 9926010022)'],
+                ['Mahasiswa', 'NIM 9926010001–9926010040 (contoh Tahap 1: 9926010003, 9926010021; Tahap 2: 9926010001, 9926010022; U-04 Mutu: 9926010023)'],
             ]);
             $this->components->bulletList([
                 $this->laravel->environment(['local', 'testing'])

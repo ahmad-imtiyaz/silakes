@@ -3,7 +3,33 @@
 [← Bab 14](14-faq.md) · [Daftar isi](README.md) · [Bab 16 →](16-kesesuaian-dokumen.md)
 
 Catatan fitur yang ditambahkan di setiap langkah pembangunan, dari yang terbaru. Fitur Tahap 2
-dijelaskan di Modul Cara Pakai SILAKES Tahap 2.
+dijelaskan di Modul Cara Pakai SILAKES Tahap 2, fitur Tahap 3 di Modul Cara Pakai SILAKES Tahap 3.
+
+## 30 Des 2026: Tahap 3 selesai · Modul Cara Pakai Tahap 3
+
+Seluruh **Tahap 3** sudah dibangun (Langkah 21–28), termasuk **U-04** dan **mutu laboratorium** yang semula
+ditunda. Cara memakainya ada di **[Modul Cara Pakai SILAKES Tahap 3](../modul/Modul-Cara-Pakai-SILAKES-Tahap-3.pdf)**
+(`docs/modul/Modul-Cara-Pakai-SILAKES-Tahap-3.pdf`, 61 halaman).
+
+- **Langkah 21 Pembelajaran lanjutan**: kunci jawaban disaring per unit skenario, umpan balik otomatis ke
+  mahasiswa setelah sesi ditutup, rata-rata nilai per CPMK di beranda dosen, tab **Nilai & CPMK** di halaman
+  kelas, **Laporan semester** untuk Prodi/Fakultas (Modul T3 Bab 3).
+- **Langkah 22 U-05C pengembangan**: pemesanan ulang (titik pesan ulang), evaluasi pemasok, kode batang,
+  pemantauan suhu (sensor tiruan), aset & penyusutan (Modul T3 Bab 7).
+- **Langkah 23 U-05A pengembangan**: rekrutmen, orientasi, pelatihan, kredensial & SPK, penilaian kinerja,
+  mutasi, akhir masa kerja (Modul T3 Bab 5).
+- **Langkah 24 U-05B pengembangan**: jurnal berpasangan, buku besar, penggajian, klaim penjamin tiruan,
+  laporan keuangan bulanan dan tutup buku (Modul T3 Bab 6).
+- **Langkah 25–26 Tampilan**: foto kegiatan asli, galeri foto & video, logo Prodi/Fakultas dan logo SILAKES
+  baru, maskot **REKA** sebagai pemandu web (Modul T3 Bab 11).
+- **Langkah 27 U-04 Mutu & Keselamatan Pasien**: Dashboard Mutu, Indikator Mutu (75 indikator master),
+  Insiden + RCA, Tindak Lanjut Perbaikan, Audit Mutu Internal, Register Risiko, FMEA (Modul T3 Bab 4).
+- **Langkah 28 Mutu laboratorium**: Indikator Mutu Lab (7 indikator Bab 9.1), Audit Kelayakan (Lampiran 1),
+  RTL Temuan (Lampiran 4), Survei Kepuasan, Dokumen Terkendali (Modul T3 Bab 9).
+- **Data demo**: sesi baru **Mutu RSU** (ADK-205, kelas 4B) untuk U-04. Pembaruan hosting tetap
+  `git pull` + `php artisan silakes:install` (Modul T3 Lampiran B).
+- **Perbaikan saat menyusun modul**: unggahan video galeri sampai 20 MB kini benar-benar diterima (batas
+  unggahan sementara Livewire sebelumnya 12 MB), dan batas unggah PHP di `public/.user.ini` dinaikkan.
 
 ## 29 Des 2026: Tahap 2 selesai · Modul Cara Pakai Tahap 2
 
@@ -330,7 +356,7 @@ Urutan bisa berubah sesuai kebutuhan dosen.
 
 | Langkah | Fitur | Bab manual yang akan ditambah/diperbarui |
 |---|---|---|
-| Tahap 2 | U-03 impor, validasi & kamus data + demo pertukaran data, U-05A SDM, U-05B lanjutan (anggaran, belanja & utang, unit cost, rekonsiliasi), U-05C Logistik, U-06 Puskesmas + mode demonstrasi Puskesmas, pantau sesi langsung, cadangan & pemulihan data | Bab baru per modul |
-| Ditunda | U-04 Mutu & Keselamatan Pasien, mutu lab | – |
+| Selesai | Tahap 1, Tahap 2, Tahap 3 (termasuk U-04 dan mutu lab) | Modul Cara Pakai Tahap 2 & 3 |
+| Berikutnya | Masukan dosen atas tafsiran Tahap 3, pembaruan hosting, keputusan yang masih terbuka (nama aplikasi, SSO, format ekspor nilai) | Sesuai masukan |
 
 [← Bab 14](14-faq.md) · [Daftar isi](README.md) · [Bab 16 →](16-kesesuaian-dokumen.md)

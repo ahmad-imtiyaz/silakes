@@ -65,7 +65,7 @@ it('aman dijalankan ulang setiap kali kode diperbarui', function () {
     $this->artisan('silakes:install', ['--no-optimize' => true])->assertSuccessful();
 
     expect(SimRoleAssignment::query()->count())->toBe($assignments)
-        ->and(PracticumSession::query()->count())->toBe(7)
+        ->and(PracticumSession::query()->count())->toBe(8)
         ->and(InventoryItem::query()->where('code', DemoReadySeeder::DOCUMENT_ITEM)->sole()->documents()->count())->toBe(1)
         ->and(demoRolesOf('9926010003', 'ADK-202'))->toHaveCount(4);
 });

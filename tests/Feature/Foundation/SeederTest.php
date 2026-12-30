@@ -77,8 +77,8 @@ it('membuat akun demo dengan peran yang benar', function () {
 });
 
 it('membuat kelas, kelompok, dan skenario terbit dengan rubrik salinan berbobot 100', function () {
-    // Tahap 1: 4A (ADK-202), 4B (ADK-203), 4B (ADK-204); Tahap 2: 4A (ADK-208, ADK-207, ADK-206), 4B (ADK-209).
-    expect(PracticumClass::query()->count())->toBe(7);
+    // Tahap 1: 4A (ADK-202), 4B (ADK-203), 4B (ADK-204); Tahap 2: 4A (ADK-208, ADK-207, ADK-206), 4B (ADK-209); Tahap 3: 4B (ADK-205).
+    expect(PracticumClass::query()->count())->toBe(8);
 
     foreach (PracticumClass::query()->with('groups.members')->get() as $class) {
         expect($class->groups)->toHaveCount(4)
@@ -87,7 +87,7 @@ it('membuat kelas, kelompok, dan skenario terbit dengan rubrik salinan berbobot 
 
     $scenarios = Scenario::query()->with(['rubric.criteria', 'steps'])->get();
 
-    expect($scenarios)->toHaveCount(8);
+    expect($scenarios)->toHaveCount(9);
 
     $puskesmas = Scenario::query()->with('dataset')->where('title', 'like', 'Program gizi balita%')->sole();
     expect($puskesmas->dataset->name)->toBe(PuskesmasSukamajuDataset::NAME)

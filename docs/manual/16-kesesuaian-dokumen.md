@@ -22,8 +22,9 @@ Isi dokumen di bawah ditulis ulang secara ringkas, bukan dikutip.
 | ⬜ | Direncanakan. *T3* = tahap pengembangan |
 | ⏸ | **Ditunda** sesuai masukan dosen (menunggu konfirmasi mitra) |
 
-> Diperbarui: **29 Des 2026, akhir Tahap 2**. Fitur Tahap 2 dijelaskan di **Modul Cara Pakai SILAKES
-> Tahap 2** (`docs/modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf`); kolom *Manual* menautkannya sebagai "Modul T2 Bab …".
+> Diperbarui: **30 Des 2026, akhir Tahap 3**. Fitur Tahap 2 dijelaskan di **Modul Cara Pakai SILAKES
+> Tahap 2** (`docs/modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf`, "Modul T2 Bab …"); fitur Tahap 3, U-04, dan mutu lab di
+> **Modul Cara Pakai SILAKES Tahap 3** (`docs/modul/Modul-Cara-Pakai-SILAKES-Tahap-3.pdf`, "Modul T3 Bab …").
 
 ## 16.1 Ringkasan
 
@@ -34,27 +35,28 @@ Isi dokumen di bawah ditulis ulang secara ringkas, bukan dikutip.
 | U-01 Administrasi Pelayanan | 8 | – | – | – |
 | U-02 Rekam Medis | 8 | – | – | – |
 | U-03 Sistem Informasi | 8 | – | – | – |
-| U-04 Mutu & Keselamatan Pasien | – | – | – | 8 |
+| U-04 Mutu & Keselamatan Pasien | 8 | – | – | – |
 | U-05A SDM | 8 | – | – | – |
 | U-05B Keuangan | 8 | – | – | – |
 | U-05C Logistik | 9 | – | – | – |
 | U-06 Puskesmas | 8 | – | – | – |
 | Hubungan antarmodul | 6 | – | – | – |
-| Paket per kelas | 3 | 1 | – | – |
-| Uji penerimaan | 6 | – | – | 1 |
-| Panduan Standar Minimal Lab | 14 | – | – | 1 |
+| Paket per kelas | 4 | – | – | – |
+| Uji penerimaan | 7 | – | – | – |
+| Panduan Standar Minimal Lab | 15 | – | – | – |
 
-**Tahap 1 selesai** (25 Des 2026) dan **Tahap 2 selesai** (29 Des 2026): seluruh unit praktik di dokumen
-acuan sudah dibangun, termasuk ruang simulasi **Puskesmas**, kecuali manajemen mutu (U-04 dan mutu lab) yang
-ditunda sesuai masukan dosen (⏸). Yang tersisa adalah fitur "Pengembangan" (⬜ T3, lihat
-[Modul T2 Bab 13](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)) dan satu bagian paket per kelas: umpan balik otomatis ke mahasiswa (T3).
+**Tahap 1 selesai** (25 Des 2026), **Tahap 2 selesai** (29 Des 2026), dan **Tahap 3 selesai** (30 Des 2026):
+seluruh unit praktik di dokumen acuan sudah dibangun. Manajemen mutu (U-04 dan mutu lab) yang semula ditunda dibuka
+setelah dosen mengirim tabel menu U-04 dan Master Indikator Mutu (30 Des 2026). Fitur "Pengembangan" U-05A/B/C,
+umpan balik otomatis, analitik CPMK, dan laporan semester juga sudah ada; rinciannya adalah tafsiran tim
+([Modul T3](../modul/Modul-Cara-Pakai-SILAKES-Tahap-3.pdf)). Yang sengaja tidak dibuat: sandbox SATUSEHAT dan "simulasi kebijakan" ([Modul T3 Bab 13](../modul/Modul-Cara-Pakai-SILAKES-Tahap-3.pdf)).
 
 ## 16.2 Masukan dosen (pesan 22 Des 2026)
 
 | Masukan | Status | Keterangan |
 |---|---|---|
 | Warna dasar **ungu** sesuai warna fakultas | ✅ | Seluruh tampilan memakai palet ungu. Kode warna resmi fakultas bisa dipasang bila nanti diberikan |
-| Bagian **manajemen mutu dilewati dulu** | ✅ | U-04 dan mutu lab tidak dibangun (lihat [16.6](#166-u-04-manajemen-mutu--keselamatan-pasien)) |
+| Bagian **manajemen mutu dilewati dulu** | ✅ | Dilewati sampai ada konfirmasi; dibuka 30 Des 2026 setelah kiriman dosen (lihat [16.6](#166-u-04-manajemen-mutu--keselamatan-pasien)) |
 | Tampilan **tidak kaku**, pakai gambar/ilustrasi | ✅ | Ilustrasi di beranda publik, kartu unit, tata tertib, banner sambutan, state kosong, ruang simulasi, dan login. Kepala Lab bisa mengganti setiap gambar sesuai keinginan dosen lewat menu **Tampilan** ([Bab 4.8](04-kepala-lab.md#48-mengganti-gambar-tampilan)) |
 
 ## 16.3 Komponen bersama
@@ -97,9 +99,19 @@ ditunda sesuai masukan dosen (⏸). Yang tersisa adalah fitur "Pengembangan" (�
 
 ## 16.6 U-04 Manajemen Mutu & Keselamatan Pasien
 
-⏸ **Ditunda seluruhnya** (profil indikator, dasbor mutu, audit internal, register risiko, insiden, RCA,
-FMEA, tindak lanjut) sesuai pesan dosen 22 Des 2026: bagian mutu menunggu konfirmasi mitra. Web tidak
-menampilkan menu setengah jadi untuk bagian ini. Akan dikerjakan setelah ada konfirmasi.
+✅ **Dibangun 30 Des 2026** setelah kiriman dosen (tabel lima menu + Master Indikator Mutu RS per Unit, 75 indikator),
+hanya di ruang rumah sakit ([Modul T3 Bab 4](../modul/Modul-Cara-Pakai-SILAKES-Tahap-3.pdf)).
+
+| Fitur rancangan | Status | Di web |
+|---|---|---|
+| Profil indikator | ✅ | **Indikator Mutu** tab Kamus: 75 indikator master, 34 aktif, impor/ekspor format dosen |
+| Pengukuran & dasbor mutu | ✅ | **Indikator Mutu** tab Pengukuran (13 indikator otomatis + manual, validasi Tim Mutu) + **Dashboard Mutu** |
+| Audit internal | ✅ | **Audit Mutu Internal**: butir × sampel, kepatuhan, temuan, laporan |
+| Register risiko | ✅ | **Register Risiko**: peta panas 5 × 5 awal & residual |
+| Insiden | ✅ | **Insiden Keselamatan Pasien**: lapor, telaah, grading, register tanpa nama pasien |
+| RCA | ✅ | Lembar RCA di detail insiden |
+| FMEA | ✅ | **FMEA**: S × O × D, prioritas, skor ulang |
+| Tindak lanjut | ✅ | **Tindak Lanjut Perbaikan**: PJ, tenggat, bukti, verifikasi efektivitas |
 
 ## 16.7 U-05 Manajemen SDM, Keuangan, dan Logistik
 
@@ -175,7 +187,7 @@ menampilkan menu setengah jadi untuk bagian ini. Akan dikerjakan setelah ada kon
 |---|---|---|
 | U-01 → U-02 (identitas, unit, layanan, waktu, status membuka RME) | ✅ | Lewat No. RM & no. kunjungan |
 | U-01 → U-05B (layanan selesai → rincian tagihan sesuai tarif berlaku) | ✅ | Harga beku saat layanan dicatat |
-| U-01 & U-02 → U-03 (waktu alur, jumlah kunjungan, kelengkapan RME untuk rekap) | ✅ | Bagian ke U-04: ⏸ |
+| U-01 & U-02 → U-03 (waktu alur, jumlah kunjungan, kelengkapan RME untuk rekap) | ✅ | Bagian ke U-04: indikator otomatis dengan panel Telusuri (Modul T3 Bab 4.4) |
 | U-05A → U-05B (lembur/biaya tenaga) | ✅ | Rekap lembur `RLB-` diteruskan → **Tarik lembur disetujui** di lembar biaya |
 | U-05C → U-05B (pesanan, penerimaan, tagihan pemasok; pemakaian untuk biaya unit) | ✅ | Pencocokan tiga arah, komitmen anggaran, **Tarik pemakaian barang** di lembar biaya |
 | U-06 → U-03 (rekap kegiatan & cakupan dengan penanda Puskesmas) | ✅ | Jenis **Cakupan program (U-06)** di Rekap & Indikator, dasbor, laporan U-03 |
@@ -189,7 +201,7 @@ salinan keluaran untuk penilaian):
 |---|---|---|
 | Akun pengguna & data awal | ✅ | Akun dibuat Kepala Lab; dosen membuat kelas, mengisi mahasiswa, dan membagi kelompok ([Bab 5.17](05-dosen.md#517-kelas--kelompok)); paket data disalin ke tiap ruang simulasi |
 | Lembar kasus & instruksi per peran | ✅ | Briefing + lampiran skenario, langkah tugas dengan peran yang dibutuhkan ([Bab 5.2](05-dosen.md#52-membuat-skenario-lewat-wizard)) |
-| Hasil yang diharapkan | 🟡 | **Kunci jawaban & pembanding** di lembar penilaian dosen untuk semua unit (✅). **Umpan balik otomatis** ke mahasiswa: ⬜ T3 |
+| Hasil yang diharapkan | ✅ | **Kunci jawaban & pembanding** di lembar penilaian dosen, disaring per unit skenario, dan **umpan balik otomatis** ke mahasiswa setelah sesi ditutup (Modul T3 Bab 3) |
 | Salinan keluaran untuk penilaian | ✅ | Pengumpulan hasil, lembar penilaian dengan bukti kerja, arsip sebelum reset |
 
 **Uji penerimaan** (diuji otomatis setiap kali kode berubah):
@@ -199,7 +211,7 @@ salinan keluaran untuk penilaian):
 | U-01: No. RM lama dipakai, kunjungan bernomor baru, tempat tidur tidak bisa dua episode aktif | ✅ | – |
 | U-02: RME bisa final, koreksi → adendum, pengguna tanpa hak tidak melihat isi klinis | ✅ | – |
 | U-03: baris impor salah bisa ditelusuri; dasbor & ekspor dengan saringan sama → angka sama | ✅ | `ImportValidationTest`, `ImportSourceTest` |
-| U-04: indikator tertelusur ke sumber; audit/insiden → tindakan ber-PIC, tenggat, verifikasi | ⏸ | Ditunda |
+| U-04: indikator tertelusur ke sumber; audit/insiden → tindakan ber-PIC, tenggat, verifikasi | ✅ | `QualityIndicatorTest`, `QualitySafetyTest` |
 | U-05: kebutuhan tenaga dihitung ulang; tagihan cocok dengan transaksi; kirim & terima → saldo tepat | ✅ | `HrCoreTest`, `FinanceCoreTest`/`FinanceAdvancedTest`, `StockFlowTest` |
 | U-06: kegiatan tertelusur dari rencana ke laporan; cakupan dihitung ulang | ✅ | Panel **Telusuri**; `PuskesmasCoreTest`, `PuskesmasAdvancedTest` |
 | Lintas unit: reset memulihkan data awal; hasil kelas lain tetap bisa diakses sesuai peran; cadangan bisa dipulihkan | ✅ | `ArchiveAndResetTest`, `SimPermissionsTest`, `BackupRestoreTest` |
@@ -220,7 +232,7 @@ salinan keluaran untuk penilaian):
 | Bab VIII 8.1–8.2 | Risiko & sarana keselamatan (APAR, P3K, jalur evakuasi, listrik, nomor darurat) | ✅ | **Checklist K3** per ruang dengan catatan temuan dan penanda bila lebih dari sebulan belum diperiksa ([Bab 7.6](07-laboran.md#76-checklist-kesiapan-penutupan-dan-k3)). Halaman publik **Tata Tertib** memuat langkah keadaan darurat, nomor darurat, dan sarana keselamatan ([Bab 3.0 d](03-masuk-dan-akun.md#d-tata-tertib)) |
 | Bab VIII 8.3 | Data fiktif, label `DATA SIMULASI – BUKAN DATA PASIEN NYATA` di dokumen simulasi, kerahasiaan | ✅ | Label di setiap layar simulasi, cetakan, dan ekspor; NIK fiktif wajib `9999` |
 | Bab VIII 8.4 | Tidak ada kegiatan klinis di luar kompetensi | ✅ | Isi klinis hanya teks latihan; web tidak memberi diagnosis/saran medis |
-| Bab IX, Lampiran 1 & 4 | Indikator monitoring, audit kelayakan, rencana tindak lanjut (mutu lab) | ⏸ | Ditunda bersama U-04 |
+| Bab IX, Lampiran 1 & 4 | Indikator monitoring, audit kelayakan, rencana tindak lanjut (mutu lab) | ✅ | Menu Kepala Lab **Indikator Mutu Lab** (7 indikator otomatis), **Audit Kelayakan** (33 butir Lampiran 1), **RTL Temuan** (Lampiran 4), **Survei Kepuasan**, **Dokumen Terkendali**; laporan semester bagian F ([Modul T3 Bab 9](../modul/Modul-Cara-Pakai-SILAKES-Tahap-3.pdf)) |
 | Lampiran 2 | Formulir inventaris (nama, spesifikasi/merek, jumlah, kondisi, lokasi, kode, PIC) | ✅ | Semua kolom ada di formulir alat, plus label QR untuk ditempel ([Bab 7.2](07-laboran.md#72-inventaris-alat)) |
 | Lampiran 3 | Logbook (tanggal/jam, mata kuliah, dosen/PIC, jumlah mahasiswa, ruang, alat, kondisi awal/akhir, paraf) | ✅ | Dibuat otomatis saat sesi ditutup, bisa diisi manual, diparaf laboran, dicetak format Lampiran 3 ([Bab 7.7](07-laboran.md#77-logbook-pemakaian-lab)) |
 

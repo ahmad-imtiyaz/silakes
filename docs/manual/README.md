@@ -5,9 +5,11 @@
 > Manual ini menjelaskan cara memakai web dari nol sampai fitur terbaru. Bacalah berurutan bila
 > baru pertama kali, atau langsung lompat lewat **Peta cepat** di bawah.
 
-**Versi manual:** 29 Des 2026 · bab 1–14 menjelaskan fitur **Tahap 1**. **Tahap 2 selesai** (impor & pertukaran
+**Versi manual:** 30 Des 2026 · bab 1–14 menjelaskan fitur **Tahap 1**. **Tahap 2 selesai** (impor & pertukaran
 data U-03, SDM, keuangan lanjutan, logistik, Puskesmas, pantau sesi, cadangan & pemulihan): cara memakainya ada di
-**[Modul Cara Pakai SILAKES Tahap 2](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)**. Lihat
+**[Modul Cara Pakai SILAKES Tahap 2](../modul/Modul-Cara-Pakai-SILAKES-Tahap-2.pdf)**. **Tahap 3 selesai** (umpan balik
+otomatis & analitik CPMK, pengembangan U-05A/B/C, U-04 Mutu & Keselamatan Pasien, mutu laboratorium, galeri & REKA):
+lihat **[Modul Cara Pakai SILAKES Tahap 3](../modul/Modul-Cara-Pakai-SILAKES-Tahap-3.pdf)**. Lihat
 [Riwayat pembaruan](15-riwayat-pembaruan.md) dan [Kesesuaian dokumen](16-kesesuaian-dokumen.md).
 
 ![Beranda publik SILAKES](img/177-beranda-publik.jpg)

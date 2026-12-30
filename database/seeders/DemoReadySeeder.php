@@ -38,6 +38,7 @@ class DemoReadySeeder extends Seeder
         ['course' => 'ADK-207', 'nim' => '9926010001', 'roles' => [SimRole::PharmacyWarehouse, SimRole::GeneralWarehouse, SimRole::FinanceOfficer, SimRole::Procurement, SimRole::Approver, SimRole::Cashier]],
         ['course' => 'ADK-206', 'nim' => '9926010001', 'roles' => [SimRole::HrOfficer, SimRole::UnitHead, SimRole::Employee, SimRole::Executive]],
         ['course' => 'ADK-209', 'nim' => '9926010022', 'roles' => [SimRole::PuskesmasOfficer, SimRole::ProgramPic, SimRole::DataManager, SimRole::PuskesmasHead]],
+        ['course' => 'ADK-205', 'nim' => '9926010023', 'roles' => [SimRole::QualityTeam, SimRole::Auditor, SimRole::IncidentReporter, SimRole::UnitHead]],
     ];
 
     public const DOCUMENT_ITEM = 'U03-001';

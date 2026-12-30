@@ -19,6 +19,9 @@ final class GalleryFiles
 
     public const VIDEO_RULES = ['file', 'mimetypes:video/mp4', 'max:20480'];
 
+    /** Batas unggahan sementara Livewire (KB) = berkas terbesar yang boleh diunggah (video galeri). */
+    public const MAX_UPLOAD_KB = 20480;
+
     /**
      * @return array{path: string, thumb_path: string}
      */

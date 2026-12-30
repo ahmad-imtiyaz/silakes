@@ -15,6 +15,7 @@ use App\Simulation\Exchange\ExchangeReceiver;
 use App\Simulation\Exchange\MockExchangeReceiver;
 use App\Simulation\Logistics\MockTemperatureSensor;
 use App\Simulation\Logistics\TemperatureSensor;
+use App\Support\GalleryFiles;
 use App\Support\HostingSetup;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -95,6 +96,9 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // Unggahan sementara Livewire bawaannya maks. 12 MB; video galeri boleh sampai 20 MB (GalleryFiles).
+        config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:'.GalleryFiles::MAX_UPLOAD_KB]]);
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),

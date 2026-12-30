@@ -8,12 +8,14 @@ use App\Livewire\Public\Gallery;
 use App\Models\GalleryItem;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\GalleryFiles;
 use Database\Seeders\GalleryItemSeeder;
 use Database\Seeders\UnitSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 use Livewire\Livewire;
 
 /*
@@ -117,4 +119,9 @@ it('hanya Kepala Lab yang bisa mengelola galeri', function () {
         expect(fn () => app(SaveGalleryItem::class)->handle(null, ['kind' => 'photo', 'title' => 'Foto kegiatan'], UploadedFile::fake()->image('a.jpg'), null, $other))
             ->toThrow(AuthorizationException::class);
     }
+});
+
+test('unggahan sementara Livewire menerima video galeri sampai 20 MB', function () {
+    expect(FileUploadConfiguration::rules())->toContain('max:20480')
+        ->and(GalleryFiles::VIDEO_RULES)->toContain('max:'.GalleryFiles::MAX_UPLOAD_KB);
 });
