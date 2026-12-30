@@ -13,6 +13,7 @@ use App\Http\Controllers\SimLogisticsController;
 use App\Http\Controllers\SimPayrollController;
 use App\Http\Controllers\SimPrintController;
 use App\Http\Controllers\SimPuskesmasController;
+use App\Http\Controllers\SimQualityController;
 use App\Http\Controllers\SimReportController;
 use App\Http\Controllers\SimRoleController;
 use App\Http\Controllers\SimStatementController;
@@ -99,6 +100,9 @@ use App\Livewire\Simulation\Puskesmas\ProgramShow;
 use App\Livewire\Simulation\Puskesmas\ReportIndex as PuskesmasReportIndex;
 use App\Livewire\Simulation\Puskesmas\ReportShow as PuskesmasReportShow;
 use App\Livewire\Simulation\Puskesmas\ServiceRegister;
+use App\Livewire\Simulation\Quality\DashboardIndex as QualityDashboardIndex;
+use App\Livewire\Simulation\Quality\IndicatorIndex as QualityIndicatorIndex;
+use App\Livewire\Simulation\Quality\IndicatorShow as QualityIndicatorShow;
 use App\Livewire\Simulation\Records\CaseIndex;
 use App\Livewire\Simulation\Records\PatientIndex;
 use App\Livewire\Simulation\Records\Privacy;
@@ -320,6 +324,16 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::livewire('logistik/aset/{asset}', AssetShow::class)->name('logistics.asset')->whereNumber('asset');
     Route::get('logistik/dasbor/laporan/cetak', [SimLogisticsController::class, 'monthly'])->name('logistics.monthly.print');
     Route::get('logistik/dasbor/laporan/ekspor/{format}', [SimLogisticsController::class, 'monthlyExport'])->name('logistics.monthly.export')->whereIn('format', ['xlsx', 'csv']);
+
+    // U-04 Mutu & Keselamatan Pasien (Langkah 27, docs/erd/21-u04-mutu.md); hanya di ruang rumah sakit
+    Route::livewire('mutu/dasbor', QualityDashboardIndex::class)->name('quality.dashboard');
+    Route::get('mutu/dasbor/cetak', [SimQualityController::class, 'dashboard'])->name('quality.dashboard.print');
+    Route::livewire('mutu/indikator', QualityIndicatorIndex::class)->name('quality.indicators');
+    Route::get('mutu/indikator/kamus/cetak', [SimQualityController::class, 'dictionary'])->name('quality.dictionary.print');
+    Route::get('mutu/indikator/master/ekspor/{format}', [SimQualityController::class, 'masterExport'])->name('quality.master.export')->whereIn('format', ['xlsx', 'csv']);
+    Route::get('mutu/indikator/pengukuran/ekspor/{format}', [SimQualityController::class, 'measurementsExport'])->name('quality.measurements.export')->whereIn('format', ['xlsx', 'csv']);
+    Route::livewire('mutu/indikator/{indicator}', QualityIndicatorShow::class)->name('quality.indicator')->whereNumber('indicator');
+    Route::get('mutu/indikator/{indicator}/cetak', [SimQualityController::class, 'indicator'])->name('quality.indicator.print')->whereNumber('indicator');
 
     // U-03 Sistem Informasi: dasbor, rekap, laporan, data sumber
     Route::livewire('sim-data/dasbor', Dashboard::class)->name('reports.dashboard');

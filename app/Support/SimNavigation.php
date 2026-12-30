@@ -87,6 +87,11 @@ final class SimNavigation
                 ['label' => 'Kamus Data', 'route' => 'sim.imports.dictionary', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewReports]],
                 ['label' => 'Pertukaran Data', 'route' => 'sim.exchange.index', 'icon' => 'arrows-right-left', 'abilities' => [SimAbility::ViewReports, SimAbility::ExchangeData]],
             ],
+            // U-04: urutan menu = tabel lima menu kiriman Bu Arum (rancangan 21); hanya di ruang rumah sakit.
+            'Mutu (U-04)' => [
+                ['label' => 'Dashboard Mutu', 'route' => 'sim.quality.dashboard', 'icon' => 'presentation-chart-line', 'abilities' => [SimAbility::ViewQualityDashboard], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Indikator Mutu', 'route' => 'sim.quality.indicators', 'icon' => 'chart-bar-square', 'abilities' => [SimAbility::ViewQuality], 'also' => ['sim.quality.indicator'], 'facilities' => self::HOSPITAL_ONLY],
+            ],
             // U-05A: urutan menu = tabel fitur dokumen Bu Arum (rancangan 13).
             'SDM (U-05A)' => [
                 ['label' => 'Data Pegawai & Organisasi', 'route' => 'sim.hr.employees', 'icon' => 'user-group', 'abilities' => [SimAbility::ViewHr], 'also' => ['sim.hr.employee'], 'facilities' => self::HOSPITAL_ONLY],

@@ -278,7 +278,8 @@ it('merekap indikator lintas unit sebagai ΣA ÷ ΣB dan menandai tren di Dashbo
     expect($before->period->label())->toBe('Januari 2027')
         ->and($before->rekap->achievement->outcome)->toBe(MeasurementOutcome::NoData)
         ->and($before->draftCount())->toBe(3)
-        ->and($before->isDeclining())->toBeFalse();
+        ->and($before->lastMeasured()['period']->label())->toBe('Desember 2026')
+        ->and($before->isDeclining())->toBeTrue(); // riwayat tervalidasi sudah turun terus
 
     foreach (['Instalasi Gawat Darurat (IGD)', 'Rawat Inap', 'Rawat Jalan'] as $unit) {
         qiValidate($this->ws, qiMeasurement($this->ws, 'INM-01', $unit, '2027-01-01'));

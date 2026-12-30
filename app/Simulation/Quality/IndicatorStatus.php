@@ -30,10 +30,29 @@ final readonly class IndicatorStatus
         return $this->measurements->reject(fn (SimQualityMeasurement $m) => $m->isValidated())->count();
     }
 
-    /** Turun tiga periode berturut-turut (setiap periode lebih rendah dari sebelumnya). */
+    /**
+     * Titik tren yang sudah punya angka tervalidasi (periode tanpa angka dilewati, mis. bulan lalu yang
+     * belum divalidasi), urut lama → baru.
+     *
+     * @return list<array{period: QualityPeriod, rekap: IndicatorRekap}>
+     */
+    public function measuredTrend(): array
+    {
+        return array_values(array_filter($this->trend, fn (array $point) => $point['rekap']->achievement->result !== null));
+    }
+
+    /** Capaian tervalidasi terakhir dalam rentang tren (untuk ditampilkan bila periode dinilai belum ada angka). */
+    public function lastMeasured(): ?array
+    {
+        $points = $this->measuredTrend();
+
+        return $points === [] ? null : $points[count($points) - 1];
+    }
+
+    /** Turun tiga kali berturut-turut pada empat angka tervalidasi terakhir. */
     public function isDeclining(): bool
     {
-        $values = array_values(array_filter(array_map(fn (array $point) => $point['rekap']->achievement->result, array_slice($this->trend, -4)), fn (?float $v) => $v !== null));
+        $values = array_map(fn (array $point) => $point['rekap']->achievement->result, array_slice($this->measuredTrend(), -4));
 
         if (count($values) < 4) {
             return false;
@@ -42,10 +61,10 @@ final readonly class IndicatorStatus
         return $values[1] < $values[0] && $values[2] < $values[1] && $values[3] < $values[2];
     }
 
-    /** Di bawah target dua periode terakhir berturut-turut. */
+    /** Dua angka tervalidasi terakhir sama-sama di bawah target. */
     public function isRepeatedlyBelowTarget(): bool
     {
-        $last = array_slice($this->trend, -2);
+        $last = array_slice($this->measuredTrend(), -2);
 
         return count($last) === 2 && collect($last)->every(fn (array $point) => $point['rekap']->achievement->outcome === MeasurementOutcome::NotAchieved);
     }
