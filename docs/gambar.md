@@ -61,8 +61,6 @@ Jadi ada dua cara mengganti gambar tanpa mengubah kode:
 | `kosong-skenario` | State kosong daftar skenario | 192×128 | Ilustrasi lembar skenario + tanda tambah |
 | `skenario-wizard` | Panel samping wizard skenario | 280×160 | Ilustrasi dosen menyusun langkah praktik |
 | `rme-terkunci` | Isi klinis RME terkunci untuk peran tanpa hak (U-02) | 192×128 | Ilustrasi map rekam medis bergembok |
-| `error-403` | Halaman akses ditolak (403, 419) | 260×176 | |
-| `error-404` | Halaman tidak ditemukan (404, 500) | 260×176 | |
 
 Daftar slot yang bisa diunggah ada di `app/Support/SiteImageSlots.php`. Slot yang direncanakan untuk Tahap 2:
 `fasilitas-puskesmas`, `logo-puskesmas-simulasi`, `avatar-default`.
@@ -78,3 +76,7 @@ Foto kegiatan asli (mahasiswa & dosen Prodi, kunjungan Puskesmas) berasal dari f
 ## Galeri kegiatan
 
 Selain slot di atas, foto & video kegiatan dikelola Kepala Lab di **/admin/galeri** (menu *Galeri*): tambah foto (JPG/PNG/WebP maks. 8 MB, diperkecil ke 1400px + versi kecil 640px) atau video MP4 (maks. 20 MB, tanpa suara saat diputar di halaman, sampul opsional), pilih unit, urutan, bintang = tampil di beranda (maks. 2 video + 5 foto), sembunyikan, hapus. Galeri bawaan (43 butir dari `GAMBAR-ADMINKES/`) ada di `public/images/galeri/` dan `public/videos/galeri/`, diisi `GalleryItemSeeder` hanya saat galeri masih kosong. Tampil di beranda (*Kegiatan di lab*), halaman **/galeri**, dan *Kegiatan di unit ini* di halaman unit.
+
+## REKA, maskot Adminkes
+
+Gambar REKA ada di `public/images/reka/` (`reka.webp` utuh, `reka-kecil.webp`, `reka-wajah.webp` untuk tombol pemandu & state kosong, `reka-jargon-sampul.jpg`) dan video jargon di `public/videos/reka-jargon.mp4`. Sumber asli di folder lokal `maskot/` (tidak masuk repo). REKA tampil di beranda (bagian *Kenalan dengan REKA*), pemandu mengambang di halaman publik, halaman login, halaman kesalahan (403/404/419/500), banner sambutan tiap peran (tips harian di `App\Support\RekaTips`; bila Kepala Lab mengunggah gambar `sambutan-{peran}`, gambar itu menggantikan REKA), dan state kosong. Tidak dipasang di layar simulasi praktik maupun cetakan. Untuk mengganti REKA, timpa berkas dengan nama yang sama.

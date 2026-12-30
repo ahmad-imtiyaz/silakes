@@ -34,6 +34,14 @@
                 </div>
 
                 <p class="relative text-xs text-primary-200">Prodi S1 Administrasi Kesehatan · Fakultas Ilmu Kesehatan</p>
+
+                {{-- REKA, maskot Adminkes, menyapa di pojok panel --}}
+                <div class="pointer-events-none absolute right-6 bottom-0 hidden flex-col items-end xl:flex" aria-hidden="true">
+                    <x-reka.bubble tail="bottom" class="mr-16 mb-3 w-52 text-[13px]" style="--tail-x: 150px">
+                        <span class="font-bold text-ink">Hai, aku REKA!</span> Masuk pakai NIM, NIDN, atau email, ya.
+                    </x-reka.bubble>
+                    <img src="{{ asset('images/reka/reka.webp') }}" alt="" class="reka-bob -mb-4 h-60 w-auto drop-shadow-[0_18px_24px_rgba(0,0,0,0.35)]" width="212" height="240">
+                </div>
             </div>
 
             {{-- Panel formulir --}}
@@ -41,6 +49,12 @@
                 <a href="{{ route('home') }}" class="mb-8 lg:hidden" wire:navigate>
                     <x-brand />
                 </a>
+                <div class="mb-4 flex w-full max-w-md items-center gap-3 xl:hidden">
+                    <img src="{{ asset('images/reka/reka-wajah.webp') }}" alt="" class="size-12 shrink-0 rounded-full bg-primary-50 shadow-card ring-4 ring-white" width="48" height="48">
+                    <x-reka.bubble tail="left" class="flex-1 py-2 text-[13px]" style="--tail-y: 14px">
+                        <span class="font-bold text-ink">Hai, aku REKA!</span> Masuk pakai NIM, NIDN, atau email, ya.
+                    </x-reka.bubble>
+                </div>
                 <div class="card w-full max-w-md p-8">
                     {{ $slot }}
                 </div>

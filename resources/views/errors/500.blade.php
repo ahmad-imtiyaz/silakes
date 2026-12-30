@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '500')
-@section('image', 'error-404')
+@section('reka', 'Aduh, server sedang rewel. Coba lagi sebentar lagi, ya.')
 @section('title', 'Terjadi kesalahan')
 @section('message', 'Maaf, ada gangguan di server. Coba lagi beberapa saat lagi.')

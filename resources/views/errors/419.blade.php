@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '419')
-@section('image', 'error-403')
+@section('reka', 'Halamannya kelamaan dibiarkan. Muat ulang, ya!')
 @section('title', 'Sesi halaman kedaluwarsa')
 @section('message', 'Halaman terlalu lama dibiarkan. Muat ulang lalu coba lagi.')

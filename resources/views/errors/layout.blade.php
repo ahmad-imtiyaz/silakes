@@ -10,7 +10,13 @@
     </head>
     <body class="grid min-h-svh place-items-center bg-surface px-6">
         <main class="card w-full max-w-lg p-10 text-center">
-            <img src="{{ asset('images/'.trim($__env->yieldContent('image')).'.svg') }}" alt="" class="mx-auto h-44 w-auto" width="260" height="176">
+            {{-- REKA, maskot Adminkes, menemani di halaman kesalahan --}}
+            <div class="relative mx-auto flex w-fit items-end gap-1">
+                <img src="{{ asset('images/reka/reka-kecil.webp') }}" alt="REKA, maskot Adminkes" class="h-44 w-auto" width="156" height="176">
+                <div class="reka-bubble mb-24 max-w-44 rounded-2xl border border-line bg-white px-3 py-2 text-left text-[13px] leading-snug text-ink-2 shadow-card" data-tail="left" style="--tail-y: 16px">
+                    @yield('reka')
+                </div>
+            </div>
             <p class="mt-6 font-display text-sm font-bold tracking-widest text-primary">@yield('code')</p>
             <h1 class="mt-1 text-2xl font-extrabold text-primary-900">@yield('title')</h1>
             <p class="mt-2 text-sm text-muted">@yield('message')</p>

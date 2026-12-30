@@ -26,10 +26,10 @@ final class SiteImageSlots
         'login' => ['group' => 'Masuk & beranda peran', 'label' => 'Ilustrasi halaman masuk (cadangan)', 'used' => 'Panel kiri halaman login bila foto halaman masuk tidak ada', 'size' => '480×400, latar transparan', 'default' => true, 'photo' => false],
         'logo-prodi' => ['group' => 'Logo', 'label' => 'Logo Prodi Administrasi Kesehatan', 'used' => 'Navbar & footer halaman publik, halaman login (tidak dipakai di cetakan simulasi)', 'size' => 'mendatar ±640×114, latar transparan', 'default' => true, 'photo' => false],
         'logo-fakultas' => ['group' => 'Logo', 'label' => 'Logo Fakultas Ilmu Kesehatan', 'used' => 'Footer halaman publik dan halaman login (tidak dipakai di cetakan simulasi)', 'size' => '±640×392, latar transparan', 'default' => true, 'photo' => false],
-        'sambutan-kepala_lab' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan Kepala Lab', 'used' => 'Banner beranda Kepala Lab', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
-        'sambutan-dosen' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan dosen', 'used' => 'Banner beranda dosen', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
-        'sambutan-mahasiswa' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan mahasiswa', 'used' => 'Banner beranda mahasiswa', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
-        'sambutan-laboran' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan laboran', 'used' => 'Banner beranda laboran', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
+        'sambutan-kepala_lab' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan Kepala Lab', 'used' => 'Banner beranda Kepala Lab (bila diisi, menggantikan REKA dan tipsnya)', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
+        'sambutan-dosen' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan dosen', 'used' => 'Banner beranda dosen (bila diisi, menggantikan REKA dan tipsnya)', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
+        'sambutan-mahasiswa' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan mahasiswa', 'used' => 'Banner beranda mahasiswa (bila diisi, menggantikan REKA dan tipsnya)', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
+        'sambutan-laboran' => ['group' => 'Masuk & beranda peran', 'label' => 'Sambutan laboran', 'used' => 'Banner beranda laboran (bila diisi, menggantikan REKA dan tipsnya)', 'size' => '240×160, latar transparan', 'default' => true, 'photo' => false],
         'fasilitas-rs' => ['group' => 'Ruang simulasi', 'label' => 'Gedung rumah sakit fiktif', 'used' => 'Beranda ruang simulasi', 'size' => '228×128, latar transparan', 'default' => true, 'photo' => false],
         'logo-rs-simulasi' => ['group' => 'Ruang simulasi', 'label' => 'Logo RS fiktif', 'used' => 'Menu samping ruang simulasi', 'size' => '44×44, persegi', 'default' => true, 'photo' => false],
         'fasilitas-puskesmas' => ['group' => 'Ruang simulasi', 'label' => 'Gedung Puskesmas fiktif', 'used' => 'Beranda ruang simulasi Puskesmas', 'size' => '228×128, latar transparan', 'default' => true, 'photo' => false],
@@ -43,8 +43,6 @@ final class SiteImageSlots
         'kosong-jadwal' => ['group' => 'Keadaan kosong', 'label' => 'Jadwal kosong', 'used' => 'Jadwal, pemesanan, checklist, logbook', 'size' => '192×128', 'default' => true, 'photo' => false],
         'kosong-alat' => ['group' => 'Keadaan kosong', 'label' => 'Alat kosong / foto alat bawaan', 'used' => 'Inventaris, kerusakan, pemeliharaan', 'size' => '192×128', 'default' => true, 'photo' => false],
         'kosong-skenario' => ['group' => 'Keadaan kosong', 'label' => 'Skenario kosong', 'used' => 'Daftar skenario dosen', 'size' => '192×128', 'default' => true, 'photo' => false],
-        'error-403' => ['group' => 'Keadaan kosong', 'label' => 'Akses ditolak', 'used' => 'Halaman 403 dan 419', 'size' => '260×176', 'default' => true, 'photo' => false],
-        'error-404' => ['group' => 'Keadaan kosong', 'label' => 'Halaman tidak ditemukan', 'used' => 'Halaman 404 dan 500', 'size' => '260×176', 'default' => true, 'photo' => false],
     ];
 
     public static function exists(string $slot): bool

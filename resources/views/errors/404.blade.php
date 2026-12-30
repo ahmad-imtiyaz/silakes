@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '404')
-@section('image', 'error-404')
+@section('reka', 'Hmm, halamannya tidak ketemu. Mungkin alamatnya keliru?')
 @section('title', 'Halaman tidak ditemukan')
 @section('message', 'Alamat yang Anda buka tidak ada atau sudah dipindahkan.')

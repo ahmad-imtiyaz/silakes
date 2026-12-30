@@ -1,7 +1,15 @@
 <?php
 
+use App\Actions\Admin\SaveSiteImage;
+use App\Actions\Practicum\PrepareSession;
+use App\Actions\Practicum\StartSession;
+use App\Enums\SimRole;
 use App\Models\User;
+use App\Support\RekaTips;
+use App\Support\SiteImages;
 use Database\Seeders\UnitSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 /*
  * REKA, maskot Adminkes (Langkah 26): bagian kenalan di beranda + video jargon, pemandu mengambang di halaman publik.
@@ -29,4 +37,39 @@ it('pemandu REKA ada di setiap halaman publik dengan tips sesuai halaman dan tan
 
     $this->actingAs(User::factory()->mahasiswa()->create())->get(route('public.schedule'))->assertOk()
         ->assertSee(['Ke beranda akunku', 'Pakai tombol panah untuk pindah minggu'])->assertDontSee('Masuk ke SILAKES');
+});
+
+it('REKA menyapa di halaman login dan menemani halaman kesalahan', function () {
+    $this->get(route('login'))->assertOk()->assertSee(['images/reka/reka.webp', 'Hai, aku REKA!', 'Masuk pakai NIM, NIDN, atau email'], false);
+
+    $this->get('/halaman-yang-tidak-ada')->assertNotFound()
+        ->assertSee(['images/reka/reka-kecil.webp', 'Hmm, halamannya tidak ketemu', 'Halaman tidak ditemukan'], false);
+});
+
+it('banner beranda tiap peran memuat tips harian REKA; gambar sambutan unggahan menggantikannya', function () {
+    $this->travelTo(now()->setDate(2027, 2, 15));
+    $tip = RekaTips::forToday('kepala_lab');
+    expect($tip)->toBe(RekaTips::TIPS['kepala_lab'][now()->dayOfYear % 4])
+        ->and(RekaTips::forToday('tamu'))->toBeNull();
+
+    $head = User::factory()->kepalaLab()->create();
+    $this->actingAs($head)->get(route('admin.home'))->assertOk()->assertSee(['TIPS DARI REKA', 'images/reka/reka-kecil.webp'], false)->assertSee($tip);
+
+    Storage::fake('local');
+    app(SaveSiteImage::class)->handle('sambutan-kepala_lab', UploadedFile::fake()->image('s.png', 480, 320), 'Sambutan', $head);
+    SiteImages::forget();
+    $this->actingAs($head)->get(route('admin.home'))->assertOk()->assertDontSee('TIPS DARI REKA');
+});
+
+it('REKA tidak muncul di layar simulasi praktik', function () {
+    $session = createPracticumSession(studentCount: 1, groupSize: 1, roles: [SimRole::FrontDesk, SimRole::MedicalRecords]);
+    $lecturer = $session->practicumClass->lecturer;
+    app(PrepareSession::class)->handle($session, $lecturer);
+    app(StartSession::class)->handle($session->refresh(), $lecturer);
+    $ws = $session->workspaces()->firstOrFail();
+    $this->actingAs($ws->members()->firstOrFail());
+
+    foreach (['sim.home', 'sim.registration', 'sim.queue', 'sim.records.index'] as $route) {
+        $this->get(route($route, $ws))->assertOk()->assertDontSee('images/reka/', false);
+    }
 });
