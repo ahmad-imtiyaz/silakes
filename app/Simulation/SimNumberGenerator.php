@@ -109,6 +109,15 @@ class SimNumberGenerator
     /**
      * Ambil nomor berikutnya untuk sebuah penghitung.
      */
+    /**
+     * Nomor dokumen Mutu U-04 per workspace: INS- (insiden), RCA-, AUD- (audit), TMU- (temuan audit),
+     * RSK- (risiko), FMEA-, TLP- (tindak lanjut perbaikan).
+     */
+    public function qualityNumber(SimWorkspace $workspace, string $prefix): string
+    {
+        return $prefix.'-'.$this->pad($this->next($workspace, 'mutu:'.$prefix), 4);
+    }
+
     public function next(SimWorkspace $workspace, string $key): int
     {
         return DB::transaction(function () use ($workspace, $key): int {

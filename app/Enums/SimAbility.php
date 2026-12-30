@@ -122,6 +122,16 @@ enum SimAbility: string
     case ManageQualityIndicators = 'manage_quality_indicators';
     case RecordQualityMeasurements = 'record_quality_measurements';
     case ViewQualityDashboard = 'view_quality_dashboard';
+    case ReportIncidents = 'report_incidents';
+    case ViewIncidentRegister = 'view_incident_register';
+    case ViewIncidentDetails = 'view_incident_details';
+    case ReviewIncidents = 'review_incidents';
+    case ManageAudits = 'manage_audits';
+    case ManageRisks = 'manage_risks';
+    case ManageFmea = 'manage_fmea';
+    case ManageQualityActions = 'manage_quality_actions';
+    case RecordActionEvidence = 'record_action_evidence';
+    case VerifyQualityActions = 'verify_quality_actions';
 
     public function label(): string
     {
@@ -217,6 +227,16 @@ enum SimAbility: string
             self::ManageQualityIndicators => 'mengelola master indikator mutu (target, status aktif, penanggung jawab, impor/ekspor), memvalidasi pengukuran, dan menulis analisis tren',
             self::RecordQualityMeasurements => 'mengisi pengukuran indikator mutu (pembilang dan penyebut, manual atau dari data aplikasi)',
             self::ViewQualityDashboard => 'melihat Dashboard Mutu',
+            self::ReportIncidents => 'melaporkan insiden keselamatan pasien',
+            self::ViewIncidentRegister => 'melihat register insiden',
+            self::ViewIncidentDetails => 'membuka detail laporan insiden milik pelapor lain',
+            self::ReviewIncidents => 'menelaah insiden (grading, investigasi sederhana, RCA)',
+            self::ManageAudits => 'menyusun dan melaksanakan audit mutu internal',
+            self::ManageRisks => 'menyusun dan menilai register risiko',
+            self::ManageFmea => 'menyusun dan menilai lembar FMEA',
+            self::ManageQualityActions => 'membuat tindak lanjut perbaikan',
+            self::RecordActionEvidence => 'mencatat bukti pelaksanaan tindak lanjut',
+            self::VerifyQualityActions => 'menilai efektivitas dan menutup tindak lanjut',
         };
     }
 
@@ -241,7 +261,9 @@ enum SimAbility: string
             self::ManageCredentials, self::RecommendCredentials, self::AssessPerformance, self::RespondPerformance, self::FinalizePerformance,
             self::ManageEmploymentChanges, self::SubmitResignation, self::ConfirmHandover => 'SDM (U-05A)',
             self::ViewPuskesmas, self::ManagePuskesmasProfile, self::RegisterTargets, self::ManagePrograms, self::RecordProgramActivities, self::ManageActivityPlans, self::ApproveActivityPlans, self::ManageProgramEvaluations => 'Puskesmas (U-06)',
-            self::ViewQuality, self::ManageQualityIndicators, self::RecordQualityMeasurements, self::ViewQualityDashboard => 'Mutu (U-04)',
+            self::ViewQuality, self::ManageQualityIndicators, self::RecordQualityMeasurements, self::ViewQualityDashboard,
+            self::ReportIncidents, self::ViewIncidentRegister, self::ViewIncidentDetails, self::ReviewIncidents, self::ManageAudits, self::ManageRisks, self::ManageFmea,
+            self::ManageQualityActions, self::RecordActionEvidence, self::VerifyQualityActions => 'Mutu (U-04)',
         };
     }
 }

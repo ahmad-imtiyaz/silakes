@@ -110,7 +110,7 @@ it('memuat master 75 indikator Bu Arum, 41 unit pengelola, indikator aktif, dan 
             ->and(SimQualityUnit::query()->count())->toBe(41)
             ->and(SimQualityIndicator::query()->where('is_active', true)->count())->toBe(count(RsuQualityData::ACTIVE))
             ->and(SimQualityIndicator::query()->where('category', 'inm')->count())->toBe(13)
-            ->and(SimQualityIndicator::query()->whereNotNull('auto_source')->count())->toBe(11);
+            ->and(SimQualityIndicator::query()->whereNotNull('auto_source')->count())->toBe(13); // termasuk MUT-01 & MUT-02 (langkah 27-4)
 
         $inm06 = SimQualityIndicator::query()->where('code', 'INM-06')->first();
         expect($inm06->target_operator)->toBe(TargetOperator::AtMost)

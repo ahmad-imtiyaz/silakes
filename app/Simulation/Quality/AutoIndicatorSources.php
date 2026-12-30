@@ -5,6 +5,7 @@ namespace App\Simulation\Quality;
 use App\Enums\ClaimKind;
 use App\Enums\ClaimResult;
 use App\Enums\OrientationStatus;
+use App\Enums\QualityActionSource;
 use App\Enums\StockOpnameStatus;
 use App\Enums\StockTransferStatus;
 use App\Enums\VerificationStatus;
@@ -14,8 +15,10 @@ use App\Models\Simulation\SimAdmission;
 use App\Models\Simulation\SimClaimItem;
 use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimGoodsReceiptLine;
+use App\Models\Simulation\SimIncident;
 use App\Models\Simulation\SimOrientation;
 use App\Models\Simulation\SimPatient;
+use App\Models\Simulation\SimQualityAction;
 use App\Models\Simulation\SimRecordCode;
 use App\Models\Simulation\SimStockOpnameLine;
 use App\Models\Simulation\SimStockTransfer;
@@ -102,6 +105,18 @@ class AutoIndicatorSources
             'denominator' => 'Tenaga kesehatan aktif pada akhir periode (atau hari ini bila periode belum selesai)',
             'refs' => 'No. pegawai',
         ],
+        'incident_review_on_time' => [
+            'module' => 'U-04 Insiden keselamatan pasien',
+            'numerator' => 'Laporan insiden yang telaah awalnya selesai paling lambat tenggat (2 × 24 jam sejak dilaporkan)',
+            'denominator' => 'Laporan insiden yang tenggat telaah awalnya jatuh pada periode itu',
+            'refs' => 'No. insiden',
+        ],
+        'audit_action_on_time' => [
+            'module' => 'U-04 Audit mutu internal',
+            'numerator' => 'Tindak lanjut temuan audit yang bukti pelaksanaannya dicatat paling lambat tenggat awal',
+            'denominator' => 'Tindak lanjut temuan audit yang tenggat awalnya jatuh pada periode itu',
+            'refs' => 'No. tindakan',
+        ],
         'claim_first_pass' => [
             'module' => 'U-05B Klaim penjamin',
             'numerator' => 'Baris klaim yang hasilnya "layak" pada pengajuan pertama (berkas reguler)',
@@ -142,6 +157,8 @@ class AutoIndicatorSources
             'orientation_on_time' => $this->orientationOnTime($period),
             'credential_complete' => $this->credentialComplete($period, $workspace),
             'claim_first_pass' => $this->claimFirstPass($from, $to),
+            'incident_review_on_time' => $this->incidentReviewOnTime($from, $to),
+            'audit_action_on_time' => $this->auditActionOnTime($from, $to),
             default => throw new InvalidArgumentException("Sumber data indikator {$key} tidak dikenal."),
         };
 
@@ -359,6 +376,39 @@ class AutoIndicatorSources
         return [
             $items->filter(fn (SimClaimItem $item) => $item->result === ClaimResult::Eligible)->map($ref)->all(),
             $items->map($ref)->all(),
+        ];
+    }
+
+    /**
+     * MUT-01: telaah awal ≤ tenggat (master: "laporan dengan telaah awal selesai pada atau sebelum tenggat").
+     *
+     * @return array{0: list<string>, 1: list<string>}
+     */
+    private function incidentReviewOnTime(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $incidents = SimIncident::query()->whereBetween('review_due_at', [$from, $to])->orderBy('review_due_at')->orderBy('id')->get();
+
+        return [
+            $incidents->filter(fn (SimIncident $incident) => $incident->reviewed_at !== null && $incident->reviewed_at->lte($incident->review_due_at))->pluck('incident_number')->all(),
+            $incidents->pluck('incident_number')->all(),
+        ];
+    }
+
+    /**
+     * MUT-02: tindak lanjut temuan audit selesai sesuai tenggat dan berbukti (master: efektivitas dicatat
+     * terpisah, jadi yang dihitung = bukti pelaksanaan pertama ≤ tenggat awal).
+     *
+     * @return array{0: list<string>, 1: list<string>}
+     */
+    private function auditActionOnTime(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $actions = SimQualityAction::query()->where('source_type', QualityActionSource::Finding->value)
+            ->whereBetween('original_due_on', [$from->toDateString(), $to->toDateString()])
+            ->orderBy('original_due_on')->orderBy('id')->get();
+
+        return [
+            $actions->filter(fn (SimQualityAction $action) => $action->completed_at !== null && $action->completed_at->lte($action->original_due_on->endOfDay()))->pluck('action_number')->all(),
+            $actions->pluck('action_number')->all(),
         ];
     }
 }

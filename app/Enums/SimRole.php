@@ -50,7 +50,8 @@ enum SimRole: string
     case DataManager = 'data_manager';
     case PuskesmasHead = 'puskesmas_head';
 
-    // U-04 Mutu & Keselamatan Pasien (Langkah 27; Pelapor menyusul di 27-4)
+    // U-04 Mutu & Keselamatan Pasien (Langkah 27)
+    case IncidentReporter = 'incident_reporter';
     case QualityTeam = 'quality_team';
     case Auditor = 'auditor';
 
@@ -80,6 +81,7 @@ enum SimRole: string
             self::ProgramPic => 'Penanggung Jawab Program',
             self::DataManager => 'Pengelola Data',
             self::PuskesmasHead => 'Kepala Puskesmas',
+            self::IncidentReporter => 'Pelapor',
             self::QualityTeam => 'Tim Mutu',
             self::Auditor => 'Auditor',
         };
@@ -98,7 +100,7 @@ enum SimRole: string
             self::MedicalRecords, self::Coder, self::CareProvider => 'U-02',
             self::DataOperator, self::Analyst, self::Executive => 'U-03',
             self::PuskesmasOfficer, self::ProgramPic, self::DataManager, self::PuskesmasHead => 'U-06',
-            self::QualityTeam, self::Auditor => 'U-04',
+            self::IncidentReporter, self::QualityTeam, self::Auditor => 'U-04',
         };
     }
 
@@ -108,6 +110,22 @@ enum SimRole: string
      * @return list<SimAbility>
      */
     public function abilities(): array
+    {
+        $abilities = $this->baseAbilities();
+
+        // U-04: semua peran ruang rumah sakit boleh melaporkan insiden (keputusan user 30 Des 2026);
+        // Pimpinan dan peran Puskesmas tidak.
+        if ($this->unitCode() !== 'U-06' && $this !== self::Executive && ! in_array(SimAbility::ReportIncidents, $abilities, true)) {
+            $abilities[] = SimAbility::ReportIncidents;
+        }
+
+        return $abilities;
+    }
+
+    /**
+     * @return list<SimAbility>
+     */
+    private function baseAbilities(): array
     {
         return match ($this) {
             self::FrontDesk => [SimAbility::RegisterPatient, SimAbility::RegisterVisit, SimAbility::ServeVisit],
@@ -128,8 +146,8 @@ enum SimRole: string
             self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ViewHrPlanning, SimAbility::ApproveJobDescriptions, SimAbility::ViewHrDashboard, SimAbility::ApproveHrDecisions,
                 // U-05B pengembangan: Pimpinan membaca laporan keuangan dan bisa mengalihkan klaim tidak layak ke pasien.
                 SimAbility::ViewClaims, SimAbility::ViewFinancialStatements,
-                // U-04: Pimpinan membaca kamus, pengukuran, dan Dashboard Mutu.
-                SimAbility::ViewQuality, SimAbility::ViewQualityDashboard],
+                // U-04: Pimpinan membaca kamus, pengukuran, Dashboard Mutu, register & detail insiden, risiko, FMEA.
+                SimAbility::ViewQuality, SimAbility::ViewQualityDashboard, SimAbility::ViewIncidentRegister, SimAbility::ViewIncidentDetails],
             // U-05C: yang mencatat tidak menyetujui transaksinya sendiri (keputusan user 28 Des 2026).
             self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::MonitorTemperature, SimAbility::ViewInventoryDashboard],
             self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ManageAssets, SimAbility::ViewInventoryDashboard],
@@ -149,7 +167,9 @@ enum SimRole: string
                 SimAbility::InterviewApplicants, SimAbility::ManageOrientation, SimAbility::RecommendCredentials, SimAbility::AssessPerformance,
                 SimAbility::ConfirmHandover,
                 // U-04: Kepala Unit = penanggung jawab unit, mengisi pengukuran indikator unitnya (keputusan user 30 Des 2026).
-                SimAbility::ViewQuality, SimAbility::RecordQualityMeasurements, SimAbility::ViewQualityDashboard],
+                SimAbility::ViewQuality, SimAbility::RecordQualityMeasurements, SimAbility::ViewQualityDashboard,
+                // … melihat register insiden, menyusun register risiko, dan mencatat bukti tindak lanjut di unitnya.
+                SimAbility::ViewIncidentRegister, SimAbility::ManageRisks, SimAbility::RecordActionEvidence],
             self::Employee => [SimAbility::ViewSchedule, SimAbility::ViewAttendance, SimAbility::RequestLeave, SimAbility::RespondPerformance, SimAbility::SubmitResignation],
             // U-06: Petugas Puskesmas mendaftarkan & melayani kunjungan (halaman U-01) dan mendata sasaran;
             // PJ Program menyusun program & indikator; Pengelola Data merawat profil wilayah, register sasaran,
@@ -159,8 +179,14 @@ enum SimRole: string
             self::DataManager => [SimAbility::ViewPuskesmas, SimAbility::ManagePuskesmasProfile, SimAbility::RegisterTargets, SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData],
             self::PuskesmasHead => [SimAbility::ViewPuskesmas, SimAbility::ViewReports, SimAbility::ApproveActivityPlans],
 
-            self::QualityTeam => [SimAbility::ViewQuality, SimAbility::ManageQualityIndicators, SimAbility::RecordQualityMeasurements, SimAbility::ViewQualityDashboard],
-            self::Auditor => [SimAbility::ViewQuality, SimAbility::ViewQualityDashboard],
+            // U-04 (rancangan 21): Pelapor melaporkan & melihat register; Tim Mutu menelaah insiden, menyusun
+            // risiko & FMEA, membuat dan memverifikasi tindak lanjut; Auditor menyusun audit dan memverifikasi
+            // tindak lanjut temuannya sendiri.
+            self::IncidentReporter => [SimAbility::ReportIncidents, SimAbility::ViewIncidentRegister],
+            self::QualityTeam => [SimAbility::ViewQuality, SimAbility::ManageQualityIndicators, SimAbility::RecordQualityMeasurements, SimAbility::ViewQualityDashboard,
+                SimAbility::ReportIncidents, SimAbility::ViewIncidentRegister, SimAbility::ViewIncidentDetails, SimAbility::ReviewIncidents,
+                SimAbility::ManageRisks, SimAbility::ManageFmea, SimAbility::ManageQualityActions, SimAbility::RecordActionEvidence, SimAbility::VerifyQualityActions],
+            self::Auditor => [SimAbility::ViewQuality, SimAbility::ViewQualityDashboard, SimAbility::ViewIncidentRegister, SimAbility::ManageAudits],
         };
     }
 

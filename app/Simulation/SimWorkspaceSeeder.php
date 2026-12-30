@@ -230,7 +230,7 @@ class SimWorkspaceSeeder
         $this->puskesmas->copy($workspace, $payload, $facilityId, $units);
 
         // U-04 Mutu: unit pengelola, master indikator (Bu Arum), riwayat pengukuran, draf bulan lalu.
-        $this->quality->copy($payload, $units);
+        $this->quality->copy($workspace, $payload, $units);
     }
 
     /**

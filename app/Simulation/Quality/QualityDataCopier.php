@@ -12,6 +12,7 @@ use App\Models\Simulation\SimEmployee;
 use App\Models\Simulation\SimQualityIndicator;
 use App\Models\Simulation\SimQualityMeasurement;
 use App\Models\Simulation\SimQualityUnit;
+use App\Models\SimWorkspace;
 use Carbon\CarbonImmutable;
 
 /**
@@ -21,11 +22,13 @@ use Carbon\CarbonImmutable;
  */
 class QualityDataCopier
 {
+    public function __construct(private QualitySafetyCopier $safety) {}
+
     /**
      * @param  array<string, mixed>  $payload
      * @param  array<string, int>  $units  kode unit layanan => id
      */
-    public function copy(array $payload, array $units): void
+    public function copy(SimWorkspace $workspace, array $payload, array $units): void
     {
         $data = $payload['quality'] ?? null;
         if (! is_array($data) || empty($data['indicators'])) {
@@ -92,6 +95,10 @@ class QualityDataCopier
 
             $period = QualityPeriod::containing($indicator->period_type, $today)->previous();
             $this->measurement($indicator, $row['unit'] === null ? $indicator->unit : $qualityUnits[$row['unit']], $period, (float) $row['numerator'], (float) $row['denominator'], (bool) $row['data_complete'], false);
+        }
+
+        if (is_array($data['safety'] ?? null)) {
+            $this->safety->copy($workspace, $data['safety'], $qualityUnits, $employees);
         }
     }
 

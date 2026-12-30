@@ -160,6 +160,18 @@ final class SimTables
             'sim_quality_imports',
             'sim_quality_measurements',
             'sim_quality_trend_notes',
+            'sim_incidents',
+            'sim_rca_sheets',
+            'sim_audits',
+            'sim_audit_criteria',
+            'sim_audit_samples',
+            'sim_audit_results',
+            'sim_audit_findings',
+            'sim_risks',
+            'sim_fmea_sheets',
+            'sim_fmea_modes',
+            'sim_quality_actions',
+            'sim_quality_action_events',
             // Penomoran
             'sim_number_sequences',
         ];

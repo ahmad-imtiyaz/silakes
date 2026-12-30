@@ -58,6 +58,8 @@ final class RsuQualityData
         'SDM-01' => 'orientation_on_time',
         'SDM-02' => 'credential_complete',
         'CLM-01' => 'claim_first_pass',
+        'MUT-01' => 'incident_review_on_time',
+        'MUT-02' => 'audit_action_on_time',
     ];
 
     private const IGD = 'Instalasi Gawat Darurat (IGD)';
@@ -121,7 +123,7 @@ final class RsuQualityData
     /**
      * Draf bulan lalu dari Kepala Unit, menunggu validasi Tim Mutu: kode => [unit sumber => [A, B, data lengkap]].
      * Indikator otomatis tidak punya draf (diambil dari data aplikasi); INM-01 IGD dikosongkan (diisi
-     * mahasiswa dari lembar pengumpulan data); MUT-01/MUT-02 dihitung dari menu Insiden & Audit (27-4).
+     * mahasiswa dari lembar pengumpulan data); MUT-01/MUT-02 otomatis dari menu Insiden & Audit (riwayat di bawah).
      * JEBAKAN: INM-08 penyebut 0 tetapi belum ditandai lengkap (seharusnya Tidak Berlaku), INM-06 6% (≤ 5%: tidak tercapai).
      */
     private const DRAFTS = [
@@ -165,6 +167,8 @@ final class RsuQualityData
                     ['code' => 'INM-01', 'unit' => self::IGD, 'text' => 'Observasi kebersihan tangan di IGD bulan lalu (petugas PPI): 38 peluang (moment) diamati, 31 dilakukan dengan benar.'],
                     ['code' => 'INM-08', 'unit' => 'Laboratorium', 'text' => 'Register pelaporan hasil kritis laboratorium bulan lalu sudah ditutup dan diperiksa lengkap: tidak ada hasil kritis pada bulan itu.'],
                 ],
+                // Insiden, audit, risiko, tindak lanjut riwayat + kasus latihan (langkah 27-4).
+                'safety' => RsuQualitySafetyData::payload(),
             ],
         ];
     }
