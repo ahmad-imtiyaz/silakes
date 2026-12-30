@@ -9,6 +9,8 @@ use App\Http\Controllers\InventoryDocumentController;
 use App\Http\Controllers\InventoryLabelController;
 use App\Http\Controllers\LabPhotoController;
 use App\Http\Controllers\LabPrintController;
+use App\Http\Controllers\LabQualityFileController;
+use App\Http\Controllers\LabQualityPrintController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScenarioAttachmentController;
 use App\Http\Controllers\SemesterReportController;
@@ -35,6 +37,9 @@ use App\Livewire\Lab\LoanIndex;
 use App\Livewire\Lab\LoanRequestPage;
 use App\Livewire\Lab\LogbookIndex;
 use App\Livewire\Lab\MaintenanceIndex;
+use App\Livewire\Lab\Quality\ActionIndex as LabQualityActionIndex;
+use App\Livewire\Lab\Quality\DocumentIndex as LabQualityDocumentIndex;
+use App\Livewire\Lab\Quality\IndicatorIndex as LabQualityIndicatorIndex;
 use App\Livewire\Lab\ReportDamagePage;
 use App\Livewire\Lab\RoomSchedule;
 use App\Livewire\Lecturer\Classes\ClassIndex;
@@ -83,6 +88,11 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
     Route::livewire('alat/{code}', ItemCard::class)->name('items.show');
     Route::livewire('lapor-kerusakan', ReportDamagePage::class)->name('damage.report');
     Route::get('dokumen-alat/{document}', InventoryDocumentController::class)->whereNumber('document')->name('inventory.documents.show');
+    // Berkas mutu lab (disk privat; izin diperiksa di controller).
+    Route::get('mutu-lab/dokumen/{document}', [LabQualityFileController::class, 'document'])->whereNumber('document')->name('lab-quality.document');
+    Route::get('mutu-lab/revisi/{revision}', [LabQualityFileController::class, 'revision'])->whereNumber('revision')->name('lab-quality.revision');
+    Route::get('mutu-lab/bukti-audit/{item}', [LabQualityFileController::class, 'auditItem'])->whereNumber('item')->name('lab-quality.audit-file');
+    Route::get('mutu-lab/bukti-rtl/{plan}', [LabQualityFileController::class, 'action'])->whereNumber('plan')->name('lab-quality.action-file');
     Route::get('foto-lab/{path}', LabPhotoController::class)->where('path', '[A-Za-z0-9/_\-]+\.jpg')->name('lab-photo');
 
     Route::middleware('app.role:mahasiswa')->prefix('mahasiswa')->name('student.')->group(function () {
@@ -137,6 +147,8 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::get('logbook/cetak', [LabPrintController::class, 'logbook'])->name('logbook.print');
         Route::livewire('laporan', ActivityReportPage::class)->name('report');
         Route::get('laporan/cetak', [LabPrintController::class, 'report'])->name('report.print');
+        Route::livewire('rtl', LabQualityActionIndex::class)->name('actions');
+        Route::livewire('dokumen', LabQualityDocumentIndex::class)->name('documents');
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
     });
 
@@ -158,6 +170,13 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('laporan/semester', SemesterReportPage::class)->name('report.semester');
         Route::get('laporan/semester/cetak', [SemesterReportController::class, 'print'])->name('report.semester.print');
         Route::get('laporan/semester/ekspor', [SemesterReportController::class, 'export'])->name('report.semester.export');
+        // Mutu lab (Langkah 28, docs/erd/22-mutu-lab.md).
+        Route::livewire('mutu', LabQualityIndicatorIndex::class)->name('quality.indicators');
+        Route::get('mutu/cetak', [LabQualityPrintController::class, 'indicators'])->name('quality.indicators.print');
+        Route::livewire('mutu/dokumen', LabQualityDocumentIndex::class)->name('quality.documents');
+        Route::get('mutu/dokumen/cetak', [LabQualityPrintController::class, 'documents'])->name('quality.documents.print');
+        Route::livewire('mutu/rtl', LabQualityActionIndex::class)->name('quality.actions');
+        Route::get('mutu/rtl/cetak', [LabQualityPrintController::class, 'actions'])->name('quality.actions.print');
         Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
         Route::get('kelas/{practicumClass}/nilai/ekspor/{format}', [ClassGradeController::class, 'export'])->whereNumber('practicumClass')->whereIn('format', ['xlsx', 'csv'])->name('classes.grades.export');
         Route::get('kelas/{practicumClass}/nilai/cetak', [ClassGradeController::class, 'print'])->whereNumber('practicumClass')->name('classes.grades.print');

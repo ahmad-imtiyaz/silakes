@@ -35,7 +35,7 @@ class LabQualityDemoSeeder extends Seeder
             return;
         }
 
-        $effective = $term->starts_on->toDateString();
+        $effective = min(today(), $term->starts_on)->toDateString(); // berlaku sejak awal semester, tidak di masa depan
         foreach (ControlledDocument::query()->where('is_required', true)->whereNull('file_path')->orderBy('code')->take(6)->get() as $doc) {
             $path = tempnam(sys_get_temp_dir(), 'dok');
             file_put_contents($path, DemoReadySeeder::samplePdf());

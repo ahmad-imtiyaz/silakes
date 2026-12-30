@@ -47,6 +47,8 @@ final class Navigation
                 ['label' => 'Checklist', 'route' => 'lab.checklist', 'icon' => 'clipboard-document-check', 'active' => 'lab.checklist'],
                 ['label' => 'Logbook', 'route' => 'lab.logbook', 'icon' => 'book-open', 'active' => 'lab.logbook'],
                 ['label' => 'Laporan Kegiatan', 'route' => 'lab.report', 'icon' => 'document-chart-bar', 'active' => 'lab.report'],
+                ['label' => 'RTL Saya', 'route' => 'lab.actions', 'icon' => 'clipboard-document-list', 'active' => 'lab.actions'],
+                ['label' => 'Dokumen Lab', 'route' => 'lab.documents', 'icon' => 'document-text', 'active' => 'lab.documents'],
                 ['label' => 'Data Induk', 'route' => 'lab.academic', 'icon' => 'circle-stack', 'active' => 'lab.academic'],
             ],
             AppRole::KepalaLab => [
@@ -61,6 +63,9 @@ final class Navigation
                 ['label' => 'Checklist', 'route' => 'admin.checklist', 'icon' => 'clipboard-document-check', 'active' => 'admin.checklist'],
                 ['label' => 'Logbook', 'route' => 'admin.logbook', 'icon' => 'book-open', 'active' => 'admin.logbook'],
                 ['label' => 'Laporan', 'route' => 'admin.report', 'icon' => 'document-chart-bar', 'active' => 'admin.report*'],
+                ['label' => 'Indikator Mutu Lab', 'route' => 'admin.quality.indicators', 'icon' => 'presentation-chart-line', 'active' => 'admin.quality.indicators*'],
+                ['label' => 'RTL Temuan', 'route' => 'admin.quality.actions', 'icon' => 'clipboard-document-list', 'active' => 'admin.quality.actions*'],
+                ['label' => 'Dokumen Terkendali', 'route' => 'admin.quality.documents', 'icon' => 'document-text', 'active' => 'admin.quality.documents*'],
                 ['label' => 'Data Induk', 'route' => 'admin.academic', 'icon' => 'circle-stack', 'active' => 'admin.academic'],
                 ['label' => 'Tampilan', 'route' => 'admin.appearance', 'icon' => 'photo', 'active' => 'admin.appearance'],
                 ['label' => 'Galeri', 'route' => 'admin.gallery', 'icon' => 'film', 'active' => 'admin.gallery'],
