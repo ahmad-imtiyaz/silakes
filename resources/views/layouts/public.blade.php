@@ -123,6 +123,8 @@
             </div>
         </footer>
 
+        <x-reka.guide />
+
         @fluxScripts
     </body>
 </html>

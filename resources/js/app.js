@@ -1,8 +1,12 @@
 import { initMotion } from './motion';
 import { registerGallery } from './gallery';
+import { registerReka } from './reka';
 
 // Komponen Alpine galeri kegiatan (lightbox & video latar), didaftarkan sebelum Alpine dijalankan Livewire.
-document.addEventListener('alpine:init', () => registerGallery(window.Alpine));
+document.addEventListener('alpine:init', () => {
+    registerGallery(window.Alpine);
+    registerReka(window.Alpine);
+});
 
 /**
  * Diorama 3D beranda dimuat terpisah (three.js ±140 KB gzip) hanya bila halaman punya [data-hero-scene]

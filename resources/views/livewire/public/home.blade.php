@@ -131,6 +131,8 @@
         </div>
     </section>
 
+    @include('livewire.public._reka-intro')
+
     {{-- Enam unit --}}
     <section id="unit" class="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20">
         <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
