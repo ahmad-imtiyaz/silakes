@@ -17,7 +17,8 @@
             <ul class="mt-3 space-y-2 text-ink-2">
                 <li>• Pakai foto milik sendiri atau berlisensi jelas.</li>
                 <li>• Jangan menampilkan wajah orang tanpa izin, data pribadi, atau layar berisi data.</li>
-                <li>• Jangan memakai logo BPJS, Kemenkes, SATUSEHAT, atau logo kampus sebelum disetujui Prodi.</li>
+                <li>• Logo Prodi &amp; Fakultas sudah disetujui; logo BPJS, Kemenkes, dan SATUSEHAT tetap jangan dipakai.</li>
+                <li>• Foto kegiatan lain dikelola di menu <a href="{{ route('admin.gallery') }}" class="font-semibold text-primary hover:underline" wire:navigate>Galeri</a>.</li>
             </ul>
         </div>
     </div>

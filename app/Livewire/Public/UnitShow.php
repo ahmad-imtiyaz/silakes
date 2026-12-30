@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Public;
 
+use App\Models\GalleryItem;
 use App\Models\Unit;
 use App\Support\UnitCatalog;
 use Illuminate\Contracts\View\View;
@@ -30,6 +31,10 @@ class UnitShow extends Component
         return view('livewire.public.unit-show', [
             'unit' => $unit,
             'catalog' => UnitCatalog::for($unit->code),
+            // Galeri unit: video lebih dulu (kotak tinggi), lalu foto; maks. 7 butir.
+            'gallery' => GalleryItem::query()->published()->where('unit_id', $unit->id)->with('unit:id,code')->get()
+                ->sortBy(fn (GalleryItem $item) => $item->isVideo() ? 0 : 1)->take(7)->values(),
+            'galleryTotal' => GalleryItem::query()->where('is_published', true)->where('unit_id', $unit->id)->count(),
             'items' => $unit->inventoryItems()->with('room:id,name')->orderBy('code')->get(),
             'others' => Unit::query()->whereKeyNot($unit->id)->orderBy('code')->get(['id', 'code', 'name', 'color']),
         ])->title($unit->code.' '.$unit->name);

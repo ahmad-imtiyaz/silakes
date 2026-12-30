@@ -22,6 +22,23 @@
                 @endif
             </div>
 
+            @if ($gallery->isNotEmpty())
+                <div>
+                    <div class="flex flex-wrap items-end justify-between gap-3" data-reveal>
+                        <h2 class="font-display text-xl font-extrabold text-primary-900">Kegiatan di unit ini</h2>
+                        <a href="{{ route('public.gallery', ['unit' => strtolower($unit->code)]) }}" class="group inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-700" wire:navigate>Lihat di galeri ({{ $galleryTotal }}) <flux:icon.arrow-right variant="micro" class="transition group-hover:translate-x-0.5" /></a>
+                    </div>
+                    <div x-data="silakesGallery(@js($gallery->map->toLightbox()))" class="mt-4 grid auto-rows-[130px] grid-cols-2 gap-3 sm:auto-rows-[150px] sm:grid-cols-3" data-reveal-stagger="80">
+                        @foreach ($gallery as $i => $item)
+                            <div data-reveal @class(['row-span-2' => $item->isVideo() || ($i === 0 && $unit->code === 'U-06')])>
+                                @include('livewire.public._gallery-tile', ['item' => $item, 'index' => $i, 'class' => 'h-full'])
+                            </div>
+                        @endforeach
+                        @include('livewire.public._gallery-lightbox')
+                    </div>
+                </div>
+            @endif
+
             <div>
                 <h2 data-reveal class="font-display text-xl font-extrabold text-primary-900">Yang bisa dipraktikkan</h2>
                 @if ($unit->code === 'U-04')

@@ -4,6 +4,7 @@
         ['label' => 'Beranda', 'route' => 'home', 'active' => 'home'],
         ['label' => 'Unit Praktik', 'route' => 'public.units', 'active' => 'public.unit*'],
         ['label' => 'Jadwal Lab', 'route' => 'public.schedule', 'active' => 'public.schedule'],
+        ['label' => 'Galeri', 'route' => 'public.gallery', 'active' => 'public.gallery'],
         ['label' => 'Tata Tertib', 'route' => 'public.rules', 'active' => 'public.rules'],
     ];
 @endphp

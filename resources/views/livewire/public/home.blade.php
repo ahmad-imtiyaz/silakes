@@ -193,6 +193,38 @@
         </div>
     </section>
 
+    {{-- Galeri kegiatan: video latar di kotak tinggi, foto pilihan Kepala Lab; klik membuka lightbox --}}
+    @if ($gallery->isNotEmpty())
+        <section class="mx-auto max-w-6xl px-5 pt-20">
+            <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+                <div>
+                    <p class="text-sm font-bold tracking-wide text-primary">KEGIATAN DI LAB</p>
+                    <h2 class="mt-1 font-display text-3xl font-extrabold text-primary-900">Begini suasana praktikumnya</h2>
+                    <p class="mt-2 max-w-2xl text-ink-2">Mahasiswa memerankan petugas loket, rekam medis, pengolah data, sampai pengelola program Puskesmas.</p>
+                </div>
+                <a href="{{ route('public.gallery') }}" class="group inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-primary-700" wire:navigate>Lihat semua kegiatan ({{ $galleryCount }}) <flux:icon.arrow-right variant="micro" class="transition group-hover:translate-x-0.5" /></a>
+            </div>
+            @php
+                $bento = $gallery->values();
+                $classFor = function (int $i, $item) use ($bento): string {
+                    if ($item->isVideo()) {
+                        return 'row-span-2';
+                    }
+
+                    return $i === 1 ? 'col-span-2 row-span-2' : '';
+                };
+            @endphp
+            <div x-data="silakesGallery(@js($bento->map->toLightbox()))" class="mt-8 grid auto-rows-[150px] grid-cols-2 gap-4 sm:auto-rows-[190px] lg:grid-cols-4" data-reveal-stagger="90">
+                @foreach ($bento as $i => $item)
+                    <div data-reveal class="{{ $classFor($i, $item) }}">
+                        @include('livewire.public._gallery-tile', ['item' => $item, 'index' => $i, 'class' => 'h-full'])
+                    </div>
+                @endforeach
+                @include('livewire.public._gallery-lightbox')
+            </div>
+        </section>
+    @endif
+
     {{-- Tiga pilar + jadwal terdekat --}}
     <section class="mx-auto grid max-w-6xl gap-8 px-5 pt-20 lg:grid-cols-[1fr_1.1fr]">
         <div>

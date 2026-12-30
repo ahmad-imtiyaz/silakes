@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             InventorySeeder::class,
             ReferenceCodeSeeder::class,
             SimDatasetSeeder::class,
+            GalleryItemSeeder::class,
         ]);
 
         if (DemoSeeder::shouldRun()) {

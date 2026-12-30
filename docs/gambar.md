@@ -74,3 +74,7 @@ berbahasa Indonesia; di /admin/tampilan teks ini wajib diisi saat mengunggah.
 ## Sumber foto kegiatan
 
 Foto kegiatan asli (mahasiswa & dosen Prodi, kunjungan Puskesmas) berasal dari folder lokal `GAMBAR-ADMINKES/` (tidak masuk repo). Orang di foto sudah memberi izin dan logo sudah disetujui Prodi (keputusan user 30 Des 2026). Versi di repo sudah dipotong dan dikompres.
+
+## Galeri kegiatan
+
+Selain slot di atas, foto & video kegiatan dikelola Kepala Lab di **/admin/galeri** (menu *Galeri*): tambah foto (JPG/PNG/WebP maks. 8 MB, diperkecil ke 1400px + versi kecil 640px) atau video MP4 (maks. 20 MB, tanpa suara saat diputar di halaman, sampul opsional), pilih unit, urutan, bintang = tampil di beranda (maks. 2 video + 5 foto), sembunyikan, hapus. Galeri bawaan (43 butir dari `GAMBAR-ADMINKES/`) ada di `public/images/galeri/` dan `public/videos/galeri/`, diisi `GalleryItemSeeder` hanya saat galeri masih kosong. Tampil di beranda (*Kegiatan di lab*), halaman **/galeri**, dan *Kegiatan di unit ini* di halaman unit.
