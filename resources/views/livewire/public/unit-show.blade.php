@@ -41,11 +41,6 @@
 
             <div>
                 <h2 data-reveal class="font-display text-xl font-extrabold text-primary-900">Yang bisa dipraktikkan</h2>
-                @if ($unit->code === 'U-04')
-                    <p data-reveal class="mt-2 rounded-2xl bg-warning-bg p-4 text-sm text-warning-text">
-                        Simulasi mutu dan keselamatan pasien masih <strong>ditunda</strong> sambil menunggu konfirmasi mitra. Rencana isinya:
-                    </p>
-                @endif
                 <ul class="mt-4 grid gap-3 sm:grid-cols-2" data-reveal-stagger="80">
                     @foreach ($catalog['features'] as [$feature, $ready])
                         <li data-reveal @class(['flex items-start gap-3 rounded-2xl p-4 ring-1 transition duration-200 hover:-translate-y-0.5 hover:shadow-card motion-reduce:hover:translate-y-0', 'bg-white ring-line' => $ready, 'bg-surface ring-line/60' => ! $ready])>

@@ -32,9 +32,12 @@ final class UnitCatalog
             ['Impor, validasi, dan kamus data', true],
             ['Demo pertukaran data dengan respons tiruan', true],
         ]],
-        'U-04' => ['status' => 'Ditunda', 'tone' => 'warning', 'features' => [
-            ['Indikator mutu, audit internal, register risiko', false],
-            ['Pelaporan insiden, RCA, FMEA, dan tindak lanjut', false],
+        'U-04' => ['status' => 'Siap dipakai', 'tone' => 'success', 'features' => [
+            ['Dashboard mutu dan 75 indikator mutu RS per unit (manual & dari data aplikasi)', true],
+            ['Validasi pengukuran, telusuri sumber angka, dan analisis tren', true],
+            ['Pelaporan insiden keselamatan pasien, grading, dan RCA', true],
+            ['Audit mutu internal, register risiko, dan FMEA', true],
+            ['Tindak lanjut perbaikan: PJ, tenggat, bukti, efektivitas', true],
         ]],
         'U-05' => ['status' => 'Siap dipakai', 'tone' => 'success', 'features' => [
             ['Tarif layanan per periode berlaku', true],

@@ -309,4 +309,44 @@ final class RsuQualityData
         ['TI-01', 'Teknologi Informasi dan SIMRS', 'Ketersediaan layanan SIMRS', 'internal', 'gte', 99, '%', 'monthly', 'Menit layanan terjadwal ketika SIMRS tersedia', 'Menit layanan SIMRS yang dijadwalkan pada periode pengukuran', '(A ÷ B) × 100', 'Log pemantauan layanan dan insiden TI', 'Tetapkan ruang lingkup layanan, jam layanan, dan perlakuan untuk pemeliharaan terjadwal.', 'Usulan target praktikum'],
         ['TI-02', 'Teknologi Informasi dan SIMRS', 'Keberhasilan pencadangan data sesuai jadwal', 'internal', 'gte', 100, '%', 'monthly', 'Pencadangan terjadwal yang berhasil dan tercatat', 'Pencadangan yang dijadwalkan', '(A ÷ B) × 100', 'Log pencadangan sistem', 'Gunakan status akhir tiap pekerjaan pencadangan yang dijadwalkan.', 'Usulan target praktikum'],
     ];
+
+    /**
+     * Jebakan U-04 (rancangan 21, *Paket data & kasus latihan*).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function traps(): array
+    {
+        return [
+            [
+                'key' => 'upper_bound_target',
+                'unit' => 'U-04',
+                'indicator' => 'INM-06',
+                'message' => 'INM-06 Penundaan operasi elektif bertarget ≤ 5%: capaian bulan lalu 3/50 = 6% berarti TIDAK tercapai (makin kecil makin baik). Validasi apa adanya, lalu buat tindak lanjut perbaikan.',
+            ],
+            [
+                'key' => 'zero_denominator',
+                'unit' => 'U-04',
+                'indicator' => 'INM-08',
+                'message' => 'INM-08 bulan lalu tidak punya hasil kritis (penyebut 0) dan register sudah diperiksa lengkap: tandai data lengkap sehingga capaiannya Tidak Berlaku, bukan 0% atau tidak tercapai.',
+            ],
+        ];
+    }
+
+    /**
+     * Hasil yang diharapkan U-04 (kunci jawaban buatan sendiri, rancangan 21).
+     *
+     * @return array<string, mixed>
+     */
+    public static function expectedResults(): array
+    {
+        return [
+            'incident' => ['case_code' => 'KASUS-U04-01', 'incident_type' => 'knc', 'investigation' => 'rca'],
+            'fmea' => ['case_key' => 'labeling', 'process' => 'Alur pelabelan berkas rekam medis'],
+            'validation' => ['period' => 'previous_month'],
+            'upper_bound' => ['indicator' => 'INM-06', 'numerator' => 3, 'denominator' => 50, 'result' => 6.0, 'target' => 5],
+            'zero_denominator' => ['indicator' => 'INM-08'],
+            'overdue_action' => ['action_number' => 'TLP-0004'],
+        ];
+    }
 }

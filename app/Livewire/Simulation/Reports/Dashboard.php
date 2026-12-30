@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Simulation\Reports;
 
+use App\Enums\QualityPeriodType;
 use App\Enums\SimAbility;
 use App\Livewire\Concerns\HasReportFilters;
 use App\Livewire\Concerns\InteractsWithSimulation;
@@ -11,6 +12,8 @@ use App\Models\SimWorkspace;
 use App\Simulation\CurrentWorkspace;
 use App\Simulation\Puskesmas\CoverageCalculator;
 use App\Simulation\Puskesmas\CoverageResult;
+use App\Simulation\Quality\QualityAccess;
+use App\Simulation\Quality\QualityDashboard;
 use App\Simulation\Reports\OperationalStats;
 use App\Simulation\SimGate;
 use Illuminate\Contracts\View\View;
@@ -56,6 +59,7 @@ class Dashboard extends Component
             'canSource' => $this->allows(SimAbility::ViewSourceData),
             'puskesmas' => $puskesmas,
             'programs' => $puskesmas ? $this->programCoverage() : [],
+            'quality' => $puskesmas ? null : $this->qualitySummary(),
         ]);
     }
 
@@ -77,5 +81,27 @@ class Dashboard extends Component
                 'current' => $calculator->calculate($indicator, $month),
                 'previous' => $calculator->calculate($indicator, $month->subMonth()),
             ])->all());
+    }
+
+    /**
+     * Kartu kecil indikator mutu U-04 di dasbor ruang RS (rancangan 21, *Menyentuh modul lain*): rekap angka
+     * tervalidasi periode bulanan terakhir yang selesai, dengan tautan ke Dashboard Mutu bila perannya boleh.
+     *
+     * @return array{tally: array<string, int>, total: int, period: string, href: string|null}|null
+     */
+    private function qualitySummary(): ?array
+    {
+        $dashboard = app(QualityDashboard::class);
+        $all = $dashboard->indicators();
+        if ($all->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'tally' => QualityDashboard::tally($all),
+            'total' => $all->count(),
+            'period' => QualityDashboard::lastFinished(QualityPeriodType::Monthly)->label(),
+            'href' => QualityAccess::canOpenDashboard() ? route('sim.quality.dashboard', $this->workspace) : null,
+        ];
     }
 }

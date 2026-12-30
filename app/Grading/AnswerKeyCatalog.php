@@ -64,6 +64,15 @@ final class AnswerKeyCatalog
         'u05b.claim_jkn' => ['U-05B', [SimAbility::ManageClaims]],
         'u05b.claim_insurance' => ['U-05B', [SimAbility::ManageClaims]],
         'u05b.financial_statements' => ['U-05B', [SimAbility::ManageJournals, SimAbility::CloseBooks]],
+        // U-04 (Langkah 27, rancangan 21)
+        'u04.incident_report' => ['U-04', [SimAbility::ReportIncidents, SimAbility::ReviewIncidents]],
+        'u04.rca' => ['U-04', [SimAbility::ReviewIncidents]],
+        'u04.fmea' => ['U-04', [SimAbility::ManageFmea]],
+        'u04.fmea_actions' => ['U-04', [SimAbility::ManageFmea, SimAbility::ManageQualityActions]],
+        'u04.measurement_validation' => ['U-04', [SimAbility::RecordQualityMeasurements, SimAbility::ManageQualityIndicators]],
+        'trap.upper_bound_target' => ['U-04', [SimAbility::ManageQualityIndicators, SimAbility::ManageQualityActions]],
+        'trap.zero_denominator' => ['U-04', [SimAbility::RecordQualityMeasurements, SimAbility::ManageQualityIndicators]],
+        'u04.overdue_action' => ['U-04', [SimAbility::RecordActionEvidence, SimAbility::ManageAudits]],
         // U-05C
         'u05c.receipt' => ['U-05C', [SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],
         'u05c.transfer' => ['U-05C', [SimAbility::RequestStock, SimAbility::ManagePharmacyStock, SimAbility::ManageGeneralStock]],

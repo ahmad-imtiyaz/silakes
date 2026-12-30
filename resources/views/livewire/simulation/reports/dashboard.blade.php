@@ -56,6 +56,21 @@
             @endforeach
         </div>
 
+        @if ($quality)
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3 text-sm">
+                <div class="flex items-center gap-3">
+                    <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary"><flux:icon.presentation-chart-line class="size-5" /></span>
+                    <div>
+                        <div class="font-semibold text-ink">Indikator mutu (U-04) · {{ $quality['period'] }}</div>
+                        <div class="text-xs text-muted">{{ $quality['tally']['achieved'] }} tercapai · {{ $quality['tally']['not_achieved'] }} tidak tercapai · {{ $quality['tally']['no_data'] }} belum ada data dari {{ $quality['total'] }} indikator aktif (angka tervalidasi)</div>
+                    </div>
+                </div>
+                @if ($quality['href'])
+                    <a href="{{ $quality['href'] }}" wire:navigate class="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-primary hover:text-primary-700">Buka Dashboard Mutu <flux:icon.arrow-right class="size-3.5" /></a>
+                @endif
+            </div>
+        @endif
+
         <div class="mb-6 grid gap-6 lg:grid-cols-3">
             {{-- Tren kunjungan --}}
             <x-ui.card class="lg:col-span-2">

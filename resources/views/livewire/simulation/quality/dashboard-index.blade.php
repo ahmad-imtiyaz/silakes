@@ -71,8 +71,52 @@
                         </div>
                     </li>
                 @endforeach
-            </ul>
-        </x-ui.card>
+            </ul>
+        </x-ui.card>
+    </div>
+
+    <div class="mb-6">
+        <h2 class="mb-3 text-base font-extrabold text-primary-900">Keselamatan pasien & perbaikan</h2>
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <x-ui.card padding="p-4">
+                <div class="flex items-center justify-between"><span class="text-sm font-semibold text-ink-2">Insiden</span><flux:icon.shield-exclamation class="size-5 text-primary-500" /></div>
+                <div class="mt-1 text-2xl font-extrabold text-primary-900">{{ angka($safety['incidents']['month']) }} <span class="text-xs font-semibold text-muted">bulan ini</span></div>
+                <div class="mt-1 text-xs text-muted">{{ $safety['incidents']['awaiting'] }} menunggu telaah · {{ $safety['incidents']['investigating'] }} diinvestigasi</div>
+                @if ($safety['incidents']['late'] > 0)<x-ui.chip tone="danger" class="mt-2">{{ $safety['incidents']['late'] }} telaah lewat 2 × 24 jam</x-ui.chip>@endif
+                @if ($canOpenIncidents)<a href="{{ route('sim.quality.incidents', $workspace) }}" wire:navigate class="mt-2 block text-xs font-semibold text-primary-700 hover:underline">Buka Insiden →</a>@endif
+            </x-ui.card>
+            <x-ui.card padding="p-4">
+                <div class="flex items-center justify-between"><span class="text-sm font-semibold text-ink-2">Tindak lanjut</span><flux:icon.clipboard-document-check class="size-5 text-primary-500" /></div>
+                <div class="mt-1 text-2xl font-extrabold text-primary-900">{{ angka($safety['actions']['open'] + $safety['actions']['awaiting']) }} <span class="text-xs font-semibold text-muted">belum ditutup</span></div>
+                <div class="mt-1 text-xs text-muted">{{ $safety['actions']['awaiting'] }} perlu dinilai · {{ $safety['actions']['closed'] }} ditutup efektif</div>
+                @if ($safety['actions']['overdue'] > 0)<x-ui.chip tone="danger" class="mt-2">{{ $safety['actions']['overdue'] }} lewat tenggat</x-ui.chip>@endif
+                @if ($canOpenIndicators)<a href="{{ route('sim.quality.actions', $workspace) }}" wire:navigate class="mt-2 block text-xs font-semibold text-primary-700 hover:underline">Buka Tindak Lanjut →</a>@endif
+            </x-ui.card>
+            <x-ui.card padding="p-4">
+                <div class="flex items-center justify-between"><span class="text-sm font-semibold text-ink-2">Audit internal</span><flux:icon.clipboard-document-list class="size-5 text-primary-500" /></div>
+                <div class="mt-1 text-2xl font-extrabold text-primary-900">{{ angka($safety['findings']['open']) }} <span class="text-xs font-semibold text-muted">temuan terbuka</span></div>
+                <div class="mt-1 text-xs text-muted">{{ $safety['findings']['open_audits'] }} audit belum ditutup</div>
+                @if ($safety['findings']['without_action'] > 0)<x-ui.chip tone="warning" class="mt-2">{{ $safety['findings']['without_action'] }} temuan tanpa tindakan</x-ui.chip>@endif
+                @if ($canOpenIndicators)<a href="{{ route('sim.quality.audits', $workspace) }}" wire:navigate class="mt-2 block text-xs font-semibold text-primary-700 hover:underline">Buka Audit →</a>@endif
+            </x-ui.card>
+            <x-ui.card padding="p-4">
+                <div class="flex items-center justify-between"><span class="text-sm font-semibold text-ink-2">Risiko & FMEA</span><flux:icon.fire class="size-5 text-primary-500" /></div>
+                <div class="mt-1 text-2xl font-extrabold text-primary-900">{{ angka($safety['risks']['high']) }} <span class="text-xs font-semibold text-muted">risiko tinggi</span></div>
+                <div class="mt-1 text-xs text-muted">dari {{ $safety['risks']['total'] }} risiko · FMEA {{ $safety['fmea']['final'] }} final, {{ $safety['fmea']['draft'] }} draf</div>
+                @if ($safety['risks']['high_without_residual'] > 0)<x-ui.chip tone="warning" class="mt-2">{{ $safety['risks']['high_without_residual'] }} belum dinilai residual</x-ui.chip>@endif
+                @if ($canOpenIndicators)<a href="{{ route('sim.quality.risks', $workspace) }}" wire:navigate class="mt-2 block text-xs font-semibold text-primary-700 hover:underline">Buka Register Risiko →</a>@endif
+            </x-ui.card>
+        </div>
+        @if ($safety['overdue']->isNotEmpty())
+            <x-ui.card padding="p-4" class="mt-4 border-danger/30">
+                <div class="mb-2 text-sm font-extrabold text-danger-text">Tindak lanjut lewat tenggat</div>
+                <ul class="divide-y divide-line text-sm">
+                    @foreach ($safety['overdue'] as $a)
+                        <li class="flex flex-wrap items-center justify-between gap-2 py-1.5"><span><span class="font-mono font-semibold text-primary-800">{{ $a->action_number }}</span> {{ $a->title }}</span><span class="text-xs text-muted">PJ {{ $a->pic?->name }} · tenggat {{ $a->due_on->translatedFormat('d M Y') }}</span></li>
+                    @endforeach
+                </ul>
+            </x-ui.card>
+        @endif
     </div>
 
     <x-ui.card padding="p-0" class="overflow-hidden">

@@ -184,6 +184,7 @@ class RsuSehatBersamaDataset
             ...RsuFinanceData::traps(),
             ...RsuPayrollClaimData::traps(),
             ...RsuHrData::traps(),
+            ...RsuQualityData::traps(),
         ];
     }
 
@@ -238,6 +239,7 @@ class RsuSehatBersamaDataset
             ],
             'U-05C' => RsuLogisticsData::expectedResults(),
             'U-05A' => RsuHrData::expectedResults(),
+            'U-04' => RsuQualityData::expectedResults(),
         ];
     }
 

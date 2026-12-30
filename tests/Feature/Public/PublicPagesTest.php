@@ -43,7 +43,7 @@ it('halaman unit menampilkan status, mata kuliah, dan alat tanpa penanggung jawa
     $pic = User::factory()->laboran()->create(['name' => 'Laboran Rahasia']);
     InventoryItem::query()->create(['code' => 'U01-001', 'name' => 'Meja loket pendaftaran', 'unit_id' => $unit->id, 'room_id' => $room->id, 'quantity' => 2, 'condition' => 'good', 'pic_id' => $pic->id]);
 
-    $this->get(route('public.units'))->assertOk()->assertSee('Siap dipakai')->assertSee('Ditunda');
+    $this->get(route('public.units'))->assertOk()->assertSee('Siap dipakai')->assertDontSee('Ditunda');
 
     $this->get('/unit/u-01')->assertOk()
         ->assertSee($unit->name)
@@ -52,7 +52,7 @@ it('halaman unit menampilkan status, mata kuliah, dan alat tanpa penanggung jawa
         ->assertSee('Meja loket pendaftaran')
         ->assertDontSee('Laboran Rahasia');
 
-    $this->get('/unit/u-04')->assertOk()->assertSee('ditunda');
+    $this->get('/unit/u-04')->assertOk()->assertSee('Siap dipakai')->assertDontSee('ditunda');
     $this->get('/unit/u-09')->assertNotFound();
 });
 

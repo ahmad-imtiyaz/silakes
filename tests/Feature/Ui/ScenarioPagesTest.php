@@ -113,7 +113,7 @@ it('menampilkan briefing Markdown dan lampiran di halaman praktikum mahasiswa', 
         ->assertSee('SOP Loket.pdf');
 });
 
-it('wizard menawarkan unit U-06 Puskesmas, tetapi tidak U-04 yang ditunda', function () {
+it('wizard menawarkan unit U-06 Puskesmas, dan U-04 Mutu yang sudah dibuka', function () {
     $lecturer = User::factory()->dosen()->create();
     $course = wizardCourse('ADK-209');
     $puskesmas = Unit::query()->firstOrCreate(['code' => 'U-06'], ['name' => 'Manajemen Puskesmas dan Program Kesehatan']);
@@ -121,7 +121,7 @@ it('wizard menawarkan unit U-06 Puskesmas, tetapi tidak U-04 yang ditunda', func
     $course->units()->sync([$puskesmas->id]);
 
     $wizard = Livewire::actingAs($lecturer)->test(ScenarioWizard::class);
-    expect($wizard->instance()->units->pluck('code')->all())->toContain('U-06')->not->toContain('U-04');
+    expect($wizard->instance()->units->pluck('code')->all())->toContain('U-06')->toContain('U-04');
 
     $wizard->set('title', 'Program gizi balita')
         ->set('courseId', (string) $course->id)

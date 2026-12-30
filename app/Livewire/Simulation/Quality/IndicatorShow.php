@@ -3,9 +3,14 @@
 namespace App\Livewire\Simulation\Quality;
 
 use App\Actions\Simulation\Quality\SaveQualityTrendNote;
+use App\Enums\MeasurementOutcome;
+use App\Enums\MeasurementStatus;
+use App\Enums\QualityActionSource;
 use App\Enums\QualityPeriodType;
 use App\Livewire\Concerns\InteractsWithSimulation;
+use App\Livewire\Simulation\Quality\Concerns\CreatesQualityActions;
 use App\Livewire\Simulation\Quality\Concerns\ManagesMeasurements;
+use App\Models\Simulation\SimQualityAction;
 use App\Models\Simulation\SimQualityIndicator;
 use App\Models\Simulation\SimQualityMeasurement;
 use App\Models\Simulation\SimQualityTrendNote;
@@ -13,6 +18,7 @@ use App\Models\SimWorkspace;
 use App\Simulation\Quality\AutoIndicatorSources;
 use App\Simulation\Quality\IndicatorRekap;
 use App\Simulation\Quality\QualityAccess;
+use App\Simulation\Quality\QualityActionSources;
 use App\Simulation\Quality\QualityDashboard;
 use App\Simulation\Quality\QualityPeriod;
 use Carbon\CarbonImmutable;
@@ -29,6 +35,7 @@ use Livewire\Component;
  */
 class IndicatorShow extends Component
 {
+    use CreatesQualityActions;
     use InteractsWithSimulation;
     use ManagesMeasurements;
 
@@ -71,6 +78,13 @@ class IndicatorShow extends Component
         }
     }
 
+    /** Tindak lanjut dari pengukuran tervalidasi yang tidak tercapai (Bu Arum: tindak lanjut perbaikan). */
+    public function actionForMeasurement(int $measurement): void
+    {
+        $model = SimQualityMeasurement::query()->where('sim_quality_indicator_id', $this->indicatorId)->findOrFail($measurement);
+        $this->startAction(QualityActionSource::Measurement, $model->id);
+    }
+
     public function render(): View
     {
         $indicator = SimQualityIndicator::query()->with(['unit.serviceUnit', 'pic', 'measurements' => fn ($q) => $q->with(['unit', 'enterer:id,name', 'validator:id,name'])->orderByDesc('period_start'), 'trendNotes.author:id,name'])->findOrFail($this->indicatorId);
@@ -98,6 +112,9 @@ class IndicatorShow extends Component
             'notePeriodLabel' => $this->notePeriod !== '' ? QualityPeriod::fromStart($indicator->period_type, $this->notePeriod)->label() : '',
             'isSemester' => $indicator->period_type === QualityPeriodType::Semester,
             ...$this->measurementFormData(),
+            ...$this->actionFormData(),
+            'canAct' => QualityActionSources::canCreate(QualityActionSource::Measurement),
+            'measurementActions' => SimQualityAction::query()->fromSource(QualityActionSource::Measurement, $indicator->measurements->filter(fn (SimQualityMeasurement $m) => $m->status === MeasurementStatus::Validated && $m->outcome === MeasurementOutcome::NotAchieved)->modelKeys())->get(['id', 'action_number', 'status', 'source_id'])->groupBy('source_id'),
         ]);
     }
 }

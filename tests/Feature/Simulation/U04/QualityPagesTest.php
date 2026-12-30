@@ -8,6 +8,8 @@ use App\Enums\SimRole;
 use App\Livewire\Simulation\Quality\DashboardIndex;
 use App\Livewire\Simulation\Quality\IndicatorIndex;
 use App\Livewire\Simulation\Quality\IndicatorShow;
+use App\Models\Simulation\SimEmployee;
+use App\Models\Simulation\SimQualityAction;
 use App\Models\Simulation\SimQualityIndicator;
 use App\Models\Simulation\SimQualityMeasurement;
 use App\Models\Simulation\SimQualityTrendNote;
@@ -200,4 +202,29 @@ test('menu Mutu tidak ada di ruang Puskesmas', function () {
 
     $this->actingAs($lecturer)->get(route('sim.quality.dashboard', $pkm))->assertNotFound();
     $this->actingAs($lecturer)->get(route('sim.quality.indicators', $pkm))->assertNotFound();
+});
+
+test('pengukuran tervalidasi tidak tercapai bisa dibuatkan tindak lanjut, dan Dashboard Mutu meringkas keselamatan & perbaikan', function () {
+    qpAs($this->ws, SimRole::QualityTeam);
+    $inm06 = qpDraft($this->ws, 'INM-06');
+    Livewire::test(IndicatorIndex::class, ['workspace' => $this->ws])->call('validateMeasurement', $inm06->id);
+    expect($inm06->refresh()->status)->toBe(MeasurementStatus::Validated);
+
+    $pic = inWorkspace($this->ws, fn () => SimEmployee::query()->where('employee_number', 'PGW-001')->value('id'));
+    Livewire::test(IndicatorShow::class, ['workspace' => $this->ws, 'indicator' => qpIndicator($this->ws, 'INM-06')->id])
+        ->assertSee('Buat tindak lanjut')
+        ->call('actionForMeasurement', $inm06->id)
+        ->set('aTitle', 'Telusuri penyebab penundaan operasi')->set('aPic', $pic)->set('aDue', '2027-03-15')
+        ->call('saveAction')->assertHasNoErrors();
+
+    $action = inWorkspace($this->ws, fn () => SimQualityAction::query()->where('title', 'Telusuri penyebab penundaan operasi')->firstOrFail());
+    expect($action->source_id)->toBe($inm06->id);
+
+    $this->get(route('sim.quality.indicator', [$this->ws, qpIndicator($this->ws, 'INM-06')->id]))->assertOk()->assertSee($action->action_number);
+    $this->get(route('sim.quality.dashboard', $this->ws))->assertOk()
+        ->assertSee(['Keselamatan pasien', 'Tindak lanjut lewat tenggat', 'TLP-0004', 'temuan terbuka', 'risiko tinggi']);
+
+    // Dasbor operasional U-03 ruang RS memuat kartu kecil indikator mutu.
+    qpAs($this->ws, SimRole::Executive);
+    $this->get(route('sim.reports.dashboard', $this->ws))->assertOk()->assertSee(['Indikator mutu (U-04)', 'Buka Dashboard Mutu']);
 });

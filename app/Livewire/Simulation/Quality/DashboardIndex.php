@@ -5,11 +5,13 @@ namespace App\Livewire\Simulation\Quality;
 use App\Enums\MeasurementOutcome;
 use App\Enums\QualityCategory;
 use App\Enums\QualityPeriodType;
+use App\Enums\SimAbility;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\SimWorkspace;
 use App\Simulation\Quality\IndicatorStatus;
 use App\Simulation\Quality\QualityAccess;
 use App\Simulation\Quality\QualityDashboard;
+use App\Simulation\Quality\QualitySafetySummary;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
@@ -81,6 +83,8 @@ class DashboardIndex extends Component
             'categories' => QualityCategory::cases(),
             'outcomes' => MeasurementOutcome::cases(),
             'canOpenIndicators' => QualityAccess::canOpen(),
+            'safety' => app(QualitySafetySummary::class)->summary(),
+            'canOpenIncidents' => QualityAccess::canViewAny(SimAbility::ReportIncidents, SimAbility::ViewIncidentRegister),
         ]);
     }
 }

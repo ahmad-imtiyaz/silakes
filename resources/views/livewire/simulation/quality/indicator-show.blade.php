@@ -126,6 +126,14 @@
                                 @if (is_array($m->source_refs) && $m->source_refs !== [])
                                     <flux:button size="sm" icon="magnifying-glass" wire:click="$set('trace', {{ $m->id }})" class="mt-1">Telusuri</flux:button>
                                 @endif
+                                @if ($m->isValidated() && $m->outcome === \App\Enums\MeasurementOutcome::NotAchieved)
+                                    @foreach ($measurementActions[$m->id] ?? [] as $a)
+                                        <a href="{{ route('sim.quality.actions', $workspace) }}?cari={{ $a->action_number }}&status=" wire:navigate class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary-700 hover:underline">{{ $a->action_number }} · {{ $a->status->label() }}</a>
+                                    @endforeach
+                                    @if ($canAct)
+                                        <flux:button size="sm" icon="plus" wire:click="actionForMeasurement({{ $m->id }})" class="mt-1">Buat tindak lanjut</flux:button>
+                                    @endif
+                                @endif
                             </div>
                         @endforeach
                         <div class="flex flex-wrap items-center gap-2">
@@ -165,6 +173,10 @@
     </x-ui.card>
 
     @include('livewire.simulation.quality._measurement-modals')
+
+    @if ($canAct)
+        @include('livewire.simulation.quality._action-modal')
+    @endif
 
     @if ($canManage)
         <flux:modal name="trend-note" class="w-full max-w-lg">

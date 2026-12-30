@@ -316,6 +316,17 @@ final class AnswerKey
             array_push($rows, ...(new LogisticsAnswerChecks($this->workspace, (array) ($this->dataset->payload ?? [])))->rows($expected['U-05C'], $developmentTraps));
         }
 
+        // U-04 ─ laporan insiden + RCA, FMEA, validasi pengukuran, jebakan target ≤ & penyebut nol, tindak lanjut lewat tenggat
+        if (is_array($expected['U-04'] ?? null)) {
+            $qualityTraps = [];
+            foreach (['upper_bound_target', 'zero_denominator'] as $key) {
+                if ($trap = $traps->pull($key)) {
+                    $qualityTraps[$key] = (array) $trap;
+                }
+            }
+            array_push($rows, ...(new QualityAnswerChecks($this->workspace))->rows($expected['U-04'], $qualityTraps));
+        }
+
         // U-06 ─ laporan bulanan cakupan, evaluasi + RTL, jebakan sasaran ganda & kunjungan ganda, kegiatan tertelusur
         if (is_array($expected['U-06'] ?? null)) {
             $pkmTraps = [];
