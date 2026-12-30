@@ -138,7 +138,7 @@ final class QualityActionSources
             $source instanceof SimRcaSheet => ['sim.quality.incident', ['incident' => $source->sim_incident_id]],
             $source instanceof SimAuditFinding => ['sim.quality.audit', ['audit' => $source->sim_audit_id]],
             $source instanceof SimRisk => ['sim.quality.risks', ['cari' => $source->risk_number]],
-            $source instanceof SimFmeaMode => ['sim.quality.fmea', ['sheet' => $source->sim_fmea_sheet_id]],
+            $source instanceof SimFmeaMode => ['sim.quality.fmea', ['fmea' => $source->sim_fmea_sheet_id]],
             default => null,
         };
 

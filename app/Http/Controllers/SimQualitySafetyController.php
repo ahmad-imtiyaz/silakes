@@ -8,9 +8,12 @@ use App\Enums\SimAbility;
 use App\Enums\SimRole;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Livewire\Simulation\Quality\ActionIndex;
+use App\Models\Simulation\SimAudit;
 use App\Models\Simulation\SimFacility;
+use App\Models\Simulation\SimFmeaSheet;
 use App\Models\Simulation\SimIncident;
 use App\Models\Simulation\SimQualityAction;
+use App\Models\Simulation\SimRisk;
 use App\Models\SimWorkspace;
 use App\Simulation\Quality\IncidentAccess;
 use App\Simulation\Quality\QualityAccess;
@@ -64,6 +67,44 @@ class SimQualitySafetyController
             ->orderBy('action_number')->get();
 
         return view('simulation.print.quality-actions', ['facility' => $facility, 'actions' => $actions, 'filterLabel' => ActionIndex::STATUS_FILTERS[$status] ?? 'Semua status', 'source' => $source]);
+    }
+
+    public function audit(Request $request, SimWorkspace $workspace, int $audit): View
+    {
+        $facility = $this->enter($request, $workspace, SimAbility::ViewQuality);
+        $model = SimAudit::query()->with(['unit', 'criteria', 'samples', 'results', 'findings'])->findOrFail($audit);
+
+        return view('simulation.print.quality-audit', [
+            'facility' => $facility,
+            'audit' => $model,
+            'compliance' => $model->compliance(),
+            'results' => $model->results->keyBy(fn ($r) => $r->sim_audit_criterion_id.'-'.$r->sim_audit_sample_id),
+            'actionsByFinding' => SimQualityAction::query()->with('pic:id,name')->fromSource(QualityActionSource::Finding, $model->findings->modelKeys())->orderBy('id')->get()->groupBy('source_id'),
+        ]);
+    }
+
+    public function risks(Request $request, SimWorkspace $workspace): View
+    {
+        $facility = $this->enter($request, $workspace, SimAbility::ViewQuality);
+        $risks = SimRisk::query()->with(['unit:id,name', 'owner:id,name'])->orderBy('risk_number')->get();
+
+        return view('simulation.print.quality-risks', [
+            'facility' => $facility,
+            'risks' => $risks,
+            'actionsByRisk' => SimQualityAction::query()->fromSource(QualityActionSource::Risk, $risks->modelKeys())->orderBy('id')->get()->groupBy('source_id'),
+        ]);
+    }
+
+    public function fmea(Request $request, SimWorkspace $workspace, int $fmea): View
+    {
+        $facility = $this->enter($request, $workspace, SimAbility::ViewQuality);
+        $model = SimFmeaSheet::query()->with('modes')->findOrFail($fmea);
+
+        return view('simulation.print.quality-fmea', [
+            'facility' => $facility,
+            'fmea' => $model,
+            'actionsByMode' => SimQualityAction::query()->with('pic:id,name')->fromSource(QualityActionSource::FmeaMode, $model->modes->modelKeys())->orderBy('id')->get()->groupBy('source_id'),
+        ]);
     }
 
     private function enter(Request $request, SimWorkspace $workspace, SimAbility ...$abilities): SimFacility

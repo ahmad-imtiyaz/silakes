@@ -93,6 +93,9 @@ final class SimNavigation
                 ['label' => 'Indikator Mutu', 'route' => 'sim.quality.indicators', 'icon' => 'chart-bar-square', 'abilities' => [SimAbility::ViewQuality], 'also' => ['sim.quality.indicator'], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Tindak Lanjut Perbaikan', 'route' => 'sim.quality.actions', 'icon' => 'clipboard-document-check', 'abilities' => [SimAbility::ViewQuality], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Insiden Keselamatan Pasien', 'route' => 'sim.quality.incidents', 'icon' => 'shield-exclamation', 'abilities' => [SimAbility::ReportIncidents, SimAbility::ViewIncidentRegister], 'also' => ['sim.quality.incident'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Audit Mutu Internal', 'route' => 'sim.quality.audits', 'icon' => 'clipboard-document-list', 'abilities' => [SimAbility::ViewQuality], 'also' => ['sim.quality.audit'], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Register Risiko', 'route' => 'sim.quality.risks', 'icon' => 'fire', 'abilities' => [SimAbility::ViewQuality], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'FMEA', 'route' => 'sim.quality.fmeas', 'icon' => 'squares-2x2', 'abilities' => [SimAbility::ViewQuality], 'also' => ['sim.quality.fmea'], 'facilities' => self::HOSPITAL_ONLY],
             ],
             // U-05A: urutan menu = tabel fitur dokumen Bu Arum (rancangan 13).
             'SDM (U-05A)' => [

@@ -2,6 +2,7 @@
 
 namespace App\Models\Simulation;
 
+use App\Enums\AuditResult;
 use App\Enums\AuditStatus;
 use App\Models\Concerns\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -69,5 +70,27 @@ class SimAudit extends Model
     public function findings(): HasMany
     {
         return $this->hasMany(SimAuditFinding::class, 'sim_audit_id')->orderBy('id');
+    }
+
+    /**
+     * Kepatuhan = sesuai ÷ (sesuai + tidak sesuai) × 100; "tidak berlaku" tidak dihitung. Null bila belum ada isian.
+     * Butuh relasi results termuat (atau dimuat di sini).
+     *
+     * @return array{conforming: int, nonconforming: int, not_applicable: int, filled: int, expected: int, percent: float|null}
+     */
+    public function compliance(?int $criterionId = null): array
+    {
+        $results = $this->results->when($criterionId !== null, fn ($rows) => $rows->where('sim_audit_criterion_id', $criterionId));
+        $yes = $results->where('result', AuditResult::Conforming)->count();
+        $no = $results->where('result', AuditResult::Nonconforming)->count();
+
+        return [
+            'conforming' => $yes,
+            'nonconforming' => $no,
+            'not_applicable' => $results->where('result', AuditResult::NotApplicable)->count(),
+            'filled' => $results->count(),
+            'expected' => ($criterionId !== null ? 1 : $this->criteria->count()) * $this->samples->count(),
+            'percent' => $yes + $no > 0 ? round($yes / ($yes + $no) * 100, 2) : null,
+        ];
     }
 }

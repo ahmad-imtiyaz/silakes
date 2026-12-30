@@ -102,11 +102,16 @@ use App\Livewire\Simulation\Puskesmas\ReportIndex as PuskesmasReportIndex;
 use App\Livewire\Simulation\Puskesmas\ReportShow as PuskesmasReportShow;
 use App\Livewire\Simulation\Puskesmas\ServiceRegister;
 use App\Livewire\Simulation\Quality\ActionIndex as QualityActionIndex;
+use App\Livewire\Simulation\Quality\AuditIndex as QualityAuditIndex;
+use App\Livewire\Simulation\Quality\AuditShow as QualityAuditShow;
 use App\Livewire\Simulation\Quality\DashboardIndex as QualityDashboardIndex;
+use App\Livewire\Simulation\Quality\FmeaIndex as QualityFmeaIndex;
+use App\Livewire\Simulation\Quality\FmeaShow as QualityFmeaShow;
 use App\Livewire\Simulation\Quality\IncidentIndex as QualityIncidentIndex;
 use App\Livewire\Simulation\Quality\IncidentShow as QualityIncidentShow;
 use App\Livewire\Simulation\Quality\IndicatorIndex as QualityIndicatorIndex;
 use App\Livewire\Simulation\Quality\IndicatorShow as QualityIndicatorShow;
+use App\Livewire\Simulation\Quality\RiskIndex as QualityRiskIndex;
 use App\Livewire\Simulation\Records\CaseIndex;
 use App\Livewire\Simulation\Records\PatientIndex;
 use App\Livewire\Simulation\Records\Privacy;
@@ -344,6 +349,14 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::get('mutu/insiden/cetak', [SimQualitySafetyController::class, 'incidents'])->name('quality.incidents.print');
     Route::livewire('mutu/insiden/{incident}', QualityIncidentShow::class)->name('quality.incident')->whereNumber('incident');
     Route::get('mutu/insiden/{incident}/cetak', [SimQualitySafetyController::class, 'incident'])->name('quality.incident.print')->whereNumber('incident');
+    Route::livewire('mutu/audit', QualityAuditIndex::class)->name('quality.audits');
+    Route::livewire('mutu/audit/{audit}', QualityAuditShow::class)->name('quality.audit')->whereNumber('audit');
+    Route::get('mutu/audit/{audit}/cetak', [SimQualitySafetyController::class, 'audit'])->name('quality.audit.print')->whereNumber('audit');
+    Route::livewire('mutu/risiko', QualityRiskIndex::class)->name('quality.risks');
+    Route::get('mutu/risiko/cetak', [SimQualitySafetyController::class, 'risks'])->name('quality.risks.print');
+    Route::livewire('mutu/fmea', QualityFmeaIndex::class)->name('quality.fmeas');
+    Route::livewire('mutu/fmea/{fmea}', QualityFmeaShow::class)->name('quality.fmea')->whereNumber('fmea');
+    Route::get('mutu/fmea/{fmea}/cetak', [SimQualitySafetyController::class, 'fmea'])->name('quality.fmea.print')->whereNumber('fmea');
 
     // U-03 Sistem Informasi: dasbor, rekap, laporan, data sumber
     Route::livewire('sim-data/dasbor', Dashboard::class)->name('reports.dashboard');
