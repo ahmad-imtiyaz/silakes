@@ -10,6 +10,7 @@ use App\Models\Simulation\SimJournal;
 use App\Models\Simulation\SimPayment;
 use App\Models\Simulation\SimSupplierPayment;
 use App\Models\SimWorkspace;
+use App\Simulation\Claims\ClaimAccess;
 use App\Simulation\Finance\FinanceAccess;
 use App\Simulation\Logistics\LogisticsAccess;
 use App\Simulation\Payroll\PayrollAccess;
@@ -39,6 +40,7 @@ final class JournalSourceLinks
         $finance = FinanceAccess::canOpen();
         $logistics = LogisticsAccess::canOpen();
         $payroll = PayrollAccess::canOpen();
+        $claims = ClaimAccess::canOpen();
         $links = [];
 
         foreach ($ids as $type => $list) {
@@ -57,8 +59,8 @@ final class JournalSourceLinks
                     ->map(fn ($asset) => route('sim.logistics.asset', [$workspace, $asset]))->all() : [],
                 JournalSourceType::Payroll, JournalSourceType::PayrollPayment, JournalSourceType::DeductionRemittance => $payroll
                     ? array_combine($list, array_map(fn (int $id) => route('sim.finance.payroll', [$workspace, $id]), $list)) : [],
-                // Halaman Klaim Penjamin dibangun di langkah 24-5b.
-                JournalSourceType::ClaimPayment => [],
+                JournalSourceType::ClaimPayment => $claims
+                    ? array_combine($list, array_map(fn (int $id) => route('sim.finance.claim', [$workspace, $id]), $list)) : [],
             };
 
             foreach ($targets as $id => $url) {

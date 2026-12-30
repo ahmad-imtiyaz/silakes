@@ -199,6 +199,38 @@
                 </p>
             </x-ui.card>
 
+            @unless ($selfPay)
+                <x-ui.card>
+                    <h2 class="text-lg font-extrabold text-primary-900">Status klaim penjamin</h2>
+                    @if ($claimItems->isEmpty())
+                        <p class="mt-2 text-sm text-muted">Belum masuk berkas klaim. Bagian penjamin diklaim Bagian Keuangan di menu Klaim Penjamin setelah tagihan final dan pembayaran cara penjamin dicatat.</p>
+                    @else
+                        <ul class="mt-3 space-y-3">
+                            @foreach ($claimItems as $claimItem)
+                                <li class="text-sm">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        @if ($canOpenClaims)
+                                            <a href="{{ route('sim.finance.claim', [$workspace, $claimItem->sim_claim_id]) }}" wire:navigate class="font-mono font-semibold text-primary hover:underline">{{ $claimItem->claim?->claim_number }}</a>
+                                        @else
+                                            <span class="font-mono font-semibold text-ink">{{ $claimItem->claim?->claim_number }}</span>
+                                        @endif
+                                        <x-ui.chip :tone="$claimItem->claim?->status->color() ?? 'gray'">{{ $claimItem->claim?->status->label() }}</x-ui.chip>
+                                        @if ($claimItem->result)
+                                            <x-ui.chip :tone="$claimItem->result->color()">{{ $claimItem->result->label() }}</x-ui.chip>
+                                        @endif
+                                    </div>
+                                    <div class="mt-1 text-xs text-muted">
+                                        Bagian penjamin {{ rupiah($claimItem->guarantor_amount) }}@if ($claimItem->result) · disetujui {{ rupiah($claimItem->approved_amount) }}@endif
+                                        @if ($claimItem->claim?->receipt_number && $claimItem->result === \App\Enums\ClaimResult::Eligible) · dibayar ({{ $claimItem->claim->receipt_number }})@endif
+                                        @if ($claimItem->follow_up) · {{ $claimItem->follow_up->label() }}@endif
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </x-ui.card>
+            @endunless
+
             <x-ui.card>
                 <h2 class="text-lg font-extrabold text-primary-900">Alur tagihan</h2>
                 @php($order = ['open' => 0, 'final' => 1, 'partially_paid' => 1, 'paid' => 2, 'cancelled' => -1])

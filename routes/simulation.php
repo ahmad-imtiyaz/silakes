@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SimClaimController;
 use App\Http\Controllers\SimExchangeController;
 use App\Http\Controllers\SimFinanceController;
 use App\Http\Controllers\SimFinanceReportController;
@@ -22,6 +23,8 @@ use App\Livewire\Simulation\Exchange\ExchangeIndex;
 use App\Livewire\Simulation\Exchange\ExchangeShow;
 use App\Livewire\Simulation\Finance\BudgetIndex;
 use App\Livewire\Simulation\Finance\BudgetShow;
+use App\Livewire\Simulation\Finance\ClaimIndex;
+use App\Livewire\Simulation\Finance\ClaimShow;
 use App\Livewire\Simulation\Finance\CostSheetIndex;
 use App\Livewire\Simulation\Finance\CostSheetShow;
 use App\Livewire\Simulation\Finance\FinanceSetupIndex;
@@ -265,6 +268,10 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::get('keuangan/penggajian/{payroll}/ekspor/{format}', [SimPayrollController::class, 'export'])->name('finance.payroll.export')->whereNumber('payroll')->whereIn('format', ['xlsx', 'csv']);
     Route::get('keuangan/penggajian/{payroll}/slip', [SimPayrollController::class, 'slips'])->name('finance.payroll.slips')->whereNumber('payroll');
     Route::get('keuangan/penggajian/{payroll}/bkk/{kind}', [SimPayrollController::class, 'voucher'])->name('finance.payroll.voucher')->whereNumber('payroll')->whereIn('kind', ['gaji', 'setoran']);
+    Route::livewire('keuangan/klaim', ClaimIndex::class)->name('finance.claims');
+    Route::livewire('keuangan/klaim/{claim}', ClaimShow::class)->name('finance.claim')->whereNumber('claim');
+    Route::get('keuangan/klaim/{claim}/cetak', [SimClaimController::class, 'claim'])->name('finance.claim.print')->whereNumber('claim');
+    Route::get('keuangan/klaim/{claim}/bkm', [SimClaimController::class, 'receipt'])->name('finance.claim.receipt')->whereNumber('claim');
 
     // U-05C Logistik (Tahap 2, docs/erd/11-u05c-logistik.md)
     Route::livewire('logistik/barang', ItemIndex::class)->name('logistics.items');

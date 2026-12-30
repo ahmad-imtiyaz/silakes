@@ -16,9 +16,11 @@ use App\Enums\SimAbility;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Models\Simulation\SimBill;
 use App\Models\Simulation\SimBillAdjustment;
+use App\Models\Simulation\SimClaimItem;
 use App\Models\Simulation\SimPayment;
 use App\Models\SimWorkspace;
 use App\Simulation\Billing\BillComponents;
+use App\Simulation\Claims\ClaimAccess;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
@@ -247,6 +249,10 @@ class BillShow extends Component
                 'adjust' => in_array($bill->status, [BillStatus::Final, BillStatus::PartiallyPaid, BillStatus::Paid], true) && $this->allows(SimAbility::RequestBillAdjustment),
                 'decide' => $this->allows(SimAbility::ApproveFinance),
             ],
+            // Status klaim kunjungan ini (langkah 24-5b): baris klaim terbaru per berkas yang memuat tagihan ini.
+            'claimItems' => $selfPay ? collect() : SimClaimItem::query()->with('claim:id,claim_number,status,receipt_number')
+                ->where('sim_bill_id', $bill->id)->orderBy('id')->get(),
+            'canOpenClaims' => ClaimAccess::canOpen(),
         ]);
     }
 }
