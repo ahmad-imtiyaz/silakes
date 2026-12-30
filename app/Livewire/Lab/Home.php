@@ -5,11 +5,13 @@ namespace App\Livewire\Lab;
 use App\Enums\BookingStatus;
 use App\Enums\ChecklistType;
 use App\Enums\ItemCondition;
+use App\Enums\LabActionStatus;
 use App\Enums\LoanStatus;
 use App\Enums\SessionStatus;
 use App\Models\Booking;
 use App\Models\DamageReport;
 use App\Models\InventoryItem;
+use App\Models\LabActionPlan;
 use App\Models\Loan;
 use App\Models\LogbookEntry;
 use App\Models\MaintenancePlan;
@@ -38,6 +40,7 @@ class Home extends Component
             'pendingLoans' => Loan::query()->where('status', LoanStatus::Requested)->count(),
             'overdueLoans' => Loan::query()->where('status', LoanStatus::Borrowed)->where('due_at', '<', now())->count(),
             'openDamages' => DamageReport::query()->open()->count(),
+            'myActions' => LabActionPlan::query()->where('pic_id', auth()->id())->where('status', LabActionStatus::Open->value)->count(),
             'dueMaintenance' => MaintenancePlan::query()->where('is_active', true)->where('next_due_on', '<=', today()->addDays(MaintenancePlan::DUE_SOON_DAYS))->count(),
             'upcoming' => PracticumSession::query()
                 ->with(['scenario', 'practicumClass.course', 'room'])

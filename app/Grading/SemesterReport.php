@@ -5,6 +5,7 @@ namespace App\Grading;
 use App\Enums\SessionStatus;
 use App\Enums\SubmissionStatus;
 use App\Lab\ActivityReport;
+use App\Lab\Quality\LabQualityTermReport;
 use App\Models\AcademicTerm;
 use App\Models\Course;
 use App\Models\Cpmk;
@@ -18,14 +19,15 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
- * Laporan semester untuk Prodi/Fakultas (rancangan 17 bagian D, deck hal. 15 tanpa bagian mutu lab yang
- * ditunda). Layar, cetak, dan ekspor .xlsx membaca kelas ini sehingga angkanya selalu sama.
+ * Laporan semester untuk Prodi/Fakultas (rancangan 17 bagian D, deck hal. 15; bagian F mutu lab ditambah di
+ * Langkah 28). Layar, cetak, dan ekspor .xlsx membaca kelas ini sehingga angkanya selalu sama.
  *
  * - Cakupan = kelas praktikum milik semester itu; sesi terlaksana = berstatus Ditutup atau Dinilai.
  * - Kehadiran = Σ presensi ÷ Σ (mahasiswa kelas × sesi terlaksana) × 100%.
  * - Nilai dihitung dari sesi terlaksana. Rata-rata, tertinggi, terendah = nilai praktikum mahasiswa per
  *   kelas (rata-rata sesi dinilai, tanpa bobot); rata-rata CPMK = pasangan (mahasiswa, sesi).
  * - Ringkasan kegiatan lab memakai `ActivityReport` pada rentang tanggal semester.
+ * - Bagian F mutu lab memakai `LabQualityTermReport` (angka beku bila indikator semester sudah ditetapkan).
  */
 final class SemesterReport
 {
@@ -37,6 +39,7 @@ final class SemesterReport
      * @param  list<array{course: Course, class_ids: list<int>, classes: list<string>, lecturers: list<string>, students: int, sessions_held: int, attendance: ?float, submissions: int, graded: int, average: ?float, min: ?float, max: ?float}>  $courses
      * @param  list<array{course: Course, rows: list<array{cpmk: Cpmk, sessions: int, students: int, entries: int, average: ?float}>}>  $cpmks
      * @param  list<array{unit: Unit, sessions: int, attendance: int}>  $units
+     * @param  array<string, mixed>  $quality  bagian F mutu lab (`LabQualityTermReport`)
      */
     public function __construct(
         public readonly AcademicTerm $term,
@@ -45,6 +48,7 @@ final class SemesterReport
         public readonly array $cpmks,
         public readonly array $units,
         public readonly ActivityReport $lab,
+        public readonly array $quality = [],
     ) {}
 
     public static function for(AcademicTerm $term): self
@@ -84,7 +88,7 @@ final class SemesterReport
                 $held->filter(fn (PracticumSession $s) => $s->practicumClass->course_id === $row['course']->id)->values(),
                 $scores->where(fn (array $e) => in_array($e['class_id'], $row['class_ids'], true)),
             ),
-        ])->all(), self::units($held), ActivityReport::for(CarbonImmutable::parse($term->starts_on), CarbonImmutable::parse($term->ends_on)));
+        ])->all(), self::units($held), ActivityReport::for(CarbonImmutable::parse($term->starts_on), CarbonImmutable::parse($term->ends_on)), LabQualityTermReport::for($term));
     }
 
     /**

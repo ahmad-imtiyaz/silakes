@@ -154,6 +154,39 @@ final class SemesterReportExporter
         return $lines;
     }
 
+    /**
+     * @return list<list<string|int|float|null>>
+     */
+    public static function qualityLines(SemesterReport $report): array
+    {
+        $q = $report->quality;
+        $lines = [
+            ['Mutu laboratorium · '.$report->term->name.' · '.($q['snapshot'] ? 'capaian ditetapkan '.$q['snapshot']->set_at->translatedFormat('d M Y') : 'capaian belum ditetapkan (dihitung langsung)')],
+            ['No.', 'Indikator (Bab 9.1)', 'Target', 'Capaian', 'Pembilang', 'Penyebut', 'Status'],
+        ];
+        foreach ($q['rows'] as $row) {
+            $lines[] = [$row['indicator']->position, $row['indicator']->name, $row['indicator']->target_text, $row['result']->result,
+                $row['result']->numerator, $row['result']->denominator, $row['result']->outcome->label()];
+        }
+        $lines[] = [];
+        $lines[] = ['Audit kelayakan', 'Tanggal', 'Status', '% sesuai', 'Butir belum sesuai'];
+        foreach ($q['audits'] as $a) {
+            $lines[] = [$a['number'], $a['audited_on'], $a['status'], $a['percent'], $a['nonconforming']];
+        }
+        $lines[] = [];
+        $lines[] = ['RTL', 'Total', 'Selesai', 'Menunggu verifikasi', 'Terbuka', 'Lewat target'];
+        $lines[] = ['Semester ini', $q['actions']['total'], $q['actions']['done'], $q['actions']['awaiting'], $q['actions']['open'], $q['actions']['overdue']];
+        $lines[] = [];
+        $lines[] = ['Survei kepuasan', 'Status', 'Jawaban', 'Rata-rata (1–5)'];
+        foreach ($q['surveys'] as $sv) {
+            $lines[] = [$sv['title'], $sv['status'], $sv['responses'], $sv['average']];
+        }
+        $lines[] = [];
+        $lines[] = ['Dokumen wajib berlaku', $q['documents']['active'].' dari '.$q['documents']['required']];
+
+        return $lines;
+    }
+
     public static function xlsx(SemesterReport $report): BinaryFileResponse
     {
         $lab = self::labLines($report);
@@ -164,6 +197,7 @@ final class SemesterReportExporter
             'CPMK' => ['lines' => self::cpmkLines($report), 'bold' => [1]],
             'Unit praktik' => ['lines' => self::unitLines($report), 'bold' => [1]],
             'Kegiatan lab' => ['lines' => $lab, 'bold' => [1, 19]],
+            ...($report->quality === [] ? [] : ['Mutu lab' => ['lines' => self::qualityLines($report), 'bold' => [1, 2]]]),
         ], $report->fileName('xlsx'));
     }
 }

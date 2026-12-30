@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Enums\AppRole;
 use App\Enums\ItemCondition;
 use App\Enums\ScenarioStatus;
+use App\Lab\Quality\LabQualitySummary;
 use App\Models\Course;
 use App\Models\InventoryItem;
 use App\Models\PracticumSession;
@@ -20,6 +21,7 @@ class Home extends Component
     public function render(): View
     {
         return view('livewire.admin.home', [
+            'quality' => LabQualitySummary::get(),
             'roles' => collect(AppRole::cases())->mapWithKeys(fn (AppRole $role) => [$role->label() => User::query()->whereHas('roles', fn ($q) => $q->where('name', $role->value))->where('is_active', true)->count()]),
             'stats' => [
                 'courses' => Course::query()->count(),

@@ -38,8 +38,13 @@ use App\Livewire\Lab\LoanRequestPage;
 use App\Livewire\Lab\LogbookIndex;
 use App\Livewire\Lab\MaintenanceIndex;
 use App\Livewire\Lab\Quality\ActionIndex as LabQualityActionIndex;
+use App\Livewire\Lab\Quality\AuditIndex as LabQualityAuditIndex;
+use App\Livewire\Lab\Quality\AuditShow as LabQualityAuditShow;
 use App\Livewire\Lab\Quality\DocumentIndex as LabQualityDocumentIndex;
 use App\Livewire\Lab\Quality\IndicatorIndex as LabQualityIndicatorIndex;
+use App\Livewire\Lab\Quality\SurveyIndex as LabQualitySurveyIndex;
+use App\Livewire\Lab\Quality\SurveyRespond as LabSurveyRespond;
+use App\Livewire\Lab\Quality\SurveyShow as LabQualitySurveyShow;
 use App\Livewire\Lab\ReportDamagePage;
 use App\Livewire\Lab\RoomSchedule;
 use App\Livewire\Lecturer\Classes\ClassIndex;
@@ -101,6 +106,7 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('praktikum/{session}', PracticumShow::class)->name('practicum.show');
         Route::livewire('nilai', StudentGrades::class)->name('grades');
         Route::livewire('pinjam', LoanRequestPage::class)->name('loans');
+        Route::livewire('survei', LabSurveyRespond::class)->name('surveys');
     });
 
     Route::middleware('app.role:dosen')->prefix('dosen')->name('lecturer.')->group(function () use ($academicTabs) {
@@ -129,6 +135,7 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::livewire('data-induk/{tab?}', AcademicData::class)->whereIn('tab', $academicTabs)->name('academic');
         Route::livewire('booking', RoomSchedule::class)->name('bookings');
         Route::livewire('pinjam', LoanRequestPage::class)->name('loans');
+        Route::livewire('survei', LabSurveyRespond::class)->name('surveys');
         Route::livewire('logbook', LogbookIndex::class)->name('logbook');
         Route::get('logbook/cetak', [LabPrintController::class, 'logbook'])->name('logbook.print');
     });
@@ -177,6 +184,12 @@ Route::middleware('auth')->group(function () use ($academicTabs) {
         Route::get('mutu/dokumen/cetak', [LabQualityPrintController::class, 'documents'])->name('quality.documents.print');
         Route::livewire('mutu/rtl', LabQualityActionIndex::class)->name('quality.actions');
         Route::get('mutu/rtl/cetak', [LabQualityPrintController::class, 'actions'])->name('quality.actions.print');
+        Route::livewire('mutu/audit', LabQualityAuditIndex::class)->name('quality.audits');
+        Route::livewire('mutu/audit/{audit}', LabQualityAuditShow::class)->whereNumber('audit')->name('quality.audit');
+        Route::get('mutu/audit/{audit}/cetak', [LabQualityPrintController::class, 'audit'])->whereNumber('audit')->name('quality.audit.print');
+        Route::livewire('mutu/survei', LabQualitySurveyIndex::class)->name('quality.surveys');
+        Route::livewire('mutu/survei/{survey}', LabQualitySurveyShow::class)->whereNumber('survey')->name('quality.survey');
+        Route::get('mutu/survei/{survey}/cetak', [LabQualityPrintController::class, 'survey'])->whereNumber('survey')->name('quality.survey.print');
         Route::livewire('kelas/{practicumClass}', ClassShow::class)->whereNumber('practicumClass')->name('classes.show');
         Route::get('kelas/{practicumClass}/nilai/ekspor/{format}', [ClassGradeController::class, 'export'])->whereNumber('practicumClass')->whereIn('format', ['xlsx', 'csv'])->name('classes.grades.export');
         Route::get('kelas/{practicumClass}/nilai/cetak', [ClassGradeController::class, 'print'])->whereNumber('practicumClass')->name('classes.grades.print');

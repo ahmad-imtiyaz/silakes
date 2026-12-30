@@ -9,6 +9,8 @@
         @endif
     </x-ui.welcome-banner>
 
+    <x-lab.survey-invite role="mahasiswa" />
+
     @if ($running)
         <div class="card mb-8 flex flex-col items-start gap-4 border-warning/40 bg-warning-bg/50 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-center gap-3">

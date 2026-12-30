@@ -4,19 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Enums\LabActionSource;
 use App\Enums\LabActionStatus;
-use App\Lab\Quality\LabIndicatorCalculator;
-use App\Lab\Quality\LabIndicatorResult;
+use App\Lab\Quality\LabIndicatorBoard;
 use App\Lab\Quality\LabSurveyResults;
 use App\Models\AcademicTerm;
 use App\Models\ControlledDocument;
 use App\Models\LabActionPlan;
 use App\Models\LabAudit;
-use App\Models\LabIndicator;
-use App\Models\LabIndicatorSnapshot;
 use App\Models\LabSurvey;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -30,26 +26,7 @@ class LabQualityPrintController extends Controller
         Gate::authorize('manage-lab-quality');
         $term = AcademicTerm::query()->find((int) $request->query('semester')) ?? AcademicTerm::query()->active()->firstOrFail();
 
-        return view('lab.quality.indicators-print', ['term' => $term, ...self::indicatorRows($term)]);
-    }
-
-    /**
-     * Baris indikator: angka beku bila semester sudah ditetapkan, selain itu dihitung langsung.
-     *
-     * @return array{rows: Collection<int, array{indicator: LabIndicator, result: LabIndicatorResult}>, snapshot: LabIndicatorSnapshot|null}
-     */
-    public static function indicatorRows(AcademicTerm $term): array
-    {
-        $indicators = LabIndicator::query()->orderBy('position')->get();
-        $snapshots = LabIndicatorSnapshot::query()->with('setter:id,name')->where('academic_term_id', $term->id)->get()->keyBy('lab_indicator_id');
-        $live = $snapshots->isEmpty() ? (new LabIndicatorCalculator($term))->all($indicators) : [];
-
-        return [
-            'rows' => $indicators->map(fn (LabIndicator $i) => ['indicator' => $i, 'result' => ($snap = $snapshots->get($i->id))
-                ? new LabIndicatorResult($snap->numerator, $snap->denominator, $snap->result === null ? null : (float) $snap->result, (float) $snap->target_value, $snap->outcome, (string) ($snap->details['note'] ?? ''))
-                : $live[$i->id]]),
-            'snapshot' => $snapshots->first(),
-        ];
+        return view('lab.quality.indicators-print', ['term' => $term, ...LabIndicatorBoard::for($term)]);
     }
 
     public function documents(): View

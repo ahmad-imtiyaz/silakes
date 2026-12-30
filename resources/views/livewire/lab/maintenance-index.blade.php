@@ -94,6 +94,13 @@
                                             @endif
                                             <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="openPlanForm({{ $plan->id }})" aria-label="Ubah rencana {{ $plan->title }}" />
                                         @endunless
+                                        @if ($canPlanActions && $plan->is_active && $state === 'overdue')
+                                            @if ($rtl = $planActions->get($plan->id))
+                                                <a href="{{ route('admin.quality.actions', ['cari' => $rtl->number]) }}" wire:navigate class="text-xs font-semibold text-primary-700 hover:underline">{{ $rtl->number }} · {{ $rtl->status->label() }}</a>
+                                            @else
+                                                <flux:button size="sm" icon="plus" wire:click="actionForMaintenance({{ $plan->id }})">Buat RTL</flux:button>
+                                            @endif
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
@@ -246,4 +253,7 @@
             </form>
         </flux:modal>
     @endunless
+    @if ($canPlanActions)
+        @include('livewire.lab.quality._action-modal')
+    @endif
 </div>

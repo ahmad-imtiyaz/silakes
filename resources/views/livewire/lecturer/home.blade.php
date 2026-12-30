@@ -7,6 +7,8 @@
         @endif
     </x-ui.welcome-banner>
 
+    <x-lab.survey-invite role="dosen" />
+
     <div class="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <a href="{{ route('lecturer.classes.index') }}" wire:navigate class="block rounded-2xl focus-visible:outline-2 focus-visible:outline-primary"><x-ui.stat label="Kelas diampu" :value="$stats['classes']" icon="academic-cap" hint="Kelola kelas & kelompok" class="card-hover" /></a>
         <x-ui.stat label="Mahasiswa" :value="$stats['students']" icon="users" tone="teal" />

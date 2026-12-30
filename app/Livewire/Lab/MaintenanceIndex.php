@@ -6,9 +6,13 @@ use App\Actions\Lab\RecordMaintenance;
 use App\Actions\Lab\SaveMaintenancePlan;
 use App\Enums\AppRole;
 use App\Enums\ItemCondition;
+use App\Enums\LabActionSource;
 use App\Enums\MaintenanceFrequency;
 use App\Enums\MaintenanceKind;
+use App\Livewire\Lab\Quality\Concerns\CreatesLabActionPlans;
+use App\Livewire\Lab\Quality\Concerns\RunsLabQualityActions;
 use App\Models\InventoryItem;
+use App\Models\LabActionPlan;
 use App\Models\MaintenanceLog;
 use App\Models\MaintenancePlan;
 use App\Models\User;
@@ -30,6 +34,8 @@ use Livewire\WithPagination;
 #[Title('Pemeliharaan')]
 class MaintenanceIndex extends Component
 {
+    use CreatesLabActionPlans;
+    use RunsLabQualityActions;
     use WithPagination;
 
     #[Locked]
@@ -197,6 +203,15 @@ class MaintenanceIndex extends Component
         Flux::toast($this->recordPlanId ? 'Pelaksanaan dicatat. Jadwal berikutnya sudah dimajukan.' : 'Pemeliharaan dicatat.', variant: 'success');
     }
 
+    /** Kepala Lab membuat RTL untuk rencana pemeliharaan yang terlambat (indikator 5: terlaksana atau ada alasan/RTL). */
+    public function actionForMaintenance(int $id): void
+    {
+        abort_unless(Gate::allows('manage-lab-quality'), 403);
+        $plan = MaintenancePlan::query()->with('item')->findOrFail($id);
+        $this->startActionPlan(LabActionSource::MaintenancePlan->value, $plan->id,
+            "Pemeliharaan \"{$plan->title}\"".($plan->item ? " ({$plan->item->code})" : '')." belum terlaksana; jatuh tempo {$plan->next_due_on->translatedFormat('d M Y')}.");
+    }
+
     public function render(): View
     {
         $today = today();
@@ -222,6 +237,9 @@ class MaintenanceIndex extends Component
             'recordPlan' => $this->recordPlanId ? MaintenancePlan::query()->with('item')->find($this->recordPlanId) : null,
             'frequencies' => MaintenanceFrequency::cases(),
             'conditions' => ItemCondition::cases(),
+            'canPlanActions' => $canPlanActions = Gate::allows('manage-lab-quality'),
+            'planActions' => $canPlanActions ? LabActionPlan::query()->fromSource(LabActionSource::MaintenancePlan, $plans->modelKeys())->latest('id')->get()->unique('source_id')->keyBy('source_id') : collect(),
+            ...($canPlanActions ? $this->actionFormData() : []),
         ]);
     }
 

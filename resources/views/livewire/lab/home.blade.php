@@ -17,6 +17,7 @@
             $pendingLoans > 0 ? ['route' => route('lab.loans'), 'icon' => 'hand-raised', 'title' => $pendingLoans.' permintaan pinjam alat menunggu', 'text' => 'Periksa stok, lalu setujui atau tolak.'] : null,
             $overdueLoans > 0 ? ['route' => route('lab.loans', ['tab' => 'dipinjam']), 'icon' => 'clock', 'title' => $overdueLoans.' peminjaman terlambat dikembalikan', 'text' => 'Hubungi peminjam agar segera mengembalikan alat.'] : null,
             $openDamages > 0 ? ['route' => route('lab.damage'), 'icon' => 'exclamation-triangle', 'title' => $openDamages.' laporan kerusakan perlu ditangani', 'text' => 'Periksa alatnya, perbaiki, lalu tandai selesai.'] : null,
+            $myActions > 0 ? ['route' => route('lab.actions'), 'icon' => 'clipboard-document-list', 'title' => $myActions.' RTL temuan mutu ditugaskan kepada Anda', 'text' => 'Kerjakan tindakan korektif, lalu catat bukti penyelesaiannya.'] : null,
             $unsignedLogbook > 0 ? ['route' => route('lab.logbook'), 'icon' => 'book-open', 'title' => $unsignedLogbook.' isian logbook belum diparaf', 'text' => 'Periksa kondisi awal/akhir, lalu paraf.'] : null,
             $dueMaintenance > 0 ? ['route' => route('lab.maintenance'), 'icon' => 'wrench-screwdriver', 'title' => $dueMaintenance.' pemeliharaan jatuh tempo dalam 14 hari', 'text' => 'Laksanakan sesuai rencana, lalu catat hasilnya.'] : null,
         ]);

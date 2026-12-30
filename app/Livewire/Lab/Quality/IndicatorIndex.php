@@ -4,14 +4,13 @@ namespace App\Livewire\Lab\Quality;
 
 use App\Actions\Lab\Quality\SetLabIndicatorSnapshots;
 use App\Actions\Lab\Quality\SetLabIndicatorTarget;
+use App\Lab\Quality\LabIndicatorBoard;
 use App\Lab\Quality\LabIndicatorCalculator;
-use App\Lab\Quality\LabIndicatorResult;
 use App\Livewire\Lab\Quality\Concerns\CreatesLabActionPlans;
 use App\Livewire\Lab\Quality\Concerns\RunsLabQualityActions;
 use App\Models\AcademicTerm;
 use App\Models\LabActionPlan;
 use App\Models\LabIndicator;
-use App\Models\LabIndicatorSnapshot;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -105,19 +104,8 @@ class IndicatorIndex extends Component
     public function render(): View
     {
         $term = $this->term();
-        $indicators = LabIndicator::query()->orderBy('position')->get();
-        $snapshots = $term ? LabIndicatorSnapshot::query()->with('setter:id,name')->where('academic_term_id', $term->id)->get()->keyBy('lab_indicator_id') : collect();
-        $live = $term && $snapshots->isEmpty() ? (new LabIndicatorCalculator($term))->all($indicators) : [];
-
-        $rows = $indicators->map(function (LabIndicator $indicator) use ($snapshots, $live) {
-            $snap = $snapshots->get($indicator->id);
-            $result = $snap !== null
-                ? new LabIndicatorResult($snap->numerator, $snap->denominator, $snap->result === null ? null : (float) $snap->result, (float) $snap->target_value, $snap->outcome,
-                    (string) ($snap->details['note'] ?? ''), $snap->details['rows'] ?? [], $snap->details['warnings'] ?? [])
-                : ($live[$indicator->id] ?? null);
-
-            return ['indicator' => $indicator, 'result' => $result];
-        });
+        $board = $term ? LabIndicatorBoard::for($term) : ['rows' => collect(), 'snapshot' => null];
+        $rows = $board['rows'];
 
         $traced = $rows->first(fn (array $row) => $row['indicator']->code === $this->trace);
 
@@ -125,7 +113,7 @@ class IndicatorIndex extends Component
             'term' => $term,
             'terms' => AcademicTerm::query()->orderByDesc('starts_on')->get(),
             'rows' => $rows,
-            'snapshot' => $snapshots->first(),
+            'snapshot' => $board['snapshot'],
             'traced' => $traced,
             'actions' => $term ? LabActionPlan::query()->where('academic_term_id', $term->id)->where('source_type', 'indicator')->get(['id', 'number', 'status', 'source_id'])->groupBy('source_id') : collect(),
             'until' => $term ? (new LabIndicatorCalculator($term))->until() : null,
