@@ -22,6 +22,23 @@ final class QualityAccess
         return $facility;
     }
 
+    /** Seperti ensure(), untuk halaman yang dibuka oleh salah satu izin tertentu (mis. Insiden). */
+    public static function ensureAny(SimAbility ...$abilities): SimFacility
+    {
+        $facility = SimFacility::query()->orderBy('id')->first();
+        abort_if($facility === null || $facility->isPuskesmas(), 404, 'Menu Mutu hanya tersedia di ruang simulasi rumah sakit.');
+        abort_unless(self::canViewAny(...$abilities), 403, 'Peran Anda tidak membuka halaman ini (U-04).');
+
+        return $facility;
+    }
+
+    public static function canViewAny(SimAbility ...$abilities): bool
+    {
+        $gate = app(SimGate::class);
+
+        return collect($abilities)->contains(fn (SimAbility $ability) => $gate->canView($ability));
+    }
+
     public static function canOpen(): bool
     {
         return app(SimGate::class)->canView(SimAbility::ViewQuality);

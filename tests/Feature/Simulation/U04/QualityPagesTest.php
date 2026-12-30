@@ -184,7 +184,7 @@ test('akses menu Mutu mengikuti peran: Auditor & Pimpinan membaca, petugas loket
     $this->get(route('sim.quality.dashboard', $this->ws))->assertForbidden();
     $this->get(route('sim.quality.indicators', $this->ws))->assertForbidden();
     $this->get(route('sim.quality.master.export', [$this->ws, 'csv']))->assertForbidden();
-    $this->get(route('sim.registration', $this->ws))->assertOk()->assertDontSee('Mutu (U-04)');
+    $this->get(route('sim.registration', $this->ws))->assertOk()->assertSee(['Mutu (U-04)', 'Insiden Keselamatan Pasien'])->assertDontSee(['Dashboard Mutu', 'Tindak Lanjut Perbaikan']); // semua peran RS boleh melapor insiden
 
     $this->actingAs($this->lecturer)->get(route('sim.quality.dashboard', $this->ws))->assertOk();
     $this->actingAs($this->lecturer)->get(route('sim.quality.indicators', $this->ws))->assertOk()->assertDontSee('Tambah indikator');

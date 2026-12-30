@@ -142,4 +142,28 @@ final class QualityReports
             fn ($row) => is_array($row) && isset($row['code'], $row['text']),
         ));
     }
+
+    /**
+     * Kartu kasus latihan insiden dari paket (tanpa jawaban), mis. KASUS-U04-01.
+     *
+     * @return array{code: string, title: string, unit: string, time: string, text: list<string>}|null
+     */
+    public static function incidentCase(SimWorkspace $workspace): ?array
+    {
+        $case = $workspace->datasetPayload()['quality']['safety']['incident_case'] ?? null;
+
+        return is_array($case) ? $case : null;
+    }
+
+    /**
+     * Kasus latihan FMEA dari paket (proses + langkah), mis. alur pelabelan berkas.
+     *
+     * @return array<string, array{process: string, scope: string, team: string, steps: list<string>, change_in_days: int}>
+     */
+    public static function fmeaCases(SimWorkspace $workspace): array
+    {
+        $cases = $workspace->datasetPayload()['quality']['safety']['fmea_cases'] ?? [];
+
+        return is_array($cases) ? $cases : [];
+    }
 }

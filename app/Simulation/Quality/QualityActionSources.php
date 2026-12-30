@@ -17,8 +17,10 @@ use App\Models\Simulation\SimQualityAction;
 use App\Models\Simulation\SimQualityMeasurement;
 use App\Models\Simulation\SimRcaSheet;
 use App\Models\Simulation\SimRisk;
+use App\Models\SimWorkspace;
 use App\Simulation\SimContext;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Route;
 
 /**
  * Sumber tindak lanjut perbaikan (rancangan 21 tafsiran 7): satu tabel untuk indikator tidak tercapai,
@@ -123,5 +125,23 @@ final class QualityActionSources
             $source instanceof SimRisk => $source->sim_quality_unit_id,
             default => null,
         };
+    }
+
+    /** Tautan ke dokumen asal tindakan (null bila manual / halaman belum ada). */
+    public static function url(SimQualityAction $action, SimWorkspace $workspace): ?string
+    {
+        $source = self::find($action);
+
+        $target = match (true) {
+            $source instanceof SimQualityMeasurement => ['sim.quality.indicator', ['indicator' => $source->sim_quality_indicator_id]],
+            $source instanceof SimIncident => ['sim.quality.incident', ['incident' => $source->id]],
+            $source instanceof SimRcaSheet => ['sim.quality.incident', ['incident' => $source->sim_incident_id]],
+            $source instanceof SimAuditFinding => ['sim.quality.audit', ['audit' => $source->sim_audit_id]],
+            $source instanceof SimRisk => ['sim.quality.risks', ['cari' => $source->risk_number]],
+            $source instanceof SimFmeaMode => ['sim.quality.fmea', ['sheet' => $source->sim_fmea_sheet_id]],
+            default => null,
+        };
+
+        return $target !== null && Route::has($target[0]) ? route($target[0], ['workspace' => $workspace, ...$target[1]]) : null;
     }
 }

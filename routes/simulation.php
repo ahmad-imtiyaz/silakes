@@ -14,6 +14,7 @@ use App\Http\Controllers\SimPayrollController;
 use App\Http\Controllers\SimPrintController;
 use App\Http\Controllers\SimPuskesmasController;
 use App\Http\Controllers\SimQualityController;
+use App\Http\Controllers\SimQualitySafetyController;
 use App\Http\Controllers\SimReportController;
 use App\Http\Controllers\SimRoleController;
 use App\Http\Controllers\SimStatementController;
@@ -100,7 +101,10 @@ use App\Livewire\Simulation\Puskesmas\ProgramShow;
 use App\Livewire\Simulation\Puskesmas\ReportIndex as PuskesmasReportIndex;
 use App\Livewire\Simulation\Puskesmas\ReportShow as PuskesmasReportShow;
 use App\Livewire\Simulation\Puskesmas\ServiceRegister;
+use App\Livewire\Simulation\Quality\ActionIndex as QualityActionIndex;
 use App\Livewire\Simulation\Quality\DashboardIndex as QualityDashboardIndex;
+use App\Livewire\Simulation\Quality\IncidentIndex as QualityIncidentIndex;
+use App\Livewire\Simulation\Quality\IncidentShow as QualityIncidentShow;
 use App\Livewire\Simulation\Quality\IndicatorIndex as QualityIndicatorIndex;
 use App\Livewire\Simulation\Quality\IndicatorShow as QualityIndicatorShow;
 use App\Livewire\Simulation\Records\CaseIndex;
@@ -334,6 +338,12 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::get('mutu/indikator/pengukuran/ekspor/{format}', [SimQualityController::class, 'measurementsExport'])->name('quality.measurements.export')->whereIn('format', ['xlsx', 'csv']);
     Route::livewire('mutu/indikator/{indicator}', QualityIndicatorShow::class)->name('quality.indicator')->whereNumber('indicator');
     Route::get('mutu/indikator/{indicator}/cetak', [SimQualityController::class, 'indicator'])->name('quality.indicator.print')->whereNumber('indicator');
+    Route::livewire('mutu/tindak-lanjut', QualityActionIndex::class)->name('quality.actions');
+    Route::get('mutu/tindak-lanjut/cetak', [SimQualitySafetyController::class, 'actions'])->name('quality.actions.print');
+    Route::livewire('mutu/insiden', QualityIncidentIndex::class)->name('quality.incidents');
+    Route::get('mutu/insiden/cetak', [SimQualitySafetyController::class, 'incidents'])->name('quality.incidents.print');
+    Route::livewire('mutu/insiden/{incident}', QualityIncidentShow::class)->name('quality.incident')->whereNumber('incident');
+    Route::get('mutu/insiden/{incident}/cetak', [SimQualitySafetyController::class, 'incident'])->name('quality.incident.print')->whereNumber('incident');
 
     // U-03 Sistem Informasi: dasbor, rekap, laporan, data sumber
     Route::livewire('sim-data/dasbor', Dashboard::class)->name('reports.dashboard');
