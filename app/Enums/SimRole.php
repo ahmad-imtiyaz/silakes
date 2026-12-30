@@ -50,6 +50,10 @@ enum SimRole: string
     case DataManager = 'data_manager';
     case PuskesmasHead = 'puskesmas_head';
 
+    // U-04 Mutu & Keselamatan Pasien (Langkah 27; Pelapor menyusul di 27-4)
+    case QualityTeam = 'quality_team';
+    case Auditor = 'auditor';
+
     public function label(): string
     {
         return match ($this) {
@@ -76,6 +80,8 @@ enum SimRole: string
             self::ProgramPic => 'Penanggung Jawab Program',
             self::DataManager => 'Pengelola Data',
             self::PuskesmasHead => 'Kepala Puskesmas',
+            self::QualityTeam => 'Tim Mutu',
+            self::Auditor => 'Auditor',
         };
     }
 
@@ -92,6 +98,7 @@ enum SimRole: string
             self::MedicalRecords, self::Coder, self::CareProvider => 'U-02',
             self::DataOperator, self::Analyst, self::Executive => 'U-03',
             self::PuskesmasOfficer, self::ProgramPic, self::DataManager, self::PuskesmasHead => 'U-06',
+            self::QualityTeam, self::Auditor => 'U-04',
         };
     }
 
@@ -120,7 +127,9 @@ enum SimRole: string
             // Pimpinan juga mengesahkan uraian jabatan U-05A (keputusan user 28 Des 2026) dan melihat dasbor ketenagaan.
             self::Executive => [SimAbility::ViewReports, SimAbility::ApprovePaymentCorrection, SimAbility::ViewInventoryDashboard, SimAbility::ViewHrPlanning, SimAbility::ApproveJobDescriptions, SimAbility::ViewHrDashboard, SimAbility::ApproveHrDecisions,
                 // U-05B pengembangan: Pimpinan membaca laporan keuangan dan bisa mengalihkan klaim tidak layak ke pasien.
-                SimAbility::ViewClaims, SimAbility::ViewFinancialStatements],
+                SimAbility::ViewClaims, SimAbility::ViewFinancialStatements,
+                // U-04: Pimpinan membaca kamus, pengukuran, dan Dashboard Mutu.
+                SimAbility::ViewQuality, SimAbility::ViewQualityDashboard],
             // U-05C: yang mencatat tidak menyetujui transaksinya sendiri (keputusan user 28 Des 2026).
             self::PharmacyWarehouse => [SimAbility::ViewStock, SimAbility::ManagePharmacyStock, SimAbility::MonitorTemperature, SimAbility::ViewInventoryDashboard],
             self::GeneralWarehouse => [SimAbility::ViewStock, SimAbility::ManageGeneralStock, SimAbility::ManageAssets, SimAbility::ViewInventoryDashboard],
@@ -138,7 +147,9 @@ enum SimRole: string
                 SimAbility::FinalizePerformance, SimAbility::ManageEmploymentChanges],
             self::UnitHead => [SimAbility::ViewHr, SimAbility::ViewHrPlanning, SimAbility::ViewSchedule, SimAbility::ManageSchedule, SimAbility::ViewAttendance, SimAbility::ApproveLeave, SimAbility::ViewHrDashboard,
                 SimAbility::InterviewApplicants, SimAbility::ManageOrientation, SimAbility::RecommendCredentials, SimAbility::AssessPerformance,
-                SimAbility::ConfirmHandover],
+                SimAbility::ConfirmHandover,
+                // U-04: Kepala Unit = penanggung jawab unit, mengisi pengukuran indikator unitnya (keputusan user 30 Des 2026).
+                SimAbility::ViewQuality, SimAbility::RecordQualityMeasurements, SimAbility::ViewQualityDashboard],
             self::Employee => [SimAbility::ViewSchedule, SimAbility::ViewAttendance, SimAbility::RequestLeave, SimAbility::RespondPerformance, SimAbility::SubmitResignation],
             // U-06: Petugas Puskesmas mendaftarkan & melayani kunjungan (halaman U-01) dan mendata sasaran;
             // PJ Program menyusun program & indikator; Pengelola Data merawat profil wilayah, register sasaran,
@@ -147,6 +158,9 @@ enum SimRole: string
             self::ProgramPic => [SimAbility::ViewPuskesmas, SimAbility::ViewReports, SimAbility::ManagePrograms, SimAbility::RecordProgramActivities, SimAbility::ManageActivityPlans, SimAbility::ManageProgramEvaluations],
             self::DataManager => [SimAbility::ViewPuskesmas, SimAbility::ManagePuskesmasProfile, SimAbility::RegisterTargets, SimAbility::ViewReports, SimAbility::ManageReports, SimAbility::ViewSourceData],
             self::PuskesmasHead => [SimAbility::ViewPuskesmas, SimAbility::ViewReports, SimAbility::ApproveActivityPlans],
+
+            self::QualityTeam => [SimAbility::ViewQuality, SimAbility::ManageQualityIndicators, SimAbility::RecordQualityMeasurements, SimAbility::ViewQualityDashboard],
+            self::Auditor => [SimAbility::ViewQuality, SimAbility::ViewQualityDashboard],
         };
     }
 

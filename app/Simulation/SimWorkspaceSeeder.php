@@ -41,6 +41,7 @@ use App\Simulation\Hr\HrDataCopier;
 use App\Simulation\Ledger\LedgerDataCopier;
 use App\Simulation\Logistics\LogisticsDataCopier;
 use App\Simulation\Puskesmas\PuskesmasDataCopier;
+use App\Simulation\Quality\QualityDataCopier;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
@@ -64,6 +65,7 @@ class SimWorkspaceSeeder
         private HrDataCopier $hr,
         private PuskesmasDataCopier $puskesmas,
         private LedgerDataCopier $ledger,
+        private QualityDataCopier $quality,
     ) {}
 
     public function seed(SimWorkspace $workspace, SimDataset $dataset): void
@@ -226,6 +228,9 @@ class SimWorkspaceSeeder
         // U-06 Puskesmas: wilayah, jejaring, sasaran, program, rencana, dan kegiatan (setelah kunjungan
         // riwayat, karena peserta kegiatan dalam gedung menunjuk kunjungan poli).
         $this->puskesmas->copy($workspace, $payload, $facilityId, $units);
+
+        // U-04 Mutu: unit pengelola, master indikator (Bu Arum), riwayat pengukuran, draf bulan lalu.
+        $this->quality->copy($payload, $units);
     }
 
     /**

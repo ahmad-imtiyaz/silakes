@@ -19,6 +19,7 @@ enum ServiceUnitType: string
     case MedicalRecords = 'medical_records';
     case Cashier = 'cashier';
     case Admission = 'admission';
+    case OperatingRoom = 'operating_room';
 
     public function label(): string
     {
@@ -31,6 +32,7 @@ enum ServiceUnitType: string
             self::MedicalRecords => 'Rekam Medis',
             self::Cashier => 'Kasir',
             self::Admission => 'Admisi',
+            self::OperatingRoom => 'Kamar Operasi',
         };
     }
 }

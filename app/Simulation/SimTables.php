@@ -154,6 +154,12 @@ final class SimTables
             'sim_program_evaluations',
             'sim_program_evaluation_lines',
             'sim_follow_up_actions',
+            // U-04 Mutu & Keselamatan Pasien (Langkah 27)
+            'sim_quality_units',
+            'sim_quality_indicators',
+            'sim_quality_imports',
+            'sim_quality_measurements',
+            'sim_quality_trend_notes',
             // Penomoran
             'sim_number_sequences',
         ];

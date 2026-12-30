@@ -117,6 +117,12 @@ enum SimAbility: string
     case ApproveActivityPlans = 'approve_activity_plans';
     case ManageProgramEvaluations = 'manage_program_evaluations';
 
+    // U-04 Mutu & Keselamatan Pasien (docs/erd/21-u04-mutu.md)
+    case ViewQuality = 'view_quality';
+    case ManageQualityIndicators = 'manage_quality_indicators';
+    case RecordQualityMeasurements = 'record_quality_measurements';
+    case ViewQualityDashboard = 'view_quality_dashboard';
+
     public function label(): string
     {
         return match ($this) {
@@ -207,6 +213,10 @@ enum SimAbility: string
             self::ManageActivityPlans => 'menyusun dan mengajukan Rencana Usulan Kegiatan (RUK) dan Rencana Pelaksanaan Kegiatan (RPK)',
             self::ApproveActivityPlans => 'menyetujui atau mengembalikan RUK dan RPK',
             self::ManageProgramEvaluations => 'menyusun lembar evaluasi program dan rencana tindak lanjut (RTL), serta memperbarui status RTL',
+            self::ViewQuality => 'melihat kamus dan pengukuran indikator mutu',
+            self::ManageQualityIndicators => 'mengelola master indikator mutu (target, status aktif, penanggung jawab, impor/ekspor), memvalidasi pengukuran, dan menulis analisis tren',
+            self::RecordQualityMeasurements => 'mengisi pengukuran indikator mutu (pembilang dan penyebut, manual atau dari data aplikasi)',
+            self::ViewQualityDashboard => 'melihat Dashboard Mutu',
         };
     }
 
@@ -231,6 +241,7 @@ enum SimAbility: string
             self::ManageCredentials, self::RecommendCredentials, self::AssessPerformance, self::RespondPerformance, self::FinalizePerformance,
             self::ManageEmploymentChanges, self::SubmitResignation, self::ConfirmHandover => 'SDM (U-05A)',
             self::ViewPuskesmas, self::ManagePuskesmasProfile, self::RegisterTargets, self::ManagePrograms, self::RecordProgramActivities, self::ManageActivityPlans, self::ApproveActivityPlans, self::ManageProgramEvaluations => 'Puskesmas (U-06)',
+            self::ViewQuality, self::ManageQualityIndicators, self::RecordQualityMeasurements, self::ViewQualityDashboard => 'Mutu (U-04)',
         };
     }
 }

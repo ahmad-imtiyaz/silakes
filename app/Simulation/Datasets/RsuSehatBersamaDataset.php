@@ -41,6 +41,8 @@ class RsuSehatBersamaDataset
             ...RsuFinanceData::payload(),
             ...RsuPayrollClaimData::payload(),
             ...RsuHrData::payload(),
+            // U-04 mutu: master indikator Bu Arum + riwayat pengukuran (RsuQualityData).
+            ...RsuQualityData::payload(),
             'facilities' => [
                 ['code' => 'RSSB', 'type' => 'hospital', 'name' => 'RSU Sehat Bersama', 'address' => 'Jl. Simulasi No. 1, Kota Fiktif'],
             ],
@@ -55,6 +57,8 @@ class RsuSehatBersamaDataset
                 ['facility' => 'RSSB', 'code' => 'RM', 'name' => 'Unit Rekam Medis', 'type' => 'medical_records'],
                 ['facility' => 'RSSB', 'code' => 'KASIR', 'name' => 'Kasir', 'type' => 'cashier'],
                 ['facility' => 'RSSB', 'code' => 'ADM', 'name' => 'Admisi Rawat Inap', 'type' => 'admission'],
+                // U-04: data induk saja (tanpa transaksi), agar indikator INM-06 penundaan operasi elektif bisa dilatihkan.
+                ['facility' => 'RSSB', 'code' => 'OK', 'name' => 'Kamar Operasi', 'type' => 'operating_room'],
             ],
             'wards' => [
                 ['facility' => 'RSSB', 'code' => 'MLT', 'name' => 'Bangsal Melati'],
