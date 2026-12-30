@@ -30,6 +30,11 @@
 
     --color-ink: #1b1726;
     --color-ink-2: #3e3850;
+
+    /* Warna logo SILAKES (lambang bintang): biru tua & merah marun; versi terang untuk latar gelap */
+    --color-brand-navy: #192845;
+    --color-brand-red: #800a0d;
+    --color-brand-coral: #f0787c;
     --color-muted: #6b6580;
     --color-line: #e6e2ee;
     --color-surface: #f8f6fc;

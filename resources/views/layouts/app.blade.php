@@ -18,11 +18,7 @@
         <aside class="fixed inset-y-0 left-0 z-40 flex w-60 -translate-x-full flex-col border-r border-line bg-white transition-transform duration-200 lg:translate-x-0"
                :class="menuOpen && 'translate-x-0'" aria-label="Menu utama">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-5 pt-6 pb-5" wire:navigate>
-                <img src="{{ asset('images/logo-silakes.svg') }}" alt="" class="size-10" width="40" height="40">
-                <span class="leading-tight">
-                    <span class="block font-display text-lg font-extrabold text-primary-900">{{ config('app.name') }}</span>
-                    <span class="block text-[11px] text-muted">Lab Administrasi Kesehatan</span>
-                </span>
+                <x-brand />
             </a>
 
             @if ($activeRole)

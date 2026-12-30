@@ -36,7 +36,7 @@ Jadi ada dua cara mengganti gambar tanpa mengubah kode:
 
 | Slot | Dipakai di | Ukuran rekomendasi | Catatan |
 |---|---|---|---|
-| `logo-silakes` | Sidebar, login, favicon | 64×64 (persegi) | Ikon aplikasi, latar transparan. Belum bisa diganti lewat /admin/tampilan |
+| `logo-silakes` | Navbar, sidebar, kop cetakan | 192×192 PNG transparan | Lambang SILAKES (bintang). Varian tetap di `public/images/`: `logo-silakes-terang.png` (latar gelap), `logo-silakes-panjang.png` & `logo-silakes-panjang-terang.png` (login & footer). Favicon: `public/favicon.ico`, `favicon-96.png`, `apple-touch-icon.png`. Sumber asli di folder lokal `logo-logo/` (tidak masuk repo). Belum bisa diganti lewat /admin/tampilan |
 | `login-foto` | Latar panel kiri halaman login | 900×1200, tegak | Foto kegiatan, tertutup gradasi ungu |
 | `login` | Panel kiri halaman login bila `login-foto` tidak ada | 480×400 | Latar transparan (tampil di atas gradasi ungu) |
 | `sambutan-mahasiswa` | Banner beranda mahasiswa | 240×160 | Latar transparan |

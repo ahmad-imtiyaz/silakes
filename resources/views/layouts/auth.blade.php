@@ -16,12 +16,8 @@
                     <div class="pointer-events-none absolute bottom-10 -left-16 size-56 rounded-full bg-primary-500/30" aria-hidden="true"></div>
                 @endif
 
-                <a href="{{ route('home') }}" class="relative flex items-center gap-3 text-white" wire:navigate>
-                    <img src="{{ asset('images/logo-silakes.svg') }}" alt="" class="size-11" width="44" height="44">
-                    <div class="leading-tight">
-                        <div class="font-display text-xl font-extrabold">{{ config('app.name') }}</div>
-                        <div class="text-xs text-primary-200">Sistem Informasi Laboratorium Administrasi Kesehatan</div>
-                    </div>
+                <a href="{{ route('home') }}" class="relative inline-flex self-start" wire:navigate>
+                    <x-brand tone="dark" size="lg" />
                 </a>
 
                 <div class="relative">
@@ -42,9 +38,8 @@
 
             {{-- Panel formulir --}}
             <div class="flex flex-col items-center justify-center bg-surface px-6 py-10 sm:px-10">
-                <a href="{{ route('home') }}" class="mb-8 flex items-center gap-3 lg:hidden" wire:navigate>
-                    <img src="{{ asset('images/logo-silakes.svg') }}" alt="" class="size-10" width="40" height="40">
-                    <span class="font-display text-xl font-extrabold text-primary-900">{{ config('app.name') }}</span>
+                <a href="{{ route('home') }}" class="mb-8 lg:hidden" wire:navigate>
+                    <x-brand />
                 </a>
                 <div class="card w-full max-w-md p-8">
                     {{ $slot }}

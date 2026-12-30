@@ -31,11 +31,7 @@
         <header data-header class="sticky top-0 z-40 border-b border-line/80 bg-white/85 backdrop-blur">
             <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5" aria-label="Menu utama">
                 <a href="{{ route('home') }}" class="flex items-center gap-3" wire:navigate>
-                    <img src="{{ asset('images/logo-silakes.svg') }}" alt="" class="size-9" width="36" height="36">
-                    <span class="leading-tight">
-                        <span class="block font-display text-lg font-extrabold text-primary-900">{{ config('app.name') }}</span>
-                        <span class="block text-[11px] text-muted">Lab Administrasi Kesehatan</span>
-                    </span>
+                    <x-brand />
                     @if (\App\Support\SiteImages::available('logo-prodi'))
                         <span class="hidden h-8 w-px bg-line lg:block" aria-hidden="true"></span>
                         <img src="{{ site_image('logo-prodi') }}" alt="{{ \App\Support\SiteImages::alt('logo-prodi', 'Logo Prodi Administrasi Kesehatan Universitas Ivet') }}" class="hidden h-8 w-auto lg:block" height="32">
@@ -94,10 +90,7 @@
             <div class="pointer-events-none absolute -right-20 -bottom-24 size-72 rounded-full bg-primary/30" aria-hidden="true"></div>
             <div class="relative mx-auto grid max-w-6xl gap-10 px-5 pt-20 pb-10 md:grid-cols-[1.4fr_1fr_1fr]">
                 <div>
-                    <div class="flex items-center gap-3">
-                        <img src="{{ asset('images/logo-silakes.svg') }}" alt="" class="size-10" width="40" height="40">
-                        <span class="font-display text-xl font-extrabold text-white">{{ config('app.name') }}</span>
-                    </div>
+                    <x-brand tone="dark" size="lg" />
                     <div class="mt-5 inline-flex flex-wrap items-center gap-4 rounded-2xl bg-white px-4 py-3 shadow-lg shadow-primary-900/40">
                         <img src="{{ site_image('logo-prodi') }}" alt="{{ \App\Support\SiteImages::alt('logo-prodi', 'Logo Prodi Administrasi Kesehatan Universitas Ivet') }}" class="h-9 w-auto" height="36" loading="lazy">
                         <span class="h-9 w-px bg-line" aria-hidden="true"></span>
