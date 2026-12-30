@@ -12,9 +12,10 @@ use App\Models\Simulation\SimSupplierPayment;
 use App\Models\SimWorkspace;
 use App\Simulation\Finance\FinanceAccess;
 use App\Simulation\Logistics\LogisticsAccess;
+use App\Simulation\Payroll\PayrollAccess;
 
 /**
- * Tautan ke dokumen asal jurnal (tagihan, tagihan pemasok, aset, penyusutan), hanya bila peran aktif boleh
+ * Tautan ke dokumen asal jurnal (tagihan, tagihan pemasok, aset, penyusutan, daftar gaji, klaim), hanya bila peran aktif boleh
  * membuka halaman tujuannya. Dokumen dicari sekaligus per jenis agar daftar panjang tidak N+1.
  */
 final class JournalSourceLinks
@@ -37,6 +38,7 @@ final class JournalSourceLinks
         $bills = BillIndex::canOpen();
         $finance = FinanceAccess::canOpen();
         $logistics = LogisticsAccess::canOpen();
+        $payroll = PayrollAccess::canOpen();
         $links = [];
 
         foreach ($ids as $type => $list) {
@@ -53,8 +55,10 @@ final class JournalSourceLinks
                 JournalSourceType::Depreciation => $logistics ? array_fill_keys($list, route('sim.logistics.assets', [$workspace, 'tab' => 'penyusutan'])) : [],
                 JournalSourceType::AssetDisposal => $logistics ? SimAssetDisposal::query()->whereIn('id', $list)->pluck('sim_asset_id', 'id')
                     ->map(fn ($asset) => route('sim.logistics.asset', [$workspace, $asset]))->all() : [],
-                // Halaman Penggajian & Klaim Penjamin dibangun di langkah 24-5.
-                JournalSourceType::Payroll, JournalSourceType::PayrollPayment, JournalSourceType::DeductionRemittance, JournalSourceType::ClaimPayment => [],
+                JournalSourceType::Payroll, JournalSourceType::PayrollPayment, JournalSourceType::DeductionRemittance => $payroll
+                    ? array_combine($list, array_map(fn (int $id) => route('sim.finance.payroll', [$workspace, $id]), $list)) : [],
+                // Halaman Klaim Penjamin dibangun di langkah 24-5b.
+                JournalSourceType::ClaimPayment => [],
             };
 
             foreach ($targets as $id => $url) {

@@ -116,6 +116,7 @@ final class SimNavigation
                 // Tahap 3 (rancangan 20): urutan teks Bu Arum "jurnal berpasangan, buku besar, laporan keuangan, penggajian, klaim".
                 ['label' => 'Jurnal', 'route' => 'sim.finance.journals', 'icon' => 'pencil-square', 'abilities' => [SimAbility::ViewLedger], 'also' => ['sim.finance.journal', 'sim.finance.journal.create', 'sim.finance.journal.edit'], 'facilities' => self::HOSPITAL_ONLY],
                 ['label' => 'Buku Besar', 'route' => 'sim.finance.ledger', 'icon' => 'book-open', 'abilities' => [SimAbility::ViewLedger], 'facilities' => self::HOSPITAL_ONLY],
+                ['label' => 'Penggajian', 'route' => 'sim.finance.payrolls', 'icon' => 'wallet', 'abilities' => [SimAbility::ViewPayroll], 'also' => ['sim.finance.payroll'], 'facilities' => self::HOSPITAL_ONLY],
             ],
             // U-05C: urutan menu = tabel fitur dokumen Bu Arum. Semua peran logistik (dan Bagian Keuangan)
             // melihat; tombol ubah mengikuti kewenangan per gudang. Pimpinan hanya Dasbor Persediaan.

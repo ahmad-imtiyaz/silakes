@@ -70,6 +70,7 @@
                             <flux:button size="sm" icon="cube" wire:click="addUsage">Tarik pemakaian barang (U-05C)</flux:button>
                             <flux:button size="sm" icon="clock" wire:click="addOvertime">Tarik lembur disetujui (U-05A)</flux:button>
                             <flux:button size="sm" icon="building-office" wire:click="addDepreciation">Tarik penyusutan (U-05C)</flux:button>
+                            <flux:button size="sm" icon="wallet" wire:click="addPayroll">Tarik gaji & tunjangan (penggajian)</flux:button>
                         </div>
                     @endif
                 </div>
@@ -84,9 +85,10 @@
                             @php($isUsage = $line['source'] === 'stock_usage')
                             @php($isOvertime = $line['source'] === 'overtime')
                             @php($isDepreciation = $line['source'] === 'depreciation')
+                            @php($isPayroll = $line['source'] === 'payroll')
                             <div wire:key="cost-line-{{ $index }}" class="grid gap-3 px-5 py-4 md:grid-cols-12">
                                 <div class="flex items-center gap-2 md:col-span-12">
-                                    <x-ui.chip :tone="$shared ? 'warning' : ($isUsage || $isOvertime || $isDepreciation ? 'info' : 'success')">{{ $isUsage || $isOvertime || $isDepreciation ? \App\Enums\CostLineSource::from($line['source'])->label() : ($shared ? 'Biaya bersama' : 'Biaya langsung') }}</x-ui.chip>
+                                    <x-ui.chip :tone="$shared ? 'warning' : ($isUsage || $isOvertime || $isDepreciation || $isPayroll ? 'info' : 'success')">{{ $isUsage || $isOvertime || $isDepreciation || $isPayroll ? \App\Enums\CostLineSource::from($line['source'])->label() : ($shared ? 'Biaya bersama' : 'Biaya langsung') }}</x-ui.chip>
                                     <span class="text-xs text-muted">Baris {{ $index + 1 }}</span>
                                 </div>
                                 @if ($isDepreciation)
@@ -105,6 +107,26 @@
                                     <div class="flex items-end justify-between gap-3 md:col-span-4">
                                         <div>
                                             <div class="text-xs text-muted">Penyusutan bulan ini (garis lurus)</div>
+                                            <div class="text-base font-semibold tabular-nums text-ink">{{ rupiah($allocations[$index] ?? 0) }}</div>
+                                        </div>
+                                        <flux:button size="sm" variant="ghost" icon="trash" wire:click="removeLine({{ $index }})">Hapus</flux:button>
+                                    </div>
+                                @elseif ($isPayroll)
+                                    <div class="md:col-span-8">
+                                        <flux:input wire:model="lines.{{ $index }}.description" size="sm" label="Uraian" />
+                                        <p class="mt-1 text-xs text-muted">
+                                            @if ($payroll === null)
+                                                Pilih pusat biaya dan periode dulu.
+                                            @elseif ($payroll->isEmpty())
+                                                Belum ada daftar gaji disetujui yang membebani pusat biaya ini pada periode tersebut.
+                                            @else
+                                                Dari daftar gaji {{ implode(', ', $payroll->numbers) }}: bagian gaji & tunjangan {{ $payroll->employees }} pegawai (tanpa lembur; lembur ditarik dari rekap RLB-).
+                                            @endif
+                                        </p>
+                                    </div>
+                                    <div class="flex items-end justify-between gap-3 md:col-span-4">
+                                        <div>
+                                            <div class="text-xs text-muted">Gaji & tunjangan bulan ini</div>
                                             <div class="text-base font-semibold tabular-nums text-ink">{{ rupiah($allocations[$index] ?? 0) }}</div>
                                         </div>
                                         <flux:button size="sm" variant="ghost" icon="trash" wire:click="removeLine({{ $index }})">Hapus</flux:button>

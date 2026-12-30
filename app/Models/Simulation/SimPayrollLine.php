@@ -41,6 +41,26 @@ class SimPayrollLine extends Model
         ];
     }
 
+    /**
+     * Nomor rekap lembur RLB- yang dibayar di baris ini.
+     *
+     * @return list<string>
+     */
+    public function overtimeRecaps(): array
+    {
+        return array_values(array_map('strval', (array) ($this->overtime_numbers['recaps'] ?? [])));
+    }
+
+    /**
+     * Nomor pengajuan lembur LB- yang dibayar di baris ini.
+     *
+     * @return list<string>
+     */
+    public function overtimeRequests(): array
+    {
+        return array_values(array_map('strval', (array) ($this->overtime_numbers['requests'] ?? [])));
+    }
+
     public function isProrated(): bool
     {
         return $this->days_paid < $this->days_in_month;

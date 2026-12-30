@@ -24,6 +24,7 @@ use App\Simulation\Finance\CostSheetSources;
 use App\Simulation\Finance\DepreciationCost;
 use App\Simulation\Finance\FinanceAccess;
 use App\Simulation\Finance\OvertimeCost;
+use App\Simulation\Finance\PayrollCost;
 use App\Simulation\Finance\StockUsageCost;
 use Carbon\CarbonImmutable;
 use Flux\Flux;
@@ -125,6 +126,7 @@ class CostSheetShow extends Component
                 CostLineSource::StockUsage => 'Pemakaian barang (kartu stok)',
                 CostLineSource::Overtime => 'Lembur pegawai (U-05A)',
                 CostLineSource::Depreciation => 'Penyusutan aset (U-05C)',
+                CostLineSource::Payroll => 'Gaji & tunjangan pegawai (penggajian)',
                 default => '',
             },
             'amount' => '', 'allocation_base' => '', 'base_value' => '', 'base_total' => '',
@@ -229,6 +231,36 @@ class CostSheetShow extends Component
         }
 
         $this->lines[] = $this->blankLine(CostLineKind::Direct, CostLineSource::Depreciation);
+    }
+
+    /**
+     * Baris gaji & tunjangan hanya ditambahkan bila daftar gaji bulan lembar ini sudah disetujui dan ada bagian gaji
+     * untuk pusat biaya ini (Tahap 3, rancangan 20 bagian E). Lembur tidak ikut: ditarik dari rekap RLB-.
+     */
+    public function addPayroll(CostSheetSources $sources): void
+    {
+        if (collect($this->lines)->contains('source', CostLineSource::Payroll->value)) {
+            Flux::toast('Gaji & tunjangan sudah ada di lembar ini (satu baris).', variant: 'warning');
+
+            return;
+        }
+
+        $center = ctype_digit($this->costCenter) ? SimCostCenter::query()->find((int) $this->costCenter) : null;
+        $period = self::parsePeriod($this->period);
+
+        if ($center === null || $period === null) {
+            Flux::toast('Pilih pusat biaya dan periode dulu, lalu tarik gaji & tunjangan.', variant: 'warning');
+
+            return;
+        }
+
+        if ($sources->payroll($center, $period[0])->isEmpty()) {
+            Flux::toast("Belum ada daftar gaji disetujui yang membebani {$center->name} pada {$period[0]->translatedFormat('F Y')}. Bagian Keuangan menyusunnya di menu Penggajian.", variant: 'warning');
+
+            return;
+        }
+
+        $this->lines[] = $this->blankLine(CostLineKind::Direct, CostLineSource::Payroll);
     }
 
     public function removeLine(int $index): void
@@ -346,10 +378,11 @@ class CostSheetShow extends Component
         $usage = null;
         $overtime = null;
         $depreciation = null;
+        $payroll = null;
         $serviceVolume = null;
 
         if ($canEdit) {
-            [$result, $usage, $serviceVolume, $allocations, $overtime, $depreciation] = $this->preview($calculator, $sources);
+            [$result, $usage, $serviceVolume, $allocations, $overtime, $depreciation, $payroll] = $this->preview($calculator, $sources);
         } else {
             $result = $calculator->calculate($sheet ?? throw new \LogicException('Lembar biaya tidak ditemukan.'));
             $allocations = [];
@@ -362,6 +395,7 @@ class CostSheetShow extends Component
             'usage' => $usage,
             'overtime' => $overtime,
             'depreciation' => $depreciation,
+            'payroll' => $payroll,
             'serviceVolume' => $serviceVolume,
             'allocations' => $allocations,
             'centers' => SimCostCenter::query()->where('is_active', true)->orderBy('code')->get(),
@@ -379,7 +413,7 @@ class CostSheetShow extends Component
     /**
      * Hasil hitung dari isian formulir (belum disimpan), memakai aturan yang sama dengan backend.
      *
-     * @return array{0: CostSheetResult, 1: ?StockUsageCost, 2: ?int, 3: array<int, float>, 4: ?OvertimeCost, 5: ?DepreciationCost}
+     * @return array{0: CostSheetResult, 1: ?StockUsageCost, 2: ?int, 3: array<int, float>, 4: ?OvertimeCost, 5: ?DepreciationCost, 6: ?PayrollCost}
      */
     private function preview(CostSheetCalculator $calculator, CostSheetSources $sources): array
     {
@@ -393,6 +427,8 @@ class CostSheetShow extends Component
         $overtime = $hasOvertime && $center !== null && $period !== null ? $sources->overtime($center, $period[0]) : null;
         $hasDepreciation = collect($this->lines)->contains('source', CostLineSource::Depreciation->value);
         $depreciation = $hasDepreciation && $center !== null && $period !== null ? $sources->depreciation($center, $period[0]) : null;
+        $hasPayroll = collect($this->lines)->contains('source', CostLineSource::Payroll->value);
+        $payroll = $hasPayroll && $center !== null && $period !== null ? $sources->payroll($center, $period[0]) : null;
         $serviceVolume = $type !== null && $period !== null ? $sources->serviceVolume($type, $period[0], $period[1]) : null;
 
         $direct = 0.0;
@@ -405,6 +441,7 @@ class CostSheetShow extends Component
                 CostLineSource::StockUsage->value => $usage->amount ?? 0.0,
                 CostLineSource::Overtime->value => $overtime->amount ?? 0.0,
                 CostLineSource::Depreciation->value => $depreciation->amount ?? 0.0,
+                CostLineSource::Payroll->value => $payroll->amount ?? 0.0,
                 default => (float) (is_numeric($line['amount']) ? $line['amount'] : 0),
             };
 
@@ -422,6 +459,6 @@ class CostSheetShow extends Component
         $volume = $this->volumeSource === 'services' ? $serviceVolume : (ctype_digit($this->volume) ? (int) $this->volume : null);
         $tariff = $type !== null && $period !== null ? $calculator->generalTariff($type, $period[1]) : null;
 
-        return [new CostSheetResult(round($direct, 2), round($pool, 2), round($allocated, 2), $volume, $tariff), $usage, $serviceVolume, $allocations, $overtime, $depreciation];
+        return [new CostSheetResult(round($direct, 2), round($pool, 2), round($allocated, 2), $volume, $tariff), $usage, $serviceVolume, $allocations, $overtime, $depreciation, $payroll];
     }
 }

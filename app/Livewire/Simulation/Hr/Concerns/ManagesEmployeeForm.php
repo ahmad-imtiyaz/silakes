@@ -4,6 +4,7 @@ namespace App\Livewire\Simulation\Hr\Concerns;
 
 use App\Actions\Simulation\Hr\SaveEmployee;
 use App\Enums\EmploymentType;
+use App\Enums\PayrollGroup;
 use App\Enums\SimAbility;
 use App\Models\Simulation\SimCostCenter;
 use App\Models\Simulation\SimEmployee;
@@ -11,6 +12,7 @@ use App\Models\Simulation\SimServiceUnit;
 use App\Simulation\Hr\HrAccess;
 use App\Simulation\Hr\HrSettings;
 use Flux\Flux;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 
 /**
@@ -40,6 +42,13 @@ trait ManagesEmployeeForm
 
     public string $formOvertimeRate = '';
 
+    /** Kelompok penggajian; kosong = ikut tabel paket per profesi/jabatan (hanya pegawai baru). */
+    public string $formPayrollGroup = '';
+
+    public string $formBaseSalary = '';
+
+    public string $formAllowance = '';
+
     public bool $formActive = true;
 
     public function openEmployeeForm(?int $employee = null): void
@@ -61,6 +70,9 @@ trait ManagesEmployeeForm
         $this->formEmploymentType = $model?->employment_type->value ?? EmploymentType::Permanent->value;
         $this->formStartedOn = $model?->started_on?->toDateString() ?? now()->toDateString();
         $this->formOvertimeRate = $model?->overtime_rate !== null ? (string) (float) $model->overtime_rate : '';
+        $this->formPayrollGroup = $model?->payroll_group?->value ?? '';
+        $this->formBaseSalary = $model?->base_salary !== null ? (string) (float) $model->base_salary : '';
+        $this->formAllowance = $model?->allowance !== null ? (string) (float) $model->allowance : '';
         $this->formActive = $model->is_active ?? true;
 
         Flux::modal('employee-form')->show();
@@ -78,10 +90,14 @@ trait ManagesEmployeeForm
             'formEmploymentType' => ['required', 'string'],
             'formStartedOn' => ['required', 'date_format:Y-m-d'],
             'formOvertimeRate' => ['nullable', 'numeric', 'min:0', 'max:10000000'],
+            'formPayrollGroup' => [$this->editEmployeeId !== null ? 'required' : 'nullable', Rule::enum(PayrollGroup::class)],
+            'formBaseSalary' => ['nullable', 'numeric', 'min:0', 'max:1000000000'],
+            'formAllowance' => ['nullable', 'numeric', 'min:0', 'max:1000000000'],
         ], [], [
             'formNumber' => 'nomor pegawai', 'formName' => 'nama', 'formProfession' => 'profesi', 'formPosition' => 'jabatan',
             'formUnit' => 'unit penempatan', 'formCostCenter' => 'pusat biaya', 'formEmploymentType' => 'jenis hubungan kerja',
             'formStartedOn' => 'mulai kerja', 'formOvertimeRate' => 'tarif lembur',
+            'formPayrollGroup' => 'kelompok penggajian', 'formBaseSalary' => 'gaji pokok', 'formAllowance' => 'tunjangan tetap',
         ]);
 
         $model = $this->editEmployeeId !== null ? SimEmployee::query()->findOrFail($this->editEmployeeId) : null;
@@ -97,6 +113,12 @@ trait ManagesEmployeeForm
             'started_on' => $this->formStartedOn,
             'overtime_rate' => $this->formOvertimeRate,
             'is_active' => $model === null ? true : $this->formActive,
+            // Isian gaji hanya dikirim bila kelompok dipilih; pegawai baru tanpa kelompok memakai tabel paket.
+            ...($this->formPayrollGroup !== '' ? [
+                'payroll_group' => $this->formPayrollGroup,
+                'base_salary' => $this->formBaseSalary,
+                'allowance' => $this->formAllowance,
+            ] : []),
         ], $model));
 
         if ($saved instanceof SimEmployee) {
@@ -122,6 +144,7 @@ trait ManagesEmployeeForm
             'formUnits' => SimServiceUnit::query()->orderBy('code')->get(),
             'formCostCenters' => SimCostCenter::query()->where('is_active', true)->orderBy('code')->get(),
             'formEmploymentTypes' => EmploymentType::cases(),
+            'formPayrollGroups' => PayrollGroup::cases(),
         ];
     }
 }

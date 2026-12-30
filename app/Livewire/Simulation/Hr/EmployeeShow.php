@@ -4,12 +4,16 @@ namespace App\Livewire\Simulation\Hr;
 
 use App\Enums\EmploymentEndingStatus;
 use App\Enums\JobDescriptionStatus;
+use App\Enums\PayrollStatus;
+use App\Enums\SimAbility;
 use App\Enums\TransferStatus;
 use App\Livewire\Concerns\InteractsWithSimulation;
 use App\Livewire\Simulation\Hr\Concerns\ManagesEmployeeDocuments;
 use App\Livewire\Simulation\Hr\Concerns\ManagesEmployeeForm;
 use App\Models\Simulation\SimEmployee;
+use App\Models\Simulation\SimPayrollLine;
 use App\Models\SimWorkspace;
+use App\Simulation\CurrentWorkspace;
 use App\Simulation\Hr\Credentials;
 use App\Simulation\Hr\EmployeeDocuments;
 use App\Simulation\Hr\HrAccess;
@@ -19,6 +23,7 @@ use App\Simulation\Hr\JobDescriptionState;
 use App\Simulation\Hr\JobDescriptionVersions;
 use App\Simulation\Hr\LeaveBalance;
 use App\Simulation\Hr\TrainingHours;
+use App\Simulation\Payroll\PayrollAccess;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -45,6 +50,7 @@ class EmployeeShow extends Component
         'spk' => 'SPK',
         'kinerja' => 'Kinerja',
         'mutasi' => 'Mutasi & akhir masa kerja',
+        'gaji' => 'Gaji',
     ];
 
     #[Locked]
@@ -130,6 +136,12 @@ class EmployeeShow extends Component
         $jobStates = $versions->states($jobs);
         $currentJob = $jobs->first(fn ($job) => ($jobStates[$job->id] ?? null) === JobDescriptionState::Current);
 
+        // Angka gaji per orang hanya untuk Bagian SDM (pengubah) dan dosen (baca); keputusan user 30 Des 2026.
+        $canSeeSalary = HrAccess::allows(SimAbility::ManageEmployees) || app(CurrentWorkspace::class)->isSupervisor();
+        if ($this->lifecycleTab === 'gaji' && ! $canSeeSalary) {
+            $this->lifecycleTab = 'jabatan';
+        }
+
         return $this->simView('livewire.simulation.hr.employee-show', $employee->name, [
             'employee' => $employee,
             'documents' => $employee->documents,
@@ -148,7 +160,14 @@ class EmployeeShow extends Component
             'annualLeaveDays' => $settings->annualLeaveDays,
             'canOpenSchedule' => HrAccess::canOpenSchedule(),
             'canOpenAttendance' => HrAccess::canOpenAttendance(),
-            'lifecycleTabs' => self::LIFECYCLE_TABS,
+            'lifecycleTabs' => $canSeeSalary ? self::LIFECYCLE_TABS : array_diff_key(self::LIFECYCLE_TABS, ['gaji' => true]),
+            'canSeeSalary' => $canSeeSalary,
+            'payrollLines' => $canSeeSalary
+                ? SimPayrollLine::query()->with('payroll')->where('sim_employee_id', $employee->id)
+                    ->whereHas('payroll', fn ($q) => $q->where('status', '!=', PayrollStatus::Cancelled->value))
+                    ->get()->sortByDesc(fn (SimPayrollLine $line) => $line->payroll?->period?->timestamp ?? 0)->take(12)->values()
+                : collect(),
+            'canOpenPayroll' => PayrollAccess::canOpen(),
             'canOpenLifecycle' => HrAccess::canOpenLifecycle(),
             ...$this->lifecycleData($employee, $settings, $credentials, $hours),
             ...$this->employeeFormOptions(),

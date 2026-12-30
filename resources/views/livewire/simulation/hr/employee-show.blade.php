@@ -25,6 +25,11 @@
                     <div><dt class="text-xs text-muted">Jenis hubungan kerja</dt><dd class="font-semibold text-ink">{{ $employee->employment_type->label() }}</dd></div>
                     <div><dt class="text-xs text-muted">Mulai kerja</dt><dd class="font-semibold text-ink">{{ $employee->started_on?->translatedFormat('d M Y') ?? '–' }}</dd></div>
                     <div><dt class="text-xs text-muted">Tarif lembur per jam (fiktif)</dt><dd class="font-semibold text-ink">{{ $employee->overtime_rate !== null ? rupiah($employee->overtime_rate) : '–' }}</dd></div>
+                    @if ($canSeeSalary)
+                        <div><dt class="text-xs text-muted">Kelompok penggajian</dt><dd class="font-semibold text-ink">{{ $employee->payroll_group?->label() ?? 'Belum diisi' }}</dd></div>
+                        <div><dt class="text-xs text-muted">{{ $employee->payroll_group === \App\Enums\PayrollGroup::Honorarium ? 'Honor tetap' : 'Gaji pokok' }} (fiktif)</dt><dd class="font-semibold text-ink">{{ $employee->base_salary !== null ? rupiah($employee->base_salary) : '–' }}</dd></div>
+                        <div><dt class="text-xs text-muted">Tunjangan tetap (fiktif)</dt><dd class="font-semibold text-ink">{{ $employee->allowance !== null ? rupiah($employee->allowance) : '–' }}</dd></div>
+                    @endif
                 </dl>
             </div>
         </x-ui.card>

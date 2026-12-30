@@ -101,6 +101,28 @@
                 @endforeach
             </ul>
         @endif
+    @elseif ($lifecycleTab === 'gaji')
+        <div class="border-b border-line px-5 py-3 text-xs text-muted">Baris daftar gaji pegawai ini (angka dibekukan saat dihitung). Daftar gaji disusun Bagian Keuangan di menu Penggajian.</div>
+        @if ($payrollLines->isEmpty())
+            <p class="px-5 py-6 text-center text-sm text-muted">Belum ada daftar gaji yang memuat pegawai ini.</p>
+        @else
+            <ul class="divide-y divide-line text-sm">
+                @foreach ($payrollLines as $payrollLine)
+                    <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-2.5">
+                        <div>
+                            @if ($canOpenPayroll)
+                                <a href="{{ route('sim.finance.payroll', [$workspace, $payrollLine->sim_payroll_id]) }}" wire:navigate class="font-mono text-xs font-semibold text-primary hover:text-primary-700">{{ $payrollLine->payroll?->payroll_number }}</a>
+                            @else
+                                <span class="font-mono text-xs font-semibold text-ink-2">{{ $payrollLine->payroll?->payroll_number }}</span>
+                            @endif
+                            <span class="text-ink-2">{{ $payrollLine->payroll?->period?->translatedFormat('F Y') }} · {{ $payrollLine->days_paid }}/{{ $payrollLine->days_in_month }} hari</span>
+                            <span class="block text-xs text-muted">Bruto {{ rupiah($payrollLine->gross) }}{{ (float) $payrollLine->overtime > 0 ? ' (lembur '.rupiah($payrollLine->overtime).')' : '' }} · neto {{ rupiah($payrollLine->net) }}</span>
+                        </div>
+                        <x-ui.chip :tone="$payrollLine->payroll?->status?->color() ?? 'gray'">{{ $payrollLine->payroll?->status?->label() }}</x-ui.chip>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     @else
         @if ($transfers->isEmpty() && $endings->isEmpty())
             <p class="px-5 py-6 text-center text-sm text-muted">Belum ada mutasi atau akhir masa kerja.</p>

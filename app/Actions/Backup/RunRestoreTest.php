@@ -39,8 +39,10 @@ class RunRestoreTest
             throw new BusinessRuleException('Catatan uji paling banyak '.self::NOTES_MAX.' karakter.');
         }
 
-        // Uji memulihkan seluruh basis data ke ruang uji; beri waktu lebih untuk cadangan besar.
-        if (function_exists('set_time_limit')) {
+        // Uji memulihkan seluruh basis data ke ruang uji; beri waktu lebih untuk cadangan besar. Hanya menaikkan
+        // batas: proses tanpa batas (0, mis. CLI/test) tidak diberi batas baru.
+        $limit = (int) ini_get('max_execution_time');
+        if ($limit > 0 && $limit < 300 && function_exists('set_time_limit')) {
             @set_time_limit(300);
         }
 

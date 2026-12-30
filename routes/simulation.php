@@ -9,6 +9,7 @@ use App\Http\Controllers\SimHrLifecycleController;
 use App\Http\Controllers\SimImportController;
 use App\Http\Controllers\SimLedgerController;
 use App\Http\Controllers\SimLogisticsController;
+use App\Http\Controllers\SimPayrollController;
 use App\Http\Controllers\SimPrintController;
 use App\Http\Controllers\SimPuskesmasController;
 use App\Http\Controllers\SimReportController;
@@ -28,6 +29,8 @@ use App\Livewire\Simulation\Finance\GeneralJournalForm;
 use App\Livewire\Simulation\Finance\JournalIndex;
 use App\Livewire\Simulation\Finance\JournalShow;
 use App\Livewire\Simulation\Finance\LedgerIndex;
+use App\Livewire\Simulation\Finance\PayrollIndex;
+use App\Livewire\Simulation\Finance\PayrollShow;
 use App\Livewire\Simulation\Finance\ReconciliationIndex;
 use App\Livewire\Simulation\Finance\SupplierInvoiceIndex;
 use App\Livewire\Simulation\Finance\SupplierInvoiceShow;
@@ -256,6 +259,12 @@ Route::prefix('simulasi/ws/{workspace}')->name('sim.')->group(function () {
     Route::livewire('keuangan/buku-besar', LedgerIndex::class)->name('finance.ledger');
     Route::get('keuangan/buku-besar/{report}/cetak', [SimLedgerController::class, 'report'])->name('finance.ledger.print')->whereIn('report', array_keys(LedgerReports::REPORTS));
     Route::get('keuangan/buku-besar/{report}/ekspor/{format}', [SimLedgerController::class, 'export'])->name('finance.ledger.export')->whereIn('report', array_keys(LedgerReports::REPORTS))->whereIn('format', ['xlsx', 'csv']);
+    Route::livewire('keuangan/penggajian', PayrollIndex::class)->name('finance.payrolls');
+    Route::livewire('keuangan/penggajian/{payroll}', PayrollShow::class)->name('finance.payroll')->whereNumber('payroll');
+    Route::get('keuangan/penggajian/{payroll}/cetak', [SimPayrollController::class, 'payroll'])->name('finance.payroll.print')->whereNumber('payroll');
+    Route::get('keuangan/penggajian/{payroll}/ekspor/{format}', [SimPayrollController::class, 'export'])->name('finance.payroll.export')->whereNumber('payroll')->whereIn('format', ['xlsx', 'csv']);
+    Route::get('keuangan/penggajian/{payroll}/slip', [SimPayrollController::class, 'slips'])->name('finance.payroll.slips')->whereNumber('payroll');
+    Route::get('keuangan/penggajian/{payroll}/bkk/{kind}', [SimPayrollController::class, 'voucher'])->name('finance.payroll.voucher')->whereNumber('payroll')->whereIn('kind', ['gaji', 'setoran']);
 
     // U-05C Logistik (Tahap 2, docs/erd/11-u05c-logistik.md)
     Route::livewire('logistik/barang', ItemIndex::class)->name('logistics.items');

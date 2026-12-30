@@ -39,6 +39,26 @@
                     <div class="flex items-end pb-2"><flux:checkbox wire:model="formActive" label="Pegawai aktif" /></div>
                 @endif
             </div>
+            <fieldset class="rounded-xl border border-line p-4">
+                <legend class="px-1 text-sm font-semibold text-ink">Gaji (fiktif, untuk menu Penggajian U-05B)</legend>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <flux:select wire:model="formPayrollGroup" label="Kelompok penggajian">
+                        @unless ($editEmployeeId)
+                            <flux:select.option value="">Ikut tabel paket (bawaan)</flux:select.option>
+                        @endunless
+                        @foreach ($formPayrollGroups as $option)
+                            <flux:select.option value="{{ $option->value }}">{{ $option->label() }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                    <div x-show="['salary', 'honorarium'].includes($wire.formPayrollGroup)">
+                        <flux:input wire:model="formBaseSalary" type="number" min="0" step="50000" label="Gaji pokok / honor (Rp)" />
+                    </div>
+                    <div x-show="$wire.formPayrollGroup === 'salary'">
+                        <flux:input wire:model="formAllowance" type="number" min="0" step="50000" label="Tunjangan tetap (Rp)" placeholder="Boleh 0" />
+                    </div>
+                </div>
+                <p class="mt-2 text-xs text-muted">Gaji: gaji pokok + tunjangan, kena iuran latihan. Honorarium: honor tetap tanpa tunjangan dan iuran. Tidak digaji: dokter mitra. Perubahan berlaku pada daftar gaji yang disusun atau dihitung ulang sesudahnya.</p>
+            </fieldset>
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost">Batal</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary">Simpan</flux:button>
