@@ -107,10 +107,13 @@ Secara teknis: setiap tabel `sim_*` punya kolom `sim_workspace_id`, dan Laravel 
 | [16-cadangan-pemulihan.md](16-cadangan-pemulihan.md) | Cadangan & pemulihan (cadangan basis data + dokumen, uji pemulihan di ruang uji SQLite K-1–K-6, catatan uji, pemulihan ruang simulasi sesi praktik, pemulihan penuh lewat terminal, jadwal harian) | 2 |
 | [17-pembelajaran-lanjutan.md](17-pembelajaran-lanjutan.md) | Pembelajaran lanjutan (kunci jawaban disaring per unit + peran skenario, umpan balik otomatis ke mahasiswa setelah sesi ditutup, analitik nilai per CPMK + rekap kelas, laporan semester untuk Prodi/Fakultas) | 3 |
 | [18-u05c-pengembangan.md](18-u05c-pengembangan.md) | U-05C pengembangan (kode batang Code 128 + pindai, usulan pemesanan ulang dengan titik pesan ulang, evaluasi pemasok E-1–E-4 dari transaksi, pemantauan suhu dengan sensor tiruan + penyimpangan, integrasi aset: aset dari penerimaan, mutasi, penghapusan, penyusutan → lembar biaya U-05B) | 9 |
+| [19-u05a-pengembangan.md](19-u05a-pengembangan.md) | U-05A pengembangan (siklus pegawai: rekrutmen dari ABK, orientasi, pelatihan, kredensial + benturan B-5, penilaian kinerja, mutasi, akhir masa kerja) | 12 |
+| [20-u05b-pengembangan.md](20-u05b-pengembangan.md) | U-05B pengembangan (jurnal berpasangan + buku besar, penggajian, klaim penjamin tiruan, laporan keuangan bulanan + tutup buku) | 9 |
+| [21-u04-mutu.md](21-u04-mutu.md) | U-04 mutu & keselamatan pasien (master 75 indikator Bu Arum + impor, pengukuran otomatis/manual + validasi, dasbor mutu, tindak lanjut perbaikan, insiden + RCA, audit internal, register risiko, FMEA) | ± 18 |
 
 ## Yang sengaja belum ada di ERD ini
 
-- **Ditunda:** U-04 Mutu & Keselamatan Pasien, mutu lab (indikator, audit, RTL, survei, dokumen terkendali).
+- ~~Ditunda: U-04 Mutu & Keselamatan Pasien, mutu lab~~ → dikonfirmasi Bu Arum 30 Des 2026: U-04 di [21-u04-mutu.md](21-u04-mutu.md), mutu lab menyusul (Langkah 28).
 - **Tahap 2** (file terpisah mulai nomor 09, lihat tabel di atas): U-03 impor & validasi, U-05A SDM, U-05B anggaran/belanja/unit cost, U-05C logistik, U-06 Puskesmas, peminjaman alat, pemeliharaan, laporan kerusakan, cadangan.
 
 Desainnya sudah menyiapkan sambungan untuk modul-modul itu (misalnya `sim_employees`, `sim_facilities` bertipe `puskesmas`), jadi nanti cukup ditambah tanpa membongkar yang lama.
